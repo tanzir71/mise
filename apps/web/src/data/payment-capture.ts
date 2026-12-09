@@ -1,4 +1,5 @@
 import {savedNativePaymentReceipt} from './native-payment-receipt';
+import {readPaymentWorkingRecords} from './payment-working-records';
 import Dexie from 'dexie';
 import {assertNativePaymentAccess,assertNativePaymentScope,type NativePaymentAccess} from './native-payment-access';
 import {recordNativePaymentMutation} from './native-payment-outbox';
@@ -16,7 +17,7 @@ import {nativePaymentCommandBase,executeNativePaymentCommand} from '@mise/core/p
 import {validatePaymentHistory} from '@mise/core/payment-history';
 import {paymentCheckedFields} from '@mise/core/payment-posting-shape';
 import {validatePaymentFinanceLinks} from '@mise/core/payment-finance-links';
-import {previewPaymentMoney,previewPaymentMoneyUndo,type PaymentFinanceRecords,type PaymentMoneyTarget,type PaymentMoneyPreview,type PaymentMoneyChange} from '@mise/core/payment-finance';
+import {previewPaymentMoney,previewPaymentMoneyUndo,type PaymentMoneyTarget,type PaymentMoneyPreview,type PaymentMoneyChange} from '@mise/core/payment-finance';
 import type {PaymentTextMatches,PaymentTextMatch,PaymentMatchOptions} from '@mise/core/payment-matches';
 import {literalToken as syncDownloadToken} from '@mise/core/literal-token';
 import {parseLocalCloudState} from '@mise/core/local-outbox';
@@ -66,7 +67,7 @@ async function receipt(db:MiseDatabase,proof:SourceProof,item:StoredInboxItem):P
  validatePaymentHistory([payment],events,[item]);events.sort((a,b)=>a.paymentRevision!-b.paymentRevision!);
  if(events[0].id!==proof.captureId||payment.inboxId!==item.id)throw new Error('This source belongs to a different original payment.');
  const data=payment.association||payment.postings||events.some(e=>(e.after as Payment).association)?await records(db,(await db.setup())!):null;
- const reader=data?validatePaymentFinanceLinks(data.payments,{outlets:[data.records.setup.outlet],orders:data.records.orders.slice(),sales:data.records.sales.slice(),creditEntries:data.records.entries.slice(),creditAccounts:data.records.accounts.slice(),customers:data.records.customers.slice(),events:data.records.events.slice()}):null;
+ const reader=data?validatePaymentFinanceLinks(data.local.payments,{outlets:[data.records.setup.outlet],orders:data.records.orders.slice(),sales:data.records.sales.slice(),creditEntries:data.records.entries.slice(),creditAccounts:data.records.accounts.slice(),customers:data.records.customers.slice(),events:data.local.events.slice()}):null;
  if(!reader){const setup=(await db.setup())!;validateNativePaymentInvocations(await db.events.where('outletId').equals(payment.outletId).toArray(),undefined,outletId=>outletId===setup.outlet.id?setup.business.id:undefined);}
  const inspection=reader?inspectOriginalPaymentTargets(payment,events,reader):{associations:[],postings:[]};
  return {inspection,payment,original:structuredClone(events[0].after as Payment),events,associationCurrent:data?paymentAssociationIsCurrent(payment,data.records,data.payments):null};
@@ -82,10 +83,7 @@ export async function recordSavedPayment(db:MiseDatabase,review:SavedPaymentSour
   await guard(db,review,true);await commitNative(db,review,setup,item,{...nativePaymentCommandBase(setup,item,null,proof.captureId),type:'payment.capture',input,context:proof.context,kind:proof.kind});return (await receipt(db,proof,item))!;
  });
 }
-async function records(db:MiseDatabase,setup:SetupSnapshot):Promise<{records:PaymentFinanceRecords;payments:Payment[]}>{
- const [orders,sales,entries,accounts,customers,refunds,payments,events]=await Promise.all([db.orders.where('outletId').equals(setup.outlet.id).toArray(),db.sales.where('outletId').equals(setup.outlet.id).toArray(),db.creditEntries.where('outletId').equals(setup.outlet.id).toArray(),db.creditAccounts.where('outletId').equals(setup.outlet.id).toArray(),db.customers.where('businessId').equals(setup.business.id).toArray(),db.orderRefunds.where('outletId').equals(setup.outlet.id).toArray(),db.payments.where('outletId').equals(setup.outlet.id).toArray(),db.events.where('outletId').equals(setup.outlet.id).toArray()]);
- return {records:{setup,orders,sales,entries,accounts,customers,refunds,events},payments};
-}
+const records=readPaymentWorkingRecords;
 export async function compareSavedPayment(db:MiseDatabase,review:SavedPaymentSource,options:PaymentMatchOptions={}):Promise<SavedPaymentMatches>{
  options=nativePaymentMatchOptions(structuredClone(options));return db.transaction('r',db.tables,async()=>{const {proof,setup,item}=await guard(db,review),saved=await receipt(db,proof,item);if(!saved)throw new Error('Save and check the payment before matching it.');const data=await records(db,setup),result=paymentCandidates(saved.payment,data.records,data.payments,options),comparison=Object.freeze({paymentId:saved.payment.id,revision:saved.payment.revision,result});comparisons.set(comparison,{source:review,payment:token(saved.payment),token:token(comparison),options});return comparison;});
 }

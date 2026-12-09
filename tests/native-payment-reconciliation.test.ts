@@ -17,7 +17,17 @@ import {
   recordSavedPayment,
   compareSavedPaymentMoney,
   recordSavedPaymentMoney,
+  compareSavedPaymentMoneyUndo,
+  undoSavedPaymentMoney,
 } from '../apps/web/src/data/payment-capture';
+import { readPaymentWorkingRecords } from '../apps/web/src/data/payment-working-records';
+import {
+  capturePaymentCommand,
+  paymentCandidates,
+} from '../packages/core/payment-records';
+import { previewPaymentMoney } from '../packages/core/payment-finance';
+import { inboxSnapshot } from '../packages/core/inbox';
+import { backupToken } from '../packages/core/backup';
 import { newInboxId } from '../packages/core/inbox';
 import { literalToken } from '../packages/core/literal-token';
 import { readPaymentReviewFrame } from '../apps/web/src/data/payment-review';
@@ -618,6 +628,142 @@ it('an exact native file review survives failed writes but cannot restore a chan
   expect(await cold.nativePaymentActions.count()).toBe(0);
   expect(await cold.outbox.count()).toBe(0);
 }, 60000);
+it('accepted metadata supports an actual current undo comparison without replacing money or granting a write', async () => {
+  const f = await fixture();
+  await requestSync(f.db, true);
+  expect(await cycle(f)).toBe(true);
+  const setup = (await f.db.setup())!,
+    before = backupToken(await f.db.readBackup()),
+    accepted = (await readNativePaymentState(f.db))!,
+    context = await readPaymentWorkingRecords(f.db, setup),
+    sale = (await f.db.sales.toArray())[0],
+    preview = await compareSavedPaymentMoneyUndo(f.db, f.review);
+  expect(context.local.payments).toHaveLength(0);
+  expect(context.payments).toEqual(accepted.projection.payments);
+  expect(context.records.sales).toEqual([sale]);
+  expect(context.records.events).toEqual(
+    expect.arrayContaining(accepted.projection.events),
+  );
+  expect(preview.preview.receiptId).toBe(sale.id);
+  expect(preview.preview.alreadyUndone).toBe(false);
+  await expect(
+    undoSavedPaymentMoney(f.db, f.review, preview, true),
+  ).rejects.toThrow('accepted source');
+  expect(backupToken(await f.db.readBackup())).toBe(before);
+  context.payments[0].reference = 'Caller changed its own comparison';
+  context.records.events[0].command = 'Caller changed its own event';
+  expect((await readPaymentWorkingRecords(f.db, setup)).payments).toEqual(
+    accepted.projection.payments,
+  );
+  await f.db.undoSale(sale.id);
+  const reversed = await readPaymentWorkingRecords(f.db, setup),
+    actual = (await f.db.sales.get(sale.id))!;
+  expect(actual.voidedAt).toBeDefined();
+  expect(reversed.records.sales).toEqual([actual]);
+  expect(
+    (await compareSavedPaymentMoneyUndo(f.db, f.review)).preview.alreadyUndone,
+  ).toBe(true);
+  expect((await readNativePaymentState(f.db))!.wire).toEqual(accepted.wire);
+}, 60000);
+
+it('current comparisons retain accepted reference and receipt reservations for a genuinely new source', async () => {
+  const f = await fixture();
+  await requestSync(f.db, true);
+  expect(await cycle(f)).toBe(true);
+  const setup = (await f.db.setup())!,
+    item = await f.db.captureInbox({ text: 'Another received Tk 15.25' }),
+    context = await readPaymentWorkingRecords(f.db, setup),
+    accepted = context.payments[0],
+    change = capturePaymentCommand(
+      {
+        checked: true,
+        amount: accepted.amount,
+        currency: accepted.currency,
+        method: accepted.method,
+        methodName: accepted.methodName,
+        reference: accepted.reference,
+        receivedAt: item.createdAt,
+      },
+      setup,
+      inboxSnapshot(item),
+      {
+        receivedAt: item.createdAt,
+        timeZone: setup.outlet.timezone,
+        currency: setup.outlet.currency,
+        market: setup.business.marketCode,
+      },
+      { paymentId: newInboxId(), eventId: newInboxId() },
+    );
+  expect(() =>
+    previewPaymentMoney(change.payment, context.records, context.payments, {
+      kind: 'counter',
+      who: 'Another buyer',
+    }),
+  ).toThrow('reference');
+  const distinct = capturePaymentCommand(
+    {
+      checked: true,
+      amount: accepted.amount,
+      currency: accepted.currency,
+      method: accepted.method,
+      methodName: accepted.methodName,
+      reference: 'A different actual reference',
+      receivedAt: item.createdAt,
+    },
+    setup,
+    inboxSnapshot(item),
+    {
+      receivedAt: item.createdAt,
+      timeZone: setup.outlet.timezone,
+      currency: setup.outlet.currency,
+      market: setup.business.marketCode,
+    },
+    { paymentId: newInboxId(), eventId: newInboxId() },
+  ).payment;
+  const receipt = accepted.association!;
+  expect(
+    paymentCandidates(distinct, context.records, []).candidates.some(
+      (c) => c.kind === receipt.kind && c.id === receipt.id,
+    ),
+  ).toBe(true);
+  expect(
+    paymentCandidates(
+      distinct,
+      context.records,
+      context.payments,
+    ).candidates.some((c) => c.kind === receipt.kind && c.id === receipt.id),
+  ).toBe(false);
+  expect(
+    previewPaymentMoney(distinct, context.records, context.payments, {
+      kind: 'counter',
+      who: 'Another buyer',
+    }).target.kind,
+  ).toBe('counter');
+  expect(await f.db.payments.count()).toBe(0);
+  expect(await f.db.sales.count()).toBe(1);
+}, 60000);
+
+it('working payment reads reject stale setup and changed accepted graph bytes', async () => {
+  const f = await fixture();
+  await requestSync(f.db, true);
+  expect(await cycle(f)).toBe(true);
+  const setup = (await f.db.setup())!,
+    stale = structuredClone(setup);
+  stale.outlet.name += ' changed';
+  await expect(readPaymentWorkingRecords(f.db, stale)).rejects.toThrow(
+    'current shop',
+  );
+  const node = (await f.db.nativePaymentValues.toArray())[0];
+  await f.db.nativePaymentValues.put({ ...node, json: node.json + ' ' });
+  await expect(readPaymentWorkingRecords(f.db, setup)).rejects.toThrow();
+  await f.db.nativePaymentValues.put(node);
+  expect((await readPaymentWorkingRecords(f.db, setup)).payments).toHaveLength(
+    1,
+  );
+  expect(await f.db.payments.count()).toBe(0);
+  expect(await f.db.sales.count()).toBe(1);
+}, 60000);
+
 it('configuration and account proof changes never grant a connected payment write capability', async () => {
   const f = await fixture(false),
     frame = await readPaymentReviewFrame(f.db, f.setup, f.item.id),

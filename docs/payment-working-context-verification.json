@@ -1,0 +1,167 @@
+{
+  "objective": "M41 comparison context for the unfinished accepted-history working overlay",
+  "checkedAt": "2026-12-09T23:58:53.197Z",
+  "milestoneComplete": false,
+  "source": {
+    "files": [
+      {
+        "path": "apps/web/src/data/payment-capture.ts",
+        "sha256": "836bf6bb693066370c2b16573980b552327df03e7053761e915edd15200e77ee"
+      },
+      {
+        "path": "apps/web/src/data/payment-working-records.ts",
+        "sha256": "13e999af92e036f5c8f5366d71926ccc5e072fd2ff1609b8e91ea217508b4fc5"
+      },
+      {
+        "path": "tests/native-payment-reconciliation.test.ts",
+        "sha256": "ce0cfc95526ead0db5a66a26258e062044d1360aab3e6c89b177da4d576c2e94"
+      },
+      {
+        "path": "tests/native-payment-reconciliation-scale.test.ts",
+        "sha256": "1a07e72dd37c8b12bb64d6770268b70e0ae357ea18d359eb358479fd2111376a"
+      },
+      {
+        "path": "tests/payment-working-records.test.ts",
+        "sha256": "75db228915cc2b5b2c65140dd27a5fca5100e2044ba10759678616bb93e0d35d"
+      }
+    ],
+    "sha256": "58405bd02f1613259cfbb21deaabf97b0bf64f7b68f0a428502e0bb14366b644"
+  },
+  "checks": {
+    "unit": {
+      "passed": 126,
+      "failed": 0,
+      "files": [
+        {
+          "file": "native-payment-reconciliation-scale.test.ts",
+          "passed": 1
+        },
+        {
+          "file": "native-payment-reconciliation.test.ts",
+          "passed": 17
+        },
+        {
+          "file": "payment-capture.test.ts",
+          "passed": 36
+        },
+        {
+          "file": "payment-evidence.test.ts",
+          "passed": 7
+        },
+        {
+          "file": "payment-finance.test.ts",
+          "passed": 23
+        },
+        {
+          "file": "payment-matches.test.ts",
+          "passed": 18
+        },
+        {
+          "file": "payment-native-commands.test.ts",
+          "passed": 19
+        },
+        {
+          "file": "payment-review.test.ts",
+          "passed": 2
+        },
+        {
+          "file": "payment-working-records.test.ts",
+          "passed": 3
+        }
+      ],
+      "maxWorkers": 2,
+      "fullSuiteRun": false,
+      "finalFixtureRecheck": {
+        "passed": 3,
+        "failed": 0,
+        "reason": "The credential guard rejected the shape of a synthetic fixture key. Only that test label was shortened; the guard, assertions, application code and complete-corpus case were unchanged."
+      }
+    },
+    "originalCorpus": {
+      "charges": 5000,
+      "noteUtf16CodeUnits": 1000000,
+      "originalImage": true,
+      "actualOwnerUploadAndNativeApproval": true,
+      "canonicalSync": true,
+      "completeFreshValidationAndColdRestore": true,
+      "workingContextAfterRestore": true,
+      "durationMs": 373724.6913,
+      "caseDeadlineMs": 600000,
+      "cleanupDeadlineMs": 10000,
+      "originalAssertionsAndDeadlinesPreserved": true
+    },
+    "root": {
+      "basePath": "/",
+      "pipeline": [
+        "lint",
+        "types",
+        "build",
+        "browser"
+      ],
+      "browser": {
+        "passed": 29,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "workers": 1,
+        "retries": 0,
+        "previewPort": 4332
+      }
+    },
+    "pages": {
+      "basePath": "/mise/",
+      "pipeline": [
+        "build",
+        "browser"
+      ],
+      "browser": {
+        "passed": 29,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "workers": 1,
+        "retries": 0,
+        "previewPort": 4332
+      }
+    },
+    "credentialProtection": {
+      "history": true,
+      "artifacts": true,
+      "privateInputsChecked": 11,
+      "credentials": 0,
+      "currentDeploymentIdentifiers": 0,
+      "blockedHistoricalIdentifiers": 0,
+      "coverageFailures": 0,
+      "reviewedLegacyFindings": 22,
+      "hooksEnabled": true,
+      "completeCheckout": true
+    }
+  },
+  "actualCoverage": [
+    "real owner upload and canonical adoption",
+    "current counter reversal without replacing accepted originals",
+    "accepted reference and receipt reservations",
+    "stale setup and changed graph rejection",
+    "independent caller copies",
+    "complete counter/order/khata cold restores without outgoing authority",
+    "ordinary local capture, matching, native commands, financial and evidence regressions"
+  ],
+  "delivery": {
+    "directMain": true,
+    "skipCi": true,
+    "workflows": "disabled_manually",
+    "activeWorkflowRuns": 0,
+    "queuedWorkflowRuns": 0,
+    "hostedChanges": false,
+    "pagesPublication": false,
+    "providerCommissioning": false,
+    "releaseTags": false
+  },
+  "limits": [
+    "This increment adds read context; accepted-history writes remain fenced.",
+    "Atomic working metadata, source sealing, backup retention and pending reconciliation remain required.",
+    "Conflict resolution, historical registration, metadata-removal/scope recovery and full M41 product acceptance remain open.",
+    "No page layout changed; no new visual acceptance is claimed.",
+    "All installation service, account, provider and phone configuration remains end-user owned."
+  ]
+}

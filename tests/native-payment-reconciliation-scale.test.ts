@@ -17,6 +17,7 @@ import { liveQuery } from 'dexie';
 import { createSyncRuntime } from '../apps/web/src/data/sync-runtime';
 import { syncWaitingCount } from '../apps/web/src/data/native-payment-sync-source';
 import { readNativePaymentState } from '../apps/web/src/data/native-payment-state';
+import { readPaymentWorkingRecords } from '../apps/web/src/data/payment-working-records';
 import { backupFile } from '../apps/web/src/data/export-files';
 import { parseNativePaymentBackup } from '../packages/core/native-payment-backup';
 import { readPaymentOriginalBasis } from '../packages/core/payment-originals';
@@ -267,6 +268,10 @@ it('all 5000 charges, million-code-unit note and original image survive actual u
   expect(await cold.outbox.count()).toBe(0);
   expect(await cold.cloudState.count()).toBe(0);
   expect(await cold.syncCanonical.count()).toBe(0);
+  const working = await readPaymentWorkingRecords(cold, coldSetup);
+  expect(working.payments).toEqual([payment]);
+  expect(working.records.entries).toEqual(entries);
+  expect(sha(working.records.customers[0].notes)).toBe(sha(large.largeNote));
   expect(
     (
       await server.sql.query(

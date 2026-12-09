@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- In progress: payment comparisons now combine checked accepted metadata with actual current financial records, preserving reference and receipt reservations and original undo evidence after sync or complete restore. This adds the read context for the unfinished accepted-history working overlay; new writes, conflict review and full M41 acceptance remain open. Configuration stays end-user owned, previews default off and delivery holds remain. See [payment working context](docs/payment-working-context.md).
+
 - In progress: installation-configured payment review can approve original native actions, and normal sync can verify their exact canonical outcomes before showing Synced. Retained markers and complete originals survive retries, interruption and failed canonical writes without replaying money or inventing legacy receipts. Accepted-history writes, registration, scope recovery and full M41 acceptance remain open; configuration stays end-user owned, previews default off and all delivery holds remain. See [original payment reconciliation](docs/payment-native-reconciliation.md).
 
 - In progress: Sync settings can inspect original native payment approvals and explicitly continue their shared queue through the actual signed-in SDK, with honest uncertain/result states, exclusive paused-sync ownership and retained originals after cancellation or lost replies. Foreground retry keeps normal sync paused while it owns delivery; accepted-history writes, registration and full M41 acceptance remain open. All configuration stays end-user owned, previews default off and delivery holds remain. See [original payment queue controls](docs/payment-native-owner-queue.md).
