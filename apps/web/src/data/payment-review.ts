@@ -7,6 +7,8 @@ import { literalToken } from '@mise/core/literal-token';
 import { parseLocalCloudState } from '@mise/core/local-outbox';
 import { isOrderFinished } from '@mise/core/orders';
 import { creditBalance } from '@mise/core/khata';
+import { readNativePaymentState } from './native-payment-state';
+import { readPaymentWorkingRecords } from './payment-working-records';
 
 /** Read-only mount identity. Every mutation still rereads its native proof. */
 export async function readPaymentReviewFrame(
@@ -40,16 +42,28 @@ export async function readPaymentReviewFrame(
       bindingToken: captureBindingToken(binding),
     };
     const connected = binding ? parseLocalCloudState(binding) : null,
-      installed = (await db.nativePaymentState.count()) > 0 || (await db.nativePaymentValues.count()) > 0,
-      blocked = (!!connected && connected.phase !== 'cancelled') || installed,
-      nativeEligible = connected?.phase === 'ready' && !installed;
+      native = await readNativePaymentState(db),
+      installed = native?.token ?? null,
+      unbound = !connected || connected.phase === 'cancelled',
+      blocked = !unbound || (!!native && native.state.mode !== 'restored'),
+      nativeEligible =
+        connected?.phase === 'ready' &&
+        (!native || native.state.mode === 'canonical');
+    if (native || (await db.nativePaymentWorkingFacts.count()))
+      await readPaymentWorkingRecords(db, setup);
     return {
       setup,
       item,
       destination,
       blocked,
       nativeEligible,
-      key: literalToken({ setup, destination, source: inboxSnapshot(item), nativeEligible, installed }),
+      key: literalToken({
+        setup,
+        destination,
+        source: inboxSnapshot(item),
+        nativeEligible,
+        installed,
+      }),
     };
   });
 }

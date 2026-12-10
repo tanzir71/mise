@@ -1,4 +1,5 @@
 import {readNativePaymentSyncSource,type NativePaymentSyncSource} from './native-payment-sync-source';
+import {isNativePaymentMetadataChange} from '@mise/core/native-payment-mutation';
 import {nativePaymentCanonicalCoverage} from '@mise/core/native-payment-coverage';
 import type {NativePaymentBackup} from '@mise/core/native-payment-backup';
 import {isNativeSyncTable} from '@mise/core/native-sync-records';
@@ -52,7 +53,7 @@ function selected(raw:unknown,input:ApplyCanonicalInput,scope:SyncScope):LocalOp
  const state=parseLocalOperatorState(raw),c=state.connection;
  if(state.phase!=='active'||state.revision!==input.expectedOperatorRevision||state.businessId!==input.target.businessId||state.outletId!==input.target.outletId||state.actorId!==input.target.actorId||state.role!==input.target.role||!c||c.authKey!==input.authKey||c.targetHash!==input.target.targetHash||c.accountHash!==input.target.accountHash||c.epoch!==scope.epoch||c.scopeVersion!==scope.scopeVersion)throw fail();return state;
 }
-function assertUnadoptedOwner(db:MiseDatabase,binding:LocalCloudState){return db.cloudState.get('binding').then(raw=>{const current=parseLocalCloudState(raw);if(current.version!==1||current.phase!=='ready'||syncDownloadToken({...current,sequence:0})!==syncDownloadToken({...binding,sequence:0}))throw fail('integrity');return Dexie.Promise.all([db.syncCanonical.count(),db.syncApplications.count(),db.syncAdmissions.count(),db.nativePaymentState.count(),db.nativePaymentValues.count()]);}).then(counts=>{if(counts.some(Boolean))throw fail('integrity');});}
+function assertUnadoptedOwner(db:MiseDatabase,binding:LocalCloudState){return db.cloudState.get('binding').then(raw=>{const current=parseLocalCloudState(raw);if(current.version!==1||current.phase!=='ready'||syncDownloadToken({...current,sequence:0})!==syncDownloadToken({...binding,sequence:0}))throw fail('integrity');return Dexie.Promise.all([db.syncCanonical.count(),db.syncApplications.count(),db.syncAdmissions.count(),db.nativePaymentState.count(),db.nativePaymentValues.count(),db.nativePaymentWorkingFacts.count()]);}).then(counts=>{if(counts.some(Boolean))throw fail('integrity');});}
 function assertOrigin(db:MiseDatabase,origin:Origin){return origin.installed?assertCanonicalState(db,origin.installed):assertUnadoptedOwner(db,origin.owner.binding);}
 function source(db:MiseDatabase,origin:Origin,input:ApplyCanonicalInput):Promise<Source>{
  return db.transaction('r',db.tables,async()=>{
@@ -73,7 +74,8 @@ async function assertWorkingCoverage(origin:Origin,s:Source):Promise<void>{
   for(const row of s.working.tables.inboxItems)if(row.outletId===null&&!first.has(row.id))unassigned.push(row);
   for(const item of unassigned){const existing=baseline.tables.inboxItems.find(i=>i.id===item.id);if(existing&&syncDownloadToken(existing)!==syncDownloadToken(item))throw fail('integrity');if(!existing)baseline.tables.inboxItems.push(structuredClone(item));}baseline=createBackup(baseline.tables,baseline.exportedAt);
  }
- const changes=s.portable.filter(r=>r.sequence>through).flatMap(group=>group.changes);
+ const changes=s.portable.filter(r=>r.sequence>through).flatMap(group=>group.changes.filter(change=>
+  !(origin.installed?.native&&s.native?.markerIds.has(group.id)&&isNativePaymentMetadataChange(change))));
  // Original groups can update a row more than once. Validate each exact source
  // in order, then validate all relational/financial invariants together.
  const tables=structuredClone(baseline.tables);

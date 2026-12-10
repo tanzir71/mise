@@ -3,6 +3,11 @@ import type { PaymentFinanceRecords } from '@mise/core/payment-finance';
 import { literalToken } from '@mise/core/literal-token';
 import type { MiseDatabase } from './db';
 import { readNativePaymentState } from './native-payment-state';
+import { projectNativePaymentWorking } from '@mise/core/native-payment-working';
+import { inboxSnapshot } from '@mise/core/inbox';
+import { readNativePaymentHistoricalFacts } from './native-payment-working-data';
+import { nativePaymentWorkingFactRow } from '@mise/core/native-payment-working-facts';
+import { nativePaymentOutboxMaxEntries } from '@mise/core/native-payment-outbox';
 
 export interface PaymentWorkingRecords {
   records: PaymentFinanceRecords;
@@ -49,19 +54,48 @@ export async function readPaymentWorkingRecords(
     ]);
     const current = new Map(payments.map((p) => [p.id, p])),
       history = new Map(events.map((e) => [e.id, e]));
+    const historical = await readNativePaymentHistoricalFacts(db, native);
     if (native) {
       if (
         native.projection.businessId !== setup.business.id ||
         native.projection.outletId !== setup.outlet.id
       )
         throw fail();
-      for (const p of native.projection.payments) {
+      const journal = await db.nativePaymentActions.toArray();
+      if (
+        journal.length + (historical?.facts.length ?? 0) >
+        nativePaymentOutboxMaxEntries
+      )
+        throw Error(
+          'Keep the complete original native journal; its bounded capacity is full.',
+        );
+      if (
+        historical &&
+        (native.state.mode !== 'restored' ||
+          historical.facts.some((f) => journal.some((r) => r.id === f.id)))
+      )
+        throw fail();
+      const working = projectNativePaymentWorking(
+        native.projection,
+        [
+          ...journal,
+          ...(historical?.facts.map(nativePaymentWorkingFactRow) ?? []),
+        ],
+        native.state.mode === 'restored' ? [] : await db.outbox.toArray(),
+        (
+          await db.inboxItems
+            .where('outletId')
+            .equals(setup.outlet.id)
+            .toArray()
+        ).map(inboxSnapshot),
+      );
+      for (const p of working.payments) {
         // A duplicate ID requires the explicit working-overlay verifier. Never
         // choose either copy merely because its revision is higher.
         if (current.has(p.id)) throw fail();
         current.set(p.id, p);
       }
-      for (const e of native.projection.events) {
+      for (const e of working.events) {
         const existing = history.get(e.id);
         if (existing && literalToken(existing) !== literalToken(e))
           throw fail();

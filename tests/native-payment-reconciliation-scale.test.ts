@@ -12,6 +12,8 @@ import {
   recordSavedPaymentMoney,
   savedPaymentReceipt,
   openSavedPaymentSource,
+  compareSavedPaymentMoneyUndo,
+  undoSavedPaymentMoney,
 } from '../apps/web/src/data/payment-capture';
 import { liveQuery } from 'dexie';
 import { createSyncRuntime } from '../apps/web/src/data/sync-runtime';
@@ -20,6 +22,7 @@ import { readNativePaymentState } from '../apps/web/src/data/native-payment-stat
 import { readPaymentWorkingRecords } from '../apps/web/src/data/payment-working-records';
 import { backupFile } from '../apps/web/src/data/export-files';
 import { parseNativePaymentBackup } from '../packages/core/native-payment-backup';
+import { parseNativePaymentWorkingBackup } from '../packages/core/native-payment-working-backup';
 import { readPaymentOriginalBasis } from '../packages/core/payment-originals';
 import { newInboxId } from '../packages/core/inbox';
 import { creditBalance } from '../packages/core/khata';
@@ -272,6 +275,68 @@ it('all 5000 charges, million-code-unit note and original image survive actual u
   expect(working.payments).toEqual([payment]);
   expect(working.records.entries).toEqual(entries);
   expect(sha(working.records.customers[0].notes)).toBe(sha(large.largeNote));
+  const undone = await undoSavedPaymentMoney(
+      cold,
+      review,
+      await compareSavedPaymentMoneyUndo(cold, review),
+      true,
+    ),
+    pendingFile = await backupFile(
+      (await cold.readCompleteBackup()).portable,
+    ).text(),
+    pending = await parseNativePaymentWorkingBackup(pendingFile, {
+      fresh: true,
+    });
+  stage('working-exported');
+  expect(pending.facts.facts).toHaveLength(1);
+  expect(pending.facts.working.payments).toEqual([undone.payment]);
+  expect(pending.native.current.tables.creditEntries).toHaveLength(5002);
+  expect(sha(pending.native.current.tables.customers[0].notes)).toBe(
+    sha(large.largeNote),
+  );
+  const workingCold = new MiseDatabase('working-scale-cold-' + newInboxId());
+  cleanup.push(() => workingCold.delete());
+  await workingCold.restoreBackup(
+    pendingFile,
+    await workingCold.previewRestore(pendingFile),
+  );
+  const restoredWorking = await readPaymentWorkingRecords(
+      workingCold,
+      (await workingCold.setup())!,
+    ),
+    restoredEntries = await workingCold.creditEntries.toArray();
+  expect(restoredWorking.payments).toEqual([undone.payment]);
+  expect(
+    restoredEntries
+      .filter((e) => e.sequence <= 5000)
+      .sort((a, b) => a.sequence - b.sequence),
+  ).toEqual(large.entries);
+  expect(restoredEntries).toHaveLength(5002);
+  expect(
+    creditBalance(
+      (await workingCold.creditAccounts.get(large.account.id))!,
+      restoredEntries,
+    ),
+  ).toBe(500000);
+  expect((await workingCold.customers.toArray())[0].notes).toHaveLength(
+    1000000,
+  );
+  expect(sha((await workingCold.customers.toArray())[0].notes)).toBe(
+    sha(large.largeNote),
+  );
+  expect(
+    (await workingCold.readBackup()).tables.inboxItems.find(
+      (i) => i.id === item.id,
+    )!.images,
+  ).toEqual(
+    decoded.current.tables.inboxItems.find((i) => i.id === item.id)!.images,
+  );
+  expect(await workingCold.nativePaymentActions.count()).toBe(0);
+  expect(await workingCold.nativePaymentWorkingFacts.count()).toBe(1);
+  expect(await workingCold.outbox.count()).toBe(0);
+  expect(await workingCold.cloudState.count()).toBe(0);
+  expect(await workingCold.syncCanonical.count()).toBe(0);
+  stage('working-restored');
   expect(
     (
       await server.sql.query(

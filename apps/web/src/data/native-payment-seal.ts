@@ -1,6 +1,6 @@
 import Dexie from 'dexie';
 import type { MiseDatabase } from './db';
-import { readDatabaseBackup } from './backup';
+import { readPaymentWorkingBackup } from './payment-working-backup';
 import { backupToken } from '@mise/core/backup';
 import type { MiseBackup } from '@mise/core/backup-tables';
 import { parseLocalOutboxEntry } from './local-outbox';
@@ -158,7 +158,7 @@ export async function sealNativePaymentBatch(
         )
           throw keep();
       }
-      const source = await readDatabaseBackup(db),
+      const source = await readPaymentWorkingBackup(db),
         token = backupToken(source);
       assertSource(source, pending);
       const basis = await retainPaymentOriginal(db, source, access),
@@ -187,7 +187,7 @@ export async function sealNativePaymentBatch(
       assertNativePaymentAccess(access, db);
       await db.nativePaymentActions.bulkPut(sealed);
       if (
-        backupToken(await readDatabaseBackup(db)) !== token ||
+        backupToken(await readPaymentWorkingBackup(db)) !== token ||
         literalToken(
           (await db.nativePaymentActions.toArray()).map(
             parseNativePaymentOutbox,

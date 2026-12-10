@@ -9,9 +9,17 @@ import { runSyncCycle } from '../apps/web/src/data/sync-cycle';
 import { requestSync } from '../apps/web/src/data/sync-session';
 import { syncWaitingCount } from '../apps/web/src/data/native-payment-sync-source';
 import { readCanonicalState } from '../apps/web/src/data/cloud-canonical-state';
+import { assertCanonicalState } from '../apps/web/src/data/cloud-canonical-state';
+import { CloudUploadJournal } from '../apps/web/src/data/cloud-upload';
+import { beginLocalUpload } from '../apps/web/src/data/local-outbox';
+import { prepareCloudUpload } from '../packages/core/cloud-upload';
 import { readNativePaymentState } from '../apps/web/src/data/native-payment-state';
 import { readRetainedPaymentOriginals } from '../apps/web/src/data/payment-original-retention';
 import { backupFile } from '../apps/web/src/data/export-files';
+import {
+  parseNativePaymentWorkingBackup,
+  createNativePaymentWorkingFactsGraph,
+} from '../packages/core/native-payment-working-backup';
 import { paymentOriginalReader } from '../packages/core/payment-originals';
 import {
   recordSavedPayment,
@@ -19,13 +27,31 @@ import {
   recordSavedPaymentMoney,
   compareSavedPaymentMoneyUndo,
   undoSavedPaymentMoney,
+  openSavedPaymentSource,
+  savedPaymentReceipt,
+  editSavedPayment,
+  recoverSavedPaymentMoneyAction,
+  setSavedPaymentVoided,
 } from '../apps/web/src/data/payment-capture';
 import { readPaymentWorkingRecords } from '../apps/web/src/data/payment-working-records';
 import {
   capturePaymentCommand,
   paymentCandidates,
 } from '../packages/core/payment-records';
-import { previewPaymentMoney } from '../packages/core/payment-finance';
+import {
+  previewPaymentMoney,
+  previewPaymentMoneyUndo,
+} from '../packages/core/payment-finance';
+import { nativePaymentCommandBase } from '../packages/core/payment-native-commands';
+import {
+  paymentInvocationHash,
+  nativePaymentId,
+} from '../packages/core/payment-invocations';
+import {
+  createNativePaymentAccess,
+  type NativePaymentAccess,
+} from '../apps/web/src/data/native-payment-access';
+import { recordNativePaymentWorkingCommand } from '../apps/web/src/data/native-payment-outbox';
 import { inboxSnapshot } from '../packages/core/inbox';
 import { backupToken } from '../packages/core/backup';
 import { newInboxId } from '../packages/core/inbox';
@@ -316,6 +342,744 @@ const cycle = (
     },
     signal,
   );
+
+async function workingFixture() {
+  const f = await fixture();
+  await requestSync(f.db, true);
+  expect(await cycle(f)).toBe(true);
+  const access = await createNativePaymentAccess(f.db, {
+    config,
+    authScope: f.scope,
+    auth: f.sdk.auth,
+    storage: f.sdk.storage,
+    journal: f.copies,
+    send: f.send,
+  });
+  cleanup.push(async () => {
+    access.stop();
+  });
+  return { ...f, access };
+}
+async function workingUndoInput(f: Awaited<ReturnType<typeof workingFixture>>) {
+  const setup = (await f.db.setup())!,
+    data = await readPaymentWorkingRecords(f.db, setup),
+    source = (await f.db.inboxItems.get(f.item.id))!,
+    payment = data.payments[0],
+    comparison = previewPaymentMoneyUndo(payment, data.records);
+  return {
+    ...nativePaymentCommandBase(setup, source, payment, newInboxId()),
+    type: 'payment.record-undo' as const,
+    comparisonHash: paymentInvocationHash(JSON.parse(comparison.fingerprint)),
+    confirmedUndo: true as const,
+  };
+}
+
+it('a native working undo keeps the actual accepted preimage and retries its original result without repeating money', async () => {
+  const f = await workingFixture(),
+    before = (await readNativePaymentState(f.db))!,
+    command = await workingUndoInput(f),
+    original = before.projection.payments[0],
+    result = await recordNativePaymentWorkingCommand(f.db, command, f.access),
+    snapshot = literalToken([
+      await f.db.sales.toArray(),
+      await f.db.events.toArray(),
+      await f.db.outbox.toArray(),
+      await f.db.nativePaymentActions.toArray(),
+    ]);
+  expect(result.recovered).toBe(false);
+  expect(result.action.state).toBe('pending');
+  expect(
+    result.action.original.changes.find((c) => c.table === 'payments')!.before,
+  ).toEqual(original);
+  expect(result.payment.revision).toBe(original.revision + 1);
+  expect((await f.db.sales.toArray())[0].voidedAt).toBeDefined();
+  expect(await f.db.payments.count()).toBe(0);
+  expect(
+    (await f.db.events.toArray()).some((e) => e.command.startsWith('payment.')),
+  ).toBe(false);
+  expect(
+    (await readPaymentWorkingRecords(f.db, (await f.db.setup())!)).payments,
+  ).toEqual([result.payment]);
+  const retry = await recordNativePaymentWorkingCommand(
+    f.db,
+    command,
+    f.access,
+  );
+  expect(retry.recovered).toBe(true);
+  expect(retry.action).toEqual(result.action);
+  expect(
+    literalToken([
+      await f.db.sales.toArray(),
+      await f.db.events.toArray(),
+      await f.db.outbox.toArray(),
+      await f.db.nativePaymentActions.toArray(),
+    ]),
+  ).toBe(snapshot);
+  expect((await readNativePaymentState(f.db))!.wire).toEqual(before.wire);
+  expect(await syncWaitingCount(f.db)).toBeGreaterThan(0);
+  expect(
+    (
+      await server.sql.query('select id from public.sales where outlet_id=$1', [
+        f.setup.outlet.id,
+      ])
+    ).rows,
+  ).toHaveLength(1);
+  await requestSync(f.db, true);
+  expect(await cycle(f)).toBe(true);
+  expect((await readNativePaymentState(f.db))!.projection.payments).toEqual([
+    result.payment,
+  ]);
+  expect(await syncWaitingCount(f.db)).toBe(0);
+  expect((await f.db.nativePaymentActions.get(command.id))!.originalHash).toBe(
+    result.action.originalHash,
+  );
+}, 60000);
+
+it('metadata-only working changes share their original transaction with actual financial undo', async () => {
+  const f = await workingFixture(),
+    command = await workingUndoInput(f),
+    count = await f.db.outbox.count();
+  await f.db.transaction('rw', f.db.tables, async () => {
+    const undone = await recordNativePaymentWorkingCommand(
+        f.db,
+        command,
+        f.access,
+      ),
+      setup = (await f.db.setup())!,
+      source = (await f.db.inboxItems.get(f.item.id))!;
+    const voided = await recordNativePaymentWorkingCommand(
+      f.db,
+      {
+        ...nativePaymentCommandBase(
+          setup,
+          source,
+          undone.payment,
+          newInboxId(),
+        ),
+        type: 'payment.void',
+      },
+      f.access,
+    );
+    expect(voided.action.original.group.id).toBe(
+      undone.action.original.group.id,
+    );
+    expect(voided.action.original.group.index).toBe(1);
+    expect(voided.action.original.marker!.entryId).toBe(
+      undone.action.original.marker!.entryId,
+    );
+    expect(
+      voided.action.original.changes.every(
+        (c) => c.table === 'payments' || c.table === 'events',
+      ),
+    ).toBe(true);
+  });
+  expect(await f.db.outbox.count()).toBe(count + 1);
+  expect(
+    (await readPaymentWorkingRecords(f.db, (await f.db.setup())!)).payments[0]
+      .voidedAt,
+  ).toBeDefined();
+  expect(await f.db.payments.count()).toBe(0);
+}, 60000);
+
+it('a genuinely new payment can be captured and financially recorded after canonical history without copying native metadata into ordinary tables', async () => {
+  const f = await workingFixture(),
+    setup = (await f.db.setup())!,
+    source = await f.db.captureInbox({
+      text: 'Received Tk 25.00, another transfer',
+    }),
+    accepted = (await readNativePaymentState(f.db))!;
+  let id = '';
+  await f.db.transaction('rw', f.db.tables, async () => {
+    const captured = await recordNativePaymentWorkingCommand(
+        f.db,
+        {
+          ...nativePaymentCommandBase(
+            setup,
+            source,
+            null,
+            nativePaymentId(source.id, 'capture'),
+          ),
+          type: 'payment.capture',
+          input: {
+            checked: true,
+            amount: 2500,
+            currency: 'BDT',
+            method: 'cash',
+            methodName: 'Cash',
+            reference: 'Another genuine working source',
+            receivedAt: source.createdAt,
+          },
+          context: {
+            receivedAt: source.createdAt,
+            timeZone: setup.outlet.timezone,
+            currency: setup.outlet.currency,
+            market: setup.business.marketCode,
+          },
+          kind: 'sms',
+        },
+        f.access,
+      ),
+      data = await readPaymentWorkingRecords(f.db, setup),
+      target = { kind: 'counter' as const, who: 'Second actual buyer' },
+      preview = previewPaymentMoney(
+        captured.payment,
+        data.records,
+        data.payments,
+        target,
+      );
+    const recorded = await recordNativePaymentWorkingCommand(
+      f.db,
+      {
+        ...nativePaymentCommandBase(
+          setup,
+          source,
+          captured.payment,
+          newInboxId(),
+        ),
+        type: 'payment.record',
+        target,
+        targetHash: paymentInvocationHash(
+          JSON.parse(preview.target.fingerprint),
+        ),
+        note: '',
+        confirmedNewMoney: true,
+      },
+      f.access,
+    );
+    id = recorded.payment.id;
+    expect(recorded.action.original.group.index).toBe(1);
+    expect(recorded.action.original.marker!.entryId).toBe(
+      captured.action.original.marker!.entryId,
+    );
+  });
+  const data = await readPaymentWorkingRecords(f.db, setup);
+  expect(data.payments).toHaveLength(2);
+  expect(
+    data.payments.find((p) => p.id === id)!.postings![0].money.amount,
+  ).toBe(2500);
+  expect(data.records.sales.map((s) => s.amount).sort((a, b) => a - b)).toEqual(
+    [1525, 2500],
+  );
+  expect(await f.db.payments.count()).toBe(0);
+  expect((await readNativePaymentState(f.db))!.wire).toEqual(accepted.wire);
+  expect(
+    (
+      await server.sql.query('select id from public.sales where outlet_id=$1', [
+        setup.outlet.id,
+      ])
+    ).rows,
+  ).toHaveLength(1);
+  const pendingText = await backupFile(
+      (await f.db.readCompleteBackup()).portable,
+    ).text(),
+    pending = await parseNativePaymentWorkingBackup(pendingText, {
+      fresh: true,
+    }),
+    cold = coldWorkingDatabase();
+  expect(pending.facts.facts).toHaveLength(2);
+  await cold.restoreBackup(pendingText, await cold.previewRestore(pendingText));
+  expect(
+    (await readPaymentWorkingRecords(cold, (await cold.setup())!)).payments,
+  ).toEqual(data.payments);
+  expect(await cold.sales.toArray()).toEqual(await f.db.sales.toArray());
+  expect(await cold.nativePaymentActions.count()).toBe(0);
+  expect(await cold.outbox.count()).toBe(0);
+  expect(await cold.cloudState.count()).toBe(0);
+  await requestSync(f.db, true);
+  expect(await cycle(f)).toBe(true);
+  expect(
+    (await readNativePaymentState(f.db))!.projection.payments,
+  ).toHaveLength(2);
+  expect(await syncWaitingCount(f.db)).toBe(0);
+  expect(
+    (
+      await server.sql.query('select id from public.sales where outlet_id=$1', [
+        setup.outlet.id,
+      ])
+    ).rows,
+  ).toHaveLength(2);
+}, 60000);
+
+it('a native working journal quota failure rolls back money, metadata and the shared sequence together', async () => {
+  const f = await workingFixture(),
+    command = await workingUndoInput(f),
+    before = literalToken([
+      await f.db.sales.toArray(),
+      await f.db.events.toArray(),
+      await f.db.outbox.toArray(),
+      await f.db.cloudState.toArray(),
+      await f.db.nativePaymentActions.toArray(),
+    ]);
+  const quota = () => {
+    throw new DOMException('Working journal full', 'QuotaExceededError');
+  };
+  f.db.nativePaymentActions.hook('creating', quota);
+  try {
+    await expect(
+      recordNativePaymentWorkingCommand(f.db, command, f.access),
+    ).rejects.toThrow('Working journal full');
+  } finally {
+    f.db.nativePaymentActions.hook('creating').unsubscribe(quota);
+  }
+  expect(
+    literalToken([
+      await f.db.sales.toArray(),
+      await f.db.events.toArray(),
+      await f.db.outbox.toArray(),
+      await f.db.cloudState.toArray(),
+      await f.db.nativePaymentActions.toArray(),
+    ]),
+  ).toBe(before);
+  expect(
+    (await readPaymentWorkingRecords(f.db, (await f.db.setup())!)).payments[0]
+      .revision,
+  ).toBe(2);
+}, 60000);
+
+it('stale working approvals and serialized capabilities cannot create another native effect', async () => {
+  const f = await workingFixture(),
+    command = await workingUndoInput(f);
+  await expect(
+    recordNativePaymentWorkingCommand(f.db, command, {} as NativePaymentAccess),
+  ).rejects.toThrow();
+  await recordNativePaymentWorkingCommand(f.db, command, f.access);
+  const before = literalToken([
+    await f.db.sales.toArray(),
+    await f.db.outbox.toArray(),
+    await f.db.nativePaymentActions.toArray(),
+  ]);
+  await expect(
+    recordNativePaymentWorkingCommand(
+      f.db,
+      { ...command, id: newInboxId() },
+      f.access,
+    ),
+  ).rejects.toThrow();
+  await expect(
+    recordNativePaymentWorkingCommand(
+      f.db,
+      { ...command, occurredAt: command.occurredAt + 1 },
+      f.access,
+    ),
+  ).rejects.toThrow('original native action');
+  expect(
+    literalToken([
+      await f.db.sales.toArray(),
+      await f.db.outbox.toArray(),
+      await f.db.nativePaymentActions.toArray(),
+    ]),
+  ).toBe(before);
+}, 60000);
+
+it('a missing native working action cannot hide its retained metadata marker', async () => {
+  const f = await workingFixture(),
+    result = await recordNativePaymentWorkingCommand(
+      f.db,
+      await workingUndoInput(f),
+      f.access,
+    );
+  await f.db.nativePaymentActions.delete(result.action.id);
+  await expect(
+    readPaymentWorkingRecords(f.db, (await f.db.setup())!),
+  ).rejects.toThrow('original working actions');
+  expect((await f.db.sales.toArray())[0].voidedAt).toBeDefined();
+  expect(await syncWaitingCount(f.db)).toBeGreaterThan(0);
+}, 60000);
+
+async function pendingWorkingBackup(delivered: boolean | 'prepared' = false) {
+  const f = await workingFixture(),
+    result = await recordNativePaymentWorkingCommand(
+      f.db,
+      await workingUndoInput(f),
+      f.access,
+    );
+  if (delivered === 'prepared') await f.session.prepare();
+  else if (delivered) await f.session.deliver();
+  const portable = (await f.db.readCompleteBackup()).portable,
+    text = await backupFile(portable).text(),
+    decoded = await parseNativePaymentWorkingBackup(text, { fresh: true });
+  return { f, result, text, decoded };
+}
+function coldWorkingDatabase() {
+  const db = new MiseDatabase('working-cold-' + newInboxId());
+  cleanup.push(() => db.delete());
+  return db;
+}
+
+it('a pending working undo cold-restores complete sources and actual money without restoring outgoing commands or connection authority', async () => {
+  const { f, result, text, decoded } = await pendingWorkingBackup(),
+    cold = coldWorkingDatabase();
+  expect(decoded.wire.formatVersion).toBe(4);
+  expect(decoded.facts.working.payments).toEqual([result.payment]);
+  expect(decoded.facts.facts).toHaveLength(1);
+  expect(decoded.facts.facts[0].observed).toEqual({
+    copyId: null,
+    copyReceipt: null,
+    nativeReceipt: null,
+    review: null,
+  });
+  expect(decoded.native.current.tables.sales).toEqual(
+    await f.db.sales.toArray(),
+  );
+  for (const key of [
+    'marker',
+    'targetHash',
+    'accountHash',
+    'uploadId',
+    'originalHash',
+  ])
+    expect(text).not.toContain('"' + key + '"');
+  const review = await cold.previewRestore(text);
+  expect(review.counts.payments).toBe(1);
+  await cold.restoreBackup(text, review);
+  const restored = await readPaymentWorkingRecords(cold, (await cold.setup())!);
+  expect(restored.payments).toEqual([result.payment]);
+  expect(restored.records.sales).toEqual(await f.db.sales.toArray());
+  expect(await cold.inboxItems.get(f.item.id)).toEqual(
+    await f.db.inboxItems.get(f.item.id),
+  );
+  expect(await cold.payments.count()).toBe(0);
+  expect(await cold.nativePaymentActions.count()).toBe(0);
+  expect(await cold.nativePaymentWorkingFacts.count()).toBe(1);
+  expect(await cold.outbox.count()).toBe(0);
+  expect(await cold.cloudState.count()).toBe(0);
+  expect((await readNativePaymentState(cold))!.state.mode).toBe('restored');
+  const again = await parseNativePaymentWorkingBackup(
+    await backupFile((await cold.readCompleteBackup()).portable).text(),
+    { fresh: true },
+  );
+  expect(again.facts.facts).toEqual(decoded.facts.facts);
+  expect(again.native.current.tables.sales).toEqual(
+    decoded.native.current.tables.sales,
+  );
+}, 60000);
+
+it('a complete pending backup preserves actually observed original copies and native receipts without turning them into restored delivery', async () => {
+  const { f, result, text, decoded } = await pendingWorkingBackup(true),
+    row = (await f.db.nativePaymentActions.get(result.action.id))!,
+    cold = coldWorkingDatabase();
+  expect(row.copyReceipt).not.toBeNull();
+  expect(row.nativeReceipt).not.toBeNull();
+  expect(decoded.facts.facts[0].observed.copyReceipt).toEqual(row.copyReceipt);
+  expect(decoded.facts.facts[0].observed.nativeReceipt).toEqual(
+    row.nativeReceipt,
+  );
+  expect(decoded.facts.copies).toHaveLength(1);
+  expect(decoded.facts.copies[0].nodes.length).toBeGreaterThan(0);
+  await cold.restoreBackup(text, await cold.previewRestore(text));
+  expect(
+    (await readPaymentWorkingRecords(cold, (await cold.setup())!)).payments,
+  ).toEqual([result.payment]);
+  expect(await cold.nativePaymentActions.count()).toBe(0);
+  expect(await cold.outbox.count()).toBe(0);
+  expect(await cold.syncSessions.count()).toBe(0);
+  expect(await cold.cloudState.count()).toBe(0);
+}, 60000);
+
+it('working-fact restore is atomic on storage failure and a changed native destination invalidates its original preview', async () => {
+  const { text } = await pendingWorkingBackup(),
+    cold = coldWorkingDatabase(),
+    review = await cold.previewRestore(text),
+    before = backupToken(await cold.readBackup()),
+    quota = () => {
+      throw new DOMException('Working facts full', 'QuotaExceededError');
+    };
+  cold.nativePaymentWorkingFacts.hook('creating', quota);
+  try {
+    await expect(cold.restoreBackup(text, review)).rejects.toThrow(
+      'Working facts full',
+    );
+  } finally {
+    cold.nativePaymentWorkingFacts.hook('creating').unsubscribe(quota);
+  }
+  expect(backupToken(await cold.readBackup())).toBe(before);
+  expect(await cold.nativePaymentWorkingFacts.count()).toBe(0);
+  expect(await cold.nativePaymentState.count()).toBe(0);
+  await cold.restoreBackup(text, review);
+  const metadataReview = await cold.previewRestore(text),
+    setup = (await cold.setup())!,
+    item = (await cold.inboxItems.toArray())[0],
+    local = await openSavedPaymentSource(cold, item.id, {
+      businessId: setup.business.id,
+      outletId: setup.outlet.id,
+      actorId: setup.owner.id,
+    }),
+    saved = (await savedPaymentReceipt(cold, local))!,
+    beforeMetadata = backupToken(await cold.readBackup());
+  await setSavedPaymentVoided(
+    cold,
+    local,
+    { id: newInboxId(), revision: saved.payment.revision },
+    true,
+  );
+  expect(backupToken(await cold.readBackup())).toBe(beforeMetadata);
+  await expect(cold.restoreBackup(text, metadataReview)).rejects.toThrow(
+    'data changed after the preview',
+  );
+  const next = await cold.previewRestore(text),
+    graph = (await cold.nativePaymentWorkingFacts.get('active'))!;
+  await cold.nativePaymentWorkingFacts.put({ ...graph, root: '0'.repeat(64) });
+  await expect(cold.restoreBackup(text, next)).rejects.toThrow();
+  expect((await cold.nativePaymentWorkingFacts.get('active'))!.root).toBe(
+    '0'.repeat(64),
+  );
+  const altered = JSON.parse(text);
+  altered.values[0].json += ' ';
+  await expect(
+    parseNativePaymentWorkingBackup(altered, { fresh: true }),
+  ).rejects.toThrow();
+}, 60000);
+
+it('a prepared but unacknowledged copy remains complete historical evidence, and missing copy bytes cannot produce an incomplete export', async () => {
+  const { f, result, decoded } = await pendingWorkingBackup('prepared'),
+    row = (await f.db.nativePaymentActions.get(result.action.id))!;
+  expect(row.seal).not.toBeNull();
+  expect(row.copyReceipt).toBeNull();
+  expect(decoded.facts.facts[0].observed.copyId).toBe(row.seal!.copyId);
+  expect(decoded.facts.facts[0].observed.copyReceipt).toBeNull();
+  expect(decoded.facts.copies).toHaveLength(1);
+  await f.copies.copies.delete(row.seal!.copyId);
+  await expect(f.db.readCompleteBackup()).rejects.toThrow(
+    'complete original working payment',
+  );
+  expect(await f.db.nativePaymentActions.get(result.action.id)).toEqual(row);
+}, 60000);
+
+it('historical working facts independently block original upload, plain export and connected confirmation when their supporting archive is absent', async () => {
+  const { f, text } = await pendingWorkingBackup(),
+    cold = coldWorkingDatabase();
+  await cold.restoreBackup(text, await cold.previewRestore(text));
+  const ordinary = await cold.readBackup(),
+    plan = await prepareCloudUpload(ordinary, newInboxId()),
+    facts = (await cold.nativePaymentWorkingFacts.get('active'))!;
+  await requestSync(f.db, true);
+  expect(await cycle(f)).toBe(true);
+  const canonical = await readCanonicalState(f.db),
+    proof = await prepareSyncWaitingProof(f.db);
+  expect(
+    await f.db.transaction('r', f.db.tables, () =>
+      assertSyncWaitingProof(f.db, proof),
+    ),
+  ).toBe(0);
+  await f.db.nativePaymentWorkingFacts.put(facts);
+  await expect(readCanonicalState(f.db)).rejects.toThrow();
+  await expect(
+    f.db.transaction('r', f.db.tables, () =>
+      assertCanonicalState(f.db, canonical),
+    ),
+  ).rejects.toThrow();
+  await expect(
+    f.db.transaction('r', f.db.tables, () =>
+      assertSyncWaitingProof(f.db, proof),
+    ),
+  ).rejects.toThrow();
+  await cold.nativePaymentState.clear();
+  await cold.nativePaymentValues.clear();
+  await cold.paymentOriginalBases.clear();
+  await cold.paymentOriginalNodes.clear();
+  await cold.paymentOriginalValues.clear();
+  const journal = new CloudUploadJournal('working-fact-upload-' + newInboxId());
+  cleanup.push(() => journal.delete());
+  await expect(journal.prepare(cold, newInboxId())).rejects.toThrow(
+    'Native payment',
+  );
+  await expect(beginLocalUpload(cold, plan, 'a'.repeat(64))).rejects.toThrow(
+    'Native payment',
+  );
+  await expect(cold.readPortableBackup()).rejects.toThrow(
+    'Use the complete backup',
+  );
+  await expect(prepareSyncWaitingProof(cold)).rejects.toThrow();
+  expect(await syncWaitingCount(cold)).toBeGreaterThan(0);
+  await expect(
+    readPaymentReviewFrame(cold, (await cold.setup())!, f.item.id),
+  ).rejects.toThrow();
+  expect(await cold.nativePaymentWorkingFacts.get('active')).toEqual(facts);
+  expect(backupToken(await cold.readBackup())).toBe(backupToken(ordinary));
+  expect(await cold.outbox.count()).toBe(0);
+  expect(await cold.cloudState.count()).toBe(0);
+  expect(await journal.uploads.count()).toBe(0);
+}, 60000);
+
+it('an actual schema-32 accepted shop upgrades without changing any original financial, audit or private queue rows', async () => {
+  const f = await workingFixture(),
+    name = 'working-33-upgrade-' + newInboxId(),
+    old = new Dexie(name),
+    tables = f.db.tables.filter((t) => t.name !== 'nativePaymentWorkingFacts');
+  old
+    .version(32)
+    .stores(
+      Object.fromEntries(
+        tables.map((t) => [
+          t.name,
+          [t.schema.primKey.src, ...t.schema.indexes.map((i) => i.src)].join(
+            ',',
+          ),
+        ]),
+      ),
+    );
+  await old.open();
+  try {
+    for (const table of tables)
+      await old.table(table.name).bulkAdd(await table.toArray());
+  } finally {
+    old.close();
+  }
+  const next = new MiseDatabase(name);
+  cleanup.push(() => next.delete());
+  await next.open();
+  expect(next.verno).toBe(33);
+  expect(await next.nativePaymentWorkingFacts.count()).toBe(0);
+  for (const table of tables)
+    expect(await next.table(table.name).toArray()).toEqual(
+      await table.toArray(),
+    );
+  expect(
+    (await readPaymentWorkingRecords(next, (await next.setup())!)).payments,
+  ).toEqual((await readNativePaymentState(f.db))!.projection.payments);
+}, 60000);
+
+it('existing saved-source controls record and recover accepted-history undo through the actual configured SDK path', async () => {
+  const f = await workingFixture(),
+    frame = await readPaymentReviewFrame(f.db, f.setup, f.item.id),
+    opened = await openConfiguredPaymentSource(
+      f.db,
+      f.setup,
+      f.item.id,
+      frame.key,
+      {},
+      { storage: f.sdk.storage, auth: f.sdk.auth, send: f.send, base: '/app/' },
+    );
+  cleanup.push(async () => {
+    opened.stop();
+  });
+  expect(frame.nativeEligible).toBe(true);
+  const comparison = await compareSavedPaymentMoneyUndo(f.db, opened.review),
+    id = newInboxId(),
+    undone = await undoSavedPaymentMoney(
+      f.db,
+      opened.review,
+      comparison,
+      true,
+      id,
+    ),
+    before = backupToken(await f.db.readBackup());
+  expect(undone.payment.postings![0].undo).toBeDefined();
+  expect(undone.inspection.postings[0].target).toMatchObject({
+    kind: 'counter',
+    who: 'Original buyer',
+  });
+  expect(
+    (await undoSavedPaymentMoney(f.db, opened.review, comparison, true, id))
+      .payment,
+  ).toEqual(undone.payment);
+  expect(backupToken(await f.db.readBackup())).toBe(before);
+  expect(
+    (await recoverSavedPaymentMoneyAction(
+      f.db,
+      opened.review,
+      { id, revision: comparison.revision },
+      'undo',
+    ))!.event.id,
+  ).toBe(id);
+  await requestSync(f.db, true);
+  expect(await cycle(f)).toBe(true);
+  expect((await savedPaymentReceipt(f.db, opened.review))!.payment).toEqual(
+    undone.payment,
+  );
+}, 60000);
+
+it('a restored unbound shop can use actual local review and record new money without acquiring a connected permit', async () => {
+  const { f, text } = await pendingWorkingBackup(),
+    cold = coldWorkingDatabase();
+  await cold.restoreBackup(text, await cold.previewRestore(text));
+  const setup = (await cold.setup())!,
+    frame = await readPaymentReviewFrame(cold, setup, f.item.id),
+    review = await openSavedPaymentSource(cold, f.item.id, frame.destination);
+  expect(frame.blocked).toBe(false);
+  expect(frame.nativeEligible).toBe(false);
+  const original = (await savedPaymentReceipt(cold, review))!.payment,
+    fields = {
+      checked: true as const,
+      amount: original.amount,
+      currency: original.currency,
+      method: original.method,
+      methodName: original.methodName,
+      reference: 'Changed local reference',
+      receivedAt: original.receivedAt,
+    },
+    editId = newInboxId(),
+    edited = await editSavedPayment(
+      cold,
+      review,
+      { id: editId, revision: original.revision },
+      fields,
+    );
+  expect(edited.payment.reference).toBe(fields.reference);
+  expect(
+    (
+      await editSavedPayment(
+        cold,
+        review,
+        { id: editId, revision: original.revision },
+        fields,
+      )
+    ).payment,
+  ).toEqual(edited.payment);
+  const comparison = await compareSavedPaymentMoney(cold, review, {
+      kind: 'counter',
+      who: 'After restore',
+    }),
+    id = newInboxId(),
+    recorded = await recordSavedPaymentMoney(
+      cold,
+      review,
+      comparison,
+      true,
+      id,
+    );
+  expect(recorded.payment.postings).toHaveLength(2);
+  expect(recorded.inspection.postings[1].target).toMatchObject({
+    kind: 'counter',
+    who: 'After restore',
+  });
+  expect(await cold.sales.count()).toBe(2);
+  expect((await cold.nativePaymentActions.get(id))!.original.marker).toBeNull();
+  expect((await cold.nativePaymentActions.get(id))!.state).toBe('local');
+  expect(await cold.outbox.count()).toBe(0);
+  expect(await cold.cloudState.count()).toBe(0);
+  expect(
+    (await recordSavedPaymentMoney(cold, review, comparison, true, id)).payment,
+  ).toEqual(recorded.payment);
+  const nextText = await backupFile(
+      (await cold.readCompleteBackup()).portable,
+    ).text(),
+    second = coldWorkingDatabase();
+  await second.restoreBackup(nextText, await second.previewRestore(nextText));
+  expect(
+    (await readPaymentWorkingRecords(second, (await second.setup())!)).payments,
+  ).toEqual([recorded.payment]);
+  expect(await second.sales.toArray()).toEqual(await cold.sales.toArray());
+  expect(await second.nativePaymentActions.count()).toBe(0);
+  expect(await second.outbox.count()).toBe(0);
+}, 60000);
+
+it('rehashing a working graph cannot replace the actual original financial effects', async () => {
+  const { decoded } = await pendingWorkingBackup(),
+    facts = structuredClone(decoded.facts.facts),
+    sale = facts[0].changes.find((c) => c.table === 'sales')!;
+  (sale.after as { who: string }).who = 'A substituted buyer';
+  expect(() =>
+    createNativePaymentWorkingFactsGraph(
+      decoded.native,
+      decoded.facts.source.tables.payments.length
+        ? decoded.facts.facts[0].source.root
+        : '',
+      facts,
+      decoded.facts.copies,
+    ),
+  ).toThrow();
+}, 60000);
 
 it('local preparation retains the same approvals without HTTP delivery, a lease or backend money', async () => {
   const f = await fixture(),
@@ -637,7 +1401,14 @@ it('accepted metadata supports an actual current undo comparison without replaci
     accepted = (await readNativePaymentState(f.db))!,
     context = await readPaymentWorkingRecords(f.db, setup),
     sale = (await f.db.sales.toArray())[0],
-    preview = await compareSavedPaymentMoneyUndo(f.db, f.review);
+    // A comparison is read-only. The plain source deliberately has no SDK
+    // capability; the configured path is independently covered above.
+    plain = await openSavedPaymentSource(f.db, f.item.id, {
+      businessId: setup.business.id,
+      outletId: setup.outlet.id,
+      actorId: setup.owner.id,
+    }),
+    preview = await compareSavedPaymentMoneyUndo(f.db, plain);
   expect(context.local.payments).toHaveLength(0);
   expect(context.payments).toEqual(accepted.projection.payments);
   expect(context.records.sales).toEqual([sale]);
@@ -647,8 +1418,8 @@ it('accepted metadata supports an actual current undo comparison without replaci
   expect(preview.preview.receiptId).toBe(sale.id);
   expect(preview.preview.alreadyUndone).toBe(false);
   await expect(
-    undoSavedPaymentMoney(f.db, f.review, preview, true),
-  ).rejects.toThrow('accepted source');
+    undoSavedPaymentMoney(f.db, plain, preview, true),
+  ).rejects.toThrow('Native payment sync');
   expect(backupToken(await f.db.readBackup())).toBe(before);
   context.payments[0].reference = 'Caller changed its own comparison';
   context.records.events[0].command = 'Caller changed its own event';

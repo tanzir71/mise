@@ -49,6 +49,8 @@ export async function readNativePaymentSyncSource(
   queue: readonly LocalOutboxEntry[],
   target: SyncDownloadTarget,
 ) {
+  if (await db.nativePaymentWorkingFacts.count())
+    throw new ReconciliationError('retained');
   const rows = (await db.nativePaymentActions.toArray()).map(
       parseNativePaymentOutbox,
     ),
@@ -128,12 +130,24 @@ const waitingProofs = new WeakMap<
   }
 >();
 async function waitingRows(db: LocalStore) {
-  return db.transaction('r', db.outbox, db.nativePaymentActions, async () => ({
-    queue: (await db.outbox.toArray()).sort((a, b) => a.id.localeCompare(b.id)),
-    rows: (await db.nativePaymentActions.toArray()).sort((a, b) =>
-      a.id.localeCompare(b.id),
-    ),
-  }));
+  return db.transaction(
+    'r',
+    db.outbox,
+    db.nativePaymentActions,
+    db.nativePaymentWorkingFacts,
+    async () => {
+      if (await db.nativePaymentWorkingFacts.count())
+        throw new ReconciliationError('retained');
+      return {
+        queue: (await db.outbox.toArray()).sort((a, b) =>
+          a.id.localeCompare(b.id),
+        ),
+        rows: (await db.nativePaymentActions.toArray()).sort((a, b) =>
+          a.id.localeCompare(b.id),
+        ),
+      };
+    },
+  );
 }
 /** Decode and hash outside the final writer. Complete Blob/graph verification
  * must not be hidden inside a nested transaction keep-alive. */

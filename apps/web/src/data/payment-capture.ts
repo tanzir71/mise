@@ -2,7 +2,7 @@ import {savedNativePaymentReceipt} from './native-payment-receipt';
 import {readPaymentWorkingRecords} from './payment-working-records';
 import Dexie from 'dexie';
 import {assertNativePaymentAccess,assertNativePaymentScope,type NativePaymentAccess} from './native-payment-access';
-import {recordNativePaymentMutation} from './native-payment-outbox';
+import {recordNativePaymentMutation,recordNativePaymentWorkingCommand} from './native-payment-outbox';
 import {PaymentEvidenceReader} from '@mise/core/payment-evidence';
 import {inspectOriginalPaymentTargets,type OriginalPaymentInspection} from './payment-inspection';
 import type {MiseDatabase} from './db';
@@ -36,7 +36,6 @@ const undoComparisons=new WeakMap<SavedPaymentUndoComparison,{source:SavedPaymen
 const token=syncDownloadToken;
 async function guard(db:MiseDatabase,review:SavedPaymentSource,write=false){
  const proof=sources.get(review);if(!proof||proof.db!==db)throw new Error('Open the saved payment source again.');
- if(write&&(await db.nativePaymentState.count()||await db.nativePaymentValues.count()))throw Error('Keep this accepted source for inspection. Use the existing manual money flow while connected payment changes are unfinished.');
  const [setup,item,selection,binding]=await Promise.all([db.setup(),db.inboxItems.get(review.itemId),db.operatorState.get('active'),db.cloudState.get('binding')]);
  if(!setup||setup.business.id!==proof.destination.businessId||setup.outlet.id!==proof.destination.outletId||setup.owner.id!==proof.destination.actorId||token(selection??null)!==proof.selection||captureBindingToken(binding)!==proof.binding||token(setup)!==proof.shop)throw new Error('The selected outlet, member or connection changed. Open the payment source again.');
  if(!item||item.outletId!==setup.outlet.id||token(inboxSnapshot(item))!==proof.source)throw new Error('The original saved source was changed, sorted or archived. Open its current review.');
@@ -88,7 +87,7 @@ export async function compareSavedPayment(db:MiseDatabase,review:SavedPaymentSou
  options=nativePaymentMatchOptions(structuredClone(options));return db.transaction('r',db.tables,async()=>{const {proof,setup,item}=await guard(db,review),saved=await receipt(db,proof,item);if(!saved)throw new Error('Save and check the payment before matching it.');const data=await records(db,setup),result=paymentCandidates(saved.payment,data.records,data.payments,options),comparison=Object.freeze({paymentId:saved.payment.id,revision:saved.payment.revision,result});comparisons.set(comparison,{source:review,payment:token(saved.payment),token:token(comparison),options});return comparison;});
 }
 async function originalAction(db:MiseDatabase,saved:SavedPaymentReceipt,action:SavedPaymentAction,type:string,actorId:string):Promise<AuditEvent|null>{
- const event=await db.events.get(action.id);if(!event)return null;
+ const event=saved.events.find(e=>e.id===action.id)??await db.events.get(action.id);if(!event)return null;
  if(event.paymentId!==saved.payment.id||event.command!==type||event.actor.id!==actorId||event.paymentRevision!==action.revision+1)throw new Error('This action identity belongs to a different original request.');return event;
 }
 export async function editSavedPayment(db:MiseDatabase,review:SavedPaymentSource,action:SavedPaymentAction,input:CheckedPaymentInput):Promise<SavedPaymentReceipt>{
@@ -134,6 +133,9 @@ async function persistMoney(db:MiseDatabase,change:PaymentMoneyChange){
 }
 async function commitNative(db:MiseDatabase,review:SavedPaymentSource,setup:SetupSnapshot,item:StoredInboxItem,command:NativePaymentCommand,current?:Awaited<ReturnType<typeof records>>){
  const tx=Dexie.currentTransaction;try{
+ if(await db.nativePaymentState.count()||await db.nativePaymentValues.count()){
+  await recordNativePaymentWorkingCommand(db,command,sources.get(review)?.nativeAccess);await guard(db,review,true);return;
+ }
  const data=current??await records(db,setup),change=executeNativePaymentCommand(command,data.records,data.payments,item);
  const access=sources.get(review)?.nativeAccess,identity=access?assertNativePaymentAccess(access,db,{businessId:setup.business.id,outletId:setup.outlet.id,actorId:setup.owner.id}):null;
  await recordNativePaymentMutation(db,change,async()=>{await persistMoney(db,change);await db.events.add(change.invocation);},identity,access?()=>{assertNativePaymentAccess(access,db);}:undefined);

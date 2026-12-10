@@ -51,8 +51,8 @@ export async function beginLocalUpload(db:MiseDatabase,plan:CloudUploadPlan,targ
  if(!/^[a-f0-9]{64}$/.test(targetHash))throw new Error('Use a private connection fingerprint.');
  const manifest=plan.manifest,manifestHash=await cloudUploadManifestHash(manifest);
  return db.transaction('rw',db.tables,async()=>{
-  if(await db.nativePaymentState.count()||await db.nativePaymentValues.count())throw Error('Keep a complete JSON backup. Native payment history needs reviewed registration before a new upload.');
-  if(await db.nativePaymentActions.count())throw Error('Native payment delivery is not enabled yet. Keep the original journal.');
+  if(await db.nativePaymentState.count()||await db.nativePaymentValues.count()||await db.nativePaymentWorkingFacts.count())throw Error('Keep a complete JSON backup. Native payment history needs reviewed registration before a new upload.');
+  if(await db.nativePaymentActions.count()||await db.nativePaymentWorkingFacts.count())throw Error('Native payment delivery is not enabled yet. Keep the original journal.');
   const saved=await db.cloudState.get('binding');if(saved){const state=parseLocalCloudState(saved);if(state.version!==1)throw new Error('This device joined an existing outlet. Keep its original sync admission.');if(state.phase!=='cancelled'){bound(state,manifest.id,targetHash,manifestHash,manifest);return state;}if(state.uploadId===manifest.id)throw new Error('Prepare a fresh review after cancelling this upload.');}
   if(await db.paymentOriginalBases.count()||await db.nativePaymentActions.count())throw Error('Native payment archive sync is not enabled yet. Keep a complete JSON backup.');
   await Dexie.waitFor(assertCloudUploadCurrent(manifest,await readDatabaseBackup(db)));
@@ -66,7 +66,7 @@ async function portable(table:BackupTable,row:unknown):Promise<unknown>{if(row==
 export async function assertLocalUploadCoverage(db:MiseDatabase,plan:CloudUploadPlan,targetHash:string):Promise<LocalCloudState>{
  const original=await readCloudUpload(plan),manifestHash=await cloudUploadManifestHash(plan.manifest);
  return db.transaction('r',db.tables,async()=>{
-  if(await db.nativePaymentActions.count())throw Error('Native payment delivery is not enabled yet. Keep the original journal.');
+  if(await db.nativePaymentActions.count()||await db.nativePaymentWorkingFacts.count())throw Error('Native payment delivery is not enabled yet. Keep the original journal.');
   const state=parseLocalCloudState(await db.cloudState.get('binding'));if(state.version!==1)throw new Error('Use the original owner upload.');bound(state,plan.manifest.id,targetHash,manifestHash,plan.manifest);
   if(state.phase==='cancelled')throw new Error('This upload was cancelled. Prepare a fresh review.');
   const queue=(await db.outbox.where('uploadId').equals(state.uploadId).toArray()).sort((a,b)=>a.sequence-b.sequence);

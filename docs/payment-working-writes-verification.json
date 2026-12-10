@@ -1,0 +1,377 @@
+{
+  "objective": "M41 accepted-history working writes and complete pending cold restore",
+  "checkedAt": "2026-12-10T02:44:37.927Z",
+  "milestoneComplete": false,
+  "source": {
+    "files": [
+      {
+        "path": "apps/web/src/data/backup.ts",
+        "sha256": "e3390e499eaa49b6973bc0468b0258e3031d590ac3b88e299c201e4626fa5eab"
+      },
+      {
+        "path": "apps/web/src/data/cloud-canonical-state.ts",
+        "sha256": "841779603b188f68483db2b7e0e765b59a313aa3c59c4db9c9581cd4f550c99d"
+      },
+      {
+        "path": "apps/web/src/data/cloud-scope-apply.ts",
+        "sha256": "5cd81286b767d9ec45664f9613634d92792af1e585879bcf27bc8c38b6910f6d"
+      },
+      {
+        "path": "apps/web/src/data/cloud-sync-apply.ts",
+        "sha256": "618e01d572147d76de9462dce86b0b7a2b33319db7d0939e9e522cc5f48dd36a"
+      },
+      {
+        "path": "apps/web/src/data/cloud-sync-join.ts",
+        "sha256": "32fc865b44a9b3143abd15298607d5efa5d86276d0dd19bbd4cc850b99eaeb31"
+      },
+      {
+        "path": "apps/web/src/data/cloud-upload.ts",
+        "sha256": "24078ff63300b8debf689821f877e828860edf8c0d2bf15867d5107039e3db54"
+      },
+      {
+        "path": "apps/web/src/data/export-files.ts",
+        "sha256": "39d4a27a441fa9a855e99143826ed6877ea98194239d69a2e911161101da7588"
+      },
+      {
+        "path": "apps/web/src/data/local-outbox.ts",
+        "sha256": "7c19080219edd88d27a27e3c4154a8f57db2ecd97f07964b2bc0b8511a14d91f"
+      },
+      {
+        "path": "apps/web/src/data/local-store.ts",
+        "sha256": "e2a564903b3696a2ad55ee5599841b659c30b3e68959fe9f815a093134687695"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-copy-name.ts",
+        "sha256": "a50cce5c75e2dd8e2ed243f368c28cf5242781753fcc013cb5c5721d9098af99"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-outbox.ts",
+        "sha256": "af30eae1dd4bb767c4c48e63d4ff7bd4172de008f038801f602a890c280c8e9e"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-receipt.ts",
+        "sha256": "5c4dd3e9c9da9eb0b94d262cfa3f3c030379a982dc6a7e88040a598ea10057c7"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-review-session.ts",
+        "sha256": "1095031f8151dc1e4e33187ed4134f0183905636ba7ce5bc1e9d2ba24cbc349c"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-review.ts",
+        "sha256": "4c80613a73cab4d006413db6d52a770fe3b338d954b74d2221070ea21cd78fe8"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-seal.ts",
+        "sha256": "5a53f86d17cfd3adaa29d146583e0cf6fbf6ff94cbd2be150da3ae9aeb96bfbb"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-sync-source.ts",
+        "sha256": "16bab2568939ef81b4eeb7b0911bca9dd62ad4fc2e0e048859c540550ec6fdc8"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-working-data.ts",
+        "sha256": "005e3da83f975694769a6a13a3f4b2856a43b22bea3dd49516ae7d096e542d15"
+      },
+      {
+        "path": "apps/web/src/data/original-copies.ts",
+        "sha256": "0918b88c785818cb55c6a1c4217d77de9f4f7a051f6c89d9ae6000135459a128"
+      },
+      {
+        "path": "apps/web/src/data/original-copy-session.ts",
+        "sha256": "c899c9ddb4b1bc35f1aa3b8b6ba72644bc1a248cd74c9ba16e8690f842e26dc7"
+      },
+      {
+        "path": "apps/web/src/data/outbox-capture.ts",
+        "sha256": "c58e4c632d54a57a1835ac96e9a87e85037908c4979b7f915b71bda4c905b44e"
+      },
+      {
+        "path": "apps/web/src/data/payment-capture.ts",
+        "sha256": "cfcb38dc49635af48eced8d188039ad822165c3df6a5a76b61756c0286db650d"
+      },
+      {
+        "path": "apps/web/src/data/payment-original-retention.ts",
+        "sha256": "f2f40fbf349291f19a7e7664212281764cb5b97b08e03a6fd979069e4ef4e0c4"
+      },
+      {
+        "path": "apps/web/src/data/payment-review.ts",
+        "sha256": "a210a250e1a4b316cb4286831125d35b07e81bbd80da8c92affcf3ffd981eafd"
+      },
+      {
+        "path": "apps/web/src/data/payment-working-backup.ts",
+        "sha256": "94d1a63666ceb69aa0e50bad38663bf556f62112e693e31b9f7286930f655180"
+      },
+      {
+        "path": "apps/web/src/data/payment-working-records.ts",
+        "sha256": "b0dcb12c3513ffc3f4fad1389fc06769c415e101bf8d325bda857ae04ed7156c"
+      },
+      {
+        "path": "packages/core/local-outbox.ts",
+        "sha256": "af4264ab3ff5b4598b5c18664db7c6e07050d0cd1a070ae0be3114063422a23a"
+      },
+      {
+        "path": "packages/core/local-schema.ts",
+        "sha256": "83821dc4636fc5555800596e1e2c30d73c6796b88bb592d573e5373bf09ed725"
+      },
+      {
+        "path": "packages/core/native-payment-coverage.ts",
+        "sha256": "fcf79818588c63e809f04fd337cce3d861513ae492fb3f619272457ac1247b8c"
+      },
+      {
+        "path": "packages/core/native-payment-mutation.ts",
+        "sha256": "0140c0a21e4a50203d79a4db30138d0904b06daa073ccfb6702d220531d54915"
+      },
+      {
+        "path": "packages/core/native-payment-working-backup.ts",
+        "sha256": "d6819ce5122d3440099f42eb151137c9997847fcfcdb2ae4bedd7c761f5048f9"
+      },
+      {
+        "path": "packages/core/native-payment-working-facts.ts",
+        "sha256": "39bdab5e494bab9d1a3e0007dd015936cd0841853d93f42fffd5729d4911eb91"
+      },
+      {
+        "path": "packages/core/native-payment-working.ts",
+        "sha256": "dbdaeaec29340c2efde68cfdbe02d3d5e0378c94321b939152550b299e090721"
+      },
+      {
+        "path": "tests/e2e/native-payment-reconciliation.spec.ts",
+        "sha256": "3d0b7be959ad42f09467ab257be60dc76948ceab095ffa75936bc9550c36ea19"
+      },
+      {
+        "path": "tests/native-payment-reconciliation-scale.test.ts",
+        "sha256": "fd22da58d2ef1cda3d2bb81d20a158d6d6ff3b8ffede6e93785b5cae71dd73eb"
+      },
+      {
+        "path": "tests/native-payment-reconciliation.test.ts",
+        "sha256": "25f1aa9b213930d110d94758b3eeeebeb007cd80bfbc88b0447d20fbca710601"
+      },
+      {
+        "path": "tests/scope-recovery-db.test.ts",
+        "sha256": "82ab91456b7cbb286a15f10f2a180368fd9d98fc802c2fe7a56c5c7fc498062f"
+      }
+    ],
+    "sha256": "0e3d7db53e5efc210d188150555c7d045a92392eb2c188eb751d0708eb1fb477"
+  },
+  "checks": {
+    "affectedUnit": {
+      "passed": 337,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "file": "backup-db.test.ts",
+          "passed": 11
+        },
+        {
+          "file": "cloud-upload-db.test.ts",
+          "passed": 6
+        },
+        {
+          "file": "cloud-upload-review.test.ts",
+          "passed": 22
+        },
+        {
+          "file": "local-outbox-db.test.ts",
+          "passed": 62
+        },
+        {
+          "file": "native-payment-coverage.test.ts",
+          "passed": 10
+        },
+        {
+          "file": "native-payment-outbox.test.ts",
+          "passed": 28
+        },
+        {
+          "file": "native-payment-reconciliation.test.ts",
+          "passed": 32
+        },
+        {
+          "file": "payment-backup-upgrade.test.ts",
+          "passed": 2
+        },
+        {
+          "file": "payment-capture.test.ts",
+          "passed": 36
+        },
+        {
+          "file": "payment-evidence.test.ts",
+          "passed": 7
+        },
+        {
+          "file": "payment-finance.test.ts",
+          "passed": 23
+        },
+        {
+          "file": "payment-matches.test.ts",
+          "passed": 18
+        },
+        {
+          "file": "payment-native-commands.test.ts",
+          "passed": 19
+        },
+        {
+          "file": "payment-restore-cache.test.ts",
+          "passed": 2
+        },
+        {
+          "file": "payment-review.test.ts",
+          "passed": 2
+        },
+        {
+          "file": "payment-working-records.test.ts",
+          "passed": 3
+        },
+        {
+          "file": "scope-recovery-db.test.ts",
+          "passed": 18
+        },
+        {
+          "file": "sync-canonical.test.ts",
+          "passed": 8
+        },
+        {
+          "file": "sync-join-db.test.ts",
+          "passed": 17
+        },
+        {
+          "file": "sync-session.test.ts",
+          "passed": 11
+        }
+      ],
+      "maxWorkers": 2,
+      "qualification": "Complete 337-case run passed 336 cases; the schema-20 fixture was corrected to exclude the new store while retaining its original 34-store and exact data assertions. All 18 cases in that file then passed. This is combined qualification, not a new full-suite invocation."
+    },
+    "originalOwnerPath": {
+      "passed": 1,
+      "durationMs": 454446.7978,
+      "deadlineMs": 600000,
+      "cleanupDeadlineMs": 10000,
+      "charges": 5000,
+      "noteCodeUnits": 1000000,
+      "images": 1,
+      "includes": [
+        "actual initial upload",
+        "configured native approval",
+        "normal canonical sync",
+        "complete accepted backup and cold restore",
+        "actual local financial undo after restore",
+        "complete pending format-4 fresh decode",
+        "second cold restore with all original records and bytes"
+      ],
+      "constraintsUnchanged": true
+    },
+    "earlierArchiveCopyInstallRegression": {
+      "passed": 87,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "file": "payment-archive.test.ts",
+          "passed": 21
+        },
+        {
+          "file": "native-original-copies.test.ts",
+          "passed": 65
+        },
+        {
+          "file": "native-payment-install.test.ts",
+          "passed": 1
+        }
+      ],
+      "scope": "Completed before the independent historical-facts recovery-fence follow-up. Both full 5000-entry HTTP/SDK copy cases and the complete native installation/cash/restore case passed. Final fences are additionally qualified by the affected suite, final full owner path and actual browser flows."
+    },
+    "lintPassed": true,
+    "typecheckPassed": true,
+    "hostingPaths": {
+      "root": {
+        "basePath": "/",
+        "buildPassed": true,
+        "browser": {
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "flaky": 0,
+          "workers": 1,
+          "retries": 0,
+          "previewPort": 4332
+        }
+      },
+      "pages": {
+        "basePath": "/mise/",
+        "buildPassed": true,
+        "browser": {
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "flaky": 0,
+          "workers": 1,
+          "retries": 0,
+          "previewPort": 4332
+        }
+      }
+    },
+    "exports": {
+      "present": 270,
+      "checked": true
+    },
+    "secrets": {
+      "fullHistory": true,
+      "generatedArtifacts": true,
+      "passed": true,
+      "privateInputCount": 11,
+      "credentialFindings": 0,
+      "currentDeploymentFindings": 0,
+      "blockedHistoryFindings": 0,
+      "coverageFindings": 0,
+      "reviewedLegacyFindings": 22,
+      "exceptionPolicyChanged": false
+    }
+  },
+  "initialCorrections": [
+    {
+      "run": "First root browser run",
+      "passed": 24,
+      "failed": 5,
+      "correction": "The actual undo saved successfully; its history heading was inside the existing collapsed disclosure. Assert the visible saved result, open Original proposal and saved history through the actual UI, and retain the original heading visibility, accessibility, overflow and canonical-sync assertions. All 29 cases are rerun with the original worker, retry and case limits."
+    },
+    {
+      "run": "Initial integrated 183-case run",
+      "passed": 181,
+      "failed": 2,
+      "correction": "Keep the existing rule that checked metadata cannot be edited while money is active; perform the local edit before the new recording. Preserve the original comparison-does-not-authorize-money assertion using a genuine plain source without SDK capability, replacing only the obsolete global accepted-write fence expectation."
+    },
+    {
+      "run": "Pending restore quota test",
+      "correction": "Compare exact backup record tokens, excluding the new snapshot capture timestamp; all atomicity assertions remain."
+    },
+    {
+      "run": "New historical-facts guard fixture",
+      "correction": "Obtain a real confirmed sync result before issuing the original waiting proof. An unconfirmed pending action cannot issue that proof. Use the existing complete-backup export error text. No receipt or authority is fabricated."
+    },
+    {
+      "run": "337-case affected run",
+      "passed": 336,
+      "failed": 1,
+      "correction": "The synthetic schema-20 table list included the new historical store. Exclude it from the old schema, retain the original 34-store assertion and every original data comparison, and assert the new store is empty after upgrade. Full 18-case file recheck passes."
+    }
+  ],
+  "delivery": {
+    "configuration": "end-user owned",
+    "paymentPreviewDefault": false,
+    "cloudSyncDefault": false,
+    "githubWorkflowsHeld": true,
+    "ciUploadsHeld": true,
+    "pagesPublicationHeld": true,
+    "hostedChanges": 0,
+    "providerCommissioning": 0,
+    "releaseTagsCreated": 0,
+    "pullRequestsCreated": 0
+  },
+  "remaining": [
+    "Explicit pending-conflict review",
+    "Historical payment registration",
+    "Metadata-removal and scope recovery",
+    "Full M41 product acceptance",
+    "Remaining handover milestones"
+  ]
+}

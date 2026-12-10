@@ -226,6 +226,92 @@ for (const width of [360, 390, 768, 1024, 1440])
             )
           ).rows,
         ).toHaveLength(1);
+        // The original accepted receipt remains actionable through the actual
+        // configured review. Pause automatic delivery to inspect pending money.
+        await page
+          .getByRole('button', { name: 'Pause sync', exact: true })
+          .click();
+        await expect(
+          page.getByRole('button', { name: 'Resume sync', exact: true }),
+        ).toBeVisible();
+        await page.goto('app/inbox/' + seed.itemId);
+        await page
+          .getByRole('button', { name: 'Review payment', exact: true })
+          .click();
+        const acceptedSheet = page.getByRole('dialog', {
+          name: 'Review shared payment',
+          exact: true,
+        });
+        await acceptedSheet
+          .getByRole('button', { name: 'Review original undo', exact: true })
+          .click();
+        await acceptedSheet
+          .getByLabel('I checked this original receipt and its undo', {
+            exact: true,
+          })
+          .check();
+        await acceptedSheet
+          .getByRole('button', { name: 'Undo this recording', exact: true })
+          .click();
+        await expect(acceptedSheet.getByRole('status')).toHaveText(
+          'Original financial undo saved. The source and history are kept.',
+        );
+        await acceptedSheet
+          .getByText('Original proposal and saved history', { exact: true })
+          .click();
+        await expect(
+          acceptedSheet.getByText('Original recording undone', { exact: true }),
+        ).toBeVisible();
+        expect((await new AxeBuilder({ page }).analyze()).violations).toEqual(
+          [],
+        );
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        ).toBe(true);
+        await page.screenshot({
+          path: 'qa/screens/m41-working-undo-' + width + '.png',
+          fullPage: true,
+        });
+        await page.goto('app/settings/sync');
+        const undoneRead = page.waitForResponse(
+          (r) =>
+            new URL(r.url()).pathname === '/functions/v1/sync-read' && r.ok(),
+        );
+        await page
+          .getByRole('button', { name: 'Resume sync', exact: true })
+          .click();
+        await undoneRead;
+        await expect(
+          page.getByText('Synced', { exact: true }).first(),
+        ).toBeVisible();
+        const undone = await page.evaluate(
+          async ({ url, name }) => {
+            const m = await import(url),
+              db = new m.MiseDatabase(name);
+            try {
+              const native = await m.readNativePaymentState(db);
+              return {
+                waiting: await m.syncWaitingCount(db),
+                sales: (await db.sales.toArray()).map(
+                  (s: { voidedAt?: number }) => s.voidedAt !== undefined,
+                ),
+                undo: native!.projection.payments[0].postings![0].undo?.mode,
+                payments: await db.payments.count(),
+              };
+            } finally {
+              db.close();
+            }
+          },
+          { url, name },
+        );
+        expect(undone).toEqual({
+          waiting: 0,
+          sales: [true],
+          undo: 'performed',
+          payments: 0,
+        });
       } finally {
         await page.context().setOffline(false);
         await server.close();

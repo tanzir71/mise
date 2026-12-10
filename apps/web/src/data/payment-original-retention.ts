@@ -1,4 +1,6 @@
-import { currentNativePaymentBackup } from './native-payment-state';
+import { readNativePaymentState } from './native-payment-state';
+import { readPaymentWorkingBackup } from './payment-working-backup';
+import { nativePaymentCompleteWorkingBackup } from './native-payment-working-data';
 import Dexie, { type Table } from 'dexie';
 import { parseLocalCloudState } from '@mise/core/local-outbox';
 import type { MiseDatabase } from './db';
@@ -119,7 +121,13 @@ export async function retainPaymentOriginal(
         );
       if (access) await assertNativePaymentScope(access, db);
       const current = await readDatabaseBackup(db);
-      if (backupToken(current) !== backupToken(source))
+      const working =
+        (await db.nativePaymentState.count()) ||
+        (await db.nativePaymentValues.count()) ||
+        (await db.nativePaymentWorkingFacts.count())
+          ? await readPaymentWorkingBackup(db)
+          : current;
+      if (backupToken(working) !== backupToken(source))
         throw Error(
           'The original shop changed. Capture its latest complete payment records.',
         );
@@ -154,7 +162,9 @@ export async function retainPaymentOriginal(
         id: plan.basis.root,
         basis: plan.basis,
       });
-      if (backupToken(await readDatabaseBackup(db)) !== backupToken(source))
+      if (
+        backupToken(await readPaymentWorkingBackup(db)) !== backupToken(source)
+      )
         throw Error(
           'The original shop changed while retaining its payment source.',
         );
@@ -188,7 +198,8 @@ export async function readDatabasePortableBackup(db: MiseDatabase) {
   return db.transaction('r', db.tables, async () => {
     if (
       (await db.nativePaymentState.count()) ||
-      (await db.nativePaymentValues.count())
+      (await db.nativePaymentValues.count()) ||
+      (await db.nativePaymentWorkingFacts.count())
     )
       throw Error(
         'Use the complete backup for this shop’s retained native payment history.',
@@ -201,6 +212,46 @@ export async function readDatabasePortableBackup(db: MiseDatabase) {
     };
   });
 }
+/** Complete approval source for the SDK-bound native copy lane. This includes
+ * logical working metadata and every original basis; product backups separately
+ * retain canonical outcomes in their native format. The legacy export fence
+ * above remains in force. */
+export async function readNativePaymentOriginalSource(db: MiseDatabase) {
+  return db.transaction('r', db.tables, async () => {
+    const ordinary = await readDatabaseBackup(db),
+      native = await readNativePaymentState(db),
+      current =
+        native || (await db.nativePaymentWorkingFacts.count())
+          ? await readPaymentWorkingBackup(db)
+          : ordinary,
+      archive = await readRetainedPaymentOriginals(db, ordinary),
+      bases = new Map<string, PaymentOriginalBasis>(),
+      nodes = new Map<string, PaymentOriginalNode>();
+    for (const graph of [archive, native, native?.projection.originals])
+      if (graph) {
+        for (const basis of graph.bases) {
+          const old = bases.get(basis.root);
+          if (old && literalToken(old) !== literalToken(basis))
+            throw Error('Keep each complete original payment root.');
+          bases.set(basis.root, basis);
+        }
+        for (const node of graph.nodes) {
+          const old = nodes.get(node.digest);
+          if (old && old.json !== node.json)
+            throw Error('Keep each literal original payment node.');
+          nodes.set(node.digest, node);
+        }
+      }
+    return {
+      current,
+      portable: createPortableBackup(
+        current,
+        [...bases.values()],
+        [...nodes.values()],
+      ),
+    };
+  });
+}
 /** Product export includes both current ordinary money and every native source. */
 export async function readDatabaseCompleteBackup(db: MiseDatabase) {
   return db.transaction('r', db.tables, async () => {
@@ -209,7 +260,7 @@ export async function readDatabaseCompleteBackup(db: MiseDatabase) {
     return {
       current,
       portable:
-        (await currentNativePaymentBackup(db, current, archive)) ??
+        (await nativePaymentCompleteWorkingBackup(db, current, archive)) ??
         createPortableBackup(current, archive.bases, archive.nodes),
     };
   });

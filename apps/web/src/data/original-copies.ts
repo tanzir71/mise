@@ -171,6 +171,18 @@ export class OriginalCopyJournal extends Dexie {
     }
     return { row, plan: { manifest, nodes } };
   }
+  /** Local evidence for a complete offline backup. Every stored byte is checked
+   * through the existing reader. Identity, owner key and transfer controls stay
+   * private; returned receipts are historical data, never live send authority. */
+  async localSource(id: string) {
+    return this.transaction('r', this.tables, async () => {
+      const saved = await this.copies.get(id);
+      if (!saved) return null;
+      const {row, plan} = await this.plan(id, saved.identity);
+      const receipt = row.receipt ? parseOriginalCopyReceipt(row.receipt, plan.manifest) : null;
+      return structuredClone({plan, receipt});
+    });
+  }
   /** A retry reopens the complete original, never a fresh export timestamp or
    * newer current shop rows under an already retained ID. */
   async prepared(

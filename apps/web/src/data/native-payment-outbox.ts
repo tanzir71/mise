@@ -1,7 +1,11 @@
 import Dexie from 'dexie';
 import type { MiseDatabase } from './db';
 import type { OriginalCopyIdentity } from './original-copies';
-import type { NativePaymentMutation } from '@mise/core/payment-native-commands';
+import type { Payment } from '@mise/core/models';
+import {
+  executeNativePaymentCommand,
+  type NativePaymentMutation,
+} from '@mise/core/payment-native-commands';
 import {
   createNativePaymentOutbox,
   parseNativePaymentOutbox,
@@ -10,10 +14,36 @@ import {
   type NativePaymentOutboxEntry,
   type NativePaymentMarker,
 } from '@mise/core/native-payment-outbox';
-import { parseNativePaymentInvocation } from '@mise/core/payment-invocations';
+import {
+  parseNativePaymentInvocation,
+  parseNativePaymentCommand,
+  type NativePaymentCommand,
+} from '@mise/core/payment-invocations';
+import {
+  nativePaymentMutationChanges,
+  isNativePaymentMetadataChange,
+  isNativePaymentMetadataEvent,
+} from '@mise/core/native-payment-mutation';
+import {
+  assertNativePaymentScope,
+  assertNativePaymentAccess,
+  type NativePaymentAccess,
+} from './native-payment-access';
+import { readPaymentWorkingRecords } from './payment-working-records';
+import { readPaymentWorkingBackup } from './payment-working-backup';
+import { readNativePaymentState } from './native-payment-state';
+import { parseLocalCloudState } from '@mise/core/local-outbox';
+import {
+  readCanonicalState,
+  assertCanonicalState,
+} from './cloud-canonical-state';
 import { literalToken } from '@mise/core/literal-token';
 import type { LocalRowChange } from '@mise/core/local-outbox';
 import { withNativeOutboxCapture } from './outbox-capture';
+const workingMutations = new WeakMap<
+  NativePaymentMutation,
+  readonly LocalRowChange[]
+>();
 
 /** Composition proves that a retained legacy marker contains ONLY its explicit
  * native actions. No unrelated retained/raw writes may be skipped by delivery. */
@@ -64,7 +94,17 @@ export async function recordNativePaymentMutation<T>(
       saved = await db.nativePaymentActions.get(c.id);
     if (saved)
       throw Error('Recover the original native action before reusing its ID.');
-    const captured = await withNativeOutboxCapture(db, c.id, write);
+    const working = workingMutations.get(mutation),
+      captured = await withNativeOutboxCapture(
+        db,
+        c.id,
+        write,
+        working?.filter(isNativePaymentMetadataChange),
+      );
+    if (working && !nativePaymentChangesEqual(working, captured.changes))
+      throw Error(
+        'Keep every actual financial effect with its exact native metadata.',
+      );
     if (identity && !captured.marker)
       throw Error('Keep the native payment in its actual connected queue.');
     let marker: NativePaymentMarker | null = null;
@@ -155,4 +195,146 @@ export async function recordNativePaymentMutation<T>(
     }
     throw error;
   }
+}
+
+/** Transactional working write after canonical native installation. The actual
+ * SDK capability and current shop are reread; a serialized comparison cannot
+ * enable this path. An unbound restored shop uses its own checked local state;
+ * historical receipts never supply a connected capability. */
+export async function recordNativePaymentWorkingCommand(
+  db: MiseDatabase,
+  input: NativePaymentCommand,
+  access?: NativePaymentAccess,
+) {
+  const command = parseNativePaymentCommand(input);
+  if (access) assertNativePaymentAccess(access, db);
+  const canonical = access
+    ? await (Dexie.currentTransaction
+        ? Dexie.waitFor(readCanonicalState(db))
+        : readCanonicalState(db))
+    : null;
+  return db.transaction('rw', db.tables, async () => {
+    const tx = Dexie.currentTransaction!;
+    let mutation: NativePaymentMutation | undefined;
+    try {
+      const check = async () => {
+        if (access && canonical) {
+          const identity = await assertNativePaymentScope(access, db);
+          await assertCanonicalState(db, canonical);
+          const scope = canonical.base.snapshot.scope;
+          if (
+            !canonical.native ||
+            canonical.native.state.mode !== 'canonical' ||
+            scope.businessId !== identity.businessId ||
+            scope.outletId !== identity.outletId ||
+            scope.actorId !== identity.actorId ||
+            scope.accountHash !== identity.accountHash ||
+            canonical.binding.targetHash !== identity.targetHash
+          )
+            throw Error('Open the actual accepted payment connection.');
+          return identity;
+        }
+        const native = await readNativePaymentState(db),
+          binding = await db.cloudState.get('binding');
+        if (
+          !native ||
+          native.state.mode !== 'restored' ||
+          (binding && parseLocalCloudState(binding).phase !== 'cancelled')
+        )
+          throw Error('Open this restored payment in its unbound local shop.');
+        return null;
+      };
+      const identity = await check();
+      const setup = await db.setup(),
+        source = await db.inboxItems.get(command.inboxId);
+      if (!setup || !source || command.occurredAt > Date.now() + 300000)
+        throw Error(
+          'Open the current accepted payment source and actual native connection.',
+        );
+      const data = await readPaymentWorkingRecords(db, setup);
+      const previous = await db.nativePaymentActions.get(command.id);
+      if (previous) {
+        const action = parseNativePaymentOutbox(previous);
+        if (
+          literalToken(action.original.invocation.command) !==
+          literalToken(command)
+        )
+          throw Error(
+            'Recover the original native action before reusing its identity.',
+          );
+        await check();
+        return {
+          action,
+          payment: structuredClone(
+            action.original.changes.find((c) => c.table === 'payments')!
+              .after as Payment,
+          ),
+          recovered: true,
+        };
+      }
+      if (
+        source.archived &&
+        ['payment.capture', 'payment.record'].includes(command.type)
+      )
+        throw Error('Reopen the original source before recording new money.');
+      mutation = executeNativePaymentCommand(
+        command,
+        data.records,
+        data.payments,
+        source,
+      );
+      workingMutations.set(
+        mutation,
+        nativePaymentMutationChanges(mutation, data.records, data.payments),
+      );
+      const change = mutation;
+      await recordNativePaymentMutation(
+        db,
+        change,
+        async () => {
+          for (const order of change.orders) await db.orders.put(order);
+          for (const sale of change.sales)
+            if (sale.voidedAt === undefined) await db.sales.add(sale);
+            else await db.sales.put(sale);
+          for (const entry of change.entries) await db.creditEntries.add(entry);
+          for (const event of change.events)
+            if (!isNativePaymentMetadataEvent(event))
+              await db.events.add(event);
+        },
+        identity,
+        () => {
+          if (access) assertNativePaymentAccess(access, db);
+        },
+      );
+      await check();
+      const saved = await readPaymentWorkingRecords(db, setup);
+      await readPaymentWorkingBackup(db);
+      if (
+        !saved.payments.some(
+          (p) =>
+            p.id === change.payment.payment.id &&
+            literalToken(p) === literalToken(change.payment.payment),
+        )
+      )
+        throw Error(
+          'Keep the actual native working result and complete original action.',
+        );
+      return {
+        action: parseNativePaymentOutbox(
+          await db.nativePaymentActions.get(command.id),
+        ),
+        payment: structuredClone(change.payment.payment),
+        recovered: false,
+      };
+    } catch (error) {
+      try {
+        tx.abort();
+      } catch {
+        /* Preserve the first failure. */
+      }
+      throw error;
+    } finally {
+      if (mutation) workingMutations.delete(mutation);
+    }
+  });
 }

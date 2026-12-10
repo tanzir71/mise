@@ -28,7 +28,7 @@ import {
   type OriginalCopyRemote,
 } from './original-copies';
 import { captureBindingToken } from './inbox';
-import { readDatabasePortableBackup } from './payment-original-retention';
+import { readNativePaymentOriginalSource } from './payment-original-retention';
 
 interface Options {
   config: CloudConnection;
@@ -297,7 +297,7 @@ export async function createNativeOriginalCopySession(
         if (existing) return existing;
         const { portable } = await db.transaction('r', db.tables, async () => {
           await checkNative();
-          const source = await readDatabasePortableBackup(db);
+          const source = await readNativePaymentOriginalSource(db);
           await checkNative();
           return source;
         });

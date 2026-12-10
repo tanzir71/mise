@@ -1,4 +1,9 @@
 import { parseNativePaymentBackup } from '@mise/core/native-payment-backup';
+import { parseNativePaymentWorkingBackup } from '@mise/core/native-payment-working-backup';
+import { readNativePaymentHistoricalFacts } from './native-payment-working-data';
+import { sharedJsonHash } from '@mise/core/shared-json';
+import { literalToken } from '@mise/core/literal-token';
+import { readPaymentWorkingRecords } from './payment-working-records';
 import {
   readNativePaymentState,
   replaceNativePaymentState,
@@ -97,6 +102,25 @@ async function completeBackup(input: unknown) {
     typeof value === 'object' &&
     !Array.isArray(value) &&
     'formatVersion' in value &&
+    value.formatVersion === 4
+  ) {
+    const decoded = await parseNativePaymentWorkingBackup(value),
+      native = decoded.native;
+    return {
+      current: native.current,
+      bases: native.bases,
+      nodes: native.nodes,
+      native: native.wire,
+      nativeSourceToken: decoded.wire.root,
+      workingFacts: decoded.facts.wire,
+      nativePaymentCount: decoded.facts.working.payments.length,
+    };
+  }
+  if (
+    value &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    'formatVersion' in value &&
     value.formatVersion === 3
   ) {
     const native = await parseNativePaymentBackup(value);
@@ -105,12 +129,36 @@ async function completeBackup(input: unknown) {
       bases: native.bases,
       nodes: native.nodes,
       native: native.wire,
+      nativeSourceToken: native.wire.root,
+      workingFacts: null,
       nativePaymentCount: native.records.filter(
         (r) => r.table === 'native_payments',
       ).length,
     };
   }
-  return { ...parsePortableBackup(value), native: null, nativePaymentCount: 0 };
+  return {
+    ...parsePortableBackup(value),
+    native: null,
+    nativeSourceToken: null,
+    workingFacts: null,
+    nativePaymentCount: 0,
+  };
+}
+async function currentNativeRestoreToken(
+  db: MiseDatabase,
+  native: Awaited<ReturnType<typeof readNativePaymentState>>,
+) {
+  const historical = await readNativePaymentHistoricalFacts(db, native),
+    rows = await db.nativePaymentActions.toArray();
+  return native || historical || rows.length
+    ? sharedJsonHash(
+        literalToken([
+          native?.token ?? null,
+          historical?.wire.root ?? null,
+          rows,
+        ]),
+      )
+    : null;
 }
 // A preview owns its checked complete decode privately. Only the exact immutable
 // input string may reuse it; mutable inputs and reconstructed reviews reparse.
@@ -160,8 +208,8 @@ export async function previewDatabaseRestore(
         source.bases,
         archive.bases,
       ),
-      source.native?.root ?? null,
-      native?.token ?? null,
+      source.nativeSourceToken,
+      await currentNativeRestoreToken(db, native),
       source.nativePaymentCount,
     );
   });
@@ -200,8 +248,8 @@ export async function restoreDatabaseBackup(
       native = await readNativePaymentState(db),
       latest = bindNativePreview(
         bindArchivePreview(plain, source.bases, archive.bases),
-        source.native?.root ?? null,
-        native?.token ?? null,
+        source.nativeSourceToken,
+        await currentNativeRestoreToken(db, native),
         source.nativePaymentCount,
       );
     if (review.sourceToken !== latest.sourceToken)
@@ -233,8 +281,14 @@ export async function restoreDatabaseBackup(
     // Restore replaces only an unbound local shop. Its actual invocations remain
     // in the complete domain backup; old delivery envelopes never become new sends.
     await db.nativePaymentActions.clear();
+    await db.nativePaymentWorkingFacts.clear();
+    if (source.workingFacts)
+      await db.nativePaymentWorkingFacts.add(source.workingFacts);
     await db.events.add(command.event);
     await db.operatorState.clear();
-    return (await readLocalWorkspace(db)).setup;
+    const restored = (await readLocalWorkspace(db)).setup;
+    if (source.workingFacts && restored)
+      await readPaymentWorkingRecords(db, restored);
+    return restored;
   });
 }

@@ -1,4 +1,5 @@
 import {localNativePaymentStateTableNames} from './native-payment-backup';
+import {localNativePaymentWorkingFactTableNames} from './native-payment-working-backup';
 import {localNativePaymentTableNames} from './native-payment-outbox';
 import {backupTableNames} from './backup-tables';
 import {localSyncTableNames} from './local-outbox';
@@ -20,4 +21,4 @@ import {localStockReviewTableNames} from './stock-review-journal';
 import {localCustomerReviewTableNames} from './customer-review-journal';
 import {localClosingReviewTableNames} from './closing-review-journal';
 import {localPaymentArchiveTableNames} from './payment-archive';
-export const localTableNames=[...backupTableNames,...localSyncTableNames,...localDownloadTableNames,...localOperatorTableNames,...localImageTableNames,...localCoverageTableNames,...localCanonicalTableNames,...localApplicationTableNames,...localAdmissionTableNames,...localSessionTableNames,...localJoinTableNames,...localRecoveryTableNames,...localActionReviewTableNames,...localOrderReviewTableNames,...localMoneyReviewTableNames,...localPurchaseReviewTableNames,...localStockReviewTableNames,...localCustomerReviewTableNames,...localClosingReviewTableNames,...localPaymentArchiveTableNames,...localNativePaymentTableNames,...localNativePaymentStateTableNames] as const;
+export const localTableNames=[...backupTableNames,...localSyncTableNames,...localDownloadTableNames,...localOperatorTableNames,...localImageTableNames,...localCoverageTableNames,...localCanonicalTableNames,...localApplicationTableNames,...localAdmissionTableNames,...localSessionTableNames,...localJoinTableNames,...localRecoveryTableNames,...localActionReviewTableNames,...localOrderReviewTableNames,...localMoneyReviewTableNames,...localPurchaseReviewTableNames,...localStockReviewTableNames,...localCustomerReviewTableNames,...localClosingReviewTableNames,...localPaymentArchiveTableNames,...localNativePaymentTableNames,...localNativePaymentStateTableNames,...localNativePaymentWorkingFactTableNames] as const;

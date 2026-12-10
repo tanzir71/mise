@@ -15,6 +15,8 @@ import {
   releaseSyncSession,
 } from './sync-session';
 import { CommandRequestError } from './command-request';
+import { nativePaymentCopyJournalName } from './native-payment-copy-name';
+export { nativePaymentCopyJournalName } from './native-payment-copy-name';
 
 export interface NativePaymentQueueOptions {
   setup: SetupSnapshot;
@@ -25,8 +27,6 @@ export interface NativePaymentQueueOptions {
   expectedToken: string;
   send?: typeof fetch;
 }
-export const nativePaymentCopyJournalName = (db: Pick<MiseDatabase, 'name'>) =>
-  'mise-native-payment-copies:' + db.name;
 
 /** Continue only persisted original approvals. Normal sync remains paused:
  * a financial outcome is not a canonical cursor or historical registration. */

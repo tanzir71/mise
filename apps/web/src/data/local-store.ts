@@ -1,4 +1,5 @@
 import type {StoredNativePaymentState} from '@mise/core/native-payment-backup';
+import type {NativePaymentWorkingFactsGraph} from '@mise/core/native-payment-working-backup';
 import Dexie, { type EntityTable,type Table } from 'dexie';
 import type { Business, Outlet, Member, Category, Item, Sale, Customer, CreditAccount, CreditEntry, AuditEvent, SetupSnapshot, Order, OrderNote, OrderCommunication, OrderRefund, StockItem, StockMove, Supplier, SupplierMessage, DayClosing, Purchase } from '@mise/core/models';
 import type { StoredInboxItem } from './inbox';
@@ -28,6 +29,7 @@ import type {SharedJsonNode} from '@mise/core/shared-json';
 import type {NativePaymentOutboxEntry} from '@mise/core/native-payment-outbox';
 /** Shared schema and read-only setup lookup; safe to import in the receiving worker. */
 export class LocalStore extends Dexie {
+  nativePaymentWorkingFacts!:EntityTable<NativePaymentWorkingFactsGraph,'id'>;
   nativePaymentState!:EntityTable<StoredNativePaymentState,'id'>;
   nativePaymentValues!:EntityTable<SharedJsonNode,'digest'>;
   nativePaymentActions!:EntityTable<NativePaymentOutboxEntry,'id'>;
@@ -111,6 +113,7 @@ export class LocalStore extends Dexie {
     this.version(30).stores({paymentOriginalBases:'id',paymentOriginalNodes:'digest,value',paymentOriginalValues:'digest'});
     this.version(31).stores({nativePaymentActions:'id,original.group.id,original.marker.entryId,state'});
     this.version(32).stores({nativePaymentState:'id',nativePaymentValues:'digest'});
+    this.version(33).stores({nativePaymentWorkingFacts:'id'});
     // Expand the public transaction scope before Dexie validates nested reads.
     // DBCore expansion alone cannot make a store visible to a parent wrapper.
     // Identity reads and operator changes share the same native transaction lock.
@@ -120,7 +123,7 @@ export class LocalStore extends Dexie {
       if(tables.some(table=>['businesses','outlets','members'].includes(typeof table==='string'?table:(table as {name?:string})?.name??''))&&!tables.some(table=>(typeof table==='string'?table:(table as {name?:string})?.name)==='operatorState'))tables.push(this.operatorState);
       // A canonical identity now includes its exact native source graph. Narrow
       // callers must hold the same read/write lease over both evidence stores.
-      if(tables.some(table=>(typeof table==='string'?table:(table as {name?:string})?.name)==='syncCanonical'))for(const name of ['nativePaymentState','nativePaymentValues'])if(!tables.some(table=>(typeof table==='string'?table:(table as {name?:string})?.name)===name))tables.push(this.table(name));
+      if(tables.some(table=>(typeof table==='string'?table:(table as {name?:string})?.name)==='syncCanonical'))for(const name of ['nativePaymentState','nativePaymentValues','nativePaymentWorkingFacts'])if(!tables.some(table=>(typeof table==='string'?table:(table as {name?:string})?.name)===name))tables.push(this.table(name));
       return Reflect.apply(transaction,this,[mode,...tables,callback]);
     }) as typeof this.transaction;
     installOutboxCapture(this);

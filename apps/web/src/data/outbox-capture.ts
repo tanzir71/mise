@@ -18,15 +18,21 @@ interface NativeWritingCapture {
  group?:{id:string;index:number}; marker?:Capture;
 }
 const nativeIntents=new WeakMap<Transaction,NativeWritingCapture>();
+const nativeMetadataProjectors=new WeakMap<Dexie,(trans:DBCoreTransaction,capture:NativeWritingCapture,changes:readonly LocalRowChange[])=>Promise<void>>();
 function currentNativeIntent():NativeWritingCapture|undefined {for(let tx:Transaction|undefined=Dexie.currentTransaction;tx;tx=tx.parent){const value=nativeIntents.get(tx);if(value)return value;}return undefined;}
 /** Captures actual native writes in their existing transaction. The command is
  * supplied by the checked native executor; row changes never infer an intent. */
-export async function withNativeOutboxCapture<T>(db:Dexie,commandId:string,write:()=>Promise<T>){
+export async function withNativeOutboxCapture<T>(db:Dexie,commandId:string,write:()=>Promise<T>,metadata:readonly LocalRowChange[]=[]){
+ metadata=structuredClone([...metadata]);
  const tx=Dexie.currentTransaction;
  if(!tx||tx.db!==db||tx.mode!=='readwrite'||hasCanonicalWrites(tx)||currentNativeIntent()||currentIntent())throw Error('Keep native payment writes in their own checked transaction.');
  const captured:NativeWritingCapture={commandId,changes:new Map()};nativeIntents.set(tx,captured);
  try{
   const result=await write();
+  if(metadata.length){
+   const project=nativeMetadataProjectors.get(db);if(!project)throw Error('Keep the native metadata in its actual transaction.');
+   await project(tx.idbtrans as DBCoreTransaction,captured,metadata);
+  }
   if(!captured.group||!captured.changes.size)throw Error('Keep every actual native payment row.');
   return {result,group:captured.group,changes:[...captured.changes.values()],marker:captured.marker?{state:structuredClone(captured.marker.state),entry:structuredClone(captured.marker.entry)}:null};
  }catch(error){try{tx.abort();}catch{/* A caught quota/companion failure must still roll all money back. */}throw error;}
@@ -59,6 +65,44 @@ export function installOutboxCapture(db:Dexie):void {
    if(!promise){promise=keep(states.get({trans,key:'binding'})).then((value:unknown)=>{if(value===undefined)return null;const state=parseLocalCloudState(value);if(state.phase==='cancelled')return null;if(state.sequence===Number.MAX_SAFE_INTEGER)throw new Error('The local change queue is full. Keep a backup.');return {state,entry:{id:newInboxId(),version:1,uploadId:state.uploadId,businessId:state.businessId,outletId:state.outletId,sequence:state.sequence+1,at:Date.now(),status:'pending' as const,commands:[],receipts:[],changes:[]},changes:new Map(),persist:Dexie.Promise.resolve()};});contexts.set(trans,promise);}
    return promise;
   }
+  function nativeGroup(trans:DBCoreTransaction,native:NativeWritingCapture,capture:Capture|null){
+   let group=nativeGroups.get(trans);if(!group){group={id:native.commandId,next:0,bound:!!capture};nativeGroups.set(trans,group);}
+   if(!native.group){if(group.next>=1000)throw Error('Keep a bounded native command group.');native.group={id:group.id,index:group.next++};}
+   if(capture)native.marker=capture;
+  }
+  function persistCapture(trans:DBCoreTransaction,capture:Capture){
+   capture.entry.changes=[...capture.changes.values()];
+   const pending=keep(capture.persist).then(()=>keep(outbox.mutate({type:capture.inserted?'put':'add',trans,values:[structuredClone(capture.entry)]})).then(saved=>{
+    if(saved.numFailures)throw new Error('The local change could not be queued.');
+    capture.inserted=true;
+    return keep(states.mutate({type:'put',trans,values:[{...capture.state,sequence:capture.entry.sequence}]})).then(updated=>{if(updated.numFailures)throw new Error('The local change fence could not be saved.');});
+   }));capture.persist=pending;return pending;
+  }
+  // Only metadata emitted by the checked native executor is represented here.
+  // Financial effects still pass through the ordinary table mutation capture.
+  nativeMetadataProjectors.set(db,(trans,native,changes)=>keep(context(trans)).then(capture=>{
+   if(capture?.entry.commands.length)throw Error('Keep native metadata separate from legacy command intents.');
+   const keys=new Set<string>();
+   for(const change of changes){
+    const identity=change.table+'\0'+change.key,event=change.after as {command?:string}|null;
+    if(keys.has(identity)||native.changes.has(identity)||change.after===null||
+      (change.table!=='payments'&&(change.table!=='events'||change.before!==null||!event||
+       !(event.command?.startsWith('payment.')||['source.payment-evidence','source.payment-invocation'].includes(event.command??'')))))
+     throw Error('Project only the exact new native payment metadata.');
+    keys.add(identity);
+   }
+   nativeGroup(trans,native,capture);
+   for(const change of changes){
+    const identity=change.table+'\0'+change.key;
+    native.changes.set(identity,structuredClone(change));
+    if(capture){
+     const previous=capture.changes.get(identity);
+     if(previous&&syncDownloadToken(previous.after)!==syncDownloadToken(change.before))throw Error('Keep the original native metadata transaction order.');
+     capture.changes.set(identity,{...structuredClone(change),before:previous?previous.before:structuredClone(change.before)});
+    }
+   }
+   if(capture){capture.entry.status='retained';return persistCapture(trans,capture);}
+  }));
   function rows(table:DBCoreTable,request:DBCoreMutateRequest):Promise<{keys:string[];before:unknown[]}>{
    if(request.type==='deleteRange'){
     return keep(table.query({trans:request.trans,values:true,query:{index:table.schema.primaryKey,range:request.range}})).then(found=>({keys:found.result.map(value=>table.schema.primaryKey.extractKey!(value) as string),before:found.result}));
@@ -99,22 +143,15 @@ export function installOutboxCapture(db:Dexie):void {
       changed=true;
       const identity=name+'\0'+key;
       if(native){
-       let group=nativeGroups.get(request.trans);if(!group){group={id:native.commandId,next:0,bound:!!capture};nativeGroups.set(request.trans,group);}
-       if(!native.group){if(group.next>=1000)throw Error('Keep a bounded native command group.');native.group={id:group.id,index:group.next++};}
+       nativeGroup(request.trans,native,capture);
        const previous=native.changes.get(identity);native.changes.set(identity,{table:name as BackupTable,key,before:previous?previous.before:structuredClone(source.before[index]??null),after:structuredClone(after[index]??null)});
-       if(capture)native.marker=capture;
       }
       if(capture){const previous=capture.changes.get(identity);capture.changes.set(identity,{table:name as BackupTable,key,before:previous?previous.before:structuredClone(source.before[index]??null),after:structuredClone(after[index]??null)});}
      }
      if(changed&&capture){
       if(!intent)capture.entry.status='retained';
       else for(const command of intent){const saved=capture.entry.commands.find(c=>c.id===command.id);if(saved&&JSON.stringify(saved)!==JSON.stringify(command))throw new Error('A queued action identity changed.');if('outletId'in command&&command.outletId!==capture.state.outletId)throw new Error('This queued action belongs to another outlet.');if(!saved)capture.entry.commands.push(command);}
-      capture.entry.changes=[...capture.changes.values()];
-      const pending=keep(capture.persist).then(()=>keep(outbox.mutate({type:capture.inserted?'put':'add',trans:request.trans,values:[structuredClone(capture.entry)]})).then(saved=>{
-       if(saved.numFailures)throw new Error('The local change could not be queued.');
-       capture.inserted=true;
-       return keep(states.mutate({type:'put',trans:request.trans,values:[{...capture.state,sequence:capture.entry.sequence}]})).then(updated=>{if(updated.numFailures)throw new Error('The local change fence could not be saved.');});
-      }));capture.persist=pending;return pending.then(()=>response);
+      return persistCapture(request.trans,capture).then(()=>response);
      }
      return response;
      })));

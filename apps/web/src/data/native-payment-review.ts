@@ -48,7 +48,8 @@ export async function readNativePaymentQueue(
       session = rawSession ? parseSyncSession(rawSession) : null,
       installed =
         (await db.nativePaymentState.count()) > 0 ||
-        (await db.nativePaymentValues.count()) > 0,
+        (await db.nativePaymentValues.count()) > 0 ||
+        (await db.nativePaymentWorkingFacts.count()) > 0,
       rows = (await db.nativePaymentActions.toArray())
         .map(parseNativePaymentOutbox)
         .filter(

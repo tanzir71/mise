@@ -18,6 +18,7 @@ import { ReconciliationError } from './sync-materialize';
 const same = (a: unknown, b: unknown) => literalToken(a) === literalToken(b);
 const fail = () => new ReconciliationError('retained');
 const key = (c: Pick<LocalRowChange, 'table' | 'key'>) => c.table + ':' + c.key;
+export type NativePaymentQueueScope = Pick<SyncDownloadTarget, 'businessId' | 'outletId' | 'actorId' | 'targetHash' | 'accountHash'>;
 function composed(rows: readonly NativePaymentOutboxEntry[]) {
   const changes = new Map<string, LocalRowChange>();
   for (const row of rows)
@@ -33,7 +34,7 @@ function composed(rows: readonly NativePaymentOutboxEntry[]) {
 export function nativePaymentQueueGroups(
   input: readonly NativePaymentOutboxEntry[],
   queue: readonly LocalOutboxEntry[],
-  target: SyncDownloadTarget,
+  target: NativePaymentQueueScope,
   uploadId: string,
 ) {
   const rows = input.map(parseNativePaymentOutbox),
@@ -93,7 +94,7 @@ export function nativePaymentQueueGroups(
 export function nativePaymentCanonicalCoverage(
   input: readonly NativePaymentOutboxEntry[],
   queue: readonly LocalOutboxEntry[],
-  target: SyncDownloadTarget,
+  target: NativePaymentQueueScope,
   uploadId: string,
   projection: NativePaymentCanonicalProjection,
 ) {
