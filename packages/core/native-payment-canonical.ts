@@ -41,6 +41,11 @@ import {
   paymentEvidenceCommand,
 } from './payment-evidence';
 import { validatePaymentHistory } from './payment-history';
+import {
+  parseNativePaymentWithdrawalAction,
+  type NativePaymentWithdrawalReceipt,
+} from './native-payment-withdrawal';
+import type { NativePaymentOriginalLocator } from './native-payment-original-locator';
 
 export class NativePaymentCanonicalError extends Error {
   constructor(
@@ -53,8 +58,12 @@ export class NativePaymentCanonicalError extends Error {
   }
 }
 export type NativePaymentOriginalLoader = (
-  link: NativePaymentOriginalLink,
-) => Promise<{ link: NativePaymentOriginalLink; portable: PortableBackup }>;
+  link: NativePaymentOriginalLocator,
+) => Promise<{ link: NativePaymentOriginalLocator; portable: PortableBackup }>;
+export interface NativePaymentCanonicalWithdrawal {
+  invocation: NativePaymentInvocation;
+  receipt: NativePaymentWithdrawalReceipt;
+}
 export interface NativePaymentCanonicalAction {
   invocation: NativePaymentInvocation;
   receipt: NativePaymentBackendReceipt;
@@ -92,6 +101,7 @@ export interface NativePaymentCanonicalProjection {
   payments: Payment[];
   events: AuditEvent[];
   actions: NativePaymentCanonicalAction[];
+  withdrawals?: NativePaymentCanonicalWithdrawal[];
   originals: { bases: PaymentOriginalBasis[]; nodes: PaymentOriginalNode[] };
   current: NativePaymentCurrentComparison[];
 }
@@ -131,6 +141,7 @@ export async function projectNativePaymentCanonical(
     events: AuditEvent[] = [],
     actions = new Map<string, Omit<NativePaymentCanonicalAction, 'source'>>(),
     links = new Map<string, NativePaymentOriginalLink>(),
+    withdrawals = new Map<string, NativePaymentCanonicalWithdrawal>(),
     identities = new Set<string>(),
     ordinals = new Set<string>();
   for (const r of records) {
@@ -158,7 +169,15 @@ export async function projectNativePaymentCanonical(
         r.id,
         parseNativePaymentOriginalLink(JSON.parse(row.record_json as string)),
       );
-    else {
+    else if (r.table === 'native_payment_withdrawals') {
+      withdrawals.set(
+        r.id,
+        parseNativePaymentWithdrawalAction(
+          JSON.parse(row.intent_json as string),
+          JSON.parse(row.record_json as string),
+        ),
+      );
+    } else {
       const invocation = parseNativePaymentInvocation(
           JSON.parse(row.intent_json as string),
         ),
@@ -206,23 +225,7 @@ export async function projectNativePaymentCanonical(
     sources = new Map<string, PaymentOriginalAction['source']>();
   let nodeBytes = 0,
     snapshotBytes = 0;
-  for (const [id, a] of actions) {
-    const link = links.get(id);
-    if (!link) throw new NativePaymentCanonicalError('original-required', id);
-    const i = a.invocation,
-      c = i.command;
-    ensure(
-      byPayment.has(c.paymentId) &&
-        byEvent.has(c.id) &&
-        byEvent.has(nativePaymentId(c.id, 'invocation')),
-    );
-    assertNativePaymentOriginalLink(
-      link,
-      i,
-      a.receipt,
-      link.retention.copy,
-      link.ref,
-    );
+  async function readOriginalRoot(link: NativePaymentOriginalLocator) {
     let copy = copies.get(link.retention.copy.id);
     if (!copy) {
       const loaded = await load(structuredClone(link));
@@ -280,6 +283,26 @@ export async function projectNativePaymentCanonical(
       root.basis.scope.businessId === scope.businessId &&
         root.basis.scope.outletId === scope.outletId,
     );
+    return root;
+  }
+  for (const [id, a] of actions) {
+    const link = links.get(id);
+    if (!link) throw new NativePaymentCanonicalError('original-required', id);
+    const i = a.invocation,
+      c = i.command;
+    ensure(
+      byPayment.has(c.paymentId) &&
+        byEvent.has(c.id) &&
+        byEvent.has(nativePaymentId(c.id, 'invocation')),
+    );
+    assertNativePaymentOriginalLink(
+      link,
+      i,
+      a.receipt,
+      link.retention.copy,
+      link.ref,
+    );
+    const root = await readOriginalRoot(link);
     const original = root.read(link.ref);
     ensure(
       same(original.invocation, i) &&
@@ -343,6 +366,29 @@ export async function projectNativePaymentCanonical(
   for (const p of payments) {
     const latest = originals.get(p.eventId);
     ensure(latest && same(latest.after, p));
+  }
+  for (const [id, w] of withdrawals) {
+    ensure(
+      !actions.has(id) &&
+        !byEvent.has(id) &&
+        !byEvent.has(w.receipt.id) &&
+        !t.events.some((e) => e.id === w.receipt.id || e.id === id),
+    );
+    const root = await readOriginalRoot(w.receipt),
+      original = root.read(w.receipt.ref),
+      c = w.invocation.command;
+    ensure(
+      same(original.invocation, w.invocation) &&
+        paymentInvocationHash(original.after) === w.invocation.paymentHash &&
+        paymentInvocationHash(original.before) === c.beforeHash,
+    );
+    // These are the original attempted effects. They are neither accepted native
+    // events nor proof that any of their financial children exist in current money.
+    ensure(
+      original.event.id === id &&
+        original.after.id === c.paymentId &&
+        original.after.revision === c.revision + 1,
+    );
   }
   const bases = [...roots.values()]
       .map((r) => r.basis)
@@ -466,6 +512,13 @@ export async function projectNativePaymentCanonical(
     actions: verifiedActions.sort((a, b) =>
       a.invocation.command.id.localeCompare(b.invocation.command.id),
     ),
+    ...(withdrawals.size
+      ? {
+          withdrawals: [...withdrawals.values()].sort((a, b) =>
+            a.invocation.command.id.localeCompare(b.invocation.command.id),
+          ),
+        }
+      : {}),
     originals: { bases, nodes },
     current: comparisons.sort((a, b) => a.paymentId.localeCompare(b.paymentId)),
   });

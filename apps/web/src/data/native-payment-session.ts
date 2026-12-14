@@ -422,7 +422,10 @@ export async function createNativePaymentOutboxSession(
     },
     /** Read-only bytes from this drain's real verified copy. This is neither a
      * financial receipt nor authority to install or approve another action. */
-    async readDeliveredOriginal(input: NativePaymentOriginalLink) {
+    async readDeliveredOriginal(
+      input: import('@mise/core/native-payment-original-locator').NativePaymentOriginalLocator,
+    ) {
+      if (input.format === 'mise-native-payment-withdrawal') return null;
       current();
       await assertNativePaymentScope(access, db);
       const link = parseNativePaymentOriginalLink(input),

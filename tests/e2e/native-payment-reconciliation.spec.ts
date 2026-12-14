@@ -1,9 +1,33 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Response } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { controlled } from './helpers/pwa';
+import { openSyncWire } from '../../packages/core/sync-wire';
 import { nativePaymentTestServer } from '../fixtures/native-payment-server';
 // @ts-expect-error Isolated test verification module; never a production route.
 import { nativePaymentQueueBrowserModule } from '../fixtures/native-payment-queue-browser.mjs';
+
+async function completedReadPage(response: Response) {
+  if (
+    new URL(response.url()).pathname !== '/functions/v1/sync-read' ||
+    !response.ok()
+  )
+    return false;
+  const request = response.request().postDataJSON();
+  if (request.type !== 'page') return false;
+  const page = await openSyncWire(await response.json());
+  if (!page || typeof page !== 'object') return false;
+  return (
+    'id' in page &&
+    page.id === request.id &&
+    'index' in page &&
+    page.index === request.index &&
+    'done' in page &&
+    page.done === true &&
+    'cursor' in page &&
+    typeof page.cursor === 'string' &&
+    page.cursor.length > 0
+  );
+}
 
 for (const width of [360, 390, 768, 1024, 1440])
   test(
@@ -140,10 +164,9 @@ for (const width of [360, 390, 768, 1024, 1440])
             .getByRole('region', { name: 'Original payment queue' })
             .getByText('Awaiting connected result', { exact: true }),
         ).toHaveCount(2);
-        const readCompleted = page.waitForResponse(
-          (r) =>
-            new URL(r.url()).pathname === '/functions/v1/sync-read' && r.ok(),
-        );
+        // Opening a window is not a completed download. Keep the existing
+        // deadlines, and check the UI after the actual final scoped page.
+        const readCompleted = page.waitForResponse(completedReadPage);
         await page
           .getByRole('button', { name: 'Resume sync', exact: true })
           .click();
@@ -275,10 +298,7 @@ for (const width of [360, 390, 768, 1024, 1440])
           fullPage: true,
         });
         await page.goto('app/settings/sync');
-        const undoneRead = page.waitForResponse(
-          (r) =>
-            new URL(r.url()).pathname === '/functions/v1/sync-read' && r.ok(),
-        );
+        const undoneRead = page.waitForResponse(completedReadPage);
         await page
           .getByRole('button', { name: 'Resume sync', exact: true })
           .click();

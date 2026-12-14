@@ -1,5 +1,10 @@
 import { literalToken } from './literal-token';
 import {
+  parseNativePaymentWithdrawal,
+  type NativePaymentWithdrawalReceipt,
+} from './native-payment-withdrawal';
+export type { NativePaymentWithdrawalReceipt } from './native-payment-withdrawal';
+import {
   parseNativePaymentInvocation,
   paymentInvocationHash,
   nativePaymentSourceRef,
@@ -9,14 +14,10 @@ import {
   parsePaymentOriginalActionRef,
   type PaymentOriginalActionRef,
 } from './payment-originals';
-import {
-  parsePaymentOriginalRetention,
-  type PaymentOriginalRetention,
-} from './native-payment-originals';
+import { parsePaymentOriginalRetention } from './native-payment-originals';
 import {
   parseNativePaymentBackendReceipt,
   readNativePaymentBackendContext,
-  nativePaymentBackendMutation,
   type NativePaymentBackendReceipt,
 } from './payment-backend';
 
@@ -29,21 +30,6 @@ export interface NativePaymentConflictRequest {
     requestHash: string;
     paymentHash: string;
   };
-}
-export interface NativePaymentWithdrawalReceipt {
-  format: 'mise-native-payment-withdrawal';
-  version: 1;
-  id: string;
-  commandId: string;
-  businessId: string;
-  outletId: string;
-  actorId: string;
-  requestHash: string;
-  paymentHash: string;
-  ref: PaymentOriginalActionRef;
-  retention: PaymentOriginalRetention;
-  reviewHash: string;
-  at: number;
 }
 export interface NativePaymentConflictView {
   state: 'review';
@@ -144,6 +130,7 @@ export function parseNativePaymentWithdrawalReceipt(
   value: unknown,
   input: NativePaymentConflictRequest,
 ): NativePaymentWithdrawalReceipt {
+  value = parseNativePaymentWithdrawal(value);
   const request = parseNativePaymentConflictRequest(input),
     c = request.invocation.command;
   ensure(
@@ -288,7 +275,7 @@ export function nativePaymentConflictView(
     source = context.source;
   let canRetryOriginal = false;
   try {
-    nativePaymentBackendMutation(prepared, request.invocation);
+    context.executeOriginal();
     canRetryOriginal = true;
   } catch {
     /* A current conflict is data; no new command is inferred. */

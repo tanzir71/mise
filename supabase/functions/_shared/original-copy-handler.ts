@@ -25,6 +25,9 @@ const operations = [
   'payment-inspect',
   'payment-read',
   'payment-read-part',
+  'payment-withdrawal-inspect',
+  'payment-withdrawal-read',
+  'payment-withdrawal-read-part',
 ];
 export class OriginalCopyHttpError extends Error {
   constructor(readonly status: number) {
@@ -117,9 +120,21 @@ export function originalCopyStore(
     throw Error('Configure the installation backend.');
   return {
     async rpc(jwt, op, outlet, id, body) {
+      const operation =
+        op === 'admit' && body && typeof body === 'object'
+          ? String((body as { operation?: unknown }).operation)
+          : op;
       return originalCopyFetchJson(
         send,
-        new URL('rest/v1/rpc/' + (op.startsWith('payment-') || op === 'admit' && !!body && typeof body === 'object' && String((body as {operation?:unknown}).operation).startsWith('payment-') ? 'payment_original' : 'native_original_copy'), root),
+        new URL(
+          'rest/v1/rpc/' +
+            (operation.startsWith('payment-withdrawal-')
+              ? 'payment_withdrawal_original'
+              : operation.startsWith('payment-')
+                ? 'payment_original'
+                : 'native_original_copy'),
+          root,
+        ),
         {
           method: 'POST',
           redirect: 'error',

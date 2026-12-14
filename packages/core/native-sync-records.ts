@@ -1,4 +1,7 @@
-import {parseNativePaymentOriginalLink,paymentOriginalLinkMaxBytes} from './native-payment-originals';
+import {
+  parseNativePaymentOriginalLink,
+  paymentOriginalLinkMaxBytes,
+} from './native-payment-originals';
 import { validateBackupRow } from './backup-schema';
 import { MAX_BACKUP_BYTES } from './backup-tables';
 import {
@@ -12,10 +15,25 @@ import {
 } from './payment-invocations';
 import { literalToken } from './literal-token';
 import type { AuditEvent, Payment } from './models';
+import { parseNativePaymentWithdrawalAction } from './native-payment-withdrawal';
 
 /** Explicit feed projections, never private table grants or write permissions. */
 export const nativeSyncRecordColumns = Object.freeze({
-  native_payment_originals: Object.freeze(['id','business_id','outlet_id','record_json']),
+  native_payment_withdrawals: Object.freeze([
+    'id',
+    'business_id',
+    'outlet_id',
+    'actor_id',
+    'request_hash',
+    'intent_json',
+    'record_json',
+  ]),
+  native_payment_originals: Object.freeze([
+    'id',
+    'business_id',
+    'outlet_id',
+    'record_json',
+  ]),
   native_payments: Object.freeze([
     'id',
     'business_id',
@@ -44,7 +62,10 @@ export const isNativeSyncTable = (value: string): value is NativeSyncTable =>
 /** Bound the outer JSON string before allocating a complete incoming record.
  * JSON escaping can double the original literal bytes. Legacy limits stay intact. */
 export function nativeSyncRecordByteLimit(table: NativeSyncTable): number {
-  if(table==='native_payment_originals')return 2*paymentOriginalLinkMaxBytes+4096;
+  if (table === 'native_payment_originals')
+    return 2 * paymentOriginalLinkMaxBytes + 4096;
+  if (table === 'native_payment_withdrawals')
+    return 2 * (nativePaymentBodyLimit + paymentOriginalLinkMaxBytes) + 8192;
   return table === 'native_payment_actions'
     ? 2 * nativePaymentBodyLimit + 8192
     : 2 * MAX_BACKUP_BYTES + 4096;
@@ -96,9 +117,30 @@ export function decodeNativeSyncRecord(
       id(scope.businessId) &&
       id(scope.outletId),
   );
-  if(table==='native_payment_originals'){
-    const link=parseNativePaymentOriginalLink(json(value.record_json,paymentOriginalLinkMaxBytes));
-    ensure(link.id===value.id&&link.businessId===scope.businessId&&link.outletId===scope.outletId);
+  if (table === 'native_payment_withdrawals') {
+    const { invocation, receipt } = parseNativePaymentWithdrawalAction(
+        json(value.intent_json, nativePaymentBodyLimit),
+        json(value.record_json, paymentOriginalLinkMaxBytes),
+      ),
+      c = invocation.command;
+    ensure(
+      c.id === value.id &&
+        c.businessId === scope.businessId &&
+        c.outletId === scope.outletId &&
+        c.actorId === value.actor_id &&
+        value.request_hash === receipt.requestHash &&
+        value.intent_json === literalToken(invocation) &&
+        value.record_json === literalToken(receipt),
+    );
+  } else if (table === 'native_payment_originals') {
+    const link = parseNativePaymentOriginalLink(
+      json(value.record_json, paymentOriginalLinkMaxBytes),
+    );
+    ensure(
+      link.id === value.id &&
+        link.businessId === scope.businessId &&
+        link.outletId === scope.outletId,
+    );
   } else if (table === 'native_payment_actions') {
     const invocation = parseNativePaymentInvocation(
         json(value.intent_json, nativePaymentBodyLimit),

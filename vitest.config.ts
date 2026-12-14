@@ -11,6 +11,7 @@ const nativePaymentOriginalLinks='tests/native-payment-original-links.test.ts';
 const nativePaymentCanonical='tests/native-payment-canonical.test.ts';
 const nativePaymentInstall='tests/native-payment-install.test.ts';
 const nativePaymentReconciliationScale='tests/native-payment-reconciliation-scale.test.ts';
+const nativePaymentWithdrawalScale='tests/native-payment-withdrawal-scale.test.ts';
 export default defineConfig({test:{maxWorkers:2,projects:[
   // Start the full original history in a fresh worker before accumulated WASM
   // allocations from the other suites. Groups run sequentially; its original
@@ -33,6 +34,7 @@ export default defineConfig({test:{maxWorkers:2,projects:[
   // Actual owner upload/reconciliation retains the same complete large corpus.
   // Its worker is isolated; existing groups, cases and deadlines are unchanged.
   {test:{name:'native-payment-reconciliation-scale',include:[nativePaymentReconciliationScale],sequence:{groupOrder:98}}},
+  {test:{name:'native-payment-withdrawal-scale',include:[nativePaymentWithdrawalScale],sequence:{groupOrder:97}}},
   // Installed Vitest 3 sorts group IDs as strings: 99 keeps ordinary suites last.
-  {test:{name:'unit',include:['tests/**/*.test.ts'],exclude:[...configDefaults.exclude,kitchenHistory,paymentOriginals,nativePaymentBackend,paymentArchive,originalCopies,nativePaymentDelivery,nativePaymentSync,nativePaymentOriginalLinks,nativePaymentCanonical,nativePaymentInstall,nativePaymentReconciliationScale],sequence:{groupOrder:99}}},
+  {test:{name:'unit',include:['tests/**/*.test.ts'],exclude:[...configDefaults.exclude,kitchenHistory,paymentOriginals,nativePaymentBackend,paymentArchive,originalCopies,nativePaymentDelivery,nativePaymentSync,nativePaymentOriginalLinks,nativePaymentCanonical,nativePaymentInstall,nativePaymentReconciliationScale,nativePaymentWithdrawalScale],sequence:{groupOrder:99}}},
 ]}});

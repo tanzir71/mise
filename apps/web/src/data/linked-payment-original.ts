@@ -6,9 +6,9 @@ import {
   originalCopyPartBytes,
 } from '@mise/core/original-copy';
 import {
-  parseNativePaymentOriginalLink,
-  type NativePaymentOriginalLink,
-} from '@mise/core/native-payment-originals';
+  parseNativePaymentOriginalLocator,
+  type NativePaymentOriginalLocator,
+} from '@mise/core/native-payment-original-locator';
 import { sharedJsonHash } from '@mise/core/shared-json';
 const object = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;
@@ -21,11 +21,11 @@ function ensure(v: unknown): asserts v {
 /** Read-only, bounded traversal. Origin actor and actual reader remain distinct.
  * A completed graph is source evidence, never a canonical install or permission. */
 export async function downloadLinkedPaymentOriginal(
-  input: NativePaymentOriginalLink,
+  input: NativePaymentOriginalLocator,
   call: (op: string, body: Record<string, unknown>) => Promise<unknown>,
   current: () => void,
 ) {
-  const link = parseNativePaymentOriginalLink(input),
+  const link = parseNativePaymentOriginalLocator(input),
     copy = link.retention.copy,
     manifest = parseOriginalCopyManifest({
       format: copy.format,

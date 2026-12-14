@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- In progress: withdrawn payment approvals can travel as separate nonfinancial native history with their exact invocation and complete source. Authenticated readers preserve the origin actor, and complete backups/cold restore keep current money independent without restoring sends. Pending queue retirement, product controls, registration, scope recovery and full M41 acceptance remain open; previews and all installation/delivery holds remain. See [withdrawal history](docs/payment-withdrawal-history.md).
+
 - In progress: authenticated native payment conflict review can explicitly withdraw an exact retained approval, prevent delayed financial execution and recover its original outcome after a lost reply. A competing accepted payment returns its genuine receipt. Canonical withdrawal reconciliation, complete backups, product controls, registration, scope recovery and full M41 acceptance remain open; previews stay off and all installation/delivery holds remain. See [payment conflict recovery](docs/payment-conflict-recovery.md).
 
 - In progress: existing payment review can change accepted history through the actual configured SDK and continue locally after unbound cold restore. Atomic financial effects and pending metadata share their original queue; complete format-4 backups retain working facts, full original copies and observed receipts without restoring delivery authority. Conflict review, historical registration, scope recovery and full M41 acceptance remain open. Previews default off, configuration stays end-user owned and delivery holds remain. See [payment working writes](docs/payment-working-writes.md).

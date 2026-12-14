@@ -232,6 +232,20 @@ export async function recordNativePaymentWorkingCommand(
             canonical.binding.targetHash !== identity.targetHash
           )
             throw Error('Open the actual accepted payment connection.');
+          const savedNative = await readNativePaymentState(db);
+          if (!savedNative || savedNative.token !== canonical.native.token)
+            throw Error('Open the actual accepted payment connection.');
+          if (
+            savedNative.records.some(
+              (r) =>
+                r.table === 'native_payment_withdrawals' &&
+                r.operation === 'upsert' &&
+                r.id === command.id,
+            )
+          )
+            throw Error(
+              'This original approval was withdrawn. Keep its evidence and capture a new source before approving a replacement.',
+            );
           return identity;
         }
         const native = await readNativePaymentState(db),
@@ -242,6 +256,17 @@ export async function recordNativePaymentWorkingCommand(
           (binding && parseLocalCloudState(binding).phase !== 'cancelled')
         )
           throw Error('Open this restored payment in its unbound local shop.');
+        if (
+          native.records.some(
+            (r) =>
+              r.table === 'native_payment_withdrawals' &&
+              r.operation === 'upsert' &&
+              r.id === command.id,
+          )
+        )
+          throw Error(
+            'This original approval was withdrawn. Keep its evidence and capture a new source before approving a replacement.',
+          );
         return null;
       };
       const identity = await check();

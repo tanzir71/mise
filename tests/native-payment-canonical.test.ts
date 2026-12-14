@@ -813,6 +813,18 @@ it('the existing restore/export controls retain both original native evidence an
     kind: 'counter',
     who: 'Exact original',
   });
+  const editState = async () =>
+      literalToken({
+        sales: await target.sales.toArray(),
+        entries: await target.creditEntries.toArray(),
+        events: await target.events.toArray(),
+        payments: await target.payments.toArray(),
+        actions: await target.nativePaymentActions.toArray(),
+        outbox: await target.outbox.toArray(),
+        native: await target.nativePaymentState.toArray(),
+        values: await target.nativePaymentValues.toArray(),
+      }),
+    beforeEdit = await editState();
   await expect(
     editSavedPayment(
       target,
@@ -820,7 +832,10 @@ it('the existing restore/export controls retain both original native evidence an
       { id: newInboxId(), revision: restored!.payment.revision },
       { checked: true, ...paymentCheckedFields(restored!.payment) },
     ),
-  ).rejects.toThrow('manual money flow');
+  ).rejects.toThrow('Reopen or unmatch this payment before editing it.');
+  expect(await editState()).toBe(beforeEdit);
+  expect(await target.nativePaymentActions.count()).toBe(0);
+  expect(await target.outbox.count()).toBe(0);
   expect(await target.sales.count()).toBe(1);
 
   await target.recordSale({ expression: '10', method: 'cash' });

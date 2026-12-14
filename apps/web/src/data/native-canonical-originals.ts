@@ -1,9 +1,10 @@
 import type { CloudConnection } from '@mise/core/cloud-connection';
 import type { NativePaymentOriginalLoader } from '@mise/core/native-payment-canonical';
+import { paymentOriginalResponse } from '@mise/core/native-payment-originals';
 import {
-  parseNativePaymentOriginalLink,
-  paymentOriginalResponse,
-} from '@mise/core/native-payment-originals';
+  parseNativePaymentOriginalLocator,
+  nativePaymentOriginalCommandId,
+} from '@mise/core/native-payment-original-locator';
 import type { OriginalCopyScope } from '@mise/core/original-copy';
 import type { PortableBackup } from '@mise/core/payment-archive';
 import { literalToken } from '@mise/core/literal-token';
@@ -67,9 +68,15 @@ export function createNativeCanonicalOriginals(
   };
   const load: NativePaymentOriginalLoader = async (input) => {
     check();
-    const expected = parseNativePaymentOriginalLink(input),
-      link = parseNativePaymentOriginalLink(
-        await call('payment-inspect', expected.id, {}),
+    const expected = parseNativePaymentOriginalLocator(input),
+      withdrawal = expected.format === 'mise-native-payment-withdrawal',
+      commandId = nativePaymentOriginalCommandId(expected),
+      link = parseNativePaymentOriginalLocator(
+        await call(
+          withdrawal ? 'payment-withdrawal-inspect' : 'payment-inspect',
+          commandId,
+          {},
+        ),
       );
     if (
       link.businessId !== scope.businessId ||
@@ -95,7 +102,12 @@ export function createNativeCanonicalOriginals(
     }
     const loaded = await downloadLinkedPaymentOriginal(
       link,
-      (op, body) => call(op, link.id, body),
+      (op, body) =>
+        call(
+          withdrawal ? op.replace('payment-', 'payment-withdrawal-') : op,
+          commandId,
+          body,
+        ),
       check,
     );
     check();

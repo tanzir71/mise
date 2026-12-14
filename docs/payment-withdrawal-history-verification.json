@@ -1,0 +1,369 @@
+{
+  "milestone": "M41",
+  "date": "2026-12-14",
+  "qualifiedBaseCommit": "eb1e0d1f97378345403aa810bab5b209b029deb4",
+  "status": "verified-withdrawal-stream-canonical-source-and-backup-product-disposition-open",
+  "source": {
+    "encoding": "UTF-8 with LF; sorted path NUL sha256 pairs joined by LF",
+    "sha256": "d7292dc6bb686dc1862c75663a9fab87a606e606b7fd884f305c5a14b884b917",
+    "files": [
+      {
+        "path": "apps/web/src/data/linked-payment-original.ts",
+        "sha256": "753d9eeef207c3102e82493f4a1c5a6647917698d85f240086f1698e0d59ce16"
+      },
+      {
+        "path": "apps/web/src/data/native-canonical-originals.ts",
+        "sha256": "732f89f5bd8ae0278b38af6f708b056bc3f8ad38e3b1fb9eec55f12c4b5421f0"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-outbox.ts",
+        "sha256": "45f771579d05c36db2399786f4aac84fd2439ff15cd1fd51197c89d119e79c07"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-session.ts",
+        "sha256": "f3cfb89440696ed3ebc0fe45fc9f2e9203390ba2d9d69acf54ff36fc9cd6b207"
+      },
+      {
+        "path": "apps/web/src/data/original-copy-session.ts",
+        "sha256": "ddbebb32b7e1d98f569917638b06daf1e6c74cfbfc09ec5a76f4060e111328fc"
+      },
+      {
+        "path": "packages/core/native-payment-canonical.ts",
+        "sha256": "0ad3973dec03c603a3f0d58915f14f54d6eb4822bfd16360c724e8990b9cf925"
+      },
+      {
+        "path": "packages/core/native-payment-conflict.ts",
+        "sha256": "331d62b1a0d8c01407a025bcb3e0cf612a5b3d16956f5cedf938390110e0fcaa"
+      },
+      {
+        "path": "packages/core/native-payment-original-locator.ts",
+        "sha256": "8af5a731a34a47594e9e19fcb817616735458f8fcbef7c146db8bb5bb4972bff"
+      },
+      {
+        "path": "packages/core/native-payment-withdrawal.ts",
+        "sha256": "5df4d0491d3b175705308b64057f8f38b9826ac6915d99cc56aeff637e314ee9"
+      },
+      {
+        "path": "packages/core/native-sync-records.ts",
+        "sha256": "3f266e50e56f35514e2073f3b12a3ab9571b001fa2118c22412c10aeb1cf3982"
+      },
+      {
+        "path": "packages/core/payment-backend.ts",
+        "sha256": "a3877bb95d8ff838b8e83f656180e1f2eb189b351e3b15c9612a56fd06cbff0b"
+      },
+      {
+        "path": "supabase/functions/_shared/original-copy-handler.ts",
+        "sha256": "c9c24f551e551ff6a369a386cb27f822d3b68cf7d5e2eedd470c2f7c68d07359"
+      },
+      {
+        "path": "supabase/migrations/20261214125017_native_payment_withdrawal_projection.sql",
+        "sha256": "36cd571e1c77b4d14381e7dbce348eb601f5dc8c1e74b63a843159f465370d7d"
+      },
+      {
+        "path": "tests/e2e/native-payment-reconciliation.spec.ts",
+        "sha256": "2a0b52b2534d8f3def825859ab9e9fda573c30417cdc20b925b6e40511f9a844"
+      },
+      {
+        "path": "tests/fixtures/native-canonical-harness.ts",
+        "sha256": "e4b752c15da642b5a9d95fa6388fd6820d3336767518ab7df5a03954bbf40bde"
+      },
+      {
+        "path": "tests/native-payment-canonical.test.ts",
+        "sha256": "a609a1f2a6361abff9385162169391fd3aa9bfa87309e17dc9bff4cb03422ea2"
+      },
+      {
+        "path": "tests/native-payment-withdrawal-scale.test.ts",
+        "sha256": "c20b07f259217edf482c8cd25b815af507e19fcd13ab12dfb74e6316c1b8939a"
+      },
+      {
+        "path": "tests/native-payment-withdrawal.test.ts",
+        "sha256": "76d481ed8dac8023aa60e476a364346235edc750d1d23860ca7e95edfb6daa63"
+      },
+      {
+        "path": "vitest.config.ts",
+        "sha256": "0119cc7e9d7c6b127718196a7dd7b7e7e08d73b4afabeda3a14343d0f6906716"
+      }
+    ]
+  },
+  "scope": {
+    "implemented": [
+      "Separate nonfinancial original-command-keyed withdrawal stream and atomic backfill",
+      "Exact original invocation, receipt, source membership and complete original reconstruction",
+      "Current SDK reader separate from origin, including after origin Auth deletion",
+      "Fresh scoped inspection before cached original reads",
+      "Complete format-3 graph, fresh parse and actual cold restore without outgoing authority",
+      "Accepted metadata and current money independent of withdrawn attempted effects",
+      "Checked restored/canonical withdrawal IDs cannot be reused for new working mutations",
+      "Original executor reuses one fully checked current context without dropping validation"
+    ],
+    "open": [
+      "SDK withdrawal controls and durable pending outcome observations",
+      "Shared-group disposition proof and canonical retirement of optimistic effects",
+      "Explicit fresh replacement approval against actual current data",
+      "Pending backup outcome observations without restored authority",
+      "Historical registration, metadata-removal/scope recovery and full M41 acceptance"
+    ]
+  },
+  "verification": {
+    "uniqueQualifiedCases": 203,
+    "initialRegression": {
+      "total": 106,
+      "passed": 105,
+      "failed": 1,
+      "skipped": 0,
+      "files": [
+        {
+          "file": "native-payment-backend.test.ts",
+          "status": "passed",
+          "cases": 46,
+          "durationMs": 129723.28173828125
+        },
+        {
+          "file": "native-payment-sync.test.ts",
+          "status": "passed",
+          "cases": 16,
+          "durationMs": 341140.7763671875
+        },
+        {
+          "file": "native-payment-original-links.test.ts",
+          "status": "passed",
+          "cases": 13,
+          "durationMs": 56160.6396484375
+        },
+        {
+          "file": "native-payment-canonical.test.ts",
+          "status": "failed",
+          "cases": 31,
+          "durationMs": 374200.21240234375
+        }
+      ]
+    },
+    "focusedBeforeIdGuard": {
+      "total": 32,
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "file": "native-payment-conflict.test.ts",
+          "status": "passed",
+          "cases": 24,
+          "durationMs": 31199.140380859375
+        },
+        {
+          "file": "native-payment-withdrawal.test.ts",
+          "status": "passed",
+          "cases": 8,
+          "durationMs": 18676.5703125
+        }
+      ]
+    },
+    "completeCanonicalRecheck": {
+      "total": 31,
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "file": "native-payment-canonical.test.ts",
+          "status": "passed",
+          "cases": 31,
+          "durationMs": 569955.6704101562
+        }
+      ]
+    },
+    "completeIdGuardAndWorkingRegressions": {
+      "total": 72,
+      "passed": 72,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "file": "native-payment-outbox.test.ts",
+          "status": "passed",
+          "cases": 28,
+          "durationMs": 63373.4287109375
+        },
+        {
+          "file": "native-payment-reconciliation.test.ts",
+          "status": "passed",
+          "cases": 32,
+          "durationMs": 152633.90185546875
+        },
+        {
+          "file": "native-payment-withdrawal.test.ts",
+          "status": "passed",
+          "cases": 9,
+          "durationMs": 28383.9296875
+        },
+        {
+          "file": "payment-working-records.test.ts",
+          "status": "passed",
+          "cases": 3,
+          "durationMs": 12405.27490234375
+        }
+      ]
+    },
+    "fullOriginalScale": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "file": "native-payment-withdrawal-scale.test.ts",
+          "status": "passed",
+          "cases": 1,
+          "durationMs": 304974.2912597656
+        }
+      ]
+    },
+    "corrections": [
+      "First new small-source run used decoded.snapshot; the real API exposes decoded.current. Corrected those new fixture property accesses and reran the complete new scope.",
+      "First large case passed native withdrawal and its original 20-second review bound, then the new test supplied image metadata to the encoded-byte validator. Corrected it to use actual saved backup bytes and reran the whole unchanged corpus.",
+      "The original canonical restore case expected the old manual-money-flow restriction. Existing accepted-history working writes now reach the actual active-posting edit guard. Require that precise guard and strengthen the case with complete before/after data and outgoing-row equality; rerun the entire canonical file.",
+      "Initial ID guard types caught use of a projection on a state/token descriptor. Reread checked native state, match its token, and inspect its strict command-keyed records; no untyped cast or authority bypass.",
+      "Initial root browser checks passed 26/29; a fresh unchanged pass passed 27/29. The failures were the Synced assertion while the trace still showed download/canonical work. The test had mistaken any successful sync-read response, including the opening window, for a completed download. Match the actual terminal page with its request ID/index and nonempty cursor before the existing UI assertion; retain the original 90-second case deadline, 5-second UI assertion timeout, response wait timeout, zero retries and every financial/source/offline/AA/queue assertion. Repeat all 29 selected cases on each hosting base.",
+      "The first terminal-page predicate inspected the compressed wire envelope as if it were the page. Its saved snapshot showed actual Synced, while that test-only predicate waited until the unchanged case deadline. Stop the known-invalid attempt and decode with production openSyncWire before matching the terminal page. Preserve the attempt log/trace and require a new complete browser run; no timeout or production validation is changed.",
+      "Initial lint correctly blocked a credential-shaped synthetic key in the new scale fixture. Use the same shorter synthetic connection key already exercised by the complete small-source tests. No real credential, scanner change or exception was involved; repeat the complete lint and build artifact guards."
+    ],
+    "qualificationNotes": [
+      "This is targeted qualification, not a new full-unit-suite claim. Initial failures and complete rechecks remain in the evidence.",
+      "The complete 5,000-charge, million-code-unit and original-image case passes under the unchanged 600-second deadline and 10-second cleanup. Complete ledger fields, note hash/length and image bytes are retained. The original device retains its pending attempt; backend and cold restore have exactly 5,000 charges and no attempted collection.",
+      "The narrow restored/canonical ID guard was added after the full scale run. Its actual restored-capture path and existing working writes are qualified by the complete final guard scope; the scale case creates no new approval after restore.",
+      "Original RPC/body/review/lease and existing table/archive limits remain. The new record bound accounts for JSON escaping of both its invocation and separate receipt. No corpus reduction, timeout increase, heap flag or global priority change.",
+      "Tests use production HTTP/SQL and actual SDK with controlled Auth/Storage boundaries over PGlite PostgreSQL roles. PGlite serializes transactions; independent concurrent PostgreSQL sessions, provider commissioning and hosted advisors are not claimed.",
+      "No UI layout, tokens or marketing exports change. Existing responsive, AA, offline and financial review browser flows are regressions; no new withdrawal-interface or Figma-frame acceptance is claimed.",
+      "After the full scale pass, only its synthetic connection-key spelling changed to the already exercised small-source fixture value. All requests and controlled server checks derive from that same config; corpus, assertions, actual SDK/HTTP/SQL path and deadlines are unchanged. The full scale result predates that fixture-only literal correction."
+    ],
+    "pipeline": {
+      "types": {
+        "exitCode": 0,
+        "log": ".private/m41-withdrawal-final-types.log"
+      },
+      "canonical-recheck": {
+        "exitCode": 0,
+        "log": ".private/m41-withdrawal-final-canonical-recheck.log"
+      },
+      "guard-unit": {
+        "exitCode": 0,
+        "log": ".private/m41-withdrawal-final-guard-unit.log"
+      },
+      "lint": {
+        "exitCode": 0,
+        "log": ".private/m41-withdrawal-final-lint.log"
+      },
+      "exports": {
+        "exitCode": 0,
+        "log": ".private/m41-withdrawal-final-exports.log"
+      },
+      "root-build": {
+        "exitCode": 0,
+        "log": ".private/m41-withdrawal-final-root-build.log"
+      },
+      "root-browser": {
+        "exitCode": 0,
+        "log": ".private/m41-withdrawal-final-root-browser.log"
+      },
+      "pages-build": {
+        "exitCode": 0,
+        "log": ".private/m41-withdrawal-final-pages-build.log"
+      },
+      "pages-browser": {
+        "exitCode": 0,
+        "log": ".private/m41-withdrawal-final-pages-browser.log"
+      }
+    },
+    "browser": {
+      "root": {
+        "startTime": "2026-12-14T14:18:36.646Z",
+        "duration": 192333.432,
+        "expected": 29,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "basePath": "/",
+        "workers": 1,
+        "retries": 0,
+        "origin": "http://127.0.0.1:4332",
+        "files": [
+          "native-payment-reconciliation.spec.ts",
+          "payment-capture-ui.spec.ts",
+          "smoke.spec.ts"
+        ]
+      },
+      "pages": {
+        "startTime": "2026-12-14T14:22:36.905Z",
+        "duration": 196190.733,
+        "expected": 29,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "basePath": "/mise/",
+        "workers": 1,
+        "retries": 0,
+        "origin": "http://127.0.0.1:4332",
+        "files": [
+          "native-payment-reconciliation.spec.ts",
+          "payment-capture-ui.spec.ts",
+          "smoke.spec.ts"
+        ]
+      }
+    },
+    "initialRootBrowserAttempts": [
+      {
+        "attempt": "initial",
+        "startTime": "2026-12-14T13:57:58.357Z",
+        "duration": 420991.97,
+        "expected": 26,
+        "skipped": 0,
+        "unexpected": 3,
+        "flaky": 0
+      },
+      {
+        "attempt": "second",
+        "startTime": "2026-12-14T14:05:31.288Z",
+        "duration": 294807.582,
+        "expected": 27,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      }
+    ],
+    "privacy": {
+      "ok": true,
+      "files": 2505,
+      "objects": 13836,
+      "archiveFiles": 0,
+      "history": true,
+      "artifacts": true,
+      "knownValuesChecked": 11,
+      "credentialFindings": 0,
+      "currentDeploymentFindings": 0,
+      "historicalDeploymentFindings": 22,
+      "legacyDeploymentFindings": 22,
+      "blockedHistoricalDeploymentFindings": 0,
+      "coverageFindings": 0
+    }
+  },
+  "configuration": {
+    "ownership": "Every installation configures its own hosting, backend, accounts, keys and phone numbers.",
+    "newProviderCredentials": false,
+    "newPrivilegedBrowserCredentials": false,
+    "newEnvironmentValues": false
+  },
+  "delivery": {
+    "directMain": true,
+    "pullRequest": false,
+    "previewsDefaultOff": true,
+    "milestoneComplete": false,
+    "held": [
+      "GitHub Actions",
+      "Pages publication",
+      "hosted backend changes",
+      "provider commissioning",
+      "CI uploads",
+      "release tags"
+    ]
+  }
+}

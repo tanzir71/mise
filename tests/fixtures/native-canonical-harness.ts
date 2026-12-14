@@ -38,6 +38,7 @@ export function nativeCanonicalHarness(
   async function fixture(
     kind: 'counter' | 'credit' | 'order' = 'counter',
     scale = false,
+    hold?: 'capture' | 'record',
   ) {
     const db = new MiseDatabase('native-canonical-source-' + newInboxId());
     stores.push(db);
@@ -131,11 +132,22 @@ export function nativeCanonicalHarness(
       'native-canonical-copies-' + newInboxId(),
     );
     stores.push(journal);
-    const send: typeof fetch = (url, init) =>
-      new URL(String(url)).pathname.startsWith('/functions/') ||
-      new URL(String(url)).pathname.startsWith('/rest/v1/rpc/')
+    let held = false,
+      blocked = !!hold;
+    const send: typeof fetch = (url, init) => {
+      if (
+        blocked &&
+        new URL(String(url)).pathname === '/functions/v1/native-payment' &&
+        JSON.parse(String(init?.body)).command.type === 'payment.' + hold
+      ) {
+        held = true;
+        throw new TypeError('Original request held before arrival.');
+      }
+      return new URL(String(url)).pathname.startsWith('/functions/') ||
+        new URL(String(url)).pathname.startsWith('/rest/v1/rpc/')
         ? bridge(url, init)
         : sdk.send(url, init);
+    };
     const options = {
         config,
         authScope,
@@ -193,7 +205,15 @@ export function nativeCanonicalHarness(
       ),
       true,
     );
-    await session.deliver();
+    if (hold) {
+      try {
+        await session.deliver();
+        throw Error('The original request was not held.');
+      } catch (error) {
+        if (!held || (error as { kind?: unknown }).kind !== 'retry')
+          throw error;
+      }
+    } else await session.deliver();
     return {
       db,
       setup,
@@ -222,6 +242,9 @@ export function nativeCanonicalHarness(
       options,
       large,
       bridge,
+      release: () => {
+        blocked = false;
+      },
       accountId,
       order,
     };
@@ -260,7 +283,10 @@ export function nativeCanonicalHarness(
         state,
         records,
         [],
-        (link) => f.sources.read(link.id),
+        (link) =>
+          link.format === 'mise-native-payment-withdrawal'
+            ? f.sources.readWithdrawal(link.commandId)
+            : f.sources.read(link.id),
         previous,
       );
     return { db, state, records, read };
@@ -328,11 +354,12 @@ export function nativeCanonicalHarness(
     stores,
     sdks,
     sessions,
-    async start() {
+    async start(migrationCeiling?: string) {
       server = await nativePaymentTestServer(
         config.apiUrl,
         config.publishableKey,
         origin,
+        migrationCeiling,
       );
       return server;
     },
