@@ -776,11 +776,21 @@ it('forces RLS on native state/history/actions/tickets and exposes no public def
     ).toBe(true);
   }
   const definers = (
-    await sql.query<{ hardened: boolean }>(
-      "select coalesce(p.proconfig @> array['search_path=\"\"'],false) hardened from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname like '%native_payment%' and p.prosecdef",
+    await sql.query<{ proname: string; hardened: boolean }>(
+      "select p.proname,coalesce(p.proconfig @> array['search_path=\"\"'],false) hardened from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='private' and p.proname like '%native_payment%' and p.prosecdef",
     )
   ).rows;
-  expect(definers).toHaveLength(4);
+  const conflictNames = new Set([
+    'prepare_native_payment_conflict',
+    'withdraw_native_payment_conflict',
+  ]);
+  expect(
+    definers.filter((row) => !conflictNames.has(row.proname)),
+  ).toHaveLength(4);
+  expect(definers.filter((row) => conflictNames.has(row.proname))).toHaveLength(
+    2,
+  );
+  expect(definers).toHaveLength(6);
   expect(definers.every((row) => row.hardened)).toBe(true);
   expect(
     (

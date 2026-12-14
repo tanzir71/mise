@@ -14,6 +14,7 @@ import {
   createNativePaymentHandler,
   createNativePaymentStore,
 } from '../../supabase/functions/_shared/native-payment-handler';
+import {createNativePaymentConflictHandler, createNativePaymentConflictStore} from '../../supabase/functions/_shared/native-payment-conflict-handler';
 import {
   originalCopyHandler,
   originalCopyStore,
@@ -146,6 +147,7 @@ export async function nativePaymentTestServer(
   }}),
     image=createInboxImageHandler({origins:new Set([origin]),store:createInboxImageStore(apiUrl,publishableKey,serviceKey,backend)});
   const syncRead = createSyncReadHandler({origins:new Set([origin]),cursorKey:'c'.repeat(64),store:createSyncReadStore(apiUrl,publishableKey,rpc)});
+  const conflict = createNativePaymentConflictHandler({origins:new Set([origin]),store:createNativePaymentConflictStore(apiUrl,publishableKey,rpc)});
   const originals = originalCopyHandler(
       new Set([origin]),
       originalCopyStore(apiUrl, publishableKey, rpc),
@@ -161,6 +163,7 @@ export async function nativePaymentTestServer(
     });
   return {
     sql,
+    rpc,
     lastError:()=>lastError,
     async seed(source: MiseBackup, authUser=copySdkSubject(1)) {
       const plan = await prepareCloudMigration(source, authUser);
@@ -220,6 +223,7 @@ export async function nativePaymentTestServer(
       if (path === '/functions/v1/native-original-copy')
         return originals(request);
       if (path === '/functions/v1/native-payment') return native(request);
+      if (path === '/functions/v1/native-payment-conflict') return conflict(request);
       if (path === '/functions/v1/commands') return legacy(request);
       return new Response('{}', { status: 404 });
     },

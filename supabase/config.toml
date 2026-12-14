@@ -150,3 +150,6 @@ verify_jwt = true
 
 [functions.native-original-copy]
 verify_jwt = true
+
+[functions.native-payment-conflict]
+verify_jwt = true

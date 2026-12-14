@@ -1,0 +1,259 @@
+{
+  "milestone": "M41",
+  "date": "2026-12-14",
+  "qualifiedBaseCommit": "af6f598e95bf31c806ef4ba4b98ebb74d3f15ed8",
+  "privacy": {
+    "history": true,
+    "artifacts": true,
+    "knownValuesChecked": 11,
+    "credentialFindings": 0,
+    "currentDeploymentFindings": 0,
+    "blockedHistoricalDeploymentFindings": 0,
+    "coverageFindings": 0,
+    "unchangedReviewedOlderNonsecretFindings": 22,
+    "hooksEnabled": true,
+    "completeCheckout": true
+  },
+  "status": "verified-native-conflict-backend-canonical-product-integration-open",
+  "source": {
+    "encoding": "UTF-8 with LF; sorted path NUL sha256 pairs joined by LF",
+    "sha256": "553435725bb97a67cfa659234f7fab5e11d4622f3bfcc5bd03a48c66fff1a85e",
+    "files": [
+      {
+        "path": "packages/core/native-payment-conflict.ts",
+        "sha256": "d0ad1f290c070e8b60d4b34d08cd343b379d2f1b8c36f27de36461aa2035800d"
+      },
+      {
+        "path": "packages/core/payment-backend.ts",
+        "sha256": "7746852866ad225faf20c8bdff87ea4aa99fcaa079b7847df706672377bf2c0b"
+      },
+      {
+        "path": "supabase/config.toml",
+        "sha256": "23b62eff333e2865964499961dbfbd94ad149d8cb2c173cb77cc633f87be5839"
+      },
+      {
+        "path": "supabase/functions/.env.example",
+        "sha256": "7ba3f1c453f97f0f50cb9bf28249c39906e94a687ffce404d50c4a3b3d161cf1"
+      },
+      {
+        "path": "supabase/functions/_shared/native-payment-conflict-handler.ts",
+        "sha256": "415dcf6675a03db2f544610237235de43ed09d1740ce57504dc6e435fbcec373"
+      },
+      {
+        "path": "supabase/functions/native-payment-conflict/index.ts",
+        "sha256": "c961506fe3491d8cc5a46c099a52a0ba8ef047690f1df0158e424ac87a81a1b9"
+      },
+      {
+        "path": "supabase/migrations/20261210025652_native_payment_conflict_closure.sql",
+        "sha256": "43b0f11f672c5ea3723c3cfb4d637c41f6fba9f1472db11e033a038a5287c887"
+      },
+      {
+        "path": "tests/fixtures/native-payment-server.ts",
+        "sha256": "792536c3bb86a0f1c7af8883037ab6d47551b75ea9db57c708a3971baff7fccf"
+      },
+      {
+        "path": "tests/native-payment-backend.test.ts",
+        "sha256": "40266d9d1696f5de7fdf90d016c919eddbb5545f35d1e40e022309356c07c687"
+      },
+      {
+        "path": "tests/native-payment-conflict.test.ts",
+        "sha256": "4811f4385d2e9b84c4040e5da2a9efcd2c65beeb76b1004588d4dac73638427a"
+      }
+    ]
+  },
+  "scope": {
+    "implemented": [
+      "Actual authenticated current conflict preparation and explicit withdrawal",
+      "Exact invocation, retained-copy locator and full current snapshot binding",
+      "One-minute review token rotation and bounded active tickets",
+      "Durable nonfinancial withdrawal under original command lock",
+      "Delayed native preparation and prepared completion fences",
+      "Genuine accepted receipt if financial acceptance wins first",
+      "Original outcome recovery with actual current session and role checks",
+      "Private forced RLS, authenticated invoker public entry points and rollback",
+      "Existing financial function OIDs, bodies and grants preserved by actual upgrade"
+    ],
+    "open": [
+      "Native withdrawal feed and full canonical coverage",
+      "SDK-bound product review and explicit fresh approval",
+      "Complete withdrawal-aware backups and restoration without outgoing authority",
+      "Historical registration, metadata-removal and scope recovery",
+      "Full M41 acceptance"
+    ]
+  },
+  "verification": {
+    "conflict": {
+      "total": 24,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "file": "native-payment-conflict.test.ts",
+          "status": "passed",
+          "cases": 24,
+          "durationMs": 37746.543212890625
+        }
+      ]
+    },
+    "regressionInitial": {
+      "total": 107,
+      "passed": 106,
+      "failed": 1,
+      "skipped": 0,
+      "files": [
+        {
+          "file": "native-payment-backend.test.ts",
+          "status": "failed",
+          "cases": 46,
+          "durationMs": 143026.6328125
+        },
+        {
+          "file": "native-payment-delivery.test.ts",
+          "status": "passed",
+          "cases": 16,
+          "durationMs": 344300.693359375
+        },
+        {
+          "file": "native-payment-original-links.test.ts",
+          "status": "passed",
+          "cases": 13,
+          "durationMs": 88163.27978515625
+        },
+        {
+          "file": "native-payment-reconciliation.test.ts",
+          "status": "passed",
+          "cases": 32,
+          "durationMs": 133167.02954101562
+        }
+      ]
+    },
+    "backendRecheck": {
+      "total": 46,
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "files": [
+        {
+          "file": "native-payment-backend.test.ts",
+          "status": "passed",
+          "cases": 46,
+          "durationMs": 172863.96801757812
+        }
+      ]
+    },
+    "uniqueQualifiedCases": 131,
+    "corrections": [
+      "Initial new fixture expected raw synthetic transport error text; the genuine request boundary correctly normalized it. Require that actual unconfirmed error and separately prove the controlled transport was reached.",
+      "The original security inventory expected four matching private definers. Adding two authenticated conflict boundaries gives six. Preserve the exact original-four assertion, separately require the new two and harden all six; rerun the complete original backend file with all corpora and deadlines unchanged."
+    ],
+    "qualificationNotes": [
+      "The 107-case regression passed 106 initially; only the expanded definer inventory assertion failed. Complete backend recheck qualifies that entire file.",
+      "The final added outlet foreign-key index and stricter conflict receipt/view checks are qualified by the complete final conflict suite. No existing financial executor/function body changed.",
+      "Actual production HTTP handlers and all SQL migrations run over real PostgreSQL roles in PGlite. SDK Auth/Storage HTTP boundaries are controlled test fixtures.",
+      "Both serial commit orders and delayed original completion are exercised. PGlite does not prove independent concurrent PostgreSQL sessions.",
+      "All existing 5,000-charge, million-code-unit and image assertions, original cleanup deadlines, timeouts, journal bounds and leases are preserved. No heap or global priority change.",
+      "Local RLS/grant/catalog assertions run; hosted advisors and hosted acceptance are not claimed."
+    ],
+    "pipeline": {
+      "backend-recheck": {
+        "log": ".private/m41-conflict-backend-recheck.log",
+        "exitCode": 0
+      },
+      "tests": {
+        "log": ".private/m41-conflict-tests.log",
+        "exitCode": 0
+      },
+      "lint": {
+        "log": ".private/m41-conflict-lint.log",
+        "exitCode": 0
+      },
+      "types": {
+        "log": ".private/m41-conflict-types.log",
+        "exitCode": 0
+      },
+      "exports": {
+        "log": ".private/m41-conflict-exports.log",
+        "exitCode": 0
+      },
+      "root-build": {
+        "log": ".private/m41-conflict-root-build.log",
+        "exitCode": 0
+      },
+      "root-browser": {
+        "log": ".private/m41-conflict-root-browser.log",
+        "exitCode": 0
+      },
+      "pages-build": {
+        "log": ".private/m41-conflict-pages-build.log",
+        "exitCode": 0
+      },
+      "pages-browser": {
+        "log": ".private/m41-conflict-pages-browser.log",
+        "exitCode": 0
+      }
+    },
+    "browser": {
+      "root": {
+        "startTime": "2026-12-14T12:35:03.320Z",
+        "duration": 253926.691,
+        "expected": 29,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "basePath": "/",
+        "workers": 1,
+        "retries": 0,
+        "origin": "http://127.0.0.1:4332",
+        "files": [
+          "native-payment-reconciliation.spec.ts",
+          "payment-capture-ui.spec.ts",
+          "smoke.spec.ts"
+        ]
+      },
+      "pages": {
+        "startTime": "2026-12-14T12:40:15.137Z",
+        "duration": 231095.722,
+        "expected": 29,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "basePath": "/mise/",
+        "workers": 1,
+        "retries": 0,
+        "origin": "http://127.0.0.1:4332",
+        "files": [
+          "native-payment-reconciliation.spec.ts",
+          "payment-capture-ui.spec.ts",
+          "smoke.spec.ts"
+        ]
+      }
+    }
+  },
+  "configuration": {
+    "ownership": "Every installation configures its own hosting, backend connection, accounts, keys and phone numbers.",
+    "newProviderCredentials": false,
+    "privilegedBrowserCredentials": false,
+    "templateValues": "empty",
+    "newFunctionUses": [
+      "SUPABASE_URL",
+      "MISE_PUBLISHABLE_API_KEY",
+      "MISE_ALLOWED_ORIGINS",
+      "original caller JWT"
+    ]
+  },
+  "delivery": {
+    "directMain": true,
+    "pullRequest": false,
+    "previewsDefaultOff": true,
+    "milestoneComplete": false,
+    "held": [
+      "GitHub Actions",
+      "Pages publication",
+      "hosted backend changes",
+      "provider commissioning",
+      "CI artifact upload",
+      "release tags"
+    ]
+  }
+}

@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- In progress: authenticated native payment conflict review can explicitly withdraw an exact retained approval, prevent delayed financial execution and recover its original outcome after a lost reply. A competing accepted payment returns its genuine receipt. Canonical withdrawal reconciliation, complete backups, product controls, registration, scope recovery and full M41 acceptance remain open; previews stay off and all installation/delivery holds remain. See [payment conflict recovery](docs/payment-conflict-recovery.md).
+
 - In progress: existing payment review can change accepted history through the actual configured SDK and continue locally after unbound cold restore. Atomic financial effects and pending metadata share their original queue; complete format-4 backups retain working facts, full original copies and observed receipts without restoring delivery authority. Conflict review, historical registration, scope recovery and full M41 acceptance remain open. Previews default off, configuration stays end-user owned and delivery holds remain. See [payment working writes](docs/payment-working-writes.md).
 
 - In progress: payment comparisons now combine checked accepted metadata with actual current financial records, preserving reference and receipt reservations and original undo evidence after sync or complete restore. This adds the read context for the unfinished accepted-history working overlay; new writes, conflict review and full M41 acceptance remain open. Configuration stays end-user owned, previews default off and delivery holds remain. See [payment working context](docs/payment-working-context.md).

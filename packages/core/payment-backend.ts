@@ -102,10 +102,10 @@ const recordTables = {
 } as const;
 /** Only current authenticated preparation can supply this context. It is never
  * returned by the HTTP handler, and a serialized graph supplies no write rights. */
-export function nativePaymentBackendMutation(
+export function readNativePaymentBackendContext(
   value: unknown,
   input: NativePaymentInvocation,
-): NativePaymentMutation {
+) {
   const invocation = parseNativePaymentInvocation(input),
     c = invocation.command;
   ensure(
@@ -229,9 +229,30 @@ export function nativePaymentBackendMutation(
     customers: records.customers.slice(),
     events: records.events.slice(),
   });
-  const source = sources.find((s) => s.id === c.inboxId);
+  return {
+    invocation,
+    command: c,
+    records,
+    payments,
+    source: sources.find((s) => s.id === c.inboxId) ?? null,
+    at: value.at,
+  };
+}
+/** Execute only the original typed approval after complete current decoding. */
+export function nativePaymentBackendMutation(
+  value: unknown,
+  input: NativePaymentInvocation,
+): NativePaymentMutation {
+  const {
+    invocation,
+    command: c,
+    records,
+    payments,
+    source,
+    at,
+  } = readNativePaymentBackendContext(value, input);
   ensure(source);
-  if (c.occurredAt > value.at + 300000)
+  if (c.occurredAt > at + 300000)
     throw new NativePaymentBackendConflict(
       'Check the device clock before saving the original payment.',
     );
@@ -240,10 +261,10 @@ export function nativePaymentBackendMutation(
     if (c.type === 'payment.record-undo') {
       const current = payments.find((p) => p.id === c.paymentId);
       ensure(current);
-      const liveUndo = previewPaymentMoneyUndo(current, records, value.at);
+      const liveUndo = previewPaymentMoneyUndo(current, records, at);
       if (
         !liveUndo.alreadyUndone &&
-        (liveUndo.expired || value.at < liveUndo.recordedAt)
+        (liveUndo.expired || at < liveUndo.recordedAt)
       )
         throw new NativePaymentBackendConflict(
           'The original backend undo window expired.',
