@@ -27,8 +27,8 @@ async function verifyApplication(app:LocalCanonicalApplication,snapshot:LocalCan
 /** Original admission and each later scope bridge remain distinct, retained evidence.
  * None of these local hashes can establish fresh server authorization. */
 export async function readCanonicalState(db:LocalStore):Promise<CanonicalState>{
- const saved=await db.transaction('r',[db.cloudState,db.syncCanonical,db.syncApplications,db.syncAdmissions,db.scopeRecoveries,db.nativePaymentState,db.nativePaymentValues,db.nativePaymentWorkingFacts],async()=>{
-  if(await db.nativePaymentWorkingFacts.count())throw fail();
+ const saved=await db.transaction('r',[db.cloudState,db.syncCanonical,db.syncApplications,db.syncAdmissions,db.scopeRecoveries,db.nativePaymentState,db.nativePaymentValues,db.nativePaymentWorkingFacts,db.paymentObservations],async()=>{
+  if(await db.nativePaymentWorkingFacts.count()||await db.paymentObservations.count())throw fail();
   const binding=parseLocalCloudState(await db.cloudState.get('binding')),original=originalCloudAdmission(binding);
   if(binding.phase!=='ready'||original.version===2&&!original.join)throw new ReconciliationError('review');
   const base=await db.syncCanonical.get('active');if(!base)throw fail();
@@ -82,7 +82,7 @@ export async function readCanonicalState(db:LocalStore):Promise<CanonicalState>{
 export async function readJoinedCanonicalState(db:LocalStore):Promise<JoinedCanonicalState>{const state=await readCanonicalState(db);if(state.binding.version!==2)throw new ReconciliationError('review');return state;}
 /** Recheck exact original evidence inside the same native transaction. */
 export async function assertCanonicalState(db:LocalStore,state:CanonicalState):Promise<void>{
- if(await db.nativePaymentWorkingFacts.count())throw fail();
+ if(await db.nativePaymentWorkingFacts.count()||await db.paymentObservations.count())throw fail();
  const binding=parseLocalCloudState(await db.cloudState.get('binding')),base=await db.syncCanonical.get('active'),admission=state.admission.id==='active'?base:await db.syncCanonical.get(state.admission.id),application=state.application?await db.syncApplications.get(state.application.id):null,upload=(await db.syncAdmissions.get('owner-upload'))??null,recoveries:RecoveryEvidence[]=[];
  for(const evidence of state.recoveries){
   const record=await db.scopeRecoveries.get(evidence.admission.id),snapshot=await db.syncCanonical.get(evidence.snapshot.id),app=await db.syncApplications.get(evidence.application.id);

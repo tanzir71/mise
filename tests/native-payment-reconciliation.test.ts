@@ -6,7 +6,11 @@ import { OriginalCopyJournal } from '../apps/web/src/data/original-copies';
 import { nativePaymentCopyJournalName } from '../apps/web/src/data/native-payment-review-session';
 import { createNativePaymentOutboxSession } from '../apps/web/src/data/native-payment-session';
 import { runSyncCycle } from '../apps/web/src/data/sync-cycle';
-import { requestSync } from '../apps/web/src/data/sync-session';
+import {
+  requestSync,
+  pauseSyncSession,
+} from '../apps/web/src/data/sync-session';
+import { createSyncRuntime } from '../apps/web/src/data/sync-runtime';
 import { syncWaitingCount } from '../apps/web/src/data/native-payment-sync-source';
 import { readCanonicalState } from '../apps/web/src/data/cloud-canonical-state';
 import { assertCanonicalState } from '../apps/web/src/data/cloud-canonical-state';
@@ -65,6 +69,9 @@ import {
 import { saveCloudConnection } from '../packages/core/cloud-connection';
 import { nativePaymentTestServer } from './fixtures/native-payment-server';
 import { uploadNativePaymentFixture } from './fixtures/native-payment-upload';
+import * as canonicalWriter from '../apps/web/src/data/cloud-sync-apply';
+import { readNativePaymentQueue } from '../apps/web/src/data/native-payment-review';
+import { openNativePaymentConflictReview } from '../apps/web/src/data/native-payment-review-session';
 const config = {
     apiUrl: 'https://native-reconcile.test',
     publishableKey: 'sb_publishable_reconcile_test',
@@ -259,6 +266,215 @@ it('a real initial upload and original native queue reach one accepted cursor wi
     ).rows,
   ).toHaveLength(2);
   expect(await syncWaitingCount(f.db)).toBe(0);
+}, 60000);
+
+it('normal sync retires a withdrawn financial approval while keeping a later ordinary cash sale', async () => {
+  const f = await fixture(),
+    original = (await f.db.nativePaymentActions.toArray()).find(
+      (r) => r.original.invocation.command.type === 'payment.record',
+    )!;
+  await f.db.recordSale({
+    expression: '7',
+    method: 'cash',
+    who: 'Later ordinary cash',
+  });
+  const queue = await readNativePaymentQueue(f.db, f.setup),
+    owner = await openNativePaymentConflictReview(
+      f.db,
+      {
+        setup: f.setup,
+        config,
+        auth: f.sdk.auth,
+        storage: f.sdk.storage,
+        authScope: f.scope,
+        expectedToken: queue.token,
+        send: f.send,
+      },
+      original.id,
+    );
+  try {
+    if (owner.result.state !== 'review')
+      throw Error('Expected the current original review.');
+    await owner.withdraw(owner.result, true);
+  } finally {
+    await owner.close();
+  }
+  expect(
+    (await f.db.sales.toArray()).map((s) => s.amount).sort((a, b) => a - b),
+  ).toEqual([700, 1525]);
+  const backup = await f.db.readCompleteBackup();
+  await f.db.recordPreparedExport({
+    outletId: f.setup.outlet.id,
+    actorId: f.setup.owner.id,
+    format: 'json',
+    datasets: [],
+    rows: Object.values(backup.current.tables).reduce(
+      (sum, rows) => sum + rows.length,
+      0,
+    ),
+    filename: 'pending-withdrawal.json',
+    capturedAt: backup.current.exportedAt,
+    from: null,
+    to: null,
+    includePhones: true,
+  });
+  await requestSync(f.db, true);
+  const adoption = vi.spyOn(canonicalWriter, 'adoptOwnerUpload');
+  try {
+    const result = await runSyncCycle(f.db, {
+      config,
+      scope: f.scope,
+      auth: f.sdk.auth,
+      storage: f.sdk.storage,
+      journal: f.journal,
+      send: f.send,
+    });
+    // Preserve the real writer's rejection in diagnostics instead of hiding it
+    // behind the public retry state returned by the controller.
+    if (!result && adoption.mock.results.length)
+      await adoption.mock.results[0].value;
+    expect(
+      result,
+      JSON.stringify(await f.db.syncSessions.get('active')) +
+        ' ' +
+        server.lastError(),
+    ).toBe(true);
+  } finally {
+    adoption.mockRestore();
+  }
+  expect((await f.db.sales.toArray()).map((s) => s.amount)).toEqual([700]);
+  expect(
+    (await readNativePaymentState(f.db))!.projection.withdrawals!.map(
+      (w) => w.receipt.commandId,
+    ),
+  ).toEqual([original.id]);
+  expect(await syncWaitingCount(f.db)).toBe(0);
+  expect(
+    (
+      await server.sql.query(
+        'select amount from public.sales where outlet_id=$1',
+        [f.setup.outlet.id],
+      )
+    ).rows,
+  ).toEqual([{ amount: 700 }]);
+  expect(
+    (await f.db.nativePaymentActions.get(original.id))!.withdrawalReceipt,
+  ).not.toBeNull();
+}, 60000);
+
+it('the runtime wakes for new original work without treating uncertain canonical presentation as another local command', async () => {
+  const f = await fixture();
+  await requestSync(f.db, true);
+  expect(await cycle(f)).toBe(true);
+  await pauseSyncSession(f.db);
+  const initial = (await f.db.syncSessions.get('active'))!.requested,
+    runtime = createSyncRuntime(f.db, {
+      config,
+      scope: f.scope,
+      auth: f.sdk.auth,
+      storage: f.sdk.storage,
+      journal: f.journal,
+      send: f.send,
+      online: () => true,
+    });
+  try {
+    await vi.waitFor(async () =>
+      expect(
+        (await f.db.syncSessions.get('active'))!.requested,
+      ).toBeGreaterThan(initial),
+    );
+    const before = (await f.db.syncSessions.get('active'))!.requested,
+      node = (await f.db.nativePaymentValues.toArray())[0],
+      sequence = (await f.db.cloudState.get('binding'))!.sequence;
+    await f.db.nativePaymentValues.delete(node.digest);
+    // A receipt refresh writes the same original journal row. Its observed
+    // waiting count may be uncertain while another canonical proof changes.
+    await f.db.nativePaymentActions.put(
+      (await f.db.nativePaymentActions.toArray())[0],
+    );
+    expect(await syncWaitingCount(f.db)).toBeGreaterThan(0);
+    // Let the actual 100ms observer debounce finish while the shop stays paused.
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    expect((await f.db.syncSessions.get('active'))!.requested).toBe(before);
+    await f.db.nativePaymentValues.put(node);
+    await f.db.recordSale({ expression: '7', method: 'cash' });
+    expect((await f.db.cloudState.get('binding'))!.sequence).toBe(sequence + 1);
+    await vi.waitFor(async () =>
+      expect(
+        (await f.db.syncSessions.get('active'))!.requested,
+      ).toBeGreaterThan(before),
+    );
+    expect((await f.db.syncSessions.get('active'))!.paused).toBe(true);
+  } finally {
+    await runtime.stop();
+  }
+}, 30000);
+
+it('prepared original corruption is rechecked between local preparation and leased delivery without sending or changing money', async () => {
+  const f = await fixture();
+  await f.session.prepare();
+  const before = backupToken(await f.db.readBackup()),
+    prepared = OriginalCopyJournal.prototype.prepared;
+  let changed = false,
+    nativeCalls = 0,
+    repair: (() => Promise<unknown>) | undefined;
+  const fault = vi
+    .spyOn(OriginalCopyJournal.prototype, 'prepared')
+    .mockImplementation(async function (
+      this: OriginalCopyJournal,
+      ...args: Parameters<typeof prepared>
+    ) {
+      const result = await prepared.apply(this, args);
+      if (
+        result &&
+        !changed &&
+        this.name === nativePaymentCopyJournalName(f.db)
+      ) {
+        const value = (await this.values.toArray())[0];
+        if (!value) throw Error('Expected the complete prepared copy.');
+        changed = true;
+        repair = () => f.copies.values.put(value);
+        await this.values.put({ ...value, json: 'changed stored bytes' });
+      }
+      return result;
+    });
+  try {
+    await requestSync(f.db, true);
+    const send: typeof fetch = (url, init) => {
+      if (new URL(String(url)).pathname === '/functions/v1/native-payment')
+        nativeCalls++;
+      return f.send(url, init);
+    };
+    expect(
+      await runSyncCycle(f.db, {
+        config,
+        scope: f.scope,
+        auth: f.sdk.auth,
+        storage: f.sdk.storage,
+        journal: f.journal,
+        send,
+      }),
+    ).toBe(false);
+    expect(changed).toBe(true);
+    expect(nativeCalls).toBe(0);
+    expect(backupToken(await f.db.readBackup())).toBe(before);
+    expect(
+      (await f.db.nativePaymentActions.toArray()).every(
+        (r) => !r.nativeReceipt,
+      ),
+    ).toBe(true);
+    expect(
+      (
+        await server.sql.query(
+          'select id from public.sales where outlet_id=$1',
+          [f.setup.outlet.id],
+        )
+      ).rows,
+    ).toEqual([]);
+  } finally {
+    fault.mockRestore();
+    await repair?.();
+  }
 }, 60000);
 
 it('verified delivered bytes remain private and cannot outlive their actual connection', async () => {
@@ -905,7 +1121,10 @@ it('an actual schema-32 accepted shop upgrades without changing any original fin
   const f = await workingFixture(),
     name = 'working-33-upgrade-' + newInboxId(),
     old = new Dexie(name),
-    tables = f.db.tables.filter((t) => t.name !== 'nativePaymentWorkingFacts');
+    tables = f.db.tables.filter(
+      (t) =>
+        !['nativePaymentWorkingFacts', 'paymentObservations'].includes(t.name),
+    );
   old
     .version(32)
     .stores(
@@ -928,8 +1147,9 @@ it('an actual schema-32 accepted shop upgrades without changing any original fin
   const next = new MiseDatabase(name);
   cleanup.push(() => next.delete());
   await next.open();
-  expect(next.verno).toBe(33);
+  expect(next.verno).toBe(34);
   expect(await next.nativePaymentWorkingFacts.count()).toBe(0);
+  expect(await next.paymentObservations.count()).toBe(0);
   for (const table of tables)
     expect(await next.table(table.name).toArray()).toEqual(
       await table.toArray(),

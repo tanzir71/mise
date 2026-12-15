@@ -167,6 +167,7 @@ export async function runSyncCycle(
   signal?.throwIfAborted();
   const now = options.now ?? Date.now;
   let preparationProblem: unknown;
+  let nativeJournal: OriginalCopyJournal | undefined;
   // Complete local originals before claiming a short network-delivery lease.
   // No HTTP or financial action runs here. The subsequent claim still checks
   // current selection, pause/retry state, ownership and competing leases.
@@ -188,7 +189,9 @@ export async function runSyncCycle(
       const storage =
           options.storage ??
           (typeof window !== 'undefined' ? window.localStorage : undefined),
-        journal = new OriginalCopyJournal(nativePaymentCopyJournalName(db));
+        journal = (nativeJournal = new OriginalCopyJournal(
+          nativePaymentCopyJournalName(db),
+        ));
       let preparation:
         | Awaited<ReturnType<typeof createNativePaymentOutboxSession>>
         | undefined;
@@ -208,22 +211,32 @@ export async function runSyncCycle(
         preparationProblem = error ?? new SyncSessionError();
       } finally {
         preparation?.stop();
-        journal.close();
       }
     }
   }
-  if (signal?.aborted) return false;
-  const claimed = await claimSyncSession(db, newInboxId(), now(), takeOver);
-  if (!claimed) return false;
+  if (signal?.aborted) {
+    nativeJournal?.close();
+    return false;
+  }
+  let claimed: Awaited<ReturnType<typeof claimSyncSession>>;
+  try {
+    claimed = await claimSyncSession(db, newInboxId(), now(), takeOver);
+  } catch (error) {
+    nativeJournal?.close();
+    throw error;
+  }
+  if (!claimed) {
+    nativeJournal?.close();
+    return false;
+  }
   const lease = sessionLease(claimed),
     controller = new AbortController(),
     lifetime = signal
       ? AbortSignal.any([signal, controller.signal])
       : controller.signal;
   let heartbeatProblem: SyncProblem | null = null;
-  let nativeJournal: OriginalCopyJournal | undefined,
-    nativeDelivery:
-      Awaited<ReturnType<typeof createNativePaymentOutboxSession>> | undefined;
+  let nativeDelivery:
+    Awaited<ReturnType<typeof createNativePaymentOutboxSession>> | undefined;
   const heartbeat = setInterval(() => {
     void renewSyncSession(db, lease, now()).catch((error) => {
       heartbeatProblem = problem(error);
@@ -272,7 +285,9 @@ export async function runSyncCycle(
         options.storage ??
         (typeof window !== 'undefined' ? window.localStorage : undefined);
       if (!storage) throw new SyncSessionError('auth');
-      nativeJournal = new OriginalCopyJournal(nativePaymentCopyJournalName(db));
+      nativeJournal ??= new OriginalCopyJournal(
+        nativePaymentCopyJournalName(db),
+      );
       nativeDelivery = await createNativePaymentOutboxSession(db, {
         config: options.config,
         auth: options.auth,
@@ -361,11 +376,14 @@ export async function runSyncCycle(
       expectedOperatorRevision: state.operatorRevision,
     };
     const savedNative = await readNativePaymentState(db),
-      knownCopies = new Set(
-        savedNative?.projection.actions.map(
+      knownCopies = new Set([
+        ...(savedNative?.projection.actions.map(
           (a) => a.source.retention.copy.id,
-        ) ?? [],
-      ),
+        ) ?? []),
+        ...(savedNative?.projection.withdrawals ?? []).map(
+          (w) => w.receipt.retention.copy.id,
+        ),
+      ]),
       nativeSources = createNativeCanonicalOriginals(
         options.config,
         account,

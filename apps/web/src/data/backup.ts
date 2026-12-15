@@ -1,5 +1,7 @@
 import { parseNativePaymentBackup } from '@mise/core/native-payment-backup';
 import { parseNativePaymentWorkingBackup } from '@mise/core/native-payment-working-backup';
+import { parsePaymentObservationBackup } from '@mise/core/payment-observation-backup';
+import { readPaymentObservations } from './payment-observations';
 import { readNativePaymentHistoricalFacts } from './native-payment-working-data';
 import { sharedJsonHash } from '@mise/core/shared-json';
 import { literalToken } from '@mise/core/literal-token';
@@ -102,6 +104,23 @@ async function completeBackup(input: unknown) {
     typeof value === 'object' &&
     !Array.isArray(value) &&
     'formatVersion' in value &&
+    value.formatVersion === 5
+  ) {
+    const decoded = await parsePaymentObservationBackup(value);
+    return {
+      ...decoded.evidence,
+      native: decoded.native,
+      workingFacts: decoded.workingFacts,
+      nativeSourceToken: decoded.wire.root,
+      nativePaymentCount: decoded.nativePaymentCount,
+      observations: decoded.observations.wire,
+    };
+  }
+  if (
+    value &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    'formatVersion' in value &&
     value.formatVersion === 4
   ) {
     const decoded = await parseNativePaymentWorkingBackup(value),
@@ -114,6 +133,7 @@ async function completeBackup(input: unknown) {
       nativeSourceToken: decoded.wire.root,
       workingFacts: decoded.facts.wire,
       nativePaymentCount: decoded.facts.working.payments.length,
+      observations: null,
     };
   }
   if (
@@ -134,6 +154,7 @@ async function completeBackup(input: unknown) {
       nativePaymentCount: native.records.filter(
         (r) => r.table === 'native_payments',
       ).length,
+      observations: null,
     };
   }
   return {
@@ -142,6 +163,7 @@ async function completeBackup(input: unknown) {
     nativeSourceToken: null,
     workingFacts: null,
     nativePaymentCount: 0,
+    observations: null,
   };
 }
 async function currentNativeRestoreToken(
@@ -149,13 +171,15 @@ async function currentNativeRestoreToken(
   native: Awaited<ReturnType<typeof readNativePaymentState>>,
 ) {
   const historical = await readNativePaymentHistoricalFacts(db, native),
-    rows = await db.nativePaymentActions.toArray();
-  return native || historical || rows.length
+    rows = await db.nativePaymentActions.toArray(),
+    observed = await readPaymentObservations(db);
+  return native || historical || rows.length || observed
     ? sharedJsonHash(
         literalToken([
           native?.token ?? null,
           historical?.wire.root ?? null,
           rows,
+          ...(observed ? [observed.wire] : []),
         ]),
       )
     : null;
@@ -284,11 +308,15 @@ export async function restoreDatabaseBackup(
     await db.nativePaymentWorkingFacts.clear();
     if (source.workingFacts)
       await db.nativePaymentWorkingFacts.add(source.workingFacts);
+    await db.paymentObservations.clear();
+    if (source.observations)
+      await db.paymentObservations.add(source.observations);
     await db.events.add(command.event);
     await db.operatorState.clear();
     const restored = (await readLocalWorkspace(db)).setup;
     if (source.workingFacts && restored)
       await readPaymentWorkingRecords(db, restored);
+    if (source.observations) await readPaymentObservations(db);
     return restored;
   });
 }

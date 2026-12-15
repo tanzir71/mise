@@ -1,6 +1,5 @@
 import { liveQuery } from 'dexie';
 import { newInboxId } from '@mise/core/inbox';
-import {syncWaitingCount} from './native-payment-sync-source';
 import { parseSyncSession } from '@mise/core/sync-session';
 import {
   activeSyncSession,
@@ -42,8 +41,7 @@ export function createSyncRuntime(
     realtimeController: AbortController | null = null,
     startingRealtime = false,
     wantRealtime = false,
-    lastSequence: number | null = null,
-    lastUnsent = 0;
+    lastSequence: number | null = null;
   const failure = () => {
     if (!closed) options.onFailure?.();
   };
@@ -185,16 +183,14 @@ export function createSyncRuntime(
   };
   const queue = liveQuery(async () => {
     const binding = await db.cloudState.get('binding');
-    return [
-      binding?.sequence ?? 0,
-      await syncWaitingCount(db),
-    ] as const;
+    return binding?.sequence ?? 0;
   }).subscribe({
-    next([sequence, unsent]) {
-      const changed = sequence !== lastSequence || unsent > lastUnsent;
+    next(sequence) {
+      const changed = sequence !== lastSequence;
       lastSequence = sequence;
-      lastUnsent = unsent;
-      // Acknowledgements belong to this cycle; only new local work wakes it.
+      // Only new original work advances this sequence. Receipt refreshes and
+      // temporarily uncertain presentation proofs cannot request another cycle.
+      // Explicit review/recovery controllers request their own follow-up read.
       if (changed) void wake();
     },
     error: failure,

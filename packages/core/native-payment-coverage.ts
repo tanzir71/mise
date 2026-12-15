@@ -14,11 +14,18 @@ import {
 import { assertNativePaymentOriginalLink } from './native-payment-originals';
 import { literalToken } from './literal-token';
 import { ReconciliationError } from './sync-materialize';
+import {
+  assertNativePaymentWorkingFactSource,
+  parseNativePaymentWorkingFact,
+} from './native-payment-working-facts';
 
 const same = (a: unknown, b: unknown) => literalToken(a) === literalToken(b);
 const fail = () => new ReconciliationError('retained');
 const key = (c: Pick<LocalRowChange, 'table' | 'key'>) => c.table + ':' + c.key;
-export type NativePaymentQueueScope = Pick<SyncDownloadTarget, 'businessId' | 'outletId' | 'actorId' | 'targetHash' | 'accountHash'>;
+export type NativePaymentQueueScope = Pick<
+  SyncDownloadTarget,
+  'businessId' | 'outletId' | 'actorId' | 'targetHash' | 'accountHash'
+>;
 function composed(rows: readonly NativePaymentOutboxEntry[]) {
   const changes = new Map<string, LocalRowChange>();
   for (const row of rows)
@@ -44,9 +51,13 @@ export function nativePaymentQueueGroups(
       c = row.original.invocation.command;
     if (
       !m ||
-      row.state !== 'applied' ||
+      !(
+        (row.state === 'applied' && row.nativeReceipt) ||
+        (row.state === 'withdrawn' &&
+          row.withdrawalReceipt &&
+          !row.nativeReceipt)
+      ) ||
       !row.seal ||
-      !row.nativeReceipt ||
       !row.copyReceipt ||
       !row.outcomeHash ||
       m.uploadId !== uploadId ||
@@ -107,11 +118,56 @@ export function nativePaymentCanonicalCoverage(
   const actions = new Map(
       projection.actions.map((a) => [a.invocation.command.id, a]),
     ),
+    withdrawn = new Map(
+      (projection.withdrawals ?? []).map((w) => [w.invocation.command.id, w]),
+    ),
     nativeEvents = new Map(projection.events.map((e) => [e.id, e])),
     nodes = new Map(projection.originals.nodes.map((n) => [n.digest, n.json]));
   const readers = new Map<string, ReturnType<typeof paymentOriginalReader>>();
   for (const rows of groups.values())
     for (const row of rows) {
+      if (row.withdrawalReceipt) {
+        const closure = withdrawn.get(row.id),
+          seal = row.seal!;
+        if (
+          !closure ||
+          actions.has(row.id) ||
+          row.nativeReceipt ||
+          !same(closure.invocation, row.original.invocation) ||
+          !same(closure.receipt, row.withdrawalReceipt) ||
+          !same(closure.receipt.ref, seal.ref) ||
+          !same(closure.receipt.retention.copy, row.copyReceipt)
+        )
+          throw fail();
+        let reader = readers.get(seal.ref.root);
+        if (!reader) {
+          const basis = projection.originals.bases.find(
+            (b) => b.root === seal.ref.root,
+          );
+          if (!basis) throw fail();
+          reader = paymentOriginalReader(basis, (key) => nodes.get(key));
+          readers.set(seal.ref.root, reader);
+        }
+        assertNativePaymentWorkingFactSource(
+          parseNativePaymentWorkingFact({
+            id: row.id,
+            version: 2,
+            invocation: row.original.invocation,
+            changes: row.original.changes,
+            source: seal.ref,
+            observed: {
+              copyId: seal.copyId,
+              copyReceipt: row.copyReceipt,
+              nativeReceipt: null,
+              withdrawalRequested: true,
+              withdrawalReceipt: row.withdrawalReceipt,
+              review: row.review,
+            },
+          }),
+          reader,
+        );
+        continue;
+      }
       const accepted = actions.get(row.id),
         seal = row.seal!;
       if (

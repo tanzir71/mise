@@ -463,12 +463,56 @@ for (const width of [360, 390, 768, 1024, 1440])
         await expect(
           cold.getByRole('heading', { name: 'Money recorded', exact: true }),
         ).toBeVisible();
+        // The unbound restore can review locally. It has no authority to send
+        // the old payment, and the original counter sale is already undone.
+        const restored = cold.getByRole('dialog', {
+          name: 'Review shared payment',
+          exact: true,
+        });
+        await expect(restored).toContainText(
+          'The actual financial receipt changed after this recording.',
+        );
+        await restored
+          .getByRole('button', {
+            name: 'Use manual customer payment',
+            exact: true,
+          })
+          .click();
         await expect(
-          cold.getByRole('dialog', {
-            name: 'Review shared payment',
+          restored.getByRole('heading', {
+            name: 'Record a payment',
             exact: true,
           }),
-        ).toContainText('Use the manual payment form for any new payment.');
+        ).toBeVisible();
+        await expect(restored.getByRole('alert')).toContainText(
+          'This source already recorded money.',
+        );
+        await restored
+          .getByRole('button', {
+            name: 'Back to saved-source review',
+            exact: true,
+          })
+          .click();
+        await restored
+          .getByRole('button', { name: 'Review original undo', exact: true })
+          .click();
+        const undo = restored.getByRole('region', {
+          name: 'Confirm original financial undo',
+          exact: true,
+        });
+        await expect(undo).toContainText(
+          'The actual original money was already undone.',
+        );
+        await expect(
+          undo.getByRole('button', {
+            name: 'Acknowledge original undo',
+            exact: true,
+          }),
+        ).toBeDisabled();
+        await undo
+          .getByRole('button', { name: 'Keep original recording', exact: true })
+          .click();
+        await expect(undo).toHaveCount(0);
         const coldRows = await cold.evaluate(
           async ({ url, name }) => {
             const v = await import(url),

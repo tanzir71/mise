@@ -11,7 +11,7 @@ test.beforeEach(async({page})=>{
  // Browser interception only; no diagnostic entry or private fixture is served
  // from the production site, compiled assets or repository downloads.
  await page.route('**/__mise_device_screen_test/**',route=>route.fulfill({contentType:route.request().url().endsWith('.js')?'text/javascript; charset=utf-8':'text/html; charset=utf-8',body:route.request().url().endsWith('.js')?script:'<!doctype html><meta charset="utf-8"><title>Shared screen storage verification</title><script src="/__mise_device_screen_test/harness.js"></script>'}));
- await page.goto('http://127.0.0.1:4321/__mise_device_screen_test/');await page.waitForFunction(()=>!!window.miseDeviceScreenTest);
+ await page.goto((process.env.MISE_E2E_ORIGIN||'http://127.0.0.1:4321')+'/__mise_device_screen_test/');await page.waitForFunction(()=>!!window.miseDeviceScreenTest);
 });
 test.afterEach(async({page})=>{await page.evaluate(()=>window.miseDeviceScreenTest.cleanup()).catch(()=>{});});
 test('native IndexedDB retains the screen-owned secret binding and original code through a full browser reload',async({page})=>{

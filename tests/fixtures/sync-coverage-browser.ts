@@ -1,3 +1,4 @@
+import {schema14Stores} from './schema-14';
 import Dexie from 'dexie';
 import {MiseDatabase} from '../../apps/web/src/data/db';
 import {CloudUploadJournal,uploadWithLocalOutbox} from '../../apps/web/src/data/cloud-upload';
@@ -35,7 +36,39 @@ const api={
  inspect:()=>use(async(db)=>({proof:await db.syncCoverage.toArray(),queue:await db.outbox.toArray(),binding:await db.cloudState.get('binding'),operator:await db.operatorState.get('active'),backup:await db.readBackup(),pages:await db.syncPages.toArray(),schema:db.verno,stores:db.tables.length})),
  quota:()=>use(async(db,receiver)=>{const w=await wire(receiver),fail=()=>{throw new DOMException('Synthetic quota','QuotaExceededError');};db.syncCoverage.hook('updating',fail);try{await downloadSyncCoverage(db,w.fixture.window.id,w.fixture.target,w.commands,createCloudCoverageRemote(config,w.scope,async()=>({jwt:'coverage.1.signature',userId})));return {rejected:false};}catch{return {rejected:true,prepared:await db.syncCoverage.count(),result:(await db.syncCoverage.toArray())[0]?.result};}finally{db.syncCoverage.hook('updating').unsubscribe(fail);}}),
  corrupt:()=>use(async db=>{const row=(await db.syncCoverage.toArray())[0];await db.syncCoverage.put({...row,resultHash:'f'.repeat(64)});}),
- upgrade:()=>use(async(db,receiver)=>{const w=await wire(receiver);await downloadSyncImages(db,w.fixture.window.id,w.fixture.target,{get:async s=>new Blob([new Uint8Array(inboxPng).buffer],{type:s.image.type})});const before=backupToken(await db.readBackup()),names=['cloudState','outbox','operatorState','syncReads','syncPages','syncRecords','syncImages'],saved=await Promise.all(names.map(n=>db.table(n).toArray())),legacy=new Dexie('mise-native-coverage-legacy-'+crypto.randomUUID());legacy.version(14).stores(Object.fromEntries(db.tables.filter(t=>!['payments','scopeRecoveries','syncCoverage','syncCanonical','syncApplications','syncAdmissions','syncSessions','joinSessions','syncActionReviews','orderReviews','moneyReviews','purchaseReviews','stockReviews','customerReviews','closingReviews'].includes(t.name)).map(t=>[t.name,[t.schema.primKey.src,...t.schema.indexes.filter(i=>!['paymentId','[paymentId+paymentRevision]'].includes(i.name)).map(i=>i.src)].join(',')])));for(const t of legacy.tables)await legacy.table(t.name).bulkPut(await db.table(t.name).toArray());legacy.close();const upgraded=new MiseDatabase(legacy.name);try{return {before,after:backupToken(await upgraded.readBackup()),oldInternalPreserved:JSON.stringify(await Promise.all(names.map(n=>upgraded.table(n).toArray())))===JSON.stringify(saved),originalImages:(await upgraded.inboxItems.toArray())[0].images.map(i=>i.blob.size),verifiedImages:(await upgraded.syncImages.toArray()).map(i=>i.blob.size),verifiedHashes:(await Promise.all((await upgraded.syncImages.toArray()).map(async i=>await syncHash(new Uint8Array(await i.blob.arrayBuffer()))===i.source.image.sha256))).every(Boolean),receipt:!!(await upgraded.cloudState.get('binding'))?.receipt,queue:await upgraded.outbox.count(),payments:await upgraded.payments.count(),schema:upgraded.verno,stores:upgraded.tables.length,coverage:await upgraded.syncCoverage.count(),reviews:await upgraded.syncActionReviews.count(),orderReviews:await upgraded.orderReviews.count(),moneyReviews:await upgraded.moneyReviews.count(),customerReviews:await upgraded.customerReviews.count(),closingReviews:await upgraded.closingReviews.count()};}finally{await upgraded.delete();}})
+ upgrade:()=>use(async(db,receiver)=>{
+  const w=await wire(receiver);
+  await downloadSyncImages(db,w.fixture.window.id,w.fixture.target,{get:async s=>new Blob([new Uint8Array(inboxPng).buffer],{type:s.image.type})});
+  const before=backupToken(await db.readBackup()),names=['cloudState','outbox','operatorState','syncReads','syncPages','syncRecords','syncImages'];
+  const saved=await Promise.all(names.map(n=>db.table(n).toArray()));
+  const legacy=new Dexie('mise-native-coverage-legacy-'+crypto.randomUUID());
+  legacy.version(14).stores(schema14Stores);
+  for(const table of legacy.tables)await legacy.table(table.name).bulkPut(await db.table(table.name).toArray());
+  const oldStores=legacy.tables.length,oldVersion=legacy.verno;
+  const oldIndexes=legacy.table('events').schema.indexes.map(i=>i.name);
+  legacy.close();
+  const upgraded=new MiseDatabase(legacy.name);
+  try{
+    const after=backupToken(await upgraded.readBackup());
+    const added=upgraded.tables.filter(t=>!Object.hasOwn(schema14Stores,t.name));
+    const counts=await Promise.all(added.map(t=>t.count()));
+    return {
+      before,after,oldStores,oldVersion,oldIndexes,
+      storeNames:upgraded.tables.map(t=>t.name).sort(),
+      addedStores:added.length,nonemptyNewStores:added.filter((_,i)=>counts[i]!==0).map(t=>t.name),
+      upgradedIndexes:upgraded.table('events').schema.indexes.map(i=>i.name),
+      oldInternalPreserved:JSON.stringify(await Promise.all(names.map(n=>upgraded.table(n).toArray())))===JSON.stringify(saved),
+      originalImages:(await upgraded.inboxItems.toArray())[0].images.map(i=>i.blob.size),
+      verifiedImages:(await upgraded.syncImages.toArray()).map(i=>i.blob.size),
+      verifiedHashes:(await Promise.all((await upgraded.syncImages.toArray()).map(async i=>await syncHash(new Uint8Array(await i.blob.arrayBuffer()))===i.source.image.sha256))).every(Boolean),
+      receipt:!!(await upgraded.cloudState.get('binding'))?.receipt,queue:await upgraded.outbox.count(),
+      payments:await upgraded.payments.count(),schema:upgraded.verno,stores:upgraded.tables.length,
+      coverage:await upgraded.syncCoverage.count(),reviews:await upgraded.syncActionReviews.count(),
+      orderReviews:await upgraded.orderReviews.count(),moneyReviews:await upgraded.moneyReviews.count(),
+      customerReviews:await upgraded.customerReviews.count(),closingReviews:await upgraded.closingReviews.count()
+    };
+  }finally{await upgraded.delete();}
+ })
 };
 declare global {interface Window {miseSyncCoverageTest:typeof api}}
 window.miseSyncCoverageTest=api;

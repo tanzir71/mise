@@ -21,6 +21,10 @@ import {
   type OriginalCopyReceipt,
 } from './original-copy';
 import { literalToken } from './literal-token';
+import {
+  parseNativePaymentWithdrawalAction,
+  type NativePaymentWithdrawalReceipt,
+} from './native-payment-withdrawal';
 
 export const localNativePaymentTableNames = ['nativePaymentActions'] as const;
 export const nativePaymentOutboxMaxEntries = 512;
@@ -49,13 +53,18 @@ export interface NativePaymentOriginal {
 }
 export interface NativePaymentOutboxEntry {
   id: string;
-  version: 1;
+  version: 1 | 2;
   original: NativePaymentOriginal;
   originalHash: string;
-  state: 'local' | 'pending' | 'review' | 'applied';
+  state: 'local' | 'pending' | 'review' | 'applied' | 'withdrawn';
   seal: { ref: PaymentOriginalActionRef; copyId: string } | null;
   copyReceipt: OriginalCopyReceipt | null;
   nativeReceipt: NativePaymentBackendReceipt | null;
+  /** A separately observed nonfinancial closure, never a financial receipt. */
+  withdrawalReceipt?: NativePaymentWithdrawalReceipt | null;
+  conflictReviewId?: string;
+  /** Stops automatic financial retry while an explicit withdrawal is uncertain. */
+  withdrawalRequested?: boolean;
   outcomeHash: string | null;
   review: {
     firstAt: number;
@@ -181,16 +190,37 @@ export function nativePaymentOutcomeHash(
     entry.nativeReceipt,
   ]);
 }
+export function nativePaymentWithdrawalOutcomeHash(
+  entry: Pick<
+    NativePaymentOutboxEntry,
+    'originalHash' | 'seal' | 'copyReceipt'
+  > & {
+    withdrawalReceipt: NativePaymentWithdrawalReceipt;
+  },
+) {
+  return paymentInvocationHash([
+    'mise-native-payment-withdrawal-outcome-v2',
+    entry.originalHash,
+    entry.seal,
+    entry.copyReceipt,
+    entry.withdrawalReceipt,
+  ]);
+}
 export function parseNativePaymentOutbox(
   value: unknown,
 ): NativePaymentOutboxEntry {
   ensure(
     object(value) &&
-      exact(
-        value,
-        'id,version,original,originalHash,state,seal,copyReceipt,nativeReceipt,outcomeHash,review',
-      ) &&
-      value.version === 1,
+      ((value.version === 1 &&
+        exact(
+          value,
+          'id,version,original,originalHash,state,seal,copyReceipt,nativeReceipt,outcomeHash,review',
+        )) ||
+        (value.version === 2 &&
+          exact(
+            value,
+            'id,version,original,originalHash,state,seal,copyReceipt,nativeReceipt,conflictReviewId,withdrawalRequested,withdrawalReceipt,outcomeHash,review',
+          ))),
   );
   const original = parseNativePaymentOriginal(value.original),
     c = original.invocation.command;
@@ -238,6 +268,29 @@ export function parseNativePaymentOutbox(
     nativeReceipt = parseNativePaymentBackendReceipt(value.nativeReceipt, c);
     ensure(nativeReceipt.paymentHash === original.invocation.paymentHash);
   }
+  let withdrawalReceipt: NativePaymentWithdrawalReceipt | undefined;
+  if (value.version === 2) {
+    ensure(
+      original.marker &&
+        seal &&
+        copyReceipt &&
+        id(value.conflictReviewId) &&
+        ![c.id, c.paymentId, c.inboxId].includes(value.conflictReviewId) &&
+        typeof value.withdrawalRequested === 'boolean',
+    );
+    if (value.withdrawalReceipt !== null) {
+      ensure(!nativeReceipt && value.withdrawalRequested);
+      withdrawalReceipt = parseNativePaymentWithdrawalAction(
+        original.invocation,
+        value.withdrawalReceipt,
+      ).receipt;
+      ensure(
+        literalToken(withdrawalReceipt.ref) === literalToken(seal.ref) &&
+          literalToken(withdrawalReceipt.retention.copy) ===
+            literalToken(copyReceipt),
+      );
+    }
+  }
   if (value.review !== null)
     ensure(
       object(value.review) &&
@@ -251,32 +304,49 @@ export function parseNativePaymentOutbox(
   const state =
     original.marker === null
       ? 'local'
-      : nativeReceipt
-        ? 'applied'
-        : value.review
-          ? 'review'
-          : 'pending';
+      : withdrawalReceipt
+        ? 'withdrawn'
+        : nativeReceipt
+          ? 'applied'
+          : value.review || value.withdrawalRequested
+            ? 'review'
+            : 'pending';
   ensure(
     value.state === state &&
-      (nativeReceipt
+      (withdrawalReceipt
         ? value.outcomeHash ===
-          nativePaymentOutcomeHash({
+          nativePaymentWithdrawalOutcomeHash({
             originalHash: value.originalHash as string,
             seal,
             copyReceipt,
-            nativeReceipt,
+            withdrawalReceipt,
           })
-        : value.outcomeHash === null),
+        : nativeReceipt
+          ? value.outcomeHash ===
+            nativePaymentOutcomeHash({
+              originalHash: value.originalHash as string,
+              seal,
+              copyReceipt,
+              nativeReceipt,
+            })
+          : value.outcomeHash === null),
   );
   return structuredClone({
     id: c.id,
-    version: 1,
+    version: value.version,
     original,
     originalHash: value.originalHash,
     state,
     seal,
     copyReceipt,
     nativeReceipt,
+    ...(value.version === 2
+      ? {
+          conflictReviewId: value.conflictReviewId,
+          withdrawalRequested: value.withdrawalRequested,
+          withdrawalReceipt: withdrawalReceipt ?? null,
+        }
+      : {}),
     outcomeHash: value.outcomeHash,
     review: value.review,
   }) as NativePaymentOutboxEntry;

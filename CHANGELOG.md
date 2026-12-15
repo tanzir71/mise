@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Operators can [review and withdraw an original payment approval](docs/payment-withdrawal-controls.md) in the optional payment preview. A lost reply keeps the approval on hold so sync cannot record the payment again. Complete backups preserve the source and withdrawal history even before the first sync. Restoring a backup never authorizes an upload. M41 remains in progress and the preview is off by default.
+
 - In progress: withdrawn payment approvals can travel as separate nonfinancial native history with their exact invocation and complete source. Authenticated readers preserve the origin actor, and complete backups/cold restore keep current money independent without restoring sends. Pending queue retirement, product controls, registration, scope recovery and full M41 acceptance remain open; previews and all installation/delivery holds remain. See [withdrawal history](docs/payment-withdrawal-history.md).
 
 - In progress: authenticated native payment conflict review can explicitly withdraw an exact retained approval, prevent delayed financial execution and recover its original outcome after a lost reply. A competing accepted payment returns its genuine receipt. Canonical withdrawal reconciliation, complete backups, product controls, registration, scope recovery and full M41 acceptance remain open; previews stay off and all installation/delivery holds remain. See [payment conflict recovery](docs/payment-conflict-recovery.md).

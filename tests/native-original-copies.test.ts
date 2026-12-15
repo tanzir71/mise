@@ -355,6 +355,76 @@ it('retains and downloads actual strict originals through HTTP, caller JWT and P
     receipt,
   );
 });
+it('a repeated checked readback still reads every remote graph and rejects changed multipart bytes without sharing mutable results', async () => {
+  const f = await fixture(false, true),
+    calls: string[] = [];
+  let corrupt = false;
+  const remote: OriginalCopyRemote = {
+    scope: f.scope,
+    async call(op, id, body) {
+      calls.push(op);
+      const value = await f.remote.call(op, id, body);
+      if (corrupt && op === 'read-part') {
+        const part = value as { data: string },
+          bytes = Buffer.from(part.data, 'base64');
+        bytes[0] ^= 1;
+        return { ...part, data: bytes.toString('base64') };
+      }
+      return value;
+    },
+  };
+  await f.journal.deliver(f.id, f.identity, f.remote, current);
+  const first = await f.journal.readbackSource(
+      f.id,
+      f.identity,
+      remote,
+      current,
+    ),
+    notes = first.decoded.current.tables.customers[0].notes;
+  first.decoded.current.tables.customers[0].notes = 'Changed returned snapshot';
+  first.portable.values[0].json = '["s","Changed returned graph"]';
+  calls.length = 0;
+  const repeated = await f.journal.readbackSource(
+    f.id,
+    f.identity,
+    remote,
+    current,
+  );
+  expect(repeated.decoded.current.tables.customers[0].notes).toBe(notes);
+  expect(calls).toContain('inspect');
+  expect(calls).toContain('read');
+  expect(calls).toContain('read-part');
+  corrupt = true;
+  calls.length = 0;
+  await expect(
+    f.journal.readbackSource(f.id, f.identity, remote, current),
+  ).rejects.toThrow();
+  expect(calls).toContain('read-part');
+  await assertSourceUnchanged(f);
+}, 30000);
+it('a prepared source owns the same checked bytes when its caller changes the input before private persistence', async () => {
+  const f = await fixture(),
+    portable = structuredClone(f.portable),
+    id = newInboxId();
+  if (portable.formatVersion !== 2)
+    throw Error('A complete original graph is required.');
+  await f.journal.prepare(portable, f.identity, id, current, async (run) => {
+    portable.values[0].json = '["s","Changed caller input"]';
+    return run();
+  });
+  await f.journal.deliver(id, f.identity, f.remote, current);
+  const source = await f.journal.readbackSource(
+    id,
+    f.identity,
+    f.remote,
+    current,
+  );
+  expect(source.decoded.current.tables).toEqual(f.source.tables);
+  expect(parsePortableBackup(source.portable).current.tables).toEqual(
+    f.source.tables,
+  );
+  await assertSourceUnchanged(f);
+}, 30000);
 it('recovers a genuinely lost completion reply with the same original receipt after native journal reload', async () => {
   const f = await fixture();
   let lose = true;

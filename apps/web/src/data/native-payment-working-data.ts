@@ -64,9 +64,12 @@ export async function nativePaymentCompleteWorkingBackup(
   const native = await readNativePaymentState(db),
     historical = await readNativePaymentHistoricalFacts(db, native);
   if (!native) return null;
-  const accepted = new Set(
-      native.projection.actions.map((a) => a.invocation.command.id),
-    ),
+  const accepted = new Set([
+      ...native.projection.actions.map((a) => a.invocation.command.id),
+      ...(native.projection.withdrawals ?? []).map(
+        (w) => w.invocation.command.id,
+      ),
+    ]),
     pending = (await db.nativePaymentActions.toArray())
       .map(parseNativePaymentOutbox)
       .filter((r) => !accepted.has(r.id));
@@ -129,7 +132,7 @@ export async function nativePaymentCompleteWorkingBackup(
         row.id,
         parseNativePaymentWorkingFact({
           id: row.id,
-          version: 1,
+          version: row.withdrawalRequested || row.withdrawalReceipt ? 2 : 1,
           invocation: row.original.invocation,
           changes: row.original.changes,
           source: row.seal?.ref ?? {
@@ -142,6 +145,12 @@ export async function nativePaymentCompleteWorkingBackup(
             copyId: copy?.plan.manifest.id ?? null,
             copyReceipt: row.copyReceipt ?? copy?.receipt ?? null,
             nativeReceipt: row.nativeReceipt,
+            ...(row.withdrawalRequested || row.withdrawalReceipt
+              ? {
+                  withdrawalRequested: true,
+                  withdrawalReceipt: row.withdrawalReceipt ?? null,
+                }
+              : {}),
             review: row.review,
           },
         }),

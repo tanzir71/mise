@@ -5,6 +5,7 @@ import {
   startCustomerLinkService,
 } from '../fixtures/install-customer-links.mjs';
 import { customerViewerUrl } from '../../packages/core/customer-link-url';
+const fixtureOrigin = process.env.MISE_E2E_ORIGIN || 'http://127.0.0.1:4321';
 let service: Awaited<ReturnType<typeof startCustomerLinkService>>;
 test.describe.configure({ timeout: 90000 });
 test.beforeAll(async () => {
@@ -277,7 +278,7 @@ test('the customer tracker refreshes actual native order changes and survives re
 }) => {
   const cap = await service.issue(),
     base = new URL('app/', test.info().project.use.baseURL as string).pathname,
-    url = customerViewerUrl('http://127.0.0.1:4321', base, {
+    url = customerViewerUrl(fixtureOrigin, base, {
       apiUrl: service.config().apiUrl,
       kind: 'order',
       token: cap.token,
@@ -303,7 +304,7 @@ test('wrong-purpose and incomplete customer URLs never open the owner workspace 
 }) => {
   const cap = await service.issue(),
     base = new URL('app/', test.info().project.use.baseURL as string).pathname,
-    url = customerViewerUrl('http://127.0.0.1:4321', base, {
+    url = customerViewerUrl(fixtureOrigin, base, {
       apiUrl: service.config().apiUrl,
       kind: 'khata',
       token: cap.token,
@@ -358,7 +359,7 @@ for (const width of [360, 390, 768, 1024, 1440]) {
     for (const kind of ['order', 'khata'] as const) {
       const cap = await service.issue(kind);
       await page.goto(
-        customerViewerUrl('http://127.0.0.1:4321', base, {
+        customerViewerUrl(fixtureOrigin, base, {
           apiUrl: service.config().apiUrl,
           kind,
           token: cap.token,

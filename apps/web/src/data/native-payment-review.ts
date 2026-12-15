@@ -6,6 +6,10 @@ import { parseLocalCloudState } from '@mise/core/local-outbox';
 import { parseLocalOperatorState } from '@mise/core/operators';
 import { parseSyncSession } from '@mise/core/sync-session';
 import type { MiseDatabase } from './db';
+import Dexie from 'dexie';
+import { readCanonicalState } from './cloud-canonical-state';
+import { readNativePaymentState } from './native-payment-state';
+import { readPaymentWorkingRecords } from './payment-working-records';
 import { parseLocalOutboxEntry } from './local-outbox';
 import {
   composeNativePaymentChanges,
@@ -49,7 +53,8 @@ export async function readNativePaymentQueue(
       installed =
         (await db.nativePaymentState.count()) > 0 ||
         (await db.nativePaymentValues.count()) > 0 ||
-        (await db.nativePaymentWorkingFacts.count()) > 0,
+        (await db.nativePaymentWorkingFacts.count()) > 0 ||
+        (await db.paymentObservations.count()) > 0,
       rows = (await db.nativePaymentActions.toArray())
         .map(parseNativePaymentOutbox)
         .filter(
@@ -122,6 +127,34 @@ export async function readNativePaymentQueue(
           r.original.invocation.command.actorId === setup.owner.id
         );
       });
+    let canContinueInstalled = !installed,
+      canonicalToken: string | null = null;
+    if (installed && ownsQueue) {
+      const canonical = await Dexie.waitFor(readCanonicalState(db)),
+        native = await readNativePaymentState(db),
+        target = session!.target,
+        scope = canonical.base.snapshot.scope;
+      if (
+        !canonical.native ||
+        !native ||
+        native.state.mode !== 'canonical' ||
+        canonical.native.token !== native.token ||
+        native.state.baseHash !== canonical.base.hash ||
+        canonical.binding.uploadId !== binding!.uploadId ||
+        canonical.binding.targetHash !== target.targetHash ||
+        scope.businessId !== target.businessId ||
+        scope.outletId !== target.outletId ||
+        scope.actorId !== target.actorId ||
+        scope.accountHash !== target.accountHash ||
+        scope.role !== target.role ||
+        scope.epoch !== session!.epoch ||
+        scope.scopeVersion !== session!.scopeVersion
+      )
+        throw fail();
+      await readPaymentWorkingRecords(db, setup);
+      canContinueInstalled = true;
+      canonicalToken = canonical.token;
+    }
     const token = sharedJsonHash(
       literalToken({
         setup,
@@ -138,6 +171,7 @@ export async function readNativePaymentQueue(
             }
           : null,
         installed,
+        ...(canonicalToken ? { canonicalToken } : {}),
         rows: rows.map((r) => [
           r.id,
           r.originalHash,
@@ -147,6 +181,9 @@ export async function readNativePaymentQueue(
           r.nativeReceipt,
           r.outcomeHash,
           r.review,
+          ...(r.version === 2
+            ? [[r.conflictReviewId, r.withdrawalRequested, r.withdrawalReceipt]]
+            : []),
         ]),
         markers,
       }),
@@ -154,7 +191,7 @@ export async function readNativePaymentQueue(
     return {
       token,
       canContinue:
-        rows.length > 0 && !installed && localOnly === 0 && ownsQueue,
+        rows.length > 0 && canContinueInstalled && localOnly === 0 && ownsQueue,
       installed,
       localOnly,
       rows: rows.map((row) => {
@@ -176,14 +213,19 @@ export async function readNativePaymentQueue(
           amount: payment.amount,
           currency: payment.currency,
           state: row.state,
+          withdrawalRequested: row.withdrawalRequested ?? false,
           status:
-            row.state === 'applied'
-              ? 'Original result saved'
-              : row.state === 'review'
-                ? 'Needs original review'
-                : row.state === 'local'
-                  ? 'On this device'
-                  : 'Awaiting connected result',
+            row.state === 'withdrawn'
+              ? 'Original approval withdrawn'
+              : row.state === 'applied'
+                ? 'Original result saved'
+                : row.withdrawalRequested
+                  ? 'Withdrawal unconfirmed'
+                  : row.state === 'review'
+                    ? 'Needs original review'
+                    : row.state === 'local'
+                      ? 'On this device'
+                      : 'Awaiting connected result',
           originalHash: row.originalHash,
         };
       }),

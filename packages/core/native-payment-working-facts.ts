@@ -28,13 +28,17 @@ import {
   paymentEvidenceCommand,
 } from './payment-evidence';
 import { literalToken } from './literal-token';
+import {
+  parseNativePaymentWithdrawalAction,
+  type NativePaymentWithdrawalReceipt,
+} from './native-payment-withdrawal';
 
 /** Historical business facts only. No account, target, marker, group, cursor,
  * outgoing status or live permission is portable. Observed receipts do not
  * turn an unconfirmed action into an accepted canonical result. */
 export interface NativePaymentWorkingFact {
   id: string;
-  version: 1;
+  version: 1 | 2;
   invocation: NativePaymentInvocation;
   changes: LocalRowChange[];
   source: PaymentOriginalActionRef;
@@ -42,6 +46,9 @@ export interface NativePaymentWorkingFact {
     copyId: string | null;
     copyReceipt: OriginalCopyReceipt | null;
     nativeReceipt: NativePaymentBackendReceipt | null;
+    withdrawalReceipt?: NativePaymentWithdrawalReceipt | null;
+    /** Historical request data only; importing it never resumes a decision. */
+    withdrawalRequested?: boolean;
     review: NativePaymentOutboxEntry['review'];
   };
 }
@@ -73,7 +80,7 @@ export function parseNativePaymentWorkingFact(
   ensure(
     object(input) &&
       exact(input, 'id,version,invocation,changes,source,observed') &&
-      input.version === 1,
+      (input.version === 1 || input.version === 2),
   );
   const invocation = parseNativePaymentInvocation(input.invocation),
     c = invocation.command,
@@ -93,7 +100,12 @@ export function parseNativePaymentWorkingFact(
   const observed = input.observed;
   ensure(
     object(observed) &&
-      exact(observed, 'copyId,copyReceipt,nativeReceipt,review') &&
+      exact(
+        observed,
+        input.version === 2
+          ? 'copyId,copyReceipt,nativeReceipt,withdrawalRequested,withdrawalReceipt,review'
+          : 'copyId,copyReceipt,nativeReceipt,review',
+      ) &&
       (observed.copyId === null || id(observed.copyId)),
   );
   let copyReceipt: OriginalCopyReceipt | null = null,
@@ -126,6 +138,21 @@ export function parseNativePaymentWorkingFact(
     );
     ensure(nativeReceipt.paymentHash === invocation.paymentHash);
   }
+  let withdrawalReceipt: NativePaymentWithdrawalReceipt | undefined;
+  if (input.version === 2) {
+    ensure(copyReceipt && observed.withdrawalRequested === true);
+    if (observed.withdrawalReceipt !== null) {
+      ensure(!nativeReceipt);
+      withdrawalReceipt = parseNativePaymentWithdrawalAction(
+        invocation,
+        observed.withdrawalReceipt,
+      ).receipt;
+      ensure(
+        same(withdrawalReceipt.ref, source) &&
+          same(withdrawalReceipt.retention.copy, copyReceipt),
+      );
+    }
+  }
   if (observed.review !== null) {
     const review = observed.review;
     ensure(
@@ -142,7 +169,7 @@ export function parseNativePaymentWorkingFact(
   }
   return structuredClone({
     id: c.id,
-    version: 1,
+    version: input.version,
     invocation,
     changes: row.original.changes,
     source,
@@ -150,6 +177,12 @@ export function parseNativePaymentWorkingFact(
       copyId: observed.copyId,
       copyReceipt,
       nativeReceipt,
+      ...(input.version === 2
+        ? {
+            withdrawalRequested: true,
+            withdrawalReceipt: withdrawalReceipt ?? null,
+          }
+        : {}),
       review: observed.review,
     },
   }) as NativePaymentWorkingFact;

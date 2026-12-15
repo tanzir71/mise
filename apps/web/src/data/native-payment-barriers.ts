@@ -1,4 +1,7 @@
-import {assertNativePaymentOriginalLink,type NativePaymentOriginalLink,type PaymentOriginalRetention} from '@mise/core/native-payment-originals';
+import {
+  assertNativePaymentOriginalLink,
+  type PaymentOriginalRetention,
+} from '@mise/core/native-payment-originals';
 import type { MiseDatabase } from './db';
 import type { LocalOutboxEntry } from '@mise/core/local-outbox';
 import {
@@ -6,6 +9,11 @@ import {
   type NativePaymentOutboxEntry,
 } from '@mise/core/native-payment-outbox';
 import type { NativePaymentBackendReceipt } from '@mise/core/payment-backend';
+import {
+  parseNativePaymentWithdrawalAction,
+  type NativePaymentWithdrawalReceipt,
+} from '@mise/core/native-payment-withdrawal';
+import type { NativePaymentOriginalLocator } from '@mise/core/native-payment-original-locator';
 import type { OriginalCopyReceipt } from '@mise/core/original-copy';
 import { literalToken } from '@mise/core/literal-token';
 import {
@@ -29,10 +37,10 @@ export interface NativePaymentBarriers {
 export interface VerifiedNativePaymentGroup {
   marker: LocalOutboxEntry;
   rows: NativePaymentOutboxEntry[];
-  receipts: NativePaymentBackendReceipt[];
+  receipts: (NativePaymentBackendReceipt | NativePaymentWithdrawalReceipt)[];
   copies: OriginalCopyReceipt[];
   retained: PaymentOriginalRetention[];
-  sources: NativePaymentOriginalLink[];
+  sources: NativePaymentOriginalLocator[];
 }
 const issued = new WeakMap<
   NativePaymentBarriers,
@@ -79,15 +87,46 @@ export function createNativePaymentBarriers(
         m = row.original.marker,
         c = row.original.invocation.command,
         receipt = group.receipts[i],
-        copy = group.copies[i],retention=group.retained[i],source=group.sources[i];
+        copy = group.copies[i],
+        retention = group.retained[i],
+        source = group.sources[i];
       assertLiveCommandReceipt(receipt);
       assertLiveCommandReceipt(copy);
       assertLiveCommandReceipt(retention);
       assertLiveCommandReceipt(source);
-      if(!row.seal||literalToken(retention.copy)!==literalToken(copy)||literalToken(source.retention)!==literalToken(retention))throw fail();
-      assertNativePaymentOriginalLink(source,row.original.invocation,receipt,copy,row.seal.ref);
       if (
-        row.state !== 'applied' ||
+        !row.seal ||
+        literalToken(retention.copy) !== literalToken(copy) ||
+        literalToken(source.retention) !== literalToken(retention)
+      )
+        throw fail();
+      if (receipt.format === 'mise-native-payment-withdrawal') {
+        parseNativePaymentWithdrawalAction(row.original.invocation, receipt);
+        if (
+          row.state !== 'withdrawn' ||
+          row.nativeReceipt ||
+          literalToken(row.withdrawalReceipt) !== literalToken(receipt) ||
+          literalToken(source) !== literalToken(receipt) ||
+          literalToken(receipt.ref) !== literalToken(row.seal.ref)
+        )
+          throw fail();
+      } else {
+        if (
+          source.format === 'mise-native-payment-withdrawal' ||
+          row.withdrawalReceipt ||
+          row.state !== 'applied' ||
+          literalToken(row.nativeReceipt) !== literalToken(receipt)
+        )
+          throw fail();
+        assertNativePaymentOriginalLink(
+          source,
+          row.original.invocation,
+          receipt,
+          copy,
+          row.seal.ref,
+        );
+      }
+      if (
         !m ||
         !row.seal ||
         row.original.group.index !== i ||
@@ -100,7 +139,6 @@ export function createNativePaymentBarriers(
         c.businessId !== identity.businessId ||
         c.outletId !== identity.outletId ||
         c.actorId !== identity.actorId ||
-        literalToken(row.nativeReceipt) !== literalToken(receipt) ||
         literalToken(row.copyReceipt) !== literalToken(copy)
       )
         throw fail();
@@ -108,7 +146,12 @@ export function createNativePaymentBarriers(
     checked.set(marker.id, {
       marker: literalToken(marker),
       rows: literalToken(rows),
-      receipts: [...group.receipts, ...group.copies, ...group.retained, ...group.sources],
+      receipts: [
+        ...group.receipts,
+        ...group.copies,
+        ...group.retained,
+        ...group.sources,
+      ],
     });
   }
   const permit: NativePaymentBarriers = Object.freeze({

@@ -339,7 +339,13 @@ it('upgrades an actual schema-29 owner store without changing native financial r
     tables = f.db.tables.filter(
       (t) =>
         !t.name.startsWith('paymentOriginal') &&
-        t.name !== 'nativePaymentActions',
+        ![
+          'nativePaymentActions',
+          'nativePaymentState',
+          'nativePaymentValues',
+          'nativePaymentWorkingFacts',
+          'paymentObservations',
+        ].includes(t.name),
     );
   old
     .version(29)
@@ -354,14 +360,26 @@ it('upgrades an actual schema-29 owner store without changing native financial r
       ),
     );
   await old.open();
-  for (const t of tables) await old.table(t.name).bulkPut(await t.toArray());
-  old.close();
+  try {
+    expect(old.tables).toHaveLength(43);
+    for (const t of tables) await old.table(t.name).bulkPut(await t.toArray());
+  } finally {
+    old.close();
+  }
   const next = new MiseDatabase(name);
   dbs.push(next);
   await next.open();
   expect(next.verno).toBe(localSchemaVersion);
   expect(await next.nativePaymentActions.count()).toBe(0);
+  expect(await next.nativePaymentState.count()).toBe(0);
+  expect(await next.nativePaymentValues.count()).toBe(0);
+  expect(await next.nativePaymentWorkingFacts.count()).toBe(0);
+  expect(await next.paymentObservations.count()).toBe(0);
   expect(await counts(next)).toEqual([0, 0, 0]);
+  for (const table of tables)
+    expect(await next.table(table.name).toArray()).toEqual(
+      await table.toArray(),
+    );
   expect(backupToken(await next.readBackup())).toBe(backupToken(source));
   expect(await next.operatorState.toArray()).toEqual(operator);
 });

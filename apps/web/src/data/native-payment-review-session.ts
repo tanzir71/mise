@@ -15,6 +15,7 @@ import {
   releaseSyncSession,
 } from './sync-session';
 import { CommandRequestError } from './command-request';
+import type { NativePaymentConflictView } from '@mise/core/native-payment-conflict';
 import { nativePaymentCopyJournalName } from './native-payment-copy-name';
 export { nativePaymentCopyJournalName } from './native-payment-copy-name';
 
@@ -30,7 +31,7 @@ export interface NativePaymentQueueOptions {
 
 /** Continue only persisted original approvals. Normal sync remains paused:
  * a financial outcome is not a canonical cursor or historical registration. */
-export async function continueNativePaymentQueue(
+async function openQueueOwner(
   db: MiseDatabase,
   options: NativePaymentQueueOptions,
   signal?: AbortSignal,
@@ -53,8 +54,11 @@ export async function continueNativePaymentQueue(
   signal?.addEventListener('abort', abort, { once: true });
   if (signal?.aborted) lifetime.abort();
   let heartbeatFailure = false;
+  let session:
+    Awaited<ReturnType<typeof createNativePaymentOutboxSession>> | undefined;
   const heartbeat = setInterval(() => {
-    void assertPausedSyncSession(db, lease)
+    void Promise.resolve(session?.assertCurrent())
+      .then(() => assertPausedSyncSession(db, lease))
       .then(() => renewSyncSession(db, lease, Date.now()))
       .catch(() => {
         heartbeatFailure = true;
@@ -62,8 +66,25 @@ export async function continueNativePaymentQueue(
       });
   }, 10000);
   const journal = new OriginalCopyJournal(nativePaymentCopyJournalName(db));
-  let session:
-    Awaited<ReturnType<typeof createNativePaymentOutboxSession>> | undefined;
+  let closed = false;
+  let closing: Promise<void> | undefined;
+  const close = () => {
+    if (closing) return closing;
+    closed = true;
+    closing = Promise.resolve().then(async () => {
+      lifetime.abort();
+      session?.stop();
+      clearInterval(heartbeat);
+      signal?.removeEventListener('abort', abort);
+      journal.close();
+      await releaseSyncSession(db, lease);
+    });
+    return closing;
+  };
+  const closeOnAbort = () => {
+    void close().catch(() => {});
+  };
+  lifetime.signal.addEventListener('abort', closeOnAbort, { once: true });
   try {
     lifetime.signal.throwIfAborted();
     const fresh = await readNativePaymentQueue(db, options.setup);
@@ -80,17 +101,71 @@ export async function continueNativePaymentQueue(
       deliveryLease: lease,
     });
     lifetime.signal.throwIfAborted();
-    const result = await session.deliver();
-    await assertPausedSyncSession(db, lease);
-    lifetime.signal.throwIfAborted();
-    if (heartbeatFailure) throw new CommandRequestError('retry');
+    const check = async () => {
+      lifetime.signal.throwIfAborted();
+      if (closed || heartbeatFailure) throw new CommandRequestError('retry');
+      await session!.assertCurrent();
+      await assertPausedSyncSession(db, lease);
+      lifetime.signal.throwIfAborted();
+    };
+    await check();
+    return { session, before, check, close };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}
+
+/** Original financial retries and explicit review share exclusive paused-sync
+ * ownership. A portable observation cannot create either controller. */
+export async function continueNativePaymentQueue(
+  db: MiseDatabase,
+  options: NativePaymentQueueOptions,
+  signal?: AbortSignal,
+) {
+  const owner = await openQueueOwner(db, options, signal);
+  try {
+    const result = await owner.session.deliver();
+    await owner.check();
     return { result, queue: await readNativePaymentQueue(db, options.setup) };
   } finally {
-    lifetime.abort();
-    session?.stop();
-    clearInterval(heartbeat);
-    signal?.removeEventListener('abort', abort);
-    journal.close();
-    await releaseSyncSession(db, lease);
+    await owner.close();
+  }
+}
+
+export async function openNativePaymentConflictReview(
+  db: MiseDatabase,
+  options: NativePaymentQueueOptions,
+  actionId: string,
+  signal?: AbortSignal,
+) {
+  const owner = await openQueueOwner(db, options, signal);
+  try {
+    const original = owner.before.rows.find((r) => r.id === actionId);
+    if (!original) throw new CommandRequestError('review');
+    const prepare = async () => {
+      await owner.check();
+      const result = await owner.session.reviewConflict(
+        actionId,
+        original.originalHash,
+      );
+      await owner.check();
+      return result;
+    };
+    const result = await prepare();
+    return Object.freeze({
+      result,
+      prepare,
+      async withdraw(view: NativePaymentConflictView, confirmed: boolean) {
+        await owner.check();
+        const result = await owner.session.withdrawOriginal(view, confirmed);
+        await owner.check();
+        return result;
+      },
+      close: owner.close,
+    });
+  } catch (error) {
+    await owner.close();
+    throw error;
   }
 }

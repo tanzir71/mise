@@ -777,14 +777,23 @@ it('an orphaned native journal independently blocks legacy initial upload even w
   expect(await f.db.cloudState.count()).toBe(0);
   expect(await f.db.nativePaymentActions.count()).toBe(1);
 });
-it('upgrades an actual schema-30 archive to 31 without inventing outgoing historical actions', async () => {
+it('upgrades an actual schema-30 archive without inventing outgoing historical actions', async () => {
   const f = await fixture();
   const saved = await recordSavedPayment(f.db, f.review, f.input),
     source = await f.db.readBackup();
   const basis = await retainPaymentOriginal(f.db, source);
   const name = 'native-31-upgrade-' + newInboxId(),
     old = new Dexie(name);
-  const tables = f.db.tables.filter((t) => t.name !== 'nativePaymentActions');
+  const tables = f.db.tables.filter(
+    (t) =>
+      ![
+        'nativePaymentActions',
+        'nativePaymentState',
+        'nativePaymentValues',
+        'nativePaymentWorkingFacts',
+        'paymentObservations',
+      ].includes(t.name),
+  );
   old
     .version(30)
     .stores(
@@ -799,6 +808,7 @@ it('upgrades an actual schema-30 archive to 31 without inventing outgoing histor
     );
   await old.open();
   try {
+    expect(old.tables).toHaveLength(46);
     for (const table of tables)
       await old.table(table.name).bulkPut(await table.toArray());
   } finally {
@@ -809,6 +819,14 @@ it('upgrades an actual schema-30 archive to 31 without inventing outgoing histor
   await next.open();
   expect(next.verno).toBe(localSchemaVersion);
   expect(await next.nativePaymentActions.count()).toBe(0);
+  expect(await next.nativePaymentState.count()).toBe(0);
+  expect(await next.nativePaymentValues.count()).toBe(0);
+  expect(await next.nativePaymentWorkingFacts.count()).toBe(0);
+  expect(await next.paymentObservations.count()).toBe(0);
+  for (const table of tables)
+    expect(await next.table(table.name).toArray()).toEqual(
+      await table.toArray(),
+    );
   expect((await next.paymentOriginalBases.toArray())[0].basis).toEqual(basis);
   expect(backupToken(await next.readBackup())).toBe(backupToken(source));
   expect(

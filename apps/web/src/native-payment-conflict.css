@@ -1,0 +1,48 @@
+.app-shell .native-payment-conflict .payment-checked {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.app-shell .native-payment-conflict .payment-checked > input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--ink);
+}
+
+.app-shell .native-payment-conflict .sheet-actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-shell .native-payment-conflict .sheet-actions > .button {
+  flex: 1 1 120px;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.app-shell .native-payment-conflict .sheet-actions > .button-primary {
+  flex-basis: 100%;
+}
+
+.native-payment-conflict-links {
+  display: grid;
+  flex: 1 0 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.native-payment-conflict-links > a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 44px;
+}

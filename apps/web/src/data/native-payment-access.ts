@@ -93,6 +93,7 @@ export async function assertNativePaymentScope(
   const binding = parseLocalCloudState(await db.cloudState.get('binding'));
   if (
     binding.phase !== 'ready' ||
+    (await db.paymentObservations.count()) ||
     binding.businessId !== identity.businessId ||
     binding.outletId !== identity.outletId ||
     binding.ownerId !== identity.actorId ||

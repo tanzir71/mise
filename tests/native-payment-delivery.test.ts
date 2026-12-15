@@ -31,12 +31,19 @@ import {
 } from '../packages/core/cloud-connection';
 import { literalToken } from '../packages/core/literal-token';
 import { newInboxId } from '../packages/core/inbox';
-import { parseNativePaymentOutbox, type NativePaymentOutboxEntry } from '../packages/core/native-payment-outbox';
+import {
+  parseNativePaymentOutbox,
+  type NativePaymentOutboxEntry,
+} from '../packages/core/native-payment-outbox';
 import { deliverLocalOutbox } from '../apps/web/src/data/local-outbox';
 import {
   createNativePaymentHandler,
   createNativePaymentStore,
 } from '../supabase/functions/_shared/native-payment-handler';
+import {
+  createNativePaymentConflictHandler,
+  createNativePaymentConflictStore,
+} from '../supabase/functions/_shared/native-payment-conflict-handler';
 import {
   originalCopyHandler,
   originalCopyStore,
@@ -257,6 +264,14 @@ async function fixture(
         serviceKey,
       }),
     });
+  const conflict = createNativePaymentConflictHandler({
+    origins: new Set([origin]),
+    store: createNativePaymentConflictStore(
+      config.apiUrl,
+      config.publishableKey,
+      rpc,
+    ),
+  });
   const copyFetch: typeof fetch = async (url, init = {}) => {
     const headers = new Headers(init.headers);
     headers.set('Origin', origin);
@@ -267,6 +282,12 @@ async function fixture(
   clients.push(sdk);
   const send: typeof fetch = async (url, init = {}) => {
     const path = new URL(String(url)).pathname;
+    if (path === '/functions/v1/native-payment-conflict') {
+      const headers = new Headers(init.headers);
+      headers.set('Origin', origin);
+      calls.push({ path, type: 'payment.conflict' });
+      return conflict(new Request(url, { ...init, headers }));
+    }
     if (
       path === '/functions/v1/native-payment' ||
       path === '/functions/v1/commands'
@@ -594,11 +615,7 @@ it('a private acknowledgement quota failure after actual server money preserves 
     notes: '',
     tags: [],
   });
-  const fail = (
-    mods: object,
-    _id: unknown,
-    row: NativePaymentOutboxEntry,
-  ) => {
+  const fail = (mods: object, _id: unknown, row: NativePaymentOutboxEntry) => {
     if (
       row?.original.invocation.command.type === 'payment.record' &&
       'nativeReceipt' in mods &&

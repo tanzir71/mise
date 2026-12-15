@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { Button } from '@mise/ui/primitives.tsx';
@@ -11,7 +17,12 @@ import {
 import type { PhoneAuth } from './data/phone-auth';
 import { resolveCloudAuthScope } from './data/cloud-auth-scope';
 import { db } from './data/db';
-import { readNativePaymentQueue } from './data/native-payment-review';
+import {
+  readNativePaymentQueue,
+  type NativePaymentQueueView,
+} from './data/native-payment-review';
+import type { NativePaymentConflictResult } from '@mise/core/native-payment-conflict';
+import { NativePaymentConflictReview } from './NativePaymentConflictReview';
 import { errorText } from './khata-data';
 const noAuthSubscription = () => () => {};
 const noAuthSnapshot = () => null;
@@ -30,9 +41,26 @@ export function NativePaymentQueueReview({
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
-    [limit, setLimit] = useState(10);
+    [limit, setLimit] = useState(10),
+    [conflict, setConflict] = useState<{
+      row: NativePaymentQueueView['rows'][number];
+      result: NativePaymentConflictResult | null;
+    } | null>(null);
+  const conflictOwner = useRef<Awaited<
+    ReturnType<
+      typeof import('./data/native-payment-review-session').openNativePaymentConflictReview
+    >
+  > | null>(null);
   const active = useRef<AbortController | null>(null),
-    alive = useRef(true);
+    alive = useRef(true),
+    generation = useRef(0);
+  const stop = useCallback(() => {
+    generation.current++;
+    active.current?.abort();
+    active.current = null;
+    void conflictOwner.current?.close().catch(() => {});
+    conflictOwner.current = null;
+  }, []);
   const authentication = useSyncExternalStore(
     auth?.subscribe ?? noAuthSubscription,
     auth?.getSnapshot ?? noAuthSnapshot,
@@ -48,11 +76,13 @@ export function NativePaymentQueueReview({
     alive.current = true;
     return () => {
       alive.current = false;
-      active.current?.abort();
+      stop();
     };
-  }, []);
+  }, [stop]);
   useEffect(() => {
-    active.current?.abort();
+    stop();
+    setConflict(null);
+    setBusy(false);
     setError('');
     setNotice('');
     setLimit(10);
@@ -63,18 +93,154 @@ export function NativePaymentQueueReview({
     config?.apiUrl,
     config?.publishableKey,
     auth?.key,
+    stop,
   ]);
   useEffect(() => {
-    if (authentication?.phase !== 'signed-in') active.current?.abort();
-    return () => active.current?.abort();
-  }, [authentication?.phase, authentication?.userId]);
+    stop();
+    setConflict(null);
+    setBusy(false);
+    return stop;
+  }, [authentication?.phase, authentication?.userId, stop]);
   useEffect(() => {
-    if (!online) active.current?.abort();
-  }, [online]);
+    if (!online && active.current) {
+      stop();
+      setBusy(false);
+      setConflict((value) =>
+        value ? { row: value.row, result: null } : value,
+      );
+      setError(
+        'Offline. Keep the original and compare its outcome again when connected.',
+      );
+    }
+  }, [online, stop]);
   const queue = view?.value;
+  async function inspect(row: NativePaymentQueueView['rows'][number]) {
+    if (active.current || !online || !config || !auth) return;
+    const controller = new AbortController();
+    generation.current++;
+    active.current = controller;
+    setConflict({ row, result: null });
+    setBusy(true);
+    setError('');
+    try {
+      const current = readCloudConnection(localStorage),
+        fresh = await readNativePaymentQueue(db, setup);
+      if (
+        current?.apiUrl !== config.apiUrl ||
+        current.publishableKey !== config.publishableKey
+      )
+        throw Error('Review the current backend connection first.');
+      if (
+        fresh.rows.find((r) => r.id === row.id)?.originalHash !==
+        row.originalHash
+      )
+        throw Error('Review the current original approval again.');
+      const state = await db.syncSessions.get('active');
+      if (!state) throw Error('Review sync for this outlet first.');
+      const authScope = await resolveCloudAuthScope(
+        config,
+        import.meta.env.BASE_URL,
+        setup.business.id,
+        state.authKey,
+      );
+      const { openNativePaymentConflictReview } =
+        await import('./data/native-payment-review-session');
+      controller.signal.throwIfAborted();
+      const owner = await openNativePaymentConflictReview(
+        db,
+        {
+          setup,
+          config,
+          auth,
+          authScope,
+          storage: localStorage,
+          expectedToken: fresh.token,
+        },
+        row.id,
+        controller.signal,
+      );
+      if (
+        !alive.current ||
+        controller.signal.aborted ||
+        active.current !== controller
+      ) {
+        await owner.close();
+        return;
+      }
+      conflictOwner.current = owner;
+      setConflict({ row, result: owner.result });
+    } catch (error) {
+      if (alive.current && active.current === controller)
+        setError(
+          controller.signal.aborted
+            ? 'Review stopped. An in-flight withdrawal may have finished; inspect the original again.'
+            : errorText(error),
+        );
+    } finally {
+      if (alive.current && active.current === controller) {
+        setBusy(false);
+        if (!conflictOwner.current) active.current = null;
+      }
+    }
+  }
+  async function closeConflict() {
+    const owner = conflictOwner.current;
+    stop();
+    const expected = generation.current;
+    setError('');
+    try {
+      await owner?.close();
+    } catch (error) {
+      if (alive.current && generation.current === expected)
+        setError(errorText(error));
+    } finally {
+      if (alive.current && generation.current === expected) {
+        setConflict(null);
+        setBusy(false);
+      }
+    }
+  }
+  async function decide(withdraw: boolean) {
+    if (!conflict || busy || !online) return;
+    const owner = conflictOwner.current,
+      controller = active.current;
+    if (!owner || !controller) {
+      await inspect(conflict.row);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const result =
+        withdraw && conflict.result?.state === 'review'
+          ? await owner.withdraw(conflict.result, true)
+          : await owner.prepare();
+      if (
+        alive.current &&
+        !controller.signal.aborted &&
+        active.current === controller
+      )
+        setConflict({ row: conflict.row, result });
+    } catch (error) {
+      if (alive.current && active.current === controller) {
+        const aborted = controller.signal.aborted;
+        stop();
+        setConflict({ row: conflict.row, result: null });
+        setBusy(false);
+        setError(
+          aborted
+            ? 'Review stopped. Keep the original and inspect its outcome again.'
+            : errorText(error),
+        );
+      }
+    } finally {
+      if (alive.current && active.current === controller) setBusy(false);
+    }
+  }
   async function proceed() {
     if (!queue?.canContinue || !config || !auth || active.current) return;
     const controller = new AbortController();
+    generation.current++;
     active.current = controller;
     setBusy(true);
     setError('');
@@ -109,22 +275,24 @@ export function NativePaymentQueueReview({
         },
         controller.signal,
       );
-      if (alive.current)
+      if (alive.current && active.current === controller)
         setNotice(
           result.result.blockedEntryId
             ? 'An earlier saved action still needs review. Original requests and results are kept.'
             : 'Original connected results are kept. Sync stays paused until the original records can be reconciled.',
         );
     } catch (error) {
-      if (alive.current)
+      if (alive.current && active.current === controller)
         setError(
           controller.signal.aborted
             ? 'Stopped. An in-flight request may have finished; keep its original and check again.'
             : errorText(error),
         );
     } finally {
-      active.current = null;
-      if (alive.current) setBusy(false);
+      if (active.current === controller) {
+        active.current = null;
+        if (alive.current) setBusy(false);
+      }
     }
   }
   if (view?.error)
@@ -162,6 +330,22 @@ export function NativePaymentQueueReview({
               {formatMoney(row.amount, row.currency)} · Action{' '}
               {row.id.slice(-8)}
             </span>
+            <Button
+              kind="secondary"
+              small
+              disabled={
+                busy ||
+                !!conflict ||
+                !online ||
+                !queue.canContinue ||
+                !config ||
+                authentication?.phase !== 'signed-in'
+              }
+              onClick={() => void inspect(row)}
+              aria-label={`Review original approval ${row.id.slice(-8)}`}
+            >
+              Review original approval
+            </Button>
           </li>
         ))}
       </ol>
@@ -174,7 +358,7 @@ export function NativePaymentQueueReview({
           Show more original actions
         </Button>
       ) : null}
-      {queue.installed || queue.localOnly ? (
+      {!queue.canContinue ? (
         <p>
           Keep these originals for source registration and review. They cannot
           create a new outgoing approval.
@@ -193,6 +377,7 @@ export function NativePaymentQueueReview({
           kind="secondary"
           disabled={
             busy ||
+            !!conflict ||
             !online ||
             !queue.canContinue ||
             !config ||
@@ -210,6 +395,19 @@ export function NativePaymentQueueReview({
         <Link to="/inbox">Open original sources</Link>
         <Link to="/settings/exports">Complete backup</Link>
       </div>
+      {conflict ? (
+        <NativePaymentConflictReview
+          key={conflict.row.id}
+          row={conflict.row}
+          result={conflict.result}
+          busy={busy}
+          error={error}
+          canAct={online && authentication?.phase === 'signed-in'}
+          onClose={() => void closeConflict()}
+          onPrepare={() => void decide(false)}
+          onWithdraw={() => void decide(true)}
+        />
+      ) : null}
     </section>
   );
 }

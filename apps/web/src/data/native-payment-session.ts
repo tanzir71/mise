@@ -1,10 +1,8 @@
 import {
   assertNativePaymentOriginalLink,
-  parseNativePaymentOriginalLink,
   nativePaymentOriginalRequest,
   nativePaymentOriginalStageRequest,
   type PaymentOriginalRetention,
-  type NativePaymentOriginalLink,
 } from '@mise/core/native-payment-originals';
 import Dexie from 'dexie';
 import type { MiseDatabase } from './db';
@@ -22,6 +20,7 @@ import { isLocalInboxRetention } from '@mise/core/local-inbox';
 import {
   parseNativePaymentOutbox,
   nativePaymentOutcomeHash,
+  nativePaymentWithdrawalOutcomeHash,
   type NativePaymentOutboxEntry,
 } from '@mise/core/native-payment-outbox';
 import {
@@ -31,6 +30,20 @@ import {
   type NativePaymentBackendReceipt,
 } from '@mise/core/payment-backend';
 import { readNativePaymentInvocation } from '@mise/core/payment-invocations';
+import {
+  parseNativePaymentOriginalLocator,
+  nativePaymentOriginalCommandId,
+  type NativePaymentOriginalLocator,
+} from '@mise/core/native-payment-original-locator';
+import { newInboxId } from '@mise/core/inbox';
+import {
+  parseNativePaymentConflictRequest,
+  parseNativePaymentConflictResult,
+  type NativePaymentConflictRequest,
+  type NativePaymentConflictResult,
+  type NativePaymentConflictView,
+  type NativePaymentWithdrawalReceipt,
+} from '@mise/core/native-payment-conflict';
 import { readPaymentOriginalBasis } from '@mise/core/payment-originals';
 import type { OriginalCopyReceipt } from '@mise/core/original-copy';
 import type {
@@ -63,6 +76,7 @@ import { createCloudInboxImageUploader } from './cloud-inbox-upload';
 import { assertDeliverySyncSession, type SessionLease } from './sync-session';
 import {
   createNativePaymentRequest,
+  createNativePaymentConflictRequest,
   nativePaymentReviewProof,
   bindCommandReceipt,
   assertLiveCommandReceipt,
@@ -118,7 +132,11 @@ export async function createNativePaymentOutboxSession(
     busy = false;
   const deliveredOriginals = new Map<
     string,
-    { token: string; link: NativePaymentOriginalLink; portable: PortableBackup }
+    {
+      token: string;
+      link: NativePaymentOriginalLocator;
+      portable: PortableBackup;
+    }
   >();
   const current = () => {
     try {
@@ -164,6 +182,11 @@ export async function createNativePaymentOutboxSession(
     },
   };
   const request = createNativePaymentRequest(options.config, account, send),
+    conflictRequest = createNativePaymentConflictRequest(
+      options.config,
+      account,
+      send,
+    ),
     legacy = createCloudCommandRemote(options.config, account, send),
     images = createCloudInboxImageUploader(options.config, account, send);
   const scope = async () => {
@@ -258,6 +281,15 @@ export async function createNativePaymentOutboxSession(
     if (new TextEncoder().encode(body).length > nativePaymentBodyLimit)
       throw fail();
     await scope();
+    const actual = parseNativePaymentOutbox(
+      await db.nativePaymentActions.get(row.id),
+    );
+    if (
+      sourceToken(actual) !== sourceToken(row) ||
+      actual.withdrawalRequested ||
+      actual.withdrawalReceipt
+    )
+      throw fail();
     try {
       const result = await request(
         body,
@@ -306,7 +338,11 @@ export async function createNativePaymentOutboxSession(
               };
             return {
               ...actual,
-              state: actual.nativeReceipt ? 'applied' : 'review',
+              state: actual.withdrawalReceipt
+                ? 'withdrawn'
+                : actual.nativeReceipt
+                  ? 'applied'
+                  : 'review',
               review,
             };
           },
@@ -323,6 +359,157 @@ export async function createNativePaymentOutboxSession(
     portable: PortableBackup;
     snapshots: Map<string, ReturnType<typeof readPaymentOriginalBasis>>;
   };
+  const reviews = new WeakMap<
+    NativePaymentConflictView,
+    {
+      row: NativePaymentOutboxEntry;
+      request: NativePaymentConflictRequest;
+      guard: () => void;
+    }
+  >();
+  async function inspectConflict(
+    row: NativePaymentOutboxEntry,
+    copied: Copied,
+  ) {
+    assertLiveCommandReceipt(copied.receipt);
+    const prepared = await retain(
+      row,
+      (actual) => {
+        if (
+          actual.copyReceipt &&
+          literalToken(actual.copyReceipt) !== literalToken(copied.receipt)
+        )
+          throw fail();
+        return {
+          ...actual,
+          version: 2,
+          conflictReviewId: actual.conflictReviewId ?? newInboxId(),
+          withdrawalRequested: actual.withdrawalRequested ?? false,
+          withdrawalReceipt: actual.withdrawalReceipt ?? null,
+          copyReceipt: copied.receipt,
+        };
+      },
+      () => assertLiveCommandReceipt(copied.receipt),
+    );
+    await access.copies.stagePaymentOriginal(
+      row.id,
+      nativePaymentOriginalStageRequest(
+        row.original.invocation,
+        copied.receipt,
+        row.seal!.ref,
+      ),
+    );
+    await scope();
+    const original = parseNativePaymentConflictRequest({
+      id: prepared.conflictReviewId!,
+      invocation: prepared.original.invocation,
+      source: nativePaymentOriginalStageRequest(
+        prepared.original.invocation,
+        copied.receipt,
+        prepared.seal!.ref,
+      ),
+    });
+    const result = await callConflict(prepared, original, 'prepare');
+    return { row: prepared, request: original, result };
+  }
+  async function callConflict(
+    row: NativePaymentOutboxEntry,
+    original: NativePaymentConflictRequest,
+    op: 'prepare' | 'withdraw',
+    view?: NativePaymentConflictView,
+  ): Promise<NativePaymentConflictResult> {
+    await scope();
+    const started = performance.now();
+    const body = JSON.stringify({
+      op,
+      request: original,
+      ...(view
+        ? {
+            decision: {
+              id: view.id,
+              commandId: view.commandId,
+              requestHash: view.requestHash,
+              snapshotHash: view.snapshotHash,
+              token: view.token,
+              confirmed: true,
+            },
+          }
+        : {}),
+    });
+    if (new TextEncoder().encode(body).length > nativePaymentBodyLimit)
+      throw fail();
+    const response = await conflictRequest(
+      body,
+      {
+        'Content-Type': 'application/json',
+        [nativePaymentHeader]: identity.outletId,
+      },
+      20000,
+      controller.signal,
+    );
+    response.guard();
+    await scope();
+    const result = parseNativePaymentConflictResult(response.value, original);
+    const value = result.state === 'review' ? result : result.receipt,
+      token = literalToken(value);
+    const guard = () => {
+      current();
+      response.guard();
+      if (literalToken(value) !== token) throw fail();
+    };
+    bindCommandReceipt(value, guard);
+    if (result.state === 'review') {
+      reviews.set(result, {
+        row,
+        request: original,
+        guard: () => {
+          guard();
+          if (performance.now() >= started + 60000) throw fail();
+        },
+      });
+    } else {
+      await retain(
+        row,
+        (actual) => {
+          if (actual.conflictReviewId !== original.id) throw fail();
+          if (result.state === 'withdrawn') {
+            if (
+              actual.nativeReceipt ||
+              (actual.withdrawalReceipt &&
+                literalToken(actual.withdrawalReceipt) !==
+                  literalToken(result.receipt))
+            )
+              throw fail();
+            const next = {
+              ...actual,
+              state: 'withdrawn' as const,
+              withdrawalRequested: true,
+              withdrawalReceipt: result.receipt,
+            };
+            return {
+              ...next,
+              outcomeHash: nativePaymentWithdrawalOutcomeHash(next),
+            };
+          }
+          if (
+            actual.withdrawalReceipt ||
+            (actual.nativeReceipt &&
+              literalToken(actual.nativeReceipt) !==
+                literalToken(result.receipt))
+          )
+            throw fail();
+          const next = {
+            ...actual,
+            state: 'applied' as const,
+            nativeReceipt: result.receipt,
+          };
+          return { ...next, outcomeHash: nativePaymentOutcomeHash(next) };
+        },
+        guard,
+      );
+    }
+    return result;
+  }
   async function copy(
     row: NativePaymentOutboxEntry,
     cache: Map<string, Copied>,
@@ -395,6 +582,63 @@ export async function createNativePaymentOutboxSession(
   }
   const session = {
     identity,
+    assertCurrent: scope,
+    async reviewConflict(id: string, expectedOriginalHash?: string) {
+      if (busy) throw new CommandRequestError('retry');
+      busy = true;
+      try {
+        await scope();
+        await sealNativePaymentBatch(db, access);
+        const row = parseNativePaymentOutbox(
+          await db.nativePaymentActions.get(id),
+        );
+        if (expectedOriginalHash && row.originalHash !== expectedOriginalHash)
+          throw fail();
+        if (!row.original.marker || !row.seal) throw fail();
+        const copied = await copy(row, new Map());
+        return (await inspectConflict(row, copied)).result;
+      } finally {
+        busy = false;
+      }
+    },
+    async withdrawOriginal(
+      view: NativePaymentConflictView,
+      confirmed: boolean,
+    ) {
+      if (busy) throw new CommandRequestError('retry');
+      const proof = reviews.get(view);
+      if (!proof || confirmed !== true) throw fail();
+      busy = true;
+      try {
+        proof.guard();
+        await retain(
+          proof.row,
+          (actual) => {
+            if (
+              actual.conflictReviewId !== proof.request.id ||
+              actual.nativeReceipt ||
+              actual.withdrawalReceipt
+            )
+              throw fail();
+            return { ...actual, state: 'review', withdrawalRequested: true };
+          },
+          proof.guard,
+        );
+        // Persist the local hold before HTTP. A lost/aborted reply must never
+        // resume financial delivery merely because closure is unconfirmed.
+        proof.guard();
+        const result = await callConflict(
+          proof.row,
+          proof.request,
+          'withdraw',
+          view,
+        );
+        reviews.delete(view);
+        return result;
+      } finally {
+        busy = false;
+      }
+    },
     /** Local preparation grants no network or financial authority. Large source
      * normalization may finish before a short delivery lease is claimed. */
     async prepare() {
@@ -425,11 +669,10 @@ export async function createNativePaymentOutboxSession(
     async readDeliveredOriginal(
       input: import('@mise/core/native-payment-original-locator').NativePaymentOriginalLocator,
     ) {
-      if (input.format === 'mise-native-payment-withdrawal') return null;
       current();
       await assertNativePaymentScope(access, db);
-      const link = parseNativePaymentOriginalLink(input),
-        known = deliveredOriginals.get(link.id);
+      const link = parseNativePaymentOriginalLocator(input),
+        known = deliveredOriginals.get(nativePaymentOriginalCommandId(link));
       current();
       if (!known || literalToken(link) !== known.token) return null;
       return structuredClone({ link: known.link, portable: known.portable });
@@ -508,10 +751,12 @@ export async function createNativePaymentOutboxSession(
             controller.signal,
             front.sequence,
           );
-          const receipts: NativePaymentBackendReceipt[] = [],
+          const receipts: (
+              NativePaymentBackendReceipt | NativePaymentWithdrawalReceipt
+            )[] = [],
             storage: OriginalCopyReceipt[] = [],
             retained: PaymentOriginalRetention[] = [],
-            sources: NativePaymentOriginalLink[] = [];
+            sources: NativePaymentOriginalLocator[] = [];
           for (const row of entries) {
             const original = await copy(row, copies),
               copied = original.receipt;
@@ -536,10 +781,36 @@ export async function createNativePaymentOutboxSession(
               ),
             );
             await scope();
-            const receipt = await sendNative(ready);
+            const inspection =
+              ready.version === 2 || ready.state === 'review'
+                ? await inspectConflict(ready, original)
+                : null;
+            if (
+              inspection?.result.state === 'review' &&
+              inspection.row.withdrawalRequested
+            )
+              throw fail();
+            const receipt =
+              inspection && inspection.result.state !== 'review'
+                ? inspection.result.receipt
+                : await sendNative(ready);
+            if (receipt.format === 'mise-native-payment-withdrawal') {
+              assertLiveCommandReceipt(receipt);
+              receipts.push(receipt);
+              storage.push(copied);
+              retained.push(original.retention);
+              sources.push(receipt);
+              deliveredOriginals.set(row.id, {
+                token: literalToken(receipt),
+                link: structuredClone(receipt),
+                portable: original.portable,
+              });
+              continue;
+            }
             await retain(
               ready,
               (actual) => {
+                if (actual.withdrawalReceipt) throw fail();
                 if (
                   actual.nativeReceipt &&
                   literalToken(actual.nativeReceipt) !== literalToken(receipt)

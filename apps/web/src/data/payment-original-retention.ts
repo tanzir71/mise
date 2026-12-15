@@ -1,6 +1,7 @@
 import { readNativePaymentState } from './native-payment-state';
 import { readPaymentWorkingBackup } from './payment-working-backup';
 import { nativePaymentCompleteWorkingBackup } from './native-payment-working-data';
+import { withPaymentObservations } from './payment-observations';
 import Dexie, { type Table } from 'dexie';
 import { parseLocalCloudState } from '@mise/core/local-outbox';
 import type { MiseDatabase } from './db';
@@ -199,7 +200,8 @@ export async function readDatabasePortableBackup(db: MiseDatabase) {
     if (
       (await db.nativePaymentState.count()) ||
       (await db.nativePaymentValues.count()) ||
-      (await db.nativePaymentWorkingFacts.count())
+      (await db.nativePaymentWorkingFacts.count()) ||
+      (await db.paymentObservations.count())
     )
       throw Error(
         'Use the complete backup for this shop’s retained native payment history.',
@@ -257,11 +259,12 @@ export async function readDatabaseCompleteBackup(db: MiseDatabase) {
   return db.transaction('r', db.tables, async () => {
     const current = await readDatabaseBackup(db),
       archive = await readRetainedPaymentOriginals(db, current);
+    const base =
+      (await nativePaymentCompleteWorkingBackup(db, current, archive)) ??
+      createPortableBackup(current, archive.bases, archive.nodes);
     return {
       current,
-      portable:
-        (await nativePaymentCompleteWorkingBackup(db, current, archive)) ??
-        createPortableBackup(current, archive.bases, archive.nodes),
+      portable: await withPaymentObservations(db, base, current, archive),
     };
   });
 }

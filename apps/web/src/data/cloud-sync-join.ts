@@ -350,7 +350,8 @@ export async function joinCanonicalDevice(
       (await db.nativePaymentActions.count()) ||
       (await db.nativePaymentState.count()) ||
       (await db.nativePaymentValues.count()) ||
-      (await db.nativePaymentWorkingFacts.count())
+      (await db.nativePaymentWorkingFacts.count()) ||
+      (await db.paymentObservations.count())
     )
       throw fail();
     const current = await Dexie.waitFor(

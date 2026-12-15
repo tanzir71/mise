@@ -28,7 +28,10 @@ export function projectNativePaymentWorking(
   sources: readonly InboxItem[],
 ) {
   const rows = input.map(parseNativePaymentOutbox),
-    known = new Set(accepted.actions.map((a) => a.invocation.command.id)),
+    known = new Set([
+      ...accepted.actions.map((a) => a.invocation.command.id),
+      ...(accepted.withdrawals ?? []).map((w) => w.invocation.command.id),
+    ]),
     covered = new Map<
       string,
       {

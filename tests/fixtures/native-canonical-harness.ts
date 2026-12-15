@@ -7,6 +7,7 @@ import { nativePaymentTestServer } from './native-payment-server';
 import { createCopySdk, copySdkSubject } from './original-copy-sdk';
 import { MiseDatabase } from '../../apps/web/src/data/db';
 import { OriginalCopyJournal } from '../../apps/web/src/data/original-copies';
+import { nativePaymentCopyJournalName } from '../../apps/web/src/data/native-payment-copy-name';
 import { createNativePaymentOutboxSession } from '../../apps/web/src/data/native-payment-session';
 import { createLinkedPaymentOriginalSession } from '../../apps/web/src/data/original-copy-session';
 import { createCloudSyncRemote } from '../../apps/web/src/data/cloud-sync-remote';
@@ -128,9 +129,7 @@ export function nativeCanonicalHarness(
         images: 0,
       },
     });
-    const journal = new OriginalCopyJournal(
-      'native-canonical-copies-' + newInboxId(),
-    );
+    const journal = new OriginalCopyJournal(nativePaymentCopyJournalName(db));
     stores.push(journal);
     let held = false,
       blocked = !!hold;

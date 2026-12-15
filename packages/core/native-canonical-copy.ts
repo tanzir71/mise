@@ -1,10 +1,10 @@
 import { MAX_BACKUP_BYTES } from './backup-tables';
 import {
-  prepareOriginalCopy,
+  prepareOriginalCopySource,
   type OriginalCopyPlan,
   type OriginalCopyScope,
 } from './original-copy';
-import { parsePortableBackup, type PortableBackup } from './payment-archive';
+import type { PortableBackup } from './payment-archive';
 import type {
   PaymentOriginalBasis,
   PaymentOriginalNode,
@@ -52,8 +52,11 @@ export function prepareNativeCanonicalCopy(
       JSON.stringify([scope, copyId, sharedJsonHash(text)]),
     );
   if (fresh || lastChecked?.token !== token) {
-    const plan = prepareOriginalCopy(portable, scope, copyId),
-      decoded = parsePortableBackup(portable);
+    const { plan, decoded } = prepareOriginalCopySource(
+      portable,
+      scope,
+      copyId,
+    );
     lastChecked = { token, plan, bases: decoded.bases, nodes: decoded.nodes };
   }
   const checked = lastChecked;

@@ -5,6 +5,7 @@ import { OriginalCopyJournal } from '../apps/web/src/data/original-copies';
 import { readNativePaymentQueue } from '../apps/web/src/data/native-payment-review';
 import {
   continueNativePaymentQueue,
+  openNativePaymentConflictReview,
   nativePaymentCopyJournalName,
 } from '../apps/web/src/data/native-payment-review-session';
 import {
@@ -495,4 +496,52 @@ it('a genuine complete cold restore retains original source and money without re
     }),
   ).rejects.toThrow();
   expect(f.calls).toEqual([]);
+}, 30000);
+
+it('current withdrawal review owns the paused lease, closes only the selected original and releases ownership without confirming a cursor', async () => {
+  const f = await fixture(),
+    before = await readNativePaymentQueue(f.db, f.setup),
+    row = before.rows.find((r) => r.label === 'Record confirmed money')!,
+    original = (await f.db.nativePaymentActions.toArray()).map(
+      (r) => r.original,
+    ),
+    owner = await openNativePaymentConflictReview(
+      f.db,
+      { ...f.options, expectedToken: before.token },
+      row.id,
+    );
+  cleanup.push(() => owner.close());
+  expect((await f.db.syncSessions.get('active'))!.paused).toBe(true);
+  expect((await f.db.syncSessions.get('active'))!.lease).not.toBeNull();
+  await expect(
+    continueNativePaymentQueue(f.db, {
+      ...f.options,
+      expectedToken: (await readNativePaymentQueue(f.db, f.setup)).token,
+    }),
+  ).rejects.toThrow();
+  if (owner.result.state !== 'review')
+    throw Error('The exact current review is required.');
+  await expect(
+    owner.withdraw(structuredClone(owner.result), true),
+  ).rejects.toThrow();
+  const result = await owner.withdraw(owner.result, true);
+  expect(result.state).toBe('withdrawn');
+  expect(
+    (await f.db.nativePaymentActions.toArray()).map((r) => r.original),
+  ).toEqual(original);
+  expect(await f.db.sales.count()).toBe(1);
+  expect((await server.sql.query('select id from public.sales')).rows).toEqual(
+    [],
+  );
+  await owner.close();
+  await owner.close();
+  const state = (await f.db.syncSessions.get('active'))!;
+  expect(state.paused).toBe(true);
+  expect(state.lease).toBeNull();
+  expect(state.lastConfirmedAt).toBeNull();
+  expect(
+    (await readNativePaymentQueue(f.db, f.setup)).rows.find(
+      (r) => r.id === row.id,
+    )!.status,
+  ).toBe('Original approval withdrawn');
 }, 30000);

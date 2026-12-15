@@ -2,10 +2,9 @@ import { originalCopyFetchJson } from '@mise/core/original-copy-wire';
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import type { PortableBackup } from '@mise/core/payment-archive';
 import {
-  prepareOriginalCopy,
+  prepareOriginalCopySource,
   parseOriginalCopyManifest,
   parseOriginalCopyReceipt,
-  readOriginalCopy,
   inspectOriginalCopy,
   originalCopyHash,
   originalCopyNodeRefs,
@@ -20,6 +19,7 @@ import {
 } from '@mise/core/original-copy';
 import { sharedJsonHash, type SharedJsonNode } from '@mise/core/shared-json';
 import { literalToken } from '@mise/core/literal-token';
+import { readOriginalCopyValues } from './original-copy-values';
 export interface OriginalCopyIdentity extends OriginalCopyScope {
   targetHash: string;
   accountHash: string;
@@ -36,6 +36,11 @@ interface CopyRow {
 }
 interface CopyValue extends SharedJsonNode {
   ownerKey: string;
+}
+interface CheckedCopySource {
+  token: string;
+  nodes: Map<string, string>;
+  source: ReturnType<typeof inspectOriginalCopy>;
 }
 export interface OriginalCopyRemote {
   scope: OriginalCopyScope;
@@ -76,7 +81,7 @@ const object = (v: unknown): v is Record<string, unknown> =>
 /** Private transfer state, outside ordinary shop/backup tables. Never stores JWTs,
  * keys, connection URLs or new financial permissions. */
 export class OriginalCopyJournal extends Dexie {
-  private checkedPlanToken: string | undefined;
+  private checkedPlan: CheckedCopySource | undefined;
   copies!: EntityTable<CopyRow, 'id'>;
   values!: Table<CopyValue, [string, string]>;
   constructor(name = 'mise-original-copies') {
@@ -95,10 +100,11 @@ export class OriginalCopyJournal extends Dexie {
   ) {
     current();
     identity = structuredClone(identity);
-    const plan = prepareOriginalCopy(portable, identity, id),
+    const source = prepareOriginalCopySource(portable, identity, id),
+      plan = source.plan,
       ownerKey = identityKey(identity);
     current();
-    return mutate(() =>
+    const manifest = await mutate(() =>
       this.transaction('rw', this.tables, async () => {
         current();
         const old = await this.copies.get(id);
@@ -110,8 +116,11 @@ export class OriginalCopyJournal extends Dexie {
           );
           return structuredClone(old.manifest);
         }
-        const existing = await this.values.bulkGet(
-            plan.nodes.map((n) => [ownerKey, n.digest] as [string, string]),
+        const existing = await readOriginalCopyValues(
+            this,
+            this.values,
+            ownerKey,
+            plan.nodes.map((n) => n.digest),
           ),
           added: CopyValue[] = [];
         plan.nodes.forEach((n, index) => {
@@ -134,11 +143,24 @@ export class OriginalCopyJournal extends Dexie {
         return plan.manifest;
       }),
     );
+    current();
+    // Future operations still reread and hash every stored byte before they
+    // may reuse this decode of the exact prepared graph.
+    this.checkedPlan = {
+      token: originalCopyHash([plan.manifest, plan.nodes]),
+      nodes: new Map(plan.nodes.map((n) => [n.digest, n.json])),
+      source: { portable: source.portable, decoded: source.decoded },
+    };
+    return manifest;
   }
   private async plan(
     id: string,
     identity: OriginalCopyIdentity,
-  ): Promise<{ row: CopyRow; plan: OriginalCopyPlan }> {
+  ): Promise<{
+    row: CopyRow;
+    plan: OriginalCopyPlan;
+    checked: CheckedCopySource;
+  }> {
     const row = await this.copies.get(id);
     ensure(
       row &&
@@ -155,8 +177,11 @@ export class OriginalCopyJournal extends Dexie {
         row.keys.length === manifest.nodeCount &&
         new Set(row.keys).size === row.keys.length,
     );
-    const data = await this.values.bulkGet(
-      row.keys.map((k) => [row.ownerKey, k] as [string, string]),
+    const data = await readOriginalCopyValues(
+      this,
+      this.values,
+      row.ownerKey,
+      row.keys,
     );
     ensure(data.every(Boolean));
     const nodes = data.map((n) => ({ digest: n!.digest, json: n!.json }));
@@ -164,12 +189,15 @@ export class OriginalCopyJournal extends Dexie {
     // graph already decoded by this journal need not decode its full history
     // again; changed data always takes the complete original validator.
     const token = originalCopyHash([manifest, nodes]);
-    if (this.checkedPlanToken !== token) {
+    if (this.checkedPlan?.token !== token) {
       const pool = new Map(nodes.map((n) => [n.digest, n.json]));
-      readOriginalCopy(manifest, (key) => pool.get(key));
-      this.checkedPlanToken = token;
+      this.checkedPlan = {
+        token,
+        nodes: pool,
+        source: inspectOriginalCopy(manifest, (key) => pool.get(key)),
+      };
     }
-    return { row, plan: { manifest, nodes } };
+    return { row, plan: { manifest, nodes }, checked: this.checkedPlan };
   }
   /** Local evidence for a complete offline backup. Every stored byte is checked
    * through the existing reader. Identity, owner key and transfer controls stay
@@ -178,9 +206,11 @@ export class OriginalCopyJournal extends Dexie {
     return this.transaction('r', this.tables, async () => {
       const saved = await this.copies.get(id);
       if (!saved) return null;
-      const {row, plan} = await this.plan(id, saved.identity);
-      const receipt = row.receipt ? parseOriginalCopyReceipt(row.receipt, plan.manifest) : null;
-      return structuredClone({plan, receipt});
+      const { row, plan } = await this.plan(id, saved.identity);
+      const receipt = row.receipt
+        ? parseOriginalCopyReceipt(row.receipt, plan.manifest)
+        : null;
+      return structuredClone({ plan, receipt });
     });
   }
   /** A retry reopens the complete original, never a fresh export timestamp or
@@ -355,13 +385,14 @@ export class OriginalCopyJournal extends Dexie {
     mutate: OriginalCopyMutation = directMutation,
   ) {
     current();
-    const { row, plan } = await this.plan(id, identity);
+    const { row, plan, checked } = await this.plan(id, identity);
     const result = await this.download(
       id,
       identity,
       remote,
       current,
       plan.manifest,
+      checked,
     );
     await this.receipt(row, result.receipt, true, current, mutate);
     return { decoded: result.decoded, portable: result.portable };
@@ -389,6 +420,7 @@ export class OriginalCopyJournal extends Dexie {
     remote: OriginalCopyRemote,
     current: () => void,
     expected?: OriginalCopyManifest,
+    checked?: CheckedCopySource,
   ) {
     current();
     identityKey(identity);
@@ -495,6 +527,18 @@ export class OriginalCopyJournal extends Dexie {
       ensure(seen.size > 0);
       pending.unshift(...keys.filter((k) => !seen.has(k)));
     }
+    ensure(
+      nodes.size === manifest.nodeCount && keptBytes === manifest.nodeBytes,
+    );
+    // Every remote byte and its manifest has just been read, bounded and
+    // checked under the current identity. Reuse only the private decode of
+    // that identical complete graph; remote changes take the full validator.
+    if (
+      checked &&
+      checked.nodes.size === nodes.size &&
+      [...nodes].every(([key, json]) => checked.nodes.get(key) === json)
+    )
+      return { ...structuredClone(checked.source), receipt };
     return {
       ...inspectOriginalCopy(manifest, (key) => nodes.get(key)),
       receipt,

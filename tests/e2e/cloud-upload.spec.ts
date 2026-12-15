@@ -11,7 +11,7 @@ test.beforeAll(async()=>{
 test.beforeEach(async({page})=>{
   // Test-only HTTP interception; no debug route or harness enters the shipped site.
   await page.route('**/__mise_cloud_upload_test/**',route=>route.fulfill({contentType:route.request().url().endsWith('.js')?'text/javascript':'text/html',body:route.request().url().endsWith('.js')?script:'<!doctype html><title>Upload persistence verification</title><script src="/__mise_cloud_upload_test/harness.js"></script>'}));
-  await page.goto('http://127.0.0.1:4321/__mise_cloud_upload_test/');await page.waitForFunction(()=>!!window.miseCloudUploadTest);
+  await page.goto((process.env.MISE_E2E_ORIGIN||'http://127.0.0.1:4321')+'/__mise_cloud_upload_test/');await page.waitForFunction(()=>!!window.miseCloudUploadTest);
 });
 test.afterEach(async({page})=>{await page.evaluate(()=>window.miseCloudUploadTest.cleanup()).catch(()=>{});});
 test('a 5000-record snapshot and original image survive a full browser reload as native IndexedDB blobs',async({page})=>{

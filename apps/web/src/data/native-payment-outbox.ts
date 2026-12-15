@@ -32,6 +32,8 @@ import {
 import { readPaymentWorkingRecords } from './payment-working-records';
 import { readPaymentWorkingBackup } from './payment-working-backup';
 import { readNativePaymentState } from './native-payment-state';
+import { readNativePaymentHistoricalFacts } from './native-payment-working-data';
+import { assertOriginalPaymentNotWithdrawn } from './payment-observations';
 import { parseLocalCloudState } from '@mise/core/local-outbox';
 import {
   readCanonicalState,
@@ -92,6 +94,7 @@ export async function recordNativePaymentMutation<T>(
     const invocation = parseNativePaymentInvocation(mutation.invocation.after),
       c = invocation.command,
       saved = await db.nativePaymentActions.get(c.id);
+    await assertOriginalPaymentNotWithdrawn(db, c.id);
     if (saved)
       throw Error('Recover the original native action before reusing its ID.');
     const working = workingMutations.get(mutation),
@@ -218,6 +221,7 @@ export async function recordNativePaymentWorkingCommand(
     let mutation: NativePaymentMutation | undefined;
     try {
       const check = async () => {
+        await assertOriginalPaymentNotWithdrawn(db, command.id);
         if (access && canonical) {
           const identity = await assertNativePaymentScope(access, db);
           await assertCanonicalState(db, canonical);
@@ -267,6 +271,15 @@ export async function recordNativePaymentWorkingCommand(
           throw Error(
             'This original approval was withdrawn. Keep its evidence and capture a new source before approving a replacement.',
           );
+        const historical = await readNativePaymentHistoricalFacts(db, native);
+        if (
+          historical?.facts.some(
+            (f) => f.id === command.id && f.observed.withdrawalReceipt,
+          )
+        )
+          throw Error(
+            'This original approval was withdrawn. Keep its evidence and capture a new source before approving a replacement.',
+          );
         return null;
       };
       const identity = await check();
@@ -280,6 +293,14 @@ export async function recordNativePaymentWorkingCommand(
       const previous = await db.nativePaymentActions.get(command.id);
       if (previous) {
         const action = parseNativePaymentOutbox(previous);
+        if (action.withdrawalReceipt)
+          throw Error(
+            'This original approval was withdrawn. Keep its evidence and capture a new source before approving a replacement.',
+          );
+        if (action.withdrawalRequested && !action.nativeReceipt)
+          throw Error(
+            'Review the original withdrawal before continuing this approval.',
+          );
         if (
           literalToken(action.original.invocation.command) !==
           literalToken(command)

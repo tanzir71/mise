@@ -65,6 +65,10 @@ export function createPaymentSourceRequest(config:CloudConnection,input:CommandA
 export function createNativePaymentRequest(config:CloudConnection,input:CommandAccount,send:typeof fetch){
  return accountRequest(config,input,new URL('functions/v1/native-payment',config.apiUrl+'/'),'POST',send,256000,nativePaymentReviewGuards);
 }
+/** Original-approval review uses the actual current SDK account and target. */
+export function createNativePaymentConflictRequest(config:CloudConnection,input:CommandAccount,send:typeof fetch){
+ return accountRequest(config,input,new URL('functions/v1/native-payment-conflict',config.apiUrl+'/'),'POST',send,256000);
+}
 /** Original byte copies use the same verified SDK account/target boundary. */
 export function createOriginalCopyRequest(config:CloudConnection,input:CommandAccount,send:typeof fetch){
  return accountRequest(config,input,new URL('functions/v1/native-original-copy',config.apiUrl+'/'),'POST',send,256000);

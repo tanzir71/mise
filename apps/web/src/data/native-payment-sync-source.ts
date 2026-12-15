@@ -37,6 +37,9 @@ export const nativePaymentQueueToken = (
     r.nativeReceipt,
     r.outcomeHash,
     r.review,
+    ...(r.version === 2
+      ? [[r.conflictReviewId, r.withdrawalRequested, r.withdrawalReceipt]]
+      : []),
   ]);
 
 /** Complete local source before planning a canonical replacement. Recognition
@@ -49,7 +52,10 @@ export async function readNativePaymentSyncSource(
   queue: readonly LocalOutboxEntry[],
   target: SyncDownloadTarget,
 ) {
-  if (await db.nativePaymentWorkingFacts.count())
+  if (
+    (await db.nativePaymentWorkingFacts.count()) ||
+    (await db.paymentObservations.count())
+  )
     throw new ReconciliationError('retained');
   const rows = (await db.nativePaymentActions.toArray()).map(
       parseNativePaymentOutbox,
@@ -135,8 +141,12 @@ async function waitingRows(db: LocalStore) {
     db.outbox,
     db.nativePaymentActions,
     db.nativePaymentWorkingFacts,
+    db.paymentObservations,
     async () => {
-      if (await db.nativePaymentWorkingFacts.count())
+      if (
+        (await db.nativePaymentWorkingFacts.count()) ||
+        (await db.paymentObservations.count())
+      )
         throw new ReconciliationError('retained');
       return {
         queue: (await db.outbox.toArray()).sort((a, b) =>

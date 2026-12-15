@@ -1,0 +1,428 @@
+{
+  "milestone": "M41",
+  "milestoneComplete": false,
+  "defaultEnabled": false,
+  "scope": "Original approval withdrawal, canonical reconciliation and complete pre-sync backup",
+  "qualifiedBaseCommit": "17920915762aae4aba0678bfef6bb44f97339e88",
+  "source": {
+    "encoding": "UTF-8 with LF; sorted path NUL sha256 pairs joined by LF",
+    "sha256": "4cffbdc466e7d9fbe12088a40cfec52bb43254d966ec892991887a8b36ad2818",
+    "files": [
+      {
+        "path": "apps/web/src/Inbox.tsx",
+        "sha256": "304ac891179f3fd2dc813e639598d69a603370b06cbd9c72753c3b0bb79dd741"
+      },
+      {
+        "path": "apps/web/src/NativePaymentConflictReview.tsx",
+        "sha256": "a2e27beeb8cb47c5086597415472c30ec6331109cf6e3c29e842fdc1ca37a447"
+      },
+      {
+        "path": "apps/web/src/NativePaymentQueueReview.tsx",
+        "sha256": "9eb3ffd5b889d69800d1872ed13d4f23e96769e7e7ea6b2698a316c4276fc300"
+      },
+      {
+        "path": "apps/web/src/PaymentObservationNotice.tsx",
+        "sha256": "fdccfd3050611f448c3d2dd4c8c0afc9c5e6d7d2b31ef8fcac4b3ba7ebe18212"
+      },
+      {
+        "path": "apps/web/src/data/backup.ts",
+        "sha256": "3b04dd1961b1c79375eec761b73f9fbbc23e199fe9636f4c96147754273ee46b"
+      },
+      {
+        "path": "apps/web/src/data/cloud-canonical-state.ts",
+        "sha256": "1bc5949a39580607d0f9649b1444b400017de0c28b1245817182dd94cfccadcd"
+      },
+      {
+        "path": "apps/web/src/data/cloud-scope-apply.ts",
+        "sha256": "2cef4edb3e70acf8c1793c67d64738f15d9092e24c3a84e303f21454c56ba59f"
+      },
+      {
+        "path": "apps/web/src/data/cloud-sync-apply.ts",
+        "sha256": "c30e37299b8bf644c45d0e7aca14ef8955cb135e76e83bfd8d2353a4c13a1bc0"
+      },
+      {
+        "path": "apps/web/src/data/cloud-sync-join.ts",
+        "sha256": "ae041acf097070e878635df5c54b0f53e8fe4ccec34480eee91828d28cd2dc02"
+      },
+      {
+        "path": "apps/web/src/data/cloud-upload.ts",
+        "sha256": "503921371fcd1c9fe91d9950f53df61a63f8f04235d225df3e2f943b3d281339"
+      },
+      {
+        "path": "apps/web/src/data/command-request.ts",
+        "sha256": "00e302d612a7d20c0737a0ca1c469328a4ff9135040102e565075951b816bc8e"
+      },
+      {
+        "path": "apps/web/src/data/export-files.ts",
+        "sha256": "b8ba113e03213d2fc28bce78117bbc1b36fbaacdc4260bcb1baf4af236014285"
+      },
+      {
+        "path": "apps/web/src/data/local-outbox.ts",
+        "sha256": "1724557e013cf42f556175aa9bc00a4007bbe1857874ed3c2ec0b02a8784d80c"
+      },
+      {
+        "path": "apps/web/src/data/local-store.ts",
+        "sha256": "a56220b6171417b23597bce9948ff2e9af31ab7571bd02038a7ab2a635324ea7"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-access.ts",
+        "sha256": "f9a4d06dbfb0ff4d62416f0a5f48e4859c8d1f4c0ee1e1ad1b46265d86e5612e"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-barriers.ts",
+        "sha256": "22a6efc5d7de2577b7970078c406ecc17139499841fefe46f73504477ee299c8"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-outbox.ts",
+        "sha256": "3887ae732512bd43c0ba0c6428246f4c0b48fcce97fbc4fe9a389431a56b7a31"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-review-session.ts",
+        "sha256": "6e4667cb10f4921a685b00afa52a4ab83172f6ab0114d5eff34ede211a347978"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-review.ts",
+        "sha256": "71e7851e9f7d4aff8ada01bf844f7b8a5c897509aa07ab2c3435695984eb6944"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-session.ts",
+        "sha256": "afa8880eeddcdbddc5f65e97d2ff429a8412cc90ee487569375d7f0758bc6e03"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-sync-source.ts",
+        "sha256": "ae1a1fd8e2120ee4905e6b26c8e7f53764a733b45387cf174579c2ad5d60b20e"
+      },
+      {
+        "path": "apps/web/src/data/native-payment-working-data.ts",
+        "sha256": "86db9fbba231ed9569f1ce15fb084518e14243d97492dc5e193d8cb6ff098d4b"
+      },
+      {
+        "path": "apps/web/src/data/original-copies.ts",
+        "sha256": "bd0cc38349aa2a991bf1d8428f40901437688a970c0b48dc7fc29782d4aa2956"
+      },
+      {
+        "path": "apps/web/src/data/original-copy-values.ts",
+        "sha256": "b158f336a9f3d3fef35670928fe292db391c41d3f11a35679c99dd019dbcffac"
+      },
+      {
+        "path": "apps/web/src/data/payment-observations.ts",
+        "sha256": "34d4d4cc71fe9aed5ce7e76ef9d41209b3a63b4986ac19c3bc908e3c37180f0b"
+      },
+      {
+        "path": "apps/web/src/data/payment-original-retention.ts",
+        "sha256": "8a0b7499c3f990e89cc6db8d3866dd5c9bb7137b01e1bbeefdd30a8b93e460dc"
+      },
+      {
+        "path": "apps/web/src/data/sync-cycle.ts",
+        "sha256": "920722fd927a0d04aa4abae7f27bc05701b5acba7e4e3b38f4f3dbfba3768984"
+      },
+      {
+        "path": "apps/web/src/data/sync-runtime.ts",
+        "sha256": "d6e570dd8962339fc7d1bcdc3f003397a57971d1fd95f913d5b916316216b885"
+      },
+      {
+        "path": "apps/web/src/native-payment-conflict.css",
+        "sha256": "a8016b33b432bf117d45e6b6515bb4c3bc29dfb6ca190e7d24460b469055eab5"
+      },
+      {
+        "path": "packages/core/local-outbox.ts",
+        "sha256": "481ba1ede6af063f50c1cb382314b59af6617aa311a004e71a979e854d1a72b1"
+      },
+      {
+        "path": "packages/core/local-schema.ts",
+        "sha256": "9a1df07d739b3aaf4a8d2745d629a3d1a0bb096ef326751ad90b958d5a020aee"
+      },
+      {
+        "path": "packages/core/native-canonical-copy.ts",
+        "sha256": "7049b7be22bd6f6cc34d37d3107dedafa6d0f7f90c3b0ddf60712b9fb9bd80e7"
+      },
+      {
+        "path": "packages/core/native-payment-coverage.ts",
+        "sha256": "d4c7587d56c25bd9e7d7ee3a6bdf7463091c5368d4cd816fff851f45e6755d77"
+      },
+      {
+        "path": "packages/core/native-payment-outbox.ts",
+        "sha256": "2d25722308c9214695876303fa3ef7fc5daadf2fe0110e6a12ce07b5397d2d41"
+      },
+      {
+        "path": "packages/core/native-payment-working-facts.ts",
+        "sha256": "0209d00e8b7d8a237e65c09d6dd9bc9fa2a57bd100accbc94c3752ac682aa22b"
+      },
+      {
+        "path": "packages/core/native-payment-working.ts",
+        "sha256": "a5da230921d9291466a829484622d7717065903292dbd57a6d26d08db2f17c74"
+      },
+      {
+        "path": "packages/core/original-copy.ts",
+        "sha256": "89ceaf8c9af7112b5f419c470d00af2efc68884b4223927dad7a810d4805921e"
+      },
+      {
+        "path": "packages/core/payment-observation-backup.ts",
+        "sha256": "59c75580689fce33e160306fdbde57d366e517cdb717d9afe48e7b74f6e13017"
+      },
+      {
+        "path": "packages/core/sync-read.ts",
+        "sha256": "6ed0887d48c9b53717fa4c6381d1744151c1a8a796879201334fcf3ae82f6e83"
+      },
+      {
+        "path": "tests/e2e/cloud-upload.spec.ts",
+        "sha256": "0dc6cbc0dbe951a7423aa68a4d640c98773777443bee383009ab6141b1ef08e6"
+      },
+      {
+        "path": "tests/e2e/customer-links.spec.ts",
+        "sha256": "cdc55076c6a9986086e90e5f04f94b7b8a65eb4bef9965e8c6123087d6596a4e"
+      },
+      {
+        "path": "tests/e2e/device-screen-storage.spec.ts",
+        "sha256": "7eb39cde59b1e84f8a6743729c1c724bf0c6cf13b08d0634f7efdcbcf6b4c81b"
+      },
+      {
+        "path": "tests/e2e/native-payment-install.spec.ts",
+        "sha256": "4c26ace7e0a8a16177e197343f32b38f3974d8d1395c4b4cc646e95b100bfab6"
+      },
+      {
+        "path": "tests/e2e/native-payment-withdrawal.spec.ts",
+        "sha256": "144de4dbd9ebe52fbd7ad380e1d064db1670e82a896770cabd9cefa387f02c44"
+      },
+      {
+        "path": "tests/e2e/sync-coverage.spec.ts",
+        "sha256": "29d328bd9b90d3104ce369d9988a6e941fc84708701f23f22e6c73341c58f6e2"
+      },
+      {
+        "path": "tests/fixtures/native-canonical-harness.ts",
+        "sha256": "d5a69e2252abb40f56f7e027e37699873dbcafbab011e9903ff92f71492ecadd"
+      },
+      {
+        "path": "tests/fixtures/schema-14.ts",
+        "sha256": "db27169d7655d6284e16f58f7b7230fe2937de8d931ca8fd7b9d073a6b6178c6"
+      },
+      {
+        "path": "tests/fixtures/sync-coverage-browser.ts",
+        "sha256": "d977d000a6183955bb2a76bf0f2a5882f1c5212b0ba8ef58b23fbcfb4c087f40"
+      },
+      {
+        "path": "tests/native-original-copies.test.ts",
+        "sha256": "9f8bd3878e96050aade5814e49b33bf964212207ff25561dd22bb79f0c5b1044"
+      },
+      {
+        "path": "tests/native-payment-delivery.test.ts",
+        "sha256": "36c5e0ae18d69acf23a4ce6c5430621a7ff4b3b9ba2f9c5aed9951a34359e695"
+      },
+      {
+        "path": "tests/native-payment-outbox.test.ts",
+        "sha256": "55fa2897da36add514d28e3c24eab5b7acdd0ab6cd858b63b7abf4c09c9c0916"
+      },
+      {
+        "path": "tests/native-payment-owner.test.ts",
+        "sha256": "8758b8707a6176870a94d13d56807048b86b44f43740750a3bd021fa523d68c7"
+      },
+      {
+        "path": "tests/native-payment-reconciliation.test.ts",
+        "sha256": "38405eccb4e7a470ace9f5008985cbe26cf4bb7b070e8c8efbcc158487503ad5"
+      },
+      {
+        "path": "tests/native-payment-withdrawal-controls.test.ts",
+        "sha256": "fd57dfc7e292f1c50cd14bc017f72e212ef74eaf693603cf557f4741805f384c"
+      },
+      {
+        "path": "tests/native-payment-withdrawal-sync-scale.test.ts",
+        "sha256": "76a981b74fac3ce8f4453cab633e38e9d804f047b09d16a5b2050c4ed96ed062"
+      },
+      {
+        "path": "tests/original-copy-values.test.ts",
+        "sha256": "b86b726664e148e625c6f1bb1ba29c6875c5f0a694da2e741e7a493b2302eea2"
+      },
+      {
+        "path": "tests/payment-archive.test.ts",
+        "sha256": "34cb912ef6032137719132fe4e8de5edbf74e4f6335d426862156dd7074a4ec7"
+      },
+      {
+        "path": "tests/scope-recovery-db.test.ts",
+        "sha256": "4439de2e2850447ad42ced5c4566578fe3ded6cc515572ddd63534e3bc815261"
+      },
+      {
+        "path": "tests/sync-base64.test.ts",
+        "sha256": "5bab6b022bfb78dee21f788d2784f4a99cb6f6a44fd339de21ad5900e34bade6"
+      },
+      {
+        "path": "tests/sync-coverage-db.test.ts",
+        "sha256": "badcbe16e62abe8865ff5b807c055e1538c09a47c39bd7cf3ecd7e1c3a600b15"
+      },
+      {
+        "path": "vitest.config.ts",
+        "sha256": "7e0ce315fa2d669d2c5d0917b999246dca8341d6b5188581506b48eac5ab172d"
+      }
+    ]
+  },
+  "verification": {
+    "startedAt": "2026-12-15T10:02:51.5344857Z",
+    "finishedAt": "2026-12-15T13:53:58.2447679Z",
+    "lint": true,
+    "typecheck": true,
+    "designExports": 270,
+    "diffCheck": true,
+    "schema14Preflight": {
+      "passed": 7,
+      "reportSha256": "4e523d1f1f6e39903fa5adb4f98e150040bae57616295c4dc97886d26ec7af11"
+    },
+    "unit": {
+      "files": 314,
+      "cases": 5913,
+      "failed": 0,
+      "skipped": 0,
+      "source": "4cffbdc466e7d9fbe12088a40cfec52bb43254d966ec892991887a8b36ad2818",
+      "qualification": "Full suite plus complete unchanged reruns of affected files. All original case names and counts checked.",
+      "initial": {
+        "files": 314,
+        "passed": 5911,
+        "failed": 2,
+        "reportSha256": "fc2d6f2de23c5ce55d44122e935937c39091894d3b4f3f7979772c7bec395b33",
+        "durationMs": 4580228
+      },
+      "rechecks": [
+        {
+          "files": [
+            "tests/native-payment-install.test.ts",
+            "tests/native-payment-withdrawal-sync-scale.test.ts"
+          ],
+          "passed": 2,
+          "failed": 0,
+          "reportSha256": "2002166fa5bf0df0af136593c3fb36a17a7185c447f671eee574cb4407deb352",
+          "durationMs": 894846
+        }
+      ],
+      "scaleDurationMs": 552094.7367,
+      "installDurationMs": 329497.5456,
+      "executionMs": 5475074
+    },
+    "withdrawalWorkflow": {
+      "originalCharges": 5000,
+      "noteUtf16Units": 1000000,
+      "originalPng": true,
+      "pendingBackupAndColdRestore": true,
+      "completeReexport": true,
+      "canonicalRetirement": true,
+      "canonicalBackupAndColdRestore": true,
+      "financialResends": 0,
+      "restoredDeliveryAuthority": false,
+      "deadlineMs": 600000,
+      "durationMs": 552094.7367
+    },
+    "browser": [
+      {
+        "hosting": "root",
+        "files": 113,
+        "cases": 843,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0,
+        "workers": 1,
+        "retries": 0,
+        "startTime": "2026-12-15T11:37:57.038Z",
+        "basePath": "/",
+        "durationMs": 4075905,
+        "reportSha256": "b1de6fd76a177fc71fbf81a44c31317ce6d8d9bf9a86e83579b4e2ef381d2fba",
+        "visual": [
+          {
+            "view": "withdrawal",
+            "comparisons": 7,
+            "overflow": false,
+            "metricsSha256": "2fda5fe4d1773011706231e1739d19e471d1eaa04fe501d6487c1ea5524a11a0"
+          },
+          {
+            "view": "payment-review",
+            "comparisons": 21,
+            "overflow": false,
+            "metricsSha256": "bd77231b39afa2e9412bb30b1c214d3ddb41fa366bd1b62a620bc602df2ff582"
+          }
+        ]
+      },
+      {
+        "hosting": "pages",
+        "files": 113,
+        "cases": 843,
+        "failed": 0,
+        "skipped": 0,
+        "flaky": 0,
+        "workers": 1,
+        "retries": 0,
+        "startTime": "2026-12-15T12:47:16.778Z",
+        "basePath": "/mise/",
+        "durationMs": 3868874,
+        "reportSha256": "98dd31e61b86764a98c6374bf264079fe713f8c1315f9b7084308af9a543f0a9",
+        "visual": [
+          {
+            "view": "withdrawal",
+            "comparisons": 7,
+            "overflow": false,
+            "metricsSha256": "48f40b468ef0099a71de9be310dead99a4d63d66df09bc57e84bb718da67e027"
+          },
+          {
+            "view": "payment-review",
+            "comparisons": 21,
+            "overflow": false,
+            "metricsSha256": "538074b4bd4aaef35ec859be230035d656e1a78f8167cb04381047e369880e16"
+          }
+        ]
+      }
+    ],
+    "visualReview": {
+      "widths": [
+        360,
+        390,
+        768,
+        1024,
+        1440
+      ],
+      "dedicatedWithdrawalFrame": false,
+      "differencesInformational": true,
+      "footerActionHeightPx": 44,
+      "clippedActions": 0,
+      "references": [
+        "M29 utility sheet",
+        "Desktop 18 utility sheet",
+        "M25 shared source",
+        "Existing payment review contexts"
+      ]
+    },
+    "earlierRuns": [
+      "A schema-20 upgrade test failed after 5,911 passes. The corrected fixtures preserve the historical store sets for versions 20, 29 and 30.",
+      "The next complete run passed 5,912 cases. A later regression test reproduced an incomplete legacy export after restore. The release suite includes the additional export and sync guards.",
+      "Two browser runs stopped after seven fixed-origin failures and then five stale restore expectations and five accessible-name failures. All affected cases passed after correction.",
+      "A complete browser run passed 842 cases with one failing schema-14 migration fixture. The corrected fixture freezes the original 28 stores and checks all 51 destination stores.",
+      "The current full run passed 5,911 of 5,913 cases. Installation returned an unconfirmed change during the account check after the server reply. Withdrawal sync reached the original ten-minute limit after re-export. Both entire test files passed again without edits or deadline changes. The original and rerun reports are identified under unit."
+    ],
+    "privacy": {
+      "ok": true,
+      "files": 2704,
+      "objects": 14119,
+      "archiveFiles": 0,
+      "history": true,
+      "artifacts": true,
+      "knownValuesChecked": 11,
+      "credentialFindings": 0,
+      "currentDeploymentFindings": 0,
+      "historicalDeploymentFindings": 22,
+      "legacyDeploymentFindings": 22,
+      "blockedHistoricalDeploymentFindings": 0,
+      "coverageFindings": 0
+    },
+    "backendBoundary": "Local HTTP handlers, SDK and PostgreSQL roles in PGlite with controlled Auth, Storage and realtime. Hosted operation and independent concurrent database sessions remain unverified."
+  },
+  "configuration": "Each installation supplies its own hosting, backend, accounts, credentials and phone numbers.",
+  "delivery": {
+    "checks": "local",
+    "pullRequest": false,
+    "workflowsStarted": false,
+    "pagesPublished": false,
+    "hostedChanges": false,
+    "credentialsProvisioned": false,
+    "tagsCreated": false
+  },
+  "remaining": [
+    "Registration after restore",
+    "Fresh replacement review",
+    "Metadata and scope recovery",
+    "Full M41 acceptance"
+  ]
+}

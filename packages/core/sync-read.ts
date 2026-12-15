@@ -42,9 +42,28 @@ export function parseSyncWindow(v:unknown,request:Extract<SyncReadRequest,{type:
  if(!object(v)||!exact(v,scopeKeys+',v,id,createdAt,expiresAt')||v.v!==1||v.id!==request.id||v.outletId!==request.outletId||!integer(v.createdAt,0,8640000000000000)||!integer(v.expiresAt,v.createdAt+1,8640000000000000))throw new Error('The sync review is unconfirmed.');
  return {...parseSyncScope(v),v:1,id:request.id,createdAt:v.createdAt,expiresAt:v.expiresAt};
 }
+const syncBase64Alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',
+ syncBase64Digits=new Int16Array(128).fill(-1);
+for(let i=0;i<syncBase64Alphabet.length;i++)syncBase64Digits[syncBase64Alphabet.charCodeAt(i)]=i;
 export function decodeSyncBase64(v:unknown,maximum:number):Uint8Array {
- if(typeof v!=='string'||v.length>Math.ceil(maximum/3)*4||v.length%4!==0||!/^[A-Za-z0-9+/]*={0,2}$/.test(v))throw new Error('Invalid sync fragment encoding.');
- let raw:string;try{raw=atob(v);}catch{throw new Error('Invalid sync fragment encoding.');}if(raw.length>maximum||btoa(raw)!==v)throw new Error('Keep the exact sync fragment bytes.');return Uint8Array.from(raw,c=>c.charCodeAt(0));
+ if(typeof v!=='string'||v.length>Math.ceil(maximum/3)*4||v.length%4!==0)throw new Error('Invalid sync fragment encoding.');
+ const padding=v.endsWith('==')?2:v.endsWith('=')?1:0,
+  size=v.length/4*3-padding;
+ if(size>maximum)throw new Error('Keep the exact sync fragment bytes.');
+ const bytes=new Uint8Array(size),digit=(at:number)=>{const code=v.charCodeAt(at);return code<128?syncBase64Digits[code]:-1;};
+ let offset=0;
+ for(let at=0;at<v.length;at+=4){
+  const last=at+4===v.length,a=digit(at),b=digit(at+1),
+   c=last&&padding===2?0:digit(at+2),d=last&&padding>0?0:digit(at+3);
+  if((a|b|c|d)<0)throw new Error('Invalid sync fragment encoding.');
+  // Reject alternate spellings of the same bytes: unused padding bits must
+  // be zero, just as the previous full decode/re-encode comparison required.
+  if(last&&(padding===2&&(b&15)!==0||padding===1&&(c&3)!==0))throw new Error('Keep the exact sync fragment bytes.');
+  bytes[offset++]=(a<<2)|(b>>4);
+  if(offset<size)bytes[offset++]=((b&15)<<4)|(c>>2);
+  if(offset<size)bytes[offset++]=((c&3)<<6)|d;
+ }
+ return bytes;
 }
 export function parseSyncPage(v:unknown,window:SyncReadWindow,index:number):SyncReadPage {
  if(!object(v)||!exact(v,scopeKeys+',v,id,index,parts,done,cursor')||v.v!==1||v.id!==window.id||v.index!==index||!Array.isArray(v.parts)||v.parts.length>256||typeof v.done!=='boolean'||(v.done?typeof v.cursor!=='string'||!v.cursor||v.cursor.length>131072:v.cursor!==null))throw new Error('The sync page is unconfirmed.');

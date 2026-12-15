@@ -108,14 +108,31 @@ export function prepareOriginalCopy(
   scope: OriginalCopyScope,
   copyId: string,
 ): OriginalCopyPlan {
+  return prepareOriginalCopySource(input, scope, copyId).plan;
+}
+
+/** One full source validation supplies both the wire plan and its decoded
+ * historical data. Neither result grants a live reader or financial authority. */
+export function prepareOriginalCopySource(
+  input: PortableBackup,
+  scope: OriginalCopyScope,
+  copyId: string,
+) {
   scope = {
     businessId: scope.businessId,
     outletId: scope.outletId,
     actorId: scope.actorId,
   };
-  const decoded = parsePortableBackup(input);
-  ensure(input.formatVersion === 2 && decoded.bases.length > 0);
-  const portable = input as SharedPaymentBackup;
+  const text = JSON.stringify(input);
+  ensure(
+    typeof text === 'string' &&
+      text.length <= MAX_BACKUP_BYTES &&
+      encoder.encode(text).length <= MAX_BACKUP_BYTES,
+  );
+  // The decode and wire plan must describe one immutable input snapshot.
+  const portable = JSON.parse(text) as SharedPaymentBackup,
+    decoded = parsePortableBackup(portable);
+  ensure(portable.formatVersion === 2 && decoded.bases.length > 0);
   ensure(
     decoded.current.tables.businesses[0]?.id === scope.businessId &&
       decoded.current.tables.outlets[0]?.id === scope.outletId,
@@ -151,7 +168,7 @@ export function prepareOriginalCopy(
     nodeCount: nodes.length,
     nodeBytes,
   });
-  return { manifest, nodes };
+  return { plan: { manifest, nodes }, decoded, portable };
 }
 /** Bounded structural references, without constructing a potentially expanded value. */
 export function originalCopyNodeRefs(json: string): string[] {
