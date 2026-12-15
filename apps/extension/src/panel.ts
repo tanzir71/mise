@@ -8,6 +8,7 @@ import {
 } from '../../../packages/core/portal-recipe';
 import type { Action, PanelState, PortalStatus } from './protocol';
 import './panel.css';
+import { setupAddress } from './updates';
 
 const node = (id: string) => document.getElementById(id)!;
 const names = { foodpanda: 'Foodpanda', pathao: 'Pathao Food' };
@@ -124,6 +125,16 @@ function previews(report: PortalStatus) {
     element('span', String(report.orders.length)),
   );
   box.append(head);
+  if (report.issue)
+    box.append(
+      element(
+        'p',
+        report.issue === 'start'
+          ? 'Ask a manager to start service again.'
+          : 'Import unconfirmed. Check the queue before copying an order.',
+        'body',
+      ),
+    );
   for (const order of report.orders) {
     const row = element('div', '', 'item'),
       summary = element('div', ''),
@@ -147,6 +158,21 @@ function previews(report: PortalStatus) {
             ' item total',
         ),
       );
+    const delivery = report.delivered?.find(
+      (row) => row.orderId === order.orderId,
+    );
+    if (delivery) {
+      const changed = delivery.state === 'changed';
+      summary.append(
+        element(
+          'p',
+          changed
+            ? 'Changed on portal · Review ' + delivery.number
+            : 'In queue · ' + delivery.number,
+          changed ? 'review' : 'saved',
+        ),
+      );
+    }
     const text = [
       names[order.source] + ' #' + order.orderId,
       order.customer,
@@ -173,6 +199,33 @@ function render(view: PanelState, background = false) {
     node(id).hidden =
       id !== (view.state === 'pending' ? 'compare' : view.state);
   node('device').hidden = view.state === 'setup';
+  node('update-settings').hidden = !paired;
+  const setup = node('setup-url') as HTMLInputElement;
+  const notice = node('new-version') as HTMLAnchorElement;
+  if (!paired || !background || !setup.value)
+    setup.value = view.updates?.setup ?? '';
+  notice.hidden = !view.updates?.available;
+  notice.removeAttribute('href');
+  notice.textContent = '';
+  if (view.updates?.available) {
+    notice.href = setupAddress(view.updates.setup);
+    notice.textContent =
+      'New version available · ' + view.updates.available + ' · Open Setup';
+  }
+  node('clear-updates').hidden = !view.updates;
+  node('update-result').textContent = view.updates
+    ? view.updates.failed
+      ? 'Couldn’t check this site. Check its Setup page by hand.'
+      : view.updates.available
+        ? 'Download the new version from Setup.'
+        : 'No newer version found. Checking daily.'
+    : 'Choose your own Setup page for daily version checks. Updates are installed by hand.';
+  node('delivery').hidden = !paired || !Object.keys(view.targets ?? {}).length;
+  const imports = node('imports');
+  imports.dataset.enabled = String(!!view.imports);
+  imports.textContent = view.imports
+    ? 'Stop order imports'
+    : 'Enable order imports';
   if (!background || view.state === 'setup') node('confirm').hidden = true;
   if (view.state === 'setup')
     (node('device') as HTMLDetailsElement).open = false;
@@ -219,7 +272,9 @@ function render(view: PanelState, background = false) {
     view.checkedAt && !view.paused
       ? 'Checked ' +
         new Date(view.checkedAt).toLocaleTimeString() +
-        ' · Preview only. Copy orders into Mise by hand.'
+        (view.imports
+          ? ' · Check each order’s queue number.'
+          : ' · Preview only. Copy orders into Mise by hand.')
       : '';
   window.clearTimeout(deadline);
   const until = Math.min(
@@ -281,10 +336,33 @@ form.onsubmit = (event) => {
   }
 };
 node('origin').textContent = location.origin;
+node('enable-updates').onclick = () => {
+  try {
+    const setup = setupAddress(
+      (node('setup-url') as HTMLInputElement).value.trim(),
+    );
+    void permit(setup)
+      .then((ok) =>
+        ok
+          ? run({ action: 'updates', setup })
+          : feedback('Allow the Setup site to check for updates.'),
+      )
+      .catch(() => feedback('Check browser access to this Setup site.'));
+  } catch {
+    feedback('Use the HTTPS Setup page, ending in /setup/.');
+  }
+};
+node('clear-updates').onclick = () =>
+  void run({ action: 'updates', setup: null });
 node('copy-origin').onclick = () => void copy(location.origin, node('origin'));
 node('check').onclick = () => void run({ action: 'approval' });
 node('scan').onclick = () => void run({ action: 'refresh' });
 node('pause').onclick = () => void run({ action: 'toggle' });
+node('imports').onclick = () =>
+  void run({
+    action: 'imports',
+    enabled: node('imports').dataset.enabled !== 'true',
+  });
 node('forget').onclick = () => {
   node('confirm').hidden = false;
   node('clear').focus();
@@ -306,6 +384,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
       state: 'setup',
       message: 'PC access ended. Pair again to continue.',
     });
+  } else if (area === 'local' && changes.account) {
+    refreshVisible();
   } else if (area === 'session' && changes.live) {
     const record = changes.live.newValue;
     if (!record || typeof record !== 'object' || !('checkedAt' in record))

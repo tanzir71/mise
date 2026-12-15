@@ -36,6 +36,8 @@ export interface Invitation extends Identity {
 }
 export interface Assigned extends Identity {
   state: 'paired';
+  updates?: import('./updates').UpdateCheck;
+  imports?: boolean;
   expiresAt: number;
   sources: OrderPortal[];
   paused: boolean;

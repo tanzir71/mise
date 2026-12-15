@@ -20,7 +20,7 @@ A signed-out portal needs sign-in on the PC. An unrecognized layout needs manual
 
 ## Live shop checklist
 
-Run this checklist once the PC extension and capture delivery are installed.
+Run this checklist with a test outlet and approved test orders after installing the [PC extension](extension-preview.md) and [capture delivery](portal-delivery.md). First verify the private layouts in preview mode. Only then enable imports for the test outlet.
 
 - Confirm the selected outlet, approved channels, PC identity and board address. Verify the extension has access only to the intended sites.
 - With the portal signed out, start service. Check that the manager sees a sign-in task and that no order is created.

@@ -153,3 +153,7 @@ verify_jwt = true
 
 [functions.native-payment-conflict]
 verify_jwt = true
+
+# Device proof plus a manager's current Start service request. Installation opt-in.
+[functions.captures]
+verify_jwt = false

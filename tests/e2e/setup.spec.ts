@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { parseDownloadsManifest } from '../../packages/core/downloads';
 
 const fixture = { updatedAt: '2026-11-15T08:00:00Z', items: [
   { id: 'extension', name: 'Chrome extension', version: '0.5.0', file: '0.5.0/mise-extension-0.5.0.zip', latest: 'latest/mise-extension.zip', bytes: 421888, sha256: 'a'.repeat(64), minApp: '0.5.0' },
@@ -7,6 +10,7 @@ const fixture = { updatedAt: '2026-11-15T08:00:00Z', items: [
 ] };
 
 test('empty manifest is honest and app cards link to the placeholder', async ({ page }) => {
+  await page.route('**/downloads/manifest.json', route => route.fulfill({ json: {updatedAt:null,items:[]} }));
   await page.goto('setup/');
   await expect(page.locator('#manifest-status')).toHaveText('Device builds are coming in a later version.');
   await expect(page.locator('.download-link:visible')).toHaveCount(0);
@@ -16,6 +20,36 @@ test('empty manifest is honest and app cards link to the placeholder', async ({ 
   await expect(page.locator('#android-install')).toContainText('Unknown sources');
   await page.locator('.downloads-grid').getByRole('link', { name: 'Set up kitchen' }).click();
   await expect(page.locator('#kitchen-install')).toHaveAttribute('open');
+});
+
+test('the published Chrome build matches the repository ZIP, both URLs and the Setup checksum',async({page,request,baseURL})=>{
+  const response=await request.get('downloads/manifest.json');
+  expect(response.ok()).toBe(true);
+  const manifest=parseDownloadsManifest(await response.json());
+  expect(manifest).toEqual(parseDownloadsManifest(JSON.parse(readFileSync('downloads/manifest.json','utf8'))));
+  const client=manifest.items.find(item=>item.id==='extension')!;
+  expect(client).toBeDefined();
+  const archive=readFileSync('downloads/'+client.file);
+  expect(archive.length).toBe(client.bytes);
+  expect(createHash('sha256').update(archive).digest('hex')).toBe(client.sha256);
+  for(const path of [client.file,client.latest]){
+    const download=await request.get('downloads/'+path);
+    expect(download.ok()).toBe(true);
+    expect((await download.body()).equals(archive)).toBe(true);
+  }
+  await page.goto('setup/');
+  if(manifest.items.length===1)await expect(page.locator('#manifest-status')).toHaveText('1 device build available');
+  const card=page.locator('[data-download="extension"]');
+  await expect(card.locator('.download-link')).toHaveAttribute('href',new URL(baseURL!).pathname+'downloads/'+client.latest);
+  await expect(card.locator('[data-version]')).toHaveText('v'+client.version);
+  await expect(card.locator('[data-checksum]')).toHaveText(client.sha256);
+  await expect(page.locator('#extension-install')).toContainText('Compare all four groups');
+  await expect(page.locator('#extension-install')).toContainText('Enable order imports');
+  const href = await page.getByRole('link', { name: 'Deploy to Vercel' }).getAttribute('href');
+  expect(new URL(href!).searchParams.get('repository-url')).toBe('https://github.com/tanzir71/mise');
+  expect((await request.get('docs/deploy-own-vercel.md')).ok()).toBeTruthy();
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations).toEqual([]);
 });
 
 test('two-item manifest produces stable download URLs and copyable checksums', async ({ page, context, baseURL }) => {
@@ -74,6 +108,7 @@ test('phone shows the five-step guide and a real manifest download, with all-dev
 });
 
 test('setup is accessible and the self-hosting links are valid', async ({ page, request, baseURL }) => {
+  await page.route('**/downloads/manifest.json', route => route.fulfill({ json: {updatedAt:null,items:[]} }));
   await page.goto('setup/');
   await expect(page.locator('#manifest-status')).toContainText('later version');
   const href = await page.getByRole('link', { name: 'Deploy to Vercel' }).getAttribute('href');

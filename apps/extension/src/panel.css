@@ -150,6 +150,25 @@ summary:focus-visible {
   width: 100%;
   margin-bottom: 8px;
 }
+#imports {
+  width: 100%;
+  margin-block: 8px 16px;
+}
+#update-settings {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+#new-version {
+  color: var(--ink);
+  padding-block: 8px;
+}
+.item .review {
+  color: var(--warning);
+}
+.item .saved {
+  color: var(--positive-text);
+}
 #sources {
   gap: 8px;
 }

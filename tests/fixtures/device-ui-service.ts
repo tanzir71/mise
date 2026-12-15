@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { createPortalHandler } from '../../supabase/functions/_shared/portal-capture-handler';
 import { once } from 'node:events';
 import {
   deviceId,
@@ -19,7 +20,7 @@ import {
 
 /** Real HTTP/SQL/roles/crypto, with explicitly synthetic verified Auth users.
  * No hosted project, provider, actual owner credential or SMS is involved. */
-export async function startDeviceUiService(extension?: {origin:string;recipes:string}) {
+export async function startDeviceUiService(extension?: {origin:string;recipes:string;imports?:boolean}) {
   const f = await createStaffDeviceFixture(process.cwd());
   await f.seed();
   const origin = process.env.MISE_E2E_ORIGIN || 'http://127.0.0.1:4321',
@@ -57,6 +58,9 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
     }
   };
   const accessStore: DeviceAccessStore = {
+    admitPortal: (proof, batch, ids) => f.asRole(null,'service_role',
+      'select public.admit_portal_orders($1,$2,$3,$4,$5,$6) data',
+      [proof,batch.requestId,batch.source,batch.revision,JSON.stringify(batch.orders),JSON.stringify(ids)]),
     portal: (proof, source) => f.asRole(null, 'service_role',
       'select public.portal_recipe_access($1,$2) data', [proof,source]),
     claim: (id, kind, code, hash) => f.asRole(null, 'service_role',
@@ -100,6 +104,8 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
         [secret, id, attempt],
       ),
   };
+  const captures=createPortalHandler({enabled:extension?.imports===true,extensionOrigins:new Set(extension?[extension.origin]:[]),
+    recipes:extension?.recipes,admit:accessStore.admitPortal!});
   const access = createDeviceAccessHandler({ store: accessStore, origins,
       extensionOrigins:new Set(extension?[extension.origin]:[]),portalRecipes:extension?.recipes }),
     pin = createDevicePinHandler({
@@ -226,7 +232,10 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
         }),
         jwt = headers.get('Authorization')?.slice(7) || '';
       let response: Response;
-      if (url.pathname === '/functions/v1/device-access') {
+      if (url.pathname === '/functions/v1/captures') {
+        response=await captures(request);
+        if(extension)extensionCalls.push({action:'captures',approvedOrigin:headers.get('origin')===extension.origin,status:response.status});
+      } else if (url.pathname === '/functions/v1/device-access') {
         const input = JSON.parse(body);
         if (input.action === 'reset') calls.reset++;
         response = await access(request);
@@ -284,6 +293,7 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
         lose &&
         ((lose === 'start' && url.pathname.endsWith('/start_device_pairing')) ||
           (lose === 'pin' && url.pathname.endsWith('/device-pin')) ||
+          (lose === 'capture' && url.pathname.endsWith('/captures')) ||
           (lose === 'report' && url.pathname.endsWith('/device-access') &&
             JSON.parse(body).action === 'companion' && JSON.parse(body).health !== null) ||
           (lose === 'reset' &&
@@ -346,6 +356,9 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
     config,
     calls,
     extensionCalls,
+    portalCounts:async()=> (await f.db.query<{orders:number;captures:number;paid:number}>(
+      "select (select count(*)::int from public.orders where source in ('foodpanda','pathao')) orders,(select count(*)::int from public.captures where kind='portal') captures,(select count(*)::int from public.payments) paid"
+    )).rows[0],
     configureRider: (enabled:boolean) => f.configure(deviceId(111),{name:'Rider preview',role:'rider',methods:enabled?['order_phone']:[]}),
     reset: async () => {
       lose = null;
@@ -384,7 +397,7 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
         [id, claim.id, verification, newInboxId()],
       );
     },
-    loseNext: (kind: 'start' | 'pin' | 'reset' | 'report') => {
+    loseNext: (kind: 'start' | 'pin' | 'reset' | 'report' | 'capture') => {
       lose = kind;
     },
     async counts() {

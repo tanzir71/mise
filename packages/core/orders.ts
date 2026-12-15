@@ -15,7 +15,8 @@ export const orderFlows: Record<BusinessType, readonly OrderStatus[]> = {
   corner_shop:['requested','priced','accepted','packing','ready','delivering','done'],
 };
 export const orderStatusLabels: Record<OrderStatus,string> = {new:'New',confirmed:'Confirmed',kitchen_seen:'Kitchen has it',cooking:'Cooking',ready:'Ready',out:'Out with rider',delivered:'Delivered',to_confirm:'To confirm',packed:'Packed',booked:'Booked',with_courier:'With courier',returning:'Returning',returned:'Returned',ordered:'Ordered',making:'Making',ready_called:'Ready · call out',collected:'Collected',requested:'Requested',priced:'Priced',accepted:'Accepted',packing:'Packing',delivering:'Delivering',done:'Done',cancelled:'Cancelled'};
-export const orderSourceLabels: Record<OrderSource,string> = {phone:'Phone',walk_in:'Walk-in',table:'Table',paste:'Paste chat',other:'Other'};
+export const orderSourceLabels: Record<OrderSource,string> = {phone:'Phone',walk_in:'Walk-in',table:'Table',paste:'Paste chat',other:'Other',foodpanda:'Foodpanda',pathao:'Pathao Food'};
+export const portalSource=(value:unknown)=>value==='foodpanda'||value==='pathao';
 export type OrderFlowSource = Pick<Order,'businessType'|'status'> & {type:OrderType|'counter'};
 export const isOrderFinished = (order: Pick<Order,'status'>) => ['delivered','returned','collected','done','cancelled'].includes(order.status);
 export const editableOrder = (order: Order) => !isOrderFinished(order) && order.status !== 'returning';
@@ -39,7 +40,8 @@ export function saveOrderCommand(input: OrderInput, context: OrderContext, befor
   const {setup,customer} = context;
   validateShop(setup);
   if (before) { validateOrder(before,setup,revision); if (!editableOrder(before)) throw new Error('A finished order cannot be edited.'); }
-  if (!['phone','walk_in','table','paste','other'].includes(input.source) || !['delivery','pickup','dine_in'].includes(input.type)) throw new Error('Choose a supported order source and fulfilment type.');
+  if ((portalSource(before?.source)||portalSource(input.source)) && (!before || input.source!==before.source || input.sourceText!==before.sourceText)) throw new Error('Keep the original portal and its order reference.');
+  if (!['phone','walk_in','table','paste','other','foodpanda','pathao'].includes(input.source) || !['delivery','pickup','dine_in'].includes(input.type)) throw new Error('Choose a supported order source and fulfilment type.');
   if (!Number.isSafeInteger(context.sequence) || context.sequence < 1) throw new Error('Use a valid order number.');
   if (input.customerId && (!customer || customer.id !== input.customerId || customer.businessId !== setup.business.id || (customer.archivedAt !== undefined && before?.customer.id !== customer.id))) throw new Error('Choose an active customer from this shop.');
   const name = input.name.trim(), address = input.address.trim(), table = input.table.trim(), sourceText = input.sourceText;

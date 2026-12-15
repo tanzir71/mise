@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-15 (portal delivery). Require both installation and PC opt-in. Each receipt checks the current device, manager start, channel and layout, even for an empty board. Use the outlet, vendor and reference to find a prior capture. Return its original receipt on retry and ask for review if the commercial details changed. Keep pickup and payment pending until an operator checks the order. Never invent a fee or round a unit price. Package the unpacked Chrome preview locally while workflows are stopped. The shop can choose its own Setup page for optional daily checks.
+
 - 2026-12-15 (shop PC preview). Chrome keeps pinned tabs outside groups. Keep the selected boards together, request that Chrome retain them in memory while active and release matching tabs on pause or removal. Use an unpacked local archive with no initial host grants. A verified local read can show a preview and surface sign-in or layout problems. It cannot certify delivery to the shop. Keep the downloads manifest unchanged until capture delivery is ready.
 
 - 2026-12-15 (portal layouts). Keep site-specific fields in versioned JSON on each installation. The PC independently checks the approved HTTPS board address and refuses an older or changed revision. The installed reader only accepts text fields. It treats a partial list as a layout problem and keeps any unexplained difference between line totals and the order amount for review. Saved examples use test domains because the handover includes no signed-in vendor HTML.

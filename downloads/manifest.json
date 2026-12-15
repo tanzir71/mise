@@ -1,4 +1,15 @@
 {
-  "updatedAt": null,
-  "items": []
+  "updatedAt": "2026-12-15T15:50:34.844Z",
+  "items": [
+    {
+      "id": "extension",
+      "name": "Chrome extension",
+      "version": "0.5.0-preview.2",
+      "file": "0.5.0-preview.2/mise-extension-0.5.0-preview.2.zip",
+      "latest": "latest/mise-extension.zip",
+      "bytes": 71598,
+      "sha256": "1c8a3f475e879bebb3aae6a7b684b7bd6bb6f62b84bcd60411b57a5b8163303c",
+      "minApp": "0.5.0-preview.2"
+    }
+  ]
 }

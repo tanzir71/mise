@@ -101,7 +101,7 @@ const orderPhone = c.devices.find(d => d.id === 'order-phone')!;
           const source = card.querySelector<HTMLAnchorElement>('.repo-link')!; source.href = `${host.dataset.repo}/blob/main/downloads/${item.file}`; source.hidden = false;
         }
       }
-      status.textContent = manifest.items.length ? `${manifest.items.length} ${labels.count}` : labels.empty;
+      status.textContent = manifest.items.length === 1 ? labels.one : manifest.items.length ? `${manifest.items.length} ${labels.count}` : labels.empty;
     } catch { status.textContent = labels.error; phoneStatus.textContent = labels.error; retry.hidden = false; phoneRetry.hidden = false; }
     finally { clearTimeout(timeout); }
   }

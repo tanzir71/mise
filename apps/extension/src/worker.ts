@@ -15,6 +15,8 @@ import {
   type Enrollment,
 } from './companion';
 import { fetchPortalRecipe } from './fetch-recipe';
+import { deliverOrders } from './deliver-orders';
+import { checkInterval, checkUpdate, setupAddress } from './updates';
 import type { PortalRead, readPortal } from './read-portal';
 import type { Action, PanelState, PortalStatus } from './protocol';
 
@@ -56,6 +58,8 @@ function describe(pc: Assigned, current: Live, message = ''): PanelState {
     sources: pc.sources,
     targets: pc.targets,
     paused: pc.paused,
+    imports: !!pc.imports,
+    updates: pc.updates,
     reports: fresh ? current.reports : [],
     checkedAt: fresh ? current.checkedAt : undefined,
     message,
@@ -80,6 +84,7 @@ async function forget(pc?: Enrollment) {
   if (pc) {
     const urls = [
       pc.connection.apiUrl,
+      ...(pc.state === 'paired' && pc.updates ? [pc.updates.setup] : []),
       ...(pc.state === 'paired'
         ? Object.values(pc.targets).map((t) => t.url)
         : []),
@@ -162,6 +167,7 @@ async function runSource(
   current: Live,
   source: OrderPortal,
   mayOpen: () => boolean,
+  requestId: string | null,
 ): Promise<PortalStatus> {
   const target = pc.targets[source],
     stopped: PortalStatus = { source, state: 'stopped', orders: [] };
@@ -185,7 +191,22 @@ async function runSource(
       return { ...stopped, state: 'opening' };
     if (tab.url !== target.url || tab.discarded) return stopped;
     const result = await inspect(tab.id, target, recipe);
-    return { source, state: result.state, orders: result.orders };
+    const report = { source, state: result.state, orders: result.orders };
+    if (result.state !== 'listening' || !pc.imports) return report;
+    if (!requestId) return { ...report, issue: 'start' };
+    try {
+      const delivered = await deliverOrders(pc, {
+        v: 1,
+        source,
+        revision: result.revision,
+        requestId,
+        orders: result.orders,
+      });
+      return { ...report, delivered };
+    } catch {
+      // The transaction may have succeeded even if its receipt did not arrive.
+      return { ...report, issue: 'unconfirmed' };
+    }
   } catch {
     return { ...stopped, state: 'recipe-broken' };
   }
@@ -218,19 +239,24 @@ async function refresh(pc: Assigned, manual: boolean): Promise<PanelState> {
               at - command.at + performance.now() - since <
                 serviceReportLifetime
             ),
+          freshCommand || requestId === current.request ? requestId : null,
         ),
       );
     else reports.push({ source, state: 'stopped', orders: [] });
   }
   if (freshCommand && command) current.request = command.id;
-  // Reading is local in this preview. Only the status crosses this boundary.
-  // A preview cannot certify that order delivery to the shop is running.
+  // Empty boards require a verified acknowledgement too. An unknown reply
+  // or commercial change always sends the manager back to manual review.
   await visitDesk(pc, {
     requestId,
     state: pc.paused ? 'stopped' : 'ready',
     sources: reports.map((r) => ({
       source: r.source,
-      state: r.state === 'listening' ? 'stopped' : r.state,
+      state:
+        r.state === 'listening' &&
+        (!r.delivered || r.delivered.some((d) => d.state === 'changed'))
+          ? 'stopped'
+          : r.state,
     })),
   });
   current.reports = reports;
@@ -289,6 +315,7 @@ async function dispatch(
         )
           throw Error('Check access.');
         pc.targets[target.source] = target;
+        pc.imports = false;
         await persist(pc);
         return describe(
           pc,
@@ -300,6 +327,7 @@ async function dispatch(
         const source = message.source;
         if (!pc.sources.includes(source)) throw Error('Check source.');
         const old = pc.targets[source];
+        pc.imports = false;
         await releaseTab(pc, current, source);
         delete pc.targets[source];
         delete pc.recipes[source];
@@ -311,6 +339,7 @@ async function dispatch(
         await chrome.storage.session.set({ live: current });
         if (
           old &&
+          (!pc.updates || origin(pc.updates.setup) !== origin(old.url)) &&
           !Object.values(pc.targets).some(
             (t) => origin(t.url) === origin(old.url),
           )
@@ -318,6 +347,39 @@ async function dispatch(
           await chrome.permissions.remove({ origins: [origin(old.url)] });
         return describe(pc, current);
       }
+      case 'updates': {
+        const before = pc.updates?.setup;
+        const setup =
+          message.setup === null ? null : setupAddress(message.setup);
+        if (setup && !(await allowed(setup)))
+          throw Error('Allow this installation.');
+        if (setup)
+          pc.updates = await checkUpdate(
+            setup,
+            chrome.runtime.getManifest().version_name!,
+          );
+        else delete pc.updates;
+        await persist(pc);
+        if (
+          before &&
+          (!setup || origin(before) !== origin(setup)) &&
+          origin(before) !== origin(pc.connection.apiUrl) &&
+          !Object.values(pc.targets).some(
+            (t) => origin(t.url) === origin(before),
+          )
+        )
+          await chrome.permissions.remove({ origins: [origin(before)] });
+        return describe(pc, current);
+      }
+      case 'imports':
+        if (
+          typeof message.enabled !== 'boolean' ||
+          (message.enabled && !Object.keys(pc.targets).length)
+        )
+          throw Error('Choose a portal.');
+        pc.imports = message.enabled;
+        await persist(pc);
+        return await refresh(pc, false);
       case 'toggle':
         pc.paused = !pc.paused;
         await persist(pc);
@@ -330,8 +392,30 @@ async function dispatch(
             await releaseTab(pc, current, source);
         }
         return await refresh(pc, !pc.paused);
-      case 'alarm':
-        return await refresh(pc, false);
+      case 'alarm': {
+        const result = await refresh(pc, false);
+        const update = pc.updates;
+        if (
+          update &&
+          (Date.now() < update.checkedAt ||
+            Date.now() - update.checkedAt >= checkInterval)
+        ) {
+          pc.updates = (await allowed(update.setup))
+            ? await checkUpdate(
+                update.setup,
+                chrome.runtime.getManifest().version_name!,
+              )
+            : {
+                ...update,
+                checkedAt: Date.now(),
+                failed: true,
+                available: undefined,
+              };
+          await persist(pc);
+          return { ...result, updates: pc.updates };
+        }
+        return result;
+      }
       case 'refresh':
         return await refresh(pc, true);
       default:

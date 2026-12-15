@@ -39,7 +39,7 @@ export interface CreditReminder { enabled: boolean; dayOfMonth: number; tone: Re
 export interface CreditAccount extends Entity { customerId: string; outletId: string; currency: string; allowed: boolean; limit: number; reminder: CreditReminder }
 export interface CreditEntry extends Entity { accountId: string; customerId: string; outletId: string; currency: string; sequence: number; type: 'charge' | 'payment' | 'adjustment' | 'reminder' | 'refund'; amount: number; note: string; createdBy: string; eventId: string; saleId?: string; orderId?:string; refundId?:string; returnsChargeId?:string; methodName?: string; occurredAt?: number; reversalOf?: string; purpose?: 'reminder' | 'receipt' | 'call'; overLimit?: { balance: number; limit: number } }
 export interface CreditMessaging { paymentNote: string; templates: Record<ReminderTone, { en: string; bn: string }> }
-export type OrderSource = 'phone'|'walk_in'|'table'|'paste'|'other';
+export type OrderSource = 'phone'|'walk_in'|'table'|'paste'|'other'|'foodpanda'|'pathao';
 export type OrderType = 'delivery'|'pickup'|'dine_in';
 export type OrderStatus = 'new'|'confirmed'|'kitchen_seen'|'cooking'|'ready'|'out'|'delivered'|'to_confirm'|'packed'|'booked'|'with_courier'|'returning'|'returned'|'ordered'|'making'|'ready_called'|'collected'|'requested'|'priced'|'accepted'|'packing'|'delivering'|'done'|'cancelled';
 export interface OrderLine { id:string; itemId?:string; name:string; unit:string; qty:number; unitPrice:number|null; lineTotal:number|null; note:string; unavailable:boolean; substitution?:{from:string;accepted:boolean;acceptedAt?:number} }

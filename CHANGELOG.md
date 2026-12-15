@@ -6,7 +6,9 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
-- The [Mise Capture preview](docs/extension-preview.md) lets a manager open grouped order tabs on a paired PC. Staff can check totals, copy an order and pause the reader. Automatic order delivery and live portal checks remain open.
+- The [Mise Capture preview](docs/extension-preview.md) now has a [Chrome download](downloads/README.md). Shops can opt into [portal order imports](docs/portal-delivery.md) after checking their layouts. A retry returns the original order number. A changed order needs review. Live vendor checks are still pending.
+
+- A manager can open grouped order tabs on a paired PC. Staff can check totals, copy an order and pause the reader.
 
 - Added [order readers for Foodpanda and Pathao Food](docs/portal-recipes.md) with saved examples. A paired PC can request only its assigned portal layouts. A missing field stops the read so staff can check orders by hand.
 

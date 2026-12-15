@@ -16,7 +16,7 @@
     "releases": "All releases on GitHub"
   },
   "availability": {
-    "preview": "Shop setup is available in the local app. Counter sales, orders and stock follow in stages. Device builds will appear here when they are ready.",
+    "preview": "The local app handles counter sales, orders and stock. The Chrome preview needs a shop backend and verified portal settings. You can keep entering orders by hand.",
     "coming": "Coming in a later version",
     "app": "Local setup available",
     "checking": "Checking available downloads…",
@@ -25,6 +25,7 @@
     "retry": "Try again",
     "available": "Available",
     "count": "device builds available",
+    "one": "1 device build available",
     "latest": "Latest build",
     "build": "debug build",
     "manifest": "Published manifest",
@@ -88,7 +89,7 @@
     {
       "id": "extension-install",
       "title": "Chrome extension",
-      "lead": "On the shop PC. Use Chrome or Edge.",
+      "lead": "Use Chrome 120 or later on the shop PC. This preview needs your own backend and verified portal layouts.",
       "steps": [
         {
           "title": "Download and unzip",
@@ -111,7 +112,11 @@
         },
         {
           "title": "Pin Mise and pair it",
-          "text": "Click the puzzle icon, pin Mise, open it and enter the 6-digit code from Mise › Settings › Devices."
+          "text": "Pin Mise Capture and open Installation settings. Give the extension origin to your shop’s installer. In Mise, open More › Manage devices and create a Shop PC code. Enter the shop backend URL, publishable key and six digits in the extension. Compare all four groups on both screens before approving."
+        },
+        {
+          "title": "Check the boards before importing",
+          "text": "Allow each approved orders page. Choose Start service in Mise and compare the preview with the vendor site. Enable order imports in Device settings only after your installer enables delivery. Check the queue before copying any order by hand."
         },
         {
           "title": "If Chrome warns about developer-mode extensions",
@@ -185,7 +190,7 @@
     },
     "updates": {
       "title": "Updates",
-      "text": "Mise tells you in the app when a newer build is in the repo.",
+      "text": "For optional daily checks in Chrome, open Device settings, enter your shop’s HTTPS Setup page and choose Check daily. You install updates yourself.",
       "items": [
         "Extension: replace the folder, then click the reload icon on chrome://extensions",
         "Android: install the new APK over the old one. Your data stays."

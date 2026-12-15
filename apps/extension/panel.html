@@ -13,6 +13,7 @@
     </header>
     <main>
       <p role="status" id="feedback"></p>
+      <a id="new-version" target="_blank" rel="noopener noreferrer" hidden></a>
       <section id="setup" hidden>
         <h2>Pair this shop PC</h2>
         <p>
@@ -80,6 +81,27 @@
       </section>
       <details id="device" hidden>
         <summary>Device settings</summary>
+        <div id="delivery" hidden>
+          <p>
+            Send the selected boards’ order details to this shop after Start
+            service. New orders enter the queue with payment pending.
+          </p>
+          <button id="imports">Enable order imports</button>
+        </div>
+        <div id="update-settings" hidden>
+          <label
+            >Shop Setup page (optional)<input
+              type="url"
+              id="setup-url"
+              placeholder="https://…/setup/"
+              autocomplete="off"
+          /></label>
+          <p id="update-result"></p>
+          <div class="actions">
+            <button id="enable-updates">Check daily</button
+            ><button id="clear-updates" hidden>Stop checks</button>
+          </div>
+        </div>
         <button id="forget">Disconnect this PC</button>
         <section id="confirm" hidden>
           <h2>Disconnect this PC?</h2>
@@ -95,8 +117,8 @@
       </details>
     </main>
     <footer>
-      Check the original portal before saving an order. You can always enter it
-      by hand in the Mise Inbox.
+      Check the portal and the Mise queue before entering an order by hand in
+      the Inbox.
     </footer>
     <script type="module" src="/src/panel.ts"></script>
   </body>

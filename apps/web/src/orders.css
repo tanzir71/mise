@@ -23,3 +23,5 @@
 
 .orders-page.has-paste .app-page-heading{flex-wrap:wrap}.order-heading-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
 .order-original-text:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.order-card.corner>header a>small{display:block}
+.order-detail-heading p{overflow-wrap:anywhere}

@@ -170,6 +170,7 @@ test('a shop authorizes its own PC, opens grouped portal tabs, compares orders a
     server = await startDeviceUiService({
       origin,
       recipes: JSON.stringify([foodpanda, pathao]),
+      imports: true,
     });
     const config = server.config(1);
     const outlet = config.setup.outlet.id;
@@ -337,6 +338,62 @@ test('a shop authorizes its own PC, opens grouped portal tabs, compares orders a
     await exact(page, 'Check portals').click();
     await expect(page.getByRole('status')).toContainText('Couldn’t confirm');
     await expect(page.locator('#orders .item')).toHaveCount(0);
+    expect(await server.portalCounts()).toEqual({
+      orders: 0,
+      captures: 0,
+      paid: 0,
+    });
+    expect(server.extensionCalls.some((c) => c.action === 'captures')).toBe(
+      false,
+    );
+    await page.locator('#device summary').click();
+    await page.locator('#setup-url').fill('http://unsafe.example.test/setup/');
+    await exact(page, 'Check daily').click();
+    await expect(page.getByRole('status')).toContainText('HTTPS Setup page');
+    await expect(page.locator('#new-version')).toBeHidden();
+    server.loseNext('capture');
+    await exact(page, 'Enable order imports').click();
+    await expect(page.locator('#orders')).toContainText('Import unconfirmed');
+    expect(await server.portalCounts()).toEqual({
+      orders: 3,
+      captures: 3,
+      paid: 0,
+    });
+    await page.locator('#device summary').click();
+    await exact(page, 'Check portals').click();
+    await expect(page.locator('#orders .saved')).toHaveCount(3);
+    await expect(page.locator('#orders .saved').first()).toContainText(
+      'In queue · A-0001',
+    );
+    expect(await server.portalCounts()).toEqual({
+      orders: 3,
+      captures: 3,
+      paid: 0,
+    });
+    const delivery = await call('service_snapshot', {});
+    expect(delivery.devices[0].report.sources).toEqual([
+      { source: 'foodpanda', state: 'listening' },
+      { source: 'pathao', state: 'listening' },
+    ]);
+    await audit(page, 'delivered');
+    await portal
+      .locator('[data-guest]')
+      .first()
+      .evaluate((el) => {
+        el.textContent = 'Customer changed';
+      });
+    await exact(page, 'Check portals').click();
+    await expect(page.locator('#orders .review')).toContainText(
+      'Review A-0001',
+    );
+    expect(await server.portalCounts()).toEqual({
+      orders: 3,
+      captures: 3,
+      paid: 0,
+    });
+    expect(
+      (await call('service_snapshot', {})).devices[0].report.sources,
+    ).toContainEqual({ source: 'foodpanda', state: 'stopped' });
     await portal
       .locator('main')
       .evaluate((el) => el.setAttribute('data-login', ''));

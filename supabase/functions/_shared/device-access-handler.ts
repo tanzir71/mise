@@ -1,5 +1,6 @@
 import {authHttp,AuthBodyError,readAuthBody} from './auth-http.ts';
 import {configuredPortalRecipe} from './portal-recipes.ts';
+import type {PortalAdmission} from './portal-capture-handler.ts';
 import type {OrderPortal} from '../../../packages/core/portal-recipe.ts';
 import {deviceAuthId} from './device-pin-handler.ts';
 import {isScreenHealth,parseScreenHealthReceipt,type ScreenHealth} from '../../../packages/core/service-screen.ts';
@@ -7,6 +8,7 @@ import {parseCompanionHealth,parseCompanionReceipt,type CompanionHealth} from '.
 import {parseServiceClaim,parseServiceClaimReceipt} from '../../../packages/core/service-pairing.ts';
 import {deviceSecretHash,isDeviceId,isDeviceToken,parseDeviceDirectory,parsePairingOutcome,parsePairingRequest,parseSharedDevice,parseStaffDeviceAccess} from '../../../packages/core/device-access.ts';
 export interface DeviceAccessStore {
+ admitPortal?:PortalAdmission;
  request(id:string,code:string,pairingId:string|null,tokenHash:string):Promise<unknown>;
  poll(id:string,secret:string):Promise<unknown>;
  directory(secret:string,after:string|null,limit:number):Promise<unknown>;
@@ -126,6 +128,7 @@ export function createDeviceAccessStore(apiUrl:string,serviceKey:string,send:typ
   visit:(secret,health)=>rpc('visit_service_companion',{p_device_token:secret,p_health:health}),
   claim:(id,kind,code,tokenHash)=>rpc('claim_service_pairing',{p_id:id,p_kind:kind,p_code:code,p_token_hash:tokenHash}),
   portal:(proof,source)=>rpc('portal_recipe_access',{p_proof:proof,p_source:source}),
+  admitPortal:(proof,batch,ids)=>rpc('admit_portal_orders',{p_proof:proof,p_request_id:batch.requestId,p_source:batch.source,p_revision:batch.revision,p_orders:batch.orders,p_ids:ids}),
   logout:(secret,sessionToken,eventId)=>rpc('end_device_session',{p_device_token:secret,p_session_token:sessionToken,p_event_id:eventId}),
   reset:(secret,id,attemptId)=>rpc('reset_device_signins',{p_device_secret:secret,p_id:id,p_attempt_id:attemptId}),
  };

@@ -1,4 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
+import { deviceSecretHash,newDeviceSecret } from '../packages/core/device-access';
+import type {PortalOrder as PortalOrderInput} from '../packages/core/portal-recipe';
+import { parsePortalBatch,parsePortalReceipt } from '../packages/core/portal-delivery';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import {stockBatchHeader} from '../packages/core/stock-commands';
@@ -638,6 +641,24 @@ export async function startConvergenceServer(
     config,
     calls,
     diagnostics,
+    async admitPortalExample(order:PortalOrderInput) {
+      const device=newInboxId(),request=newInboxId(),token=await deviceSecretHash(newDeviceSecret()),now=Date.now();
+      const batch=parsePortalBatch({v:1,requestId:request,source:order.source,revision:1,orders:[order]});
+      await db.query("insert into private.service_companions(id,business_id,outlet_id,name,kind,sources,token_hash,enrolled_at,expires_at) values($1,$2,$3,'Synthetic PC','extension',$4,decode($5,'hex'),$6,$7)",
+        [device,owner.businessId,outlet.id,[batch.source],token,now-1000,now+600000]);
+      await db.transaction(async tx=>{
+        await tx.exec('set local role authenticated');
+        await tx.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({role:'authenticated',sub:uid(1)})]);
+        await tx.query('select public.start_service($1,$2,$3,$4)',[outlet.id,{v:1,businessId:owner.businessId,outletId:outlet.id,memberId:owner.id,role:'owner'},request,newInboxId()]);
+      });
+      return db.transaction(async tx=>{
+        await tx.exec('set local role service_role');
+        const reply=await tx.query<{data:unknown}>('select public.admit_portal_orders($1,$2,$3,$4,$5,$6) data',
+          [token,request,batch.source,batch.revision,JSON.stringify(batch.orders),
+           JSON.stringify([Array.from({length:order.items.length+3},()=>newInboxId())])]);
+        return parsePortalReceipt(reply.rows[0].data,batch,device).results[0];
+      });
+    },
     loseNextUploadFinish() {
       loseUploadFinish = true;
     },

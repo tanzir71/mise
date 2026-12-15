@@ -1,0 +1,304 @@
+{
+  "milestone": "M43",
+  "complete": false,
+  "base": "774fe66aeb7472dce42d8cfb4412cbd3dccc9830",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "2569948bbfd0b74fb08a7113f4f45208768fda6eb6d397fc2fd18a6b24f97e4d"
+    },
+    {
+      "path": "apps/extension/manifest.json",
+      "sha256": "aa9259e4e903107c6a1bd5484488878faec4bf60391aa5f13a271a0379197654"
+    },
+    {
+      "path": "apps/extension/package.json",
+      "sha256": "282e46f5ad1378f973a44b302bf3448aa11d759b49db94e9f95a9cccc8f755b8"
+    },
+    {
+      "path": "apps/extension/panel.html",
+      "sha256": "65d70e79d8891dfc058713c0a30405328468d86cac7cd48697d78e4377c02ac2"
+    },
+    {
+      "path": "apps/extension/src/companion.ts",
+      "sha256": "e9d676d9867d94fb9bf17217547b8ff134e58e1471e28118fd9c1505bdebb8c3"
+    },
+    {
+      "path": "apps/extension/src/panel.css",
+      "sha256": "59c1375731dc85854ab7c9384f0c94ab06f4ae0f66b1ffab718de850abf1901d"
+    },
+    {
+      "path": "apps/extension/src/panel.ts",
+      "sha256": "d981846468fb3933716340cbc6a68557ceec47e113d77eaf941a0a7b9c9d9f85"
+    },
+    {
+      "path": "apps/extension/src/protocol.ts",
+      "sha256": "6bb5b63b06a780e53b732d7629f82cce60fe879cc163c4ead3ac0fc53d002502"
+    },
+    {
+      "path": "apps/extension/src/worker.ts",
+      "sha256": "54b274acdbf04c6703835d4a8a8e0e82c6677d6515f4879d14db2e8d58c39789"
+    },
+    {
+      "path": "apps/landing/src/pages/setup.astro",
+      "sha256": "df1221afd6ba993e284ab0bb3b5b38633e42789c9d0363c293c83604741a59ae"
+    },
+    {
+      "path": "apps/web/src/OrderDetail.tsx",
+      "sha256": "dd250205850310e2dd637452c67b10603538d23c0cdd1ebdca4e3991bf740c2a"
+    },
+    {
+      "path": "apps/web/src/OrderForm.tsx",
+      "sha256": "e3dcd1d86b4867bc4c28072bffa49e1f14305b6bea6eeea038d5f5a153c5ead6"
+    },
+    {
+      "path": "apps/web/src/orders.css",
+      "sha256": "46962a26a82acf2065ca5865ac324c68e508add2fe30322d138237a6c2beb7ab"
+    },
+    {
+      "path": "docs/configure-services.md",
+      "sha256": "c65a86574e0e7d0dfb8395817c3d358392822972383416a49b9b834cf53fed04"
+    },
+    {
+      "path": "docs/extension-preview.md",
+      "sha256": "57882e4b6e94791457c138b6c48546d423cb48adef8f68f0153d55836be1acab"
+    },
+    {
+      "path": "docs/portal-recipes.md",
+      "sha256": "e70ae1abe3fdf7a80b6f0d15bf82851e8e08a6f251853f02bf65608873d66e70"
+    },
+    {
+      "path": "downloads/README.md",
+      "sha256": "2634550e1b98f0990ce843971257cff72644f9077277abbed7b7127a40e19b9f"
+    },
+    {
+      "path": "downloads/manifest.json",
+      "sha256": "2fa602ba612a59d2d2e65ba1acf8d3d30701ecfb9b9eab71a15f11e7dd29bb0c"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "3e1208f279313857012c0d2532a9938f9555af1e9383f50657ca3f16f1ad06b2"
+    },
+    {
+      "path": "handover/copy/setup.json",
+      "sha256": "9a32ba2686500a51a8e9631b3f0347642ee9ae6dfcd4a1e5c849441548731318"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "12eaf2019ebdf70a6fad84cb65069158efb2b7ed98c95038381b1f0c91b180b3"
+    },
+    {
+      "path": "packages/core/backup-schema.ts",
+      "sha256": "53aa075b93a88dd2ab1c06e10e6e4c5cd351c3fc60b2f9072b78639198334df9"
+    },
+    {
+      "path": "packages/core/live-store.ts",
+      "sha256": "30902b71e26b2c1aff0524fb3f45ef6f183f6611f6e45cb767ea42fc82c1981d"
+    },
+    {
+      "path": "packages/core/models.ts",
+      "sha256": "55e7731724b1cd934eb271ab808029866baf0868b8bc69a55b80ada310fde1fb"
+    },
+    {
+      "path": "packages/core/order-commands.ts",
+      "sha256": "75ab4e4a79346604e43c841006758012d5aed6dd875f96233f0295a196e5203f"
+    },
+    {
+      "path": "packages/core/orders.ts",
+      "sha256": "174bb71f94b8e0c3207bab1777d14c5dfaba32561bed25053d30f9b4c6d0b238"
+    },
+    {
+      "path": "supabase/config.toml",
+      "sha256": "75a1ae69629b619c8271822adc1c1e21977bebfbb34539eec2c4c96715e798f4"
+    },
+    {
+      "path": "supabase/functions/.env.example",
+      "sha256": "037bc987bc28c4beafcd4833855084f0d7923f5bab7a1ed3cfa376c652f0709b"
+    },
+    {
+      "path": "supabase/functions/_shared/device-access-handler.ts",
+      "sha256": "bd22a57eeff8af87d4d78f1b7b16f23fbca13ccb19eb797de46f177787620fb7"
+    },
+    {
+      "path": "tests/e2e/extension-client.spec.ts",
+      "sha256": "04437118c799adf852a1aa5ffd1502204bb88e4204a8cd5d6dc765baefe09684"
+    },
+    {
+      "path": "tests/e2e/setup.spec.ts",
+      "sha256": "b5ff3c36bb185cf1141a88c7f39ee4b4521764efcabf18001c9bd1777696f789"
+    },
+    {
+      "path": "tests/fixtures/device-ui-service.ts",
+      "sha256": "6a40e1356fb5fe8c9dcca2bbaae357cd4a2134d781bea92baa5742e507fa8ffb"
+    },
+    {
+      "path": "tests/sync-convergence-server.ts",
+      "sha256": "72243d187630a3c0da60a6990c95f2ffd46b763cd5f22815fd25695b8da1ac63"
+    },
+    {
+      "path": "apps/extension/src/deliver-orders.ts",
+      "sha256": "4cb6d5189d2ebce8219aa2aaa1b13a632dacf1305b355bf737ec6ea638dbc13c"
+    },
+    {
+      "path": "apps/extension/src/updates.ts",
+      "sha256": "a0ffcf97be23d057ff18844d557534afe059283b9f0b3f1fac9774cf0dfc66e9"
+    },
+    {
+      "path": "docs/portal-delivery.md",
+      "sha256": "16cc4eb543082c70e9ed2e33f6f769c8fb0dc900ebe437523db5740cc8c1fa07"
+    },
+    {
+      "path": "downloads/0.5.0-preview.2/SHA256SUMS.txt",
+      "sha256": "4cd76532d06797e575e2d07eb6c1e7acc60a879f53d37627a6056b4f067bd7c4"
+    },
+    {
+      "path": "downloads/0.5.0-preview.2/mise-extension-0.5.0-preview.2.zip",
+      "sha256": "1c8a3f475e879bebb3aae6a7b684b7bd6bb6f62b84bcd60411b57a5b8163303c"
+    },
+    {
+      "path": "downloads/latest/mise-extension.zip",
+      "sha256": "1c8a3f475e879bebb3aae6a7b684b7bd6bb6f62b84bcd60411b57a5b8163303c"
+    },
+    {
+      "path": "packages/core/portal-delivery.ts",
+      "sha256": "41d5780c89e205bf76b00da6b72d2408fd7e0236cc1b86c6b99864ddd39dbe72"
+    },
+    {
+      "path": "supabase/functions/_shared/portal-capture-handler.ts",
+      "sha256": "dbac647ef20de7efd1d21fdb02fae3bc1719e2756061f2c9502e1fb18662713b"
+    },
+    {
+      "path": "supabase/functions/captures/index.ts",
+      "sha256": "c2bcd583255f3a53d7b9e866322e56c92018b6a19934b84cee375f51c732b823"
+    },
+    {
+      "path": "supabase/migrations/20261215153500_portal_order_delivery.sql",
+      "sha256": "da43b42f056cb5110e41cbb75594e9bbbc04115ffe51b8f7ae639bb36bec9557"
+    },
+    {
+      "path": "tests/e2e/portal-queue.spec.ts",
+      "sha256": "ca2d91a6c9a540b428dbb90aaae6b72598d9625f26d1bc4946481bd38e7341a4"
+    },
+    {
+      "path": "tests/extension-updates.test.ts",
+      "sha256": "c83d2ea8f6a869fa9006c750e94cad8cabf487c967bbab38f071406a67b74cf4"
+    },
+    {
+      "path": "tests/portal-delivery.test.ts",
+      "sha256": "95f1c4bf214df1ca2834090dcd0283c8dcb902b5a47edcbeb32e6bb8e211114f"
+    }
+  ],
+  "scope": "Opt-in portal delivery, deduplication, lost replies, offline queue sync, update checks and locally packaged downloads.",
+  "verification": {
+    "kind": "Unpacked Chrome extension with local browser, HTTP and SQL fixtures",
+    "lint": true,
+    "types": true,
+    "exports": 270,
+    "units": {
+      "files": [
+        "tests/portal-recipe.test.ts",
+        "tests/portal-recipe-access.test.ts",
+        "tests/payments.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/device-access-handler.test.ts",
+        "tests/device-access-http.test.ts",
+        "tests/device-access.test.ts",
+        "tests/service-monitor.test.ts",
+        "tests/flags.test.ts",
+        "tests/extension-companion.test.ts",
+        "tests/portal-delivery.test.ts",
+        "tests/extension-updates.test.ts",
+        "tests/artifacts.test.ts",
+        "tests/downloads.test.ts",
+        "tests/orders.test.ts",
+        "tests/order-commands.test.ts",
+        "tests/order-command-bundle.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-outbox-adapters.test.ts",
+        "tests/backup-db.test.ts",
+        "tests/live-store.test.ts",
+        "tests/sync-feed.test.ts"
+      ],
+      "passed": 422,
+      "failed": 0,
+      "skipped": 0,
+      "reportSha256": "197afa06f33e86baab37494e80678d0c3239235538abd831bb05b982aa7f11a0"
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "comparisons": 20,
+        "metricsSha256": "4c0b6a5657cb2cad189ef7397eec5207e048635db5f1ddb3fc33b1470af74ca9",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 272250,
+        "reportSha256": "fad6da48cb3155102d6ef415e118f434f9aad0d6058687a313ea059844871705",
+        "specs": [
+          "tests/e2e/portal-recipe.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/device-access-ui.spec.ts",
+          "tests/e2e/extension-client.spec.ts",
+          "tests/e2e/portal-queue.spec.ts",
+          "tests/e2e/setup.spec.ts",
+          "tests/e2e/orders.spec.ts"
+        ]
+      },
+      {
+        "basePath": "/mise/",
+        "comparisons": 20,
+        "metricsSha256": "c8583bd0df06ee69a73c889a8433081788b0bc14f128a8083ed3056d0b0aedb6",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 264298,
+        "reportSha256": "7119aabf10c7fe056bb747a8fbc7f1ae743e5aa3a2597f1a0bd4e8ec290a4d59",
+        "specs": [
+          "tests/e2e/portal-recipe.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/device-access-ui.spec.ts",
+          "tests/e2e/extension-client.spec.ts",
+          "tests/e2e/portal-queue.spec.ts",
+          "tests/e2e/setup.spec.ts",
+          "tests/e2e/orders.spec.ts"
+        ]
+      }
+    ],
+    "preview": {
+      "version": "0.5.0-preview.2",
+      "sha256": "1c8a3f475e879bebb3aae6a7b684b7bd6bb6f62b84bcd60411b57a5b8163303c",
+      "repeatBuildMatched": true,
+      "archiveCredentialScan": true,
+      "unmodifiedArchiveInitialHostGrants": 0
+    },
+    "widths": [
+      360,
+      390,
+      768,
+      1024,
+      1440
+    ],
+    "comparisonsInformational": true,
+    "references": [
+      "Desktop 02 Capture",
+      "Kitchen PWA pairing",
+      "M14 order detail",
+      "Desktop 09 orders"
+    ],
+    "boundary": "The connection test grants only three synthetic fixture hosts in a separate temporary copy. Native permission prompts, physical PCs, live vendors, hosted services and live delivery remain unverified."
+  },
+  "delivery": {
+    "configuration": "Installation owned",
+    "workflowRunsStarted": false,
+    "hostedChanges": false,
+    "release": false
+  }
+}
