@@ -1,0 +1,272 @@
+{
+  "milestone": "M44",
+  "complete": false,
+  "base": "794be98b3d7d3978013ef45d592e1737e875153f",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "bcc7586b1a431f25d31093d53257ef7c9b8b8f386c3ba9fc8d3a62375389021f"
+    },
+    {
+      "path": "apps/extension/manifest.json",
+      "sha256": "16e362991f7d3a47d02940b2aab6cfc201c7d283f302e77eb14b10587ce57e09"
+    },
+    {
+      "path": "apps/extension/package.json",
+      "sha256": "1a8ac63e8d2c74ed4eacf123e378ddbf147029f0ccdcc273a70a87f80e0cd289"
+    },
+    {
+      "path": "apps/extension/src/deliver-orders.ts",
+      "sha256": "67bcb7d48c1a706c6a267e7fe334806803701335d56a9c047482bd076a4235a7"
+    },
+    {
+      "path": "apps/extension/src/worker.ts",
+      "sha256": "2200e4d87fc9b92be40cc8446b39ae5f5d98c109476450dbcf0c6bdd1d66248b"
+    },
+    {
+      "path": "apps/web/src/LiveStore.tsx",
+      "sha256": "e0ec8bd49b6ff6088a2141c8243979b338c464ecc714bc825b0ebe22d963558f"
+    },
+    {
+      "path": "apps/web/src/LocalApp.tsx",
+      "sha256": "2bcaf5bca932c810d2a30d9f8ec9df974d7ee8aca28adeb844c678302243aa10"
+    },
+    {
+      "path": "apps/web/src/Orders.tsx",
+      "sha256": "342ae94a21b1082789f56c197140def96406c1db0f03d5fc0b0d255bb48d9adc"
+    },
+    {
+      "path": "apps/web/src/OwnerTaskInbox.tsx",
+      "sha256": "835687085b1f4ac4779e8123102ad767aeec450f6c0dafef2145e70acb1536b2"
+    },
+    {
+      "path": "apps/web/src/data/command-request.ts",
+      "sha256": "c0ad442b83a6713260bc9d67d48c438dec1a4c8fe916852d7ed472ff3e08af1e"
+    },
+    {
+      "path": "apps/web/src/data/service-desk.ts",
+      "sha256": "96cd34d00f7dfa5c23fa1fd96dc9fc9144c8c614649538bf651ea9ea1259e57a"
+    },
+    {
+      "path": "apps/web/src/data/service-monitor.ts",
+      "sha256": "63bc1d0d9248a07c75ba51e0d9dba70928b28bd2c1d3e2448cefea67a664312e"
+    },
+    {
+      "path": "docs/extension-preview.md",
+      "sha256": "0c459937846362406fcdee7ad31ddfbac531051fcd43827afc138b359e1114a3"
+    },
+    {
+      "path": "docs/portal-delivery.md",
+      "sha256": "a801f0efe63f28a92be9466107afacd54d11710c3adab5db8a1af62c6b34f5fd"
+    },
+    {
+      "path": "downloads/README.md",
+      "sha256": "7bdb7c894eaf22268a66dfaad3108d9befb55a3770c6f4a02157ac62cbec6858"
+    },
+    {
+      "path": "downloads/latest/mise-extension.zip",
+      "sha256": "e8257f9ae0a3e2bbe43c9631a096dd1e290fb4c8e7a399870b79cc52802a3c4e"
+    },
+    {
+      "path": "downloads/manifest.json",
+      "sha256": "ef283538ca14d04e4d0c1c4ee9d43e7110ff67cd3f8a63034c5ab3f233235624"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "d43a6002ad1f72a6e89bf0081995676e5bece1cf66771662b0282379b8c6b669"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "4ef75165f77d12fdf2ef7c3e266b15bde3b81adb0b1d7505b56538a7cab9b4b1"
+    },
+    {
+      "path": "packages/core/owner-tasks.ts",
+      "sha256": "2eeb1cdf759751f17041d653ff42029b77c57958d68f9868bafd25f4dfe87ef3"
+    },
+    {
+      "path": "packages/core/portal-delivery.ts",
+      "sha256": "c06e61c40ae2af44213fac83c65fb7caa0f56f6cf80065ca26811e9008929e6c"
+    },
+    {
+      "path": "supabase/functions/_shared/device-access-handler.ts",
+      "sha256": "a4aa53843508030dcce885cd92b48d478060e9bbe80574ec950ffe544d7d3006"
+    },
+    {
+      "path": "supabase/functions/_shared/portal-capture-handler.ts",
+      "sha256": "43cb1f9880342873575e48b4842938e4450dac9032c910d7e83ddea3f4c9729e"
+    },
+    {
+      "path": "tests/e2e/extension-client.spec.ts",
+      "sha256": "ff2e98b7c85f310935fea2ad2438e591c634241677fa81419bd05178ab07fe98"
+    },
+    {
+      "path": "tests/fixtures/customer-link-service.ts",
+      "sha256": "2a247fa0bb1ad364dbe650239f9bbcc6cb540e3b5f9487380dab8bd92468eba3"
+    },
+    {
+      "path": "tests/fixtures/device-ui-service.ts",
+      "sha256": "a7e34826db9cefb97c43e8e4cf0fcfcba31f37e8293a39c8a18ab31feed047b3"
+    },
+    {
+      "path": "tests/fixtures/service-fixture.ts",
+      "sha256": "0cbafee16d718c16f731834769d1555408c48f12c7865319bcdc1cbd1887a922"
+    },
+    {
+      "path": "apps/web/src/PortalCoverage.tsx",
+      "sha256": "860c1d65411f2dbdd5d4c18bb893f4201c2052ecd1e019eee027160e0823a52e"
+    },
+    {
+      "path": "apps/web/src/portal-coverage.css",
+      "sha256": "2789c2374c5a45e1376fb1487a423c0fab3563fec02699dd86831fcae29cc44f"
+    },
+    {
+      "path": "docs/portal-checks.md",
+      "sha256": "238849c38dde6dc5d8429f5d4e2aef017fc12bd106596c8f78905d1862d64f56"
+    },
+    {
+      "path": "downloads/0.5.0-preview.3/SHA256SUMS.txt",
+      "sha256": "60b1409931271f5e0b5c6a8a17ece1c134cbe1a279a9259961ce1fbee50a66c0"
+    },
+    {
+      "path": "downloads/0.5.0-preview.3/mise-extension-0.5.0-preview.3.zip",
+      "sha256": "e8257f9ae0a3e2bbe43c9631a096dd1e290fb4c8e7a399870b79cc52802a3c4e"
+    },
+    {
+      "path": "packages/core/portal-coverage.ts",
+      "sha256": "9c930ddf3b30305a6fe2f2f673f5f773d8328bd95d90dcda8ac43d5c0e82387b"
+    },
+    {
+      "path": "supabase/migrations/20261215161000_portal_checks.sql",
+      "sha256": "deb850178127a439a33e686ab0aecf16bb838bcdb8e74bd5997cb68b409bed00"
+    },
+    {
+      "path": "tests/e2e/portal-coverage.spec.ts",
+      "sha256": "7f57ee3132336121126a9d47a84300f23a1c14845fa2a7f328731b10ac6ee5fb"
+    },
+    {
+      "path": "tests/portal-coverage.test.ts",
+      "sha256": "3c354ab813e1720a79937f8e30a698e63c68ed40409c9411bd13a1e455b574a9"
+    }
+  ],
+  "scope": "Periodic comparisons, scoped Inbox review, single recovery per missing order, stale checks, offline status clearing and synced draft review.",
+  "verification": {
+    "kind": "Unpacked Chrome extension with local browser, HTTP and SQL fixtures",
+    "lint": true,
+    "types": true,
+    "exports": 270,
+    "units": {
+      "files": [
+        "tests/portal-recipe.test.ts",
+        "tests/portal-recipe-access.test.ts",
+        "tests/payments.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/device-access-handler.test.ts",
+        "tests/device-access-http.test.ts",
+        "tests/device-access.test.ts",
+        "tests/service-monitor.test.ts",
+        "tests/flags.test.ts",
+        "tests/extension-companion.test.ts",
+        "tests/portal-delivery.test.ts",
+        "tests/extension-updates.test.ts",
+        "tests/artifacts.test.ts",
+        "tests/downloads.test.ts",
+        "tests/orders.test.ts",
+        "tests/order-commands.test.ts",
+        "tests/order-command-bundle.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-outbox-adapters.test.ts",
+        "tests/backup-db.test.ts",
+        "tests/live-store.test.ts",
+        "tests/sync-feed.test.ts",
+        "tests/portal-coverage.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/owner-task-session.test.ts",
+        "tests/owner-task-recovery.test.ts",
+        "tests/live-store-session.test.ts",
+        "tests/live-store-link-lifetime.test.ts",
+        "tests/desk-notifications.test.ts",
+        "tests/kitchen-alarm-tasks.test.ts",
+        "tests/device-admin-session.test.ts",
+        "tests/device-admin-remote.test.ts"
+      ],
+      "passed": 532,
+      "failed": 0,
+      "skipped": 0,
+      "reportSha256": "acf69deb64d91ea0ffe24314e3963aec66e1fbd456c05dac73c0cb340952116f"
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "comparisons": 15,
+        "metricsSha256": "4506895cdd33d7074a0aeaca7f6e952f74c37a23156c74f0bad80d0d595b8662",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 273247,
+        "reportSha256": "e5e02b747b1260128c9518b47723ef0d9fa0cc82d6a9e103b34ef39ecf059f6e",
+        "specs": [
+          "tests/e2e/portal-coverage.spec.ts",
+          "tests/e2e/portal-queue.spec.ts",
+          "tests/e2e/extension-client.spec.ts",
+          "tests/e2e/live-store.spec.ts",
+          "tests/e2e/owner-tasks.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/setup.spec.ts"
+        ]
+      },
+      {
+        "basePath": "/mise/",
+        "comparisons": 15,
+        "metricsSha256": "474216c8da6f739b720e5228f6a796335be479fcc1c8ae70921448bb84668e69",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 278157,
+        "reportSha256": "7ba485460428a49ad1b2886d102e4700c057935448c40eab28b67ccd23c6a26f",
+        "specs": [
+          "tests/e2e/portal-coverage.spec.ts",
+          "tests/e2e/portal-queue.spec.ts",
+          "tests/e2e/extension-client.spec.ts",
+          "tests/e2e/live-store.spec.ts",
+          "tests/e2e/owner-tasks.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/setup.spec.ts"
+        ]
+      }
+    ],
+    "preview": {
+      "version": "0.5.0-preview.3",
+      "sha256": "e8257f9ae0a3e2bbe43c9631a096dd1e290fb4c8e7a399870b79cc52802a3c4e",
+      "repeatBuildMatched": true,
+      "archiveCredentialScan": true,
+      "unmodifiedArchiveInitialHostGrants": 0
+    },
+    "widths": [
+      360,
+      390,
+      768,
+      1024,
+      1440
+    ],
+    "comparisonsInformational": true,
+    "references": [
+      "M13 orders queue",
+      "M37 Live store",
+      "Desktop 09 orders",
+      "D Live store"
+    ],
+    "boundary": "A temporary Chromium profile with three fixture hosts simulates one interval by aging the prior check. The link test installs the exact recovered local row. The separate sync test pulls a portal capture through the native feed. Native permission prompts, physical PCs, live vendors, hosted services and live delivery remain unverified."
+  },
+  "delivery": {
+    "configuration": "Installation owned",
+    "workflowRunsStarted": false,
+    "hostedChanges": false,
+    "release": false
+  }
+}

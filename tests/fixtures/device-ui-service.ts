@@ -58,7 +58,9 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
     }
   };
   const accessStore: DeviceAccessStore = {
-    admitPortal: (proof, batch, ids) => f.asRole(null,'service_role',
+    admitPortal: (proof, batch, ids, tasks) => batch.check ? f.asRole(null,'service_role',
+      'select public.check_portal_orders($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) data',
+      [proof,batch.requestId,batch.source,batch.revision,JSON.stringify(batch.orders),JSON.stringify(ids),batch.check.id,batch.check.part,batch.check.parts,JSON.stringify(tasks)]) : f.asRole(null,'service_role',
       'select public.admit_portal_orders($1,$2,$3,$4,$5,$6) data',
       [proof,batch.requestId,batch.source,batch.revision,JSON.stringify(batch.orders),JSON.stringify(ids)]),
     portal: (proof, source) => f.asRole(null, 'service_role',
@@ -158,6 +160,7 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
   const rpcs: Record<string, string[]> = {
     start_service: ['p_outlet_id','p_expected','p_id','p_event_id'],
     service_snapshot: ['p_outlet_id'],
+    portal_coverage: ['p_outlet_id'],
     manage_service_pairing: ['p_outlet_id', 'p_expected', 'p_choice'],
     staff_pin_context: ['p_outlet_id','p_member_id','p_action'],
     read_device_admin: ['p_outlet_id', 'p_kind', 'p_after_id', 'p_limit'],

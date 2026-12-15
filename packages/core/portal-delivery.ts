@@ -76,7 +76,30 @@ function parseOrder(value: unknown, source: OrderPortal) {
 
 export const portalBatchSize = 16;
 export const portalBatchBytes = 128 * 1024;
+export interface PortalCheckPart {
+  id: string;
+  part: number;
+  parts: number;
+}
+function comparison(value: unknown): PortalCheckPart {
+  fields(value, 'id,part,parts');
+  const { id, part, parts } = value;
+  if (
+    !isDeviceId(id) ||
+    typeof part !== 'number' ||
+    !Number.isInteger(part) ||
+    part < 0 ||
+    typeof parts !== 'number' ||
+    !Number.isInteger(parts) ||
+    parts < 1 ||
+    parts > 250 ||
+    part >= parts
+  )
+    throw invalid();
+  return { id, part, parts };
+}
 export interface PortalBatch {
+  check?: PortalCheckPart;
   v: 1;
   requestId: string;
   source: OrderPortal;
@@ -84,7 +107,13 @@ export interface PortalBatch {
   orders: PortalOrder[];
 }
 export function parsePortalBatch(value: unknown): PortalBatch {
-  fields(value, 'v,requestId,source,revision,orders');
+  const checking =
+    !!value && typeof value === 'object' && Object.hasOwn(value, 'check');
+  fields(
+    value,
+    'v,requestId,source,revision,orders' + (checking ? ',check' : ''),
+  );
+  const check = checking ? comparison(value.check) : undefined;
   const { requestId, source, revision, orders } = value;
   if (
     value.v !== 1 ||
@@ -94,21 +123,53 @@ export function parsePortalBatch(value: unknown): PortalBatch {
     !Number.isSafeInteger(revision) ||
     revision < 1 ||
     !Array.isArray(orders) ||
-    orders.length > portalBatchSize
+    orders.length > portalBatchSize ||
+    (check && check.parts > 1 && !orders.length)
   )
     throw invalid();
   const rows = orders.map((order) => parseOrder(order, source));
   if (new Set(rows.map((row) => row.orderId)).size !== rows.length)
     throw invalid();
-  return { v: 1, requestId, source, revision, orders: rows };
+  return {
+    v: 1,
+    requestId,
+    source,
+    revision,
+    orders: rows,
+    ...(check ? { check } : {}),
+  };
 }
 
 // Use encoded byte lengths so Bangla orders also fit the server's body limit.
-export function portalBatches(input: PortalBatch): PortalBatch[] {
+export function portalBatches(
+  input: PortalBatch,
+  scanId?: string,
+): PortalBatch[] {
+  if (
+    input.check !== undefined ||
+    input.orders.length > 250 ||
+    (scanId !== undefined && !isDeviceId(scanId))
+  )
+    throw invalid();
+  if (scanId !== undefined) {
+    // Reserve the widest possible part numbers before splitting a UTF-8 list.
+    const check = { id: scanId, part: 249, parts: 250 };
+    const rows = splitOrders(
+      input,
+      new TextEncoder().encode(JSON.stringify({ check })).byteLength - 1,
+    );
+    return rows.map((batch, part) => ({
+      ...batch,
+      check: { id: scanId, part, parts: rows.length },
+    }));
+  }
+  return splitOrders(input, 0);
+}
+function splitOrders(input: PortalBatch, overhead: number): PortalBatch[] {
   if (!input.orders.length) return [parsePortalBatch(input)];
   const batches: PortalBatch[] = [];
   const bytes = (batch: PortalBatch) =>
-    new TextEncoder().encode(JSON.stringify(batch)).byteLength;
+    new TextEncoder().encode(JSON.stringify(batch)).byteLength + overhead;
   let next = { ...input, orders: [] as PortalOrder[] };
   for (const order of input.orders) {
     if (
@@ -139,7 +200,20 @@ export function parsePortalReceipt(
   batch: PortalBatch,
   deviceId?: string,
 ) {
-  fields(value, 'v,deviceId,requestId,revision,source,results');
+  fields(
+    value,
+    'v,deviceId,requestId,revision,source,results' +
+      (batch.check ? ',check' : ''),
+  );
+  if (batch.check) {
+    const check = comparison(value.check);
+    if (
+      check.id !== batch.check.id ||
+      check.part !== batch.check.part ||
+      check.parts !== batch.check.parts
+    )
+      throw invalid();
+  }
   if (
     value.v !== 1 ||
     !isDeviceId(value.deviceId) ||
@@ -181,5 +255,6 @@ export function parsePortalReceipt(
     source: batch.source,
     revision: batch.revision,
     results,
+    ...(batch.check ? { check: batch.check } : {}),
   };
 }

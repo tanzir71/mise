@@ -213,6 +213,7 @@ Spec: `phases/phase-4-capture.md`
   - The [Chrome preview](../../docs/extension-preview.md) and [browser checks](../../docs/extension-preview-verification.json) cover the side panel, pairing, automatic start, grouped tabs and manual review.
   - [Opt-in imports](../../docs/portal-delivery.md) create one order per outlet, vendor and reference. See the [preview ZIP](../../downloads/README.md) and [local verification](../../docs/portal-delivery-verification.json). Native permission prompts, live vendor checks and hosted distribution remain open. Workflows are stopped.
 - [ ] **M44** Completeness check (portal vs queue every 20 minutes) + "nothing missed" banner · M · T3
+  - [Portal checks](../../docs/portal-checks.md) cover open lists, stale reports, one review task per recovered draft and the Orders and Live views. [Local verification](../../docs/portal-checks-verification.json) uses a simulated 20-minute interval. Shop hardware and live vendor validation remain open.
 - [ ] **M45** Android order phone v1: notification listener (WhatsApp, bKash, Nagad, missed calls) → backend; **debug-signed APK published to `downloads/`** · L · T3
 - [ ] **M46** Staff group listener (via M45): check-ins, stock notes → suggestions · M · T3
 - [ ] **M47** OCR v2 (optional): server vision model via an edge function, behind a flag and with cost limits · M · T4

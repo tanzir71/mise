@@ -16,6 +16,11 @@ import {
 } from './companion';
 import { fetchPortalRecipe } from './fetch-recipe';
 import { deliverOrders } from './deliver-orders';
+import { newInboxId } from '../../../packages/core/inbox';
+import {
+  portalCheckDue,
+  type PortalCheckTime,
+} from '../../../packages/core/portal-coverage';
 import { checkInterval, checkUpdate, setupAddress } from './updates';
 import type { PortalRead, readPortal } from './read-portal';
 import type { Action, PanelState, PortalStatus } from './protocol';
@@ -39,6 +44,7 @@ interface Live {
   running: boolean;
   reports: PortalStatus[];
   checkedAt?: number;
+  comparisons?: Partial<Record<OrderPortal, PortalCheckTime>>;
 }
 async function live(pc: Assigned): Promise<Live> {
   const record = (await chrome.storage.session.get('live')).live as
@@ -168,6 +174,7 @@ async function runSource(
   source: OrderPortal,
   mayOpen: () => boolean,
   requestId: string | null,
+  serverTime: number,
 ): Promise<PortalStatus> {
   const target = pc.targets[source],
     stopped: PortalStatus = { source, state: 'stopped', orders: [] };
@@ -195,13 +202,29 @@ async function runSource(
     if (result.state !== 'listening' || !pc.imports) return report;
     if (!requestId) return { ...report, issue: 'start' };
     try {
-      const delivered = await deliverOrders(pc, {
-        v: 1,
+      const batch = {
+        v: 1 as const,
         source,
         revision: result.revision,
         requestId,
         orders: result.orders,
-      });
+      };
+      const now = { requestId, revision: result.revision, at: serverTime };
+      const when = portalCheckDue(current.comparisons?.[source], now);
+      // Seed a newly started board through normal delivery. Later checks use
+      // the original observations before ordinary import can hide a gap.
+      const delivered = await deliverOrders(
+        pc,
+        batch,
+        fetch,
+        when === 'due' ? newInboxId() : undefined,
+      );
+      if (when === 'initial')
+        await deliverOrders(pc, batch, fetch, newInboxId());
+      if (when !== 'wait') {
+        current.comparisons ??= {};
+        current.comparisons[source] = now;
+      }
       return { ...report, delivered };
     } catch {
       // The transaction may have succeeded even if its receipt did not arrive.
@@ -240,6 +263,7 @@ async function refresh(pc: Assigned, manual: boolean): Promise<PanelState> {
                 serviceReportLifetime
             ),
           freshCommand || requestId === current.request ? requestId : null,
+          at,
         ),
       );
     else reports.push({ source, state: 'stopped', orders: [] });
@@ -332,6 +356,7 @@ async function dispatch(
         delete pc.targets[source];
         delete pc.recipes[source];
         delete current.tabs[source];
+        if (current.comparisons) delete current.comparisons[source];
         current.reports = current.reports.filter(
           (row) => row.source !== source,
         );

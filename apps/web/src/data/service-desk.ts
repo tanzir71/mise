@@ -1,4 +1,5 @@
 import type { CloudConnection } from '@mise/core/cloud-connection';
+import { parsePortalCoverage } from '@mise/core/portal-coverage';
 import { isDeviceId } from '@mise/core/device-access';
 import type { LiveScope } from '@mise/core/live-store';
 import {
@@ -33,7 +34,7 @@ export function createServiceDesk(
     role: scope.actorRole,
   };
   async function call<T extends object>(
-    rpc: 'service_snapshot' | 'start_service',
+    rpc: 'service_snapshot' | 'start_service' | 'portal_coverage',
     args: Record<string, unknown>,
     parse: (value: unknown) => T,
     signal?: AbortSignal,
@@ -65,6 +66,14 @@ export function createServiceDesk(
     return bindCommandReceipt(result, guard);
   }
   return {
+    coverage(signal?: AbortSignal) {
+      return call(
+        'portal_coverage',
+        {},
+        (value) => parsePortalCoverage(value, access),
+        signal,
+      );
+    },
     read(signal?: AbortSignal) {
       return call(
         'service_snapshot',

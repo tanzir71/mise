@@ -28,7 +28,7 @@ export const blankServiceView: DeskView = {
  * current projection. A read can reconcile a lost response, but can never send
  * a start. The next explicit retry uses both original identifiers. */
 export function createServiceMonitor(
-  service: LiveStoreSession['service'],
+  service: Pick<LiveStoreSession['service'], 'read' | 'start'>,
   emit: (view: DeskView) => void,
   now = () => performance.now(),
 ) {

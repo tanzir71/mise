@@ -15,6 +15,8 @@ The shop receives the portal reference, customer label, status, item names, quan
 
 The server saves the original capture, editable order and creation event together. Sync delivers that order to the outlet. A retry from either paired PC returns the same order number for the same vendor reference at that outlet. A changed customer, amount or item prompts review and preserves the original. A portal status change alone never advances the shop order.
 
+For scheduled comparisons in preview 3, apply the [portal checks migration](portal-checks.md) and install the matching app and function together. An older function cannot confirm a new comparison.
+
 Imported orders start as pickup with payment pending. Confirm the handoff and payment separately. Importing creates no sale, cash movement, credit or stock deduction. An unexplained price difference leaves prices open. A line that cannot be divided exactly into unit prices also needs review. Check the vendor total and edit the prices before continuing.
 
 ## If a check fails

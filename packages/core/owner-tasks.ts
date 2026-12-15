@@ -11,7 +11,7 @@ export type OwnerTaskTarget={kind:'customer';customerId:string;accountId:string;
 export interface OwnerTask {
  id:string;businessId:string;outletId:string;kind:OwnerTaskKind;titleJson:string;bodyJson:string;
  status:'open'|'waiting'|'resolved';dueAt:number|null;createdAt:number;updatedAt:number;
- source:'manual'|'khata'|'kitchen'|'payment'|'unknown';mode:OwnerTaskMode;recipient:string|null;
+ source:'manual'|'khata'|'kitchen'|'payment'|'portal'|'unknown';mode:OwnerTaskMode;recipient:string|null;
  preparedJson:string;authorJson:string|null;target:OwnerTaskTarget|null;fingerprint:string;
  lastActionId:string|null;undoable:boolean;decision:string|null;replyJson:string|null;urgent:boolean;actions:OwnerTaskAction[];
 }
@@ -62,13 +62,13 @@ export function parseOwnerTask(value:unknown,scope?:Pick<DeskPushContext,'busine
  if(!object(value)||!exact(value,'id,businessId,outletId,kind,titleJson,bodyJson,status,dueAt,createdAt,updatedAt,source,mode,recipient,preparedJson,authorJson,target,fingerprint,lastActionId,undoable,decision,replyJson,urgent,actions')||
   ![value.id,value.businessId,value.outletId].every(isDeviceId)||scope&&(value.businessId!==scope.businessId||value.outletId!==scope.outletId)||
   !kinds.includes(value.kind as OwnerTaskKind)||!['open','waiting','resolved'].includes(value.status as string)||value.dueAt!==null&&!time(value.dueAt)||!time(value.createdAt)||!time(value.updatedAt)||value.updatedAt<value.createdAt||
-  !['manual','khata','kitchen','payment','unknown'].includes(value.source as string)||!['decision','message','check','source'].includes(value.mode as string)||!phone(value.recipient)||
+  !['manual','khata','kitchen','payment','portal','unknown'].includes(value.source as string)||!['decision','message','check','source'].includes(value.mode as string)||!phone(value.recipient)||
   typeof value.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(value.fingerprint)||!nullableId(value.lastActionId)||typeof value.undoable!=='boolean'||value.undoable&&value.lastActionId===null||value.decision!==null&&!['allow','no','reply-myself','sent','fixed','reopen'].includes(value.decision as string)||typeof value.urgent!=='boolean'||!Array.isArray(value.actions)||value.actions.some(a=>!actions.includes(a)))throw bad();
  for(const field of ['titleJson','bodyJson','preparedJson'])ownerTaskText(value[field],field==='titleJson'?200:16000);
  if(value.authorJson!==null)ownerTaskText(value.authorJson,200);if(value.replyJson!==null)ownerTaskText(value.replyJson,4000);
  const expected=ownerTaskActions(value as unknown as OwnerTask);if(JSON.stringify(value.actions)!==JSON.stringify(expected))throw bad();
  const source=value.source as OwnerTask['source'],destination=target(value.target);
- if(source==='khata'&&(destination?.kind!=='customer'||value.mode!=='message')||source==='kitchen'&&(destination?.kind!=='order'||value.mode!=='source')||source==='payment'&&(destination?.kind!=='payment'||value.mode!=='source')||source==='unknown'&&(destination!==null||value.mode!=='source')||source==='manual'&&destination!==null)throw bad();
+ if(source==='khata'&&(destination?.kind!=='customer'||value.mode!=='message')||(source==='kitchen'||source==='portal')&&(destination?.kind!=='order'||value.mode!=='source')||source==='payment'&&(destination?.kind!=='payment'||value.mode!=='source')||source==='unknown'&&(destination!==null||value.mode!=='source')||source==='manual'&&destination!==null)throw bad();
  return {id:value.id as string,businessId:value.businessId as string,outletId:value.outletId as string,kind:value.kind as OwnerTaskKind,titleJson:value.titleJson as string,bodyJson:value.bodyJson as string,status:value.status as OwnerTask['status'],dueAt:value.dueAt as number|null,createdAt:value.createdAt,updatedAt:value.updatedAt,source,mode:value.mode as OwnerTaskMode,recipient:value.recipient,preparedJson:value.preparedJson as string,authorJson:value.authorJson as string|null,target:destination,fingerprint:value.fingerprint,lastActionId:value.lastActionId,undoable:value.undoable,decision:value.decision as string|null,replyJson:value.replyJson as string|null,urgent:value.urgent,actions:[...expected]};
 }
 export function parseOwnerTaskIntent(value:unknown):OwnerTaskIntent {

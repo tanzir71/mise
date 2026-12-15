@@ -54,7 +54,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
   let apiUrl = '',
     lose: string | null = null;
   const rpcs: Record<string, string[]> = {
-    ...(options.startService?{service_snapshot:['p_outlet_id'],start_service:['p_outlet_id','p_expected','p_id','p_event_id']}:{}),
+    ...(options.startService?{portal_coverage:['p_outlet_id'],service_snapshot:['p_outlet_id'],start_service:['p_outlet_id','p_expected','p_id','p_event_id']}:{}),
     ...(options.ownerTasks?{read_owner_task_page:['p_outlet_id','p_filter','p_after_at','p_after_id','p_version','p_limit'],act_owner_task:['p_outlet_id','p_operation','p_intent_json'],read_payment_source:['p_outlet_id','p_payment_id'],read_payment_match:['p_outlet_id','p_payment_id','p_kind','p_target_id'],read_payment_candidates:['p_outlet_id','p_payment_id','p_fingerprint','p_after_at','p_after_kind','p_after_id','p_limit'],act_payment_source:['p_outlet_id','p_operation','p_intent_json']}:{}),
     ...(options.liveStore?{read_live_store:['p_outlet_id','p_all_outlets','p_period','p_after_outlet','p_view_outlet_id']}:{}),
     ...(options.staffTeam?{read_staff_context:['p_outlet_id','p_member_id'],read_staff_board:['p_outlet_id','p_after','p_page_size'],change_staff_action:['p_outlet_id','p_action_json','p_operation'],read_staff_links:['p_outlet_id','p_member_id','p_after'],change_staff_link:['p_outlet_id','p_action_json','p_operation']}:{}),

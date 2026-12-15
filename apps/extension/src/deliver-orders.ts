@@ -17,6 +17,7 @@ export async function deliverOrders(
   pc: Assigned,
   input: PortalBatch,
   send: typeof fetch = fetch,
+  scanId?: string,
 ): Promise<PortalDelivery[]> {
   const connection = parseCloudConnection(pc.connection);
   if (
@@ -33,7 +34,7 @@ export async function deliverOrders(
     throw unavailable();
   const signal = AbortSignal.timeout(12000);
   const result: PortalDelivery[] = [];
-  for (const batch of portalBatches(input)) {
+  for (const batch of portalBatches(input, scanId)) {
     if (pc.expiresAt <= Date.now()) throw unavailable();
     signal.throwIfAborted();
     const response = await send(connection.apiUrl + '/functions/v1/captures', {

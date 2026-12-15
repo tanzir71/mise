@@ -1,9 +1,11 @@
 import { newInboxId } from '../../packages/core/inbox';
+import { portalOrder } from '../../packages/core/portal-recipe';
 import {
   deviceSecretHash,
   newDeviceSecret,
 } from '../../packages/core/device-access';
-import type { SetupSnapshot } from '../../packages/core/models';
+import type { SetupSnapshot, Order } from '../../packages/core/models';
+import { decodeCommandRecord } from '../../packages/core/cloud-records';
 import type { PairingDatabase } from '../device-pairing-fixture';
 import {
   parseCompanionReceipt,
@@ -77,6 +79,49 @@ export function createServiceFixture(f: PairingDatabase, setup: SetupSnapshot) {
     }
     return {
       poll: () => visit(null),
+      async check(source: 'foodpanda' | 'pathao', missing = false) {
+        const { requestId } = await visit(null);
+        const orders = missing
+          ? [
+              portalOrder(source, {
+                id: 'FP-204',
+                customer: 'Guest A',
+                status: 'New',
+                total: '৳850',
+                items: [{ name: 'কাচ্চি', quantity: '2', lineTotal: '৳800' }],
+              }),
+            ]
+          : [];
+        const result = await f.asRole<{ results: { queueId: string }[] }>(
+          null,
+          'service_role',
+          'select public.check_portal_orders($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) data',
+          [
+            await deviceSecretHash(secret),
+            requestId,
+            source,
+            1,
+            JSON.stringify(orders),
+            JSON.stringify(
+              orders.map(() => Array.from({ length: 4 }, () => newInboxId())),
+            ),
+            newInboxId(),
+            0,
+            1,
+            JSON.stringify(orders.map(() => newInboxId())),
+          ],
+        );
+        if (!result) throw Error('Portal check was not accepted');
+        if (!result.results.length) return null;
+        const row = await f.db.query<{ data: Record<string, unknown> }>(
+          'select row_to_json(o) data from public.orders o where id=$1',
+          [result.results[0].queueId],
+        );
+        return decodeCommandRecord(
+          'orders',
+          row.rows[0].data,
+        ) as unknown as Order;
+      },
       async report(needsSignIn = false) {
         const { requestId } = await visit(null);
         return visit({

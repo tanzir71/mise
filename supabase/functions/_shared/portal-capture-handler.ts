@@ -16,6 +16,7 @@ export type PortalAdmission = (
   proof: string,
   batch: PortalBatch,
   ids: string[][],
+  taskIds?: string[],
 ) => Promise<unknown>;
 
 // Device tokens confer no direct SQL privileges. Only the fixed capture call
@@ -65,7 +66,12 @@ export function createPortalHandler(config: {
       const ids = batch.orders.map((row) =>
         Array.from({ length: row.items.length + 3 }, () => deviceAuthId()),
       );
-      const result = await config.admit(proof, batch, ids);
+      const result = await config.admit(
+        proof,
+        batch,
+        ids,
+        batch.check ? batch.orders.map(() => deviceAuthId()) : undefined,
+      );
       if (result === null)
         return reply(403, {
           error: 'Check the current shop PC and start service.',

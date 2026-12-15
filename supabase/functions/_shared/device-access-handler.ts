@@ -128,7 +128,10 @@ export function createDeviceAccessStore(apiUrl:string,serviceKey:string,send:typ
   visit:(secret,health)=>rpc('visit_service_companion',{p_device_token:secret,p_health:health}),
   claim:(id,kind,code,tokenHash)=>rpc('claim_service_pairing',{p_id:id,p_kind:kind,p_code:code,p_token_hash:tokenHash}),
   portal:(proof,source)=>rpc('portal_recipe_access',{p_proof:proof,p_source:source}),
-  admitPortal:(proof,batch,ids)=>rpc('admit_portal_orders',{p_proof:proof,p_request_id:batch.requestId,p_source:batch.source,p_revision:batch.revision,p_orders:batch.orders,p_ids:ids}),
+  admitPortal:(proof,batch,ids,tasks)=>{
+   const args={p_proof:proof,p_request_id:batch.requestId,p_source:batch.source,p_revision:batch.revision,p_orders:batch.orders,p_ids:ids};
+   return batch.check?rpc('check_portal_orders',{...args,p_scan_id:batch.check.id,p_part:batch.check.part,p_parts:batch.check.parts,p_task_ids:tasks}):rpc('admit_portal_orders',args);
+  },
   logout:(secret,sessionToken,eventId)=>rpc('end_device_session',{p_device_token:secret,p_session_token:sessionToken,p_event_id:eventId}),
   reset:(secret,id,attemptId)=>rpc('reset_device_signins',{p_device_secret:secret,p_id:id,p_attempt_id:attemptId}),
  };

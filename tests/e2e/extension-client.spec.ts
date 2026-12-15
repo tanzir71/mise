@@ -394,6 +394,49 @@ test('a shop authorizes its own PC, opens grouped portal tabs, compares orders a
     expect(
       (await call('service_snapshot', {})).devices[0].report.sources,
     ).toContainEqual({ source: 'foodpanda', state: 'stopped' });
+    // Advance only the synthetic PC's last comparison. The next poll follows
+    // the production 20-minute path with the normal server clock and grants.
+    expect((await call('portal_coverage', {})).pending).toBe(0);
+    await page.evaluate(async () => {
+      type Local = { comparisons: { foodpanda: { at: number } } };
+      const session = (
+        globalThis as unknown as {
+          chrome: {
+            storage: {
+              session: {
+                get(key: string): Promise<{ live: Local }>;
+                set(value: { live: Local }): Promise<void>;
+              };
+            };
+          };
+        }
+      ).chrome.storage.session;
+      const { live } = await session.get('live');
+      live.comparisons.foodpanda.at -= 20 * 60 * 1000;
+      await session.set({ live });
+    });
+    await portal
+      .locator('main [data-ticket]')
+      .first()
+      .evaluate((el) => {
+        el.querySelector('[data-guest]')!.textContent = 'Guest A';
+        const missed = el.cloneNode(true) as Element;
+        missed.querySelector('[data-ref]')!.textContent = '#FP-106';
+        el.after(missed);
+      });
+    await exact(page, 'Check portals').click();
+    await expect(page.locator('#orders .saved')).toHaveCount(4);
+    const recovered = await call('portal_coverage', {});
+    expect(recovered.pending).toBe(1);
+    expect(recovered.first).toMatch(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+    await exact(page, 'Check portals').click();
+    await expect(page.locator('#orders .saved')).toHaveCount(4);
+    expect((await call('portal_coverage', {})).pending).toBe(1);
+    expect(await server.portalCounts()).toEqual({
+      orders: 4,
+      captures: 4,
+      paid: 0,
+    });
     await portal
       .locator('main')
       .evaluate((el) => el.setAttribute('data-login', ''));

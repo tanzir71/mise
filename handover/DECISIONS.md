@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-15 (portal checks). Import the opening list once before comparing it. On later checks compare first, so a new import cannot hide a missing order. Require every numbered part of each board under the same device, start request and layout revision. A recovery uses the normal unpaid queue entry plus one Inbox review task. Advancing or cancelling the order closes it. Only the active outlet can show a successful check. Use the oldest complete board time and withdraw the result when any required report expires.
+
 - 2026-12-15 (portal delivery). Require both installation and PC opt-in. Each receipt checks the current device, manager start, channel and layout, even for an empty board. Use the outlet, vendor and reference to find a prior capture. Return its original receipt on retry and ask for review if the commercial details changed. Keep pickup and payment pending until an operator checks the order. Never invent a fee or round a unit price. Package the unpacked Chrome preview locally while workflows are stopped. The shop can choose its own Setup page for optional daily checks.
 
 - 2026-12-15 (shop PC preview). Chrome keeps pinned tabs outside groups. Keep the selected boards together, request that Chrome retain them in memory while active and release matching tabs on pause or removal. Use an unpacked local archive with no initial host grants. A verified local read can show a preview and surface sign-in or layout problems. It cannot certify delivery to the shop. Keep the downloads manifest unchanged until capture delivery is ready.

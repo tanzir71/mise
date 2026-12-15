@@ -19,6 +19,8 @@ The boards share a **Mise · portals** tab group. Chrome removes pinned tabs fro
 
 The panel shows quantities, line totals, the portal amount and any difference. An unavailable or incomplete board needs manual checking. The manager can see a sign-in or layout task. With automatic delivery enabled, look for a queue number beside each order. If a reply is missing, check the queue before copying anything by hand.
 
+With imports on, the PC [compares open orders with the queue](portal-checks.md) at startup and every 20 minutes while running. The check uses each approved board’s current open list. Leave those tabs signed in and showing all open orders.
+
 For update notices, open **Device settings** and enter the shop’s own HTTPS Setup page ending in `/setup/`. Choose **Check daily** and allow that site. The extension reads the adjacent download manifest without sending cookies or device credentials. **Stop checks** turns off polling. To update, check the new ZIP’s checksum, replace the files in the same folder and choose **Reload** in Chrome.
 
 The PC stores its enrollment in extension-local storage restricted to trusted extension contexts. Order previews stay in browser session storage and disappear from view after 90 seconds without a fresh report. A failed report clears the previews. **Device settings → Disconnect this PC** removes the local connection. Also use **Revoke access** in Mise. Revocation blocks the next service request and the PC then clears the local connection. It cannot recall copied text or close a vendor session.

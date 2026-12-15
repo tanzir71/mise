@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Portal checks](docs/portal-checks.md) compare the selected boards with the queue every 20 minutes. Orders and Live show the last complete check. A missed order creates an unpaid draft and an Inbox task for review.
+
 - The [Mise Capture preview](docs/extension-preview.md) now has a [Chrome download](downloads/README.md). Shops can opt into [portal order imports](docs/portal-delivery.md) after checking their layouts. A retry returns the original order number. A changed order needs review. Live vendor checks are still pending.
 
 - A manager can open grouped order tabs on a paired PC. Staff can check totals, copy an order and pause the reader.

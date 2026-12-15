@@ -1,0 +1,20 @@
+.portal-coverage {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-height: 36px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.portal-coverage .portal-checked {
+  color: var(--positive-text);
+}
+.portal-coverage a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: inherit;
+  text-underline-offset: 3px;
+  text-decoration: underline;
+}
