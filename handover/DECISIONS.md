@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (shop command audit). Keep each command’s existing event names and inverse commands. Validate the saved records in the same local transaction as the business change, including every movement in a stock batch. A queued edit and its audit must succeed together even on a device that has never connected to a backend.
+
 - 2026-12-16 (optional vision). Quote each image before sending it. An installation with a fixed or guaranteed maximum price per request can reserve that amount against the outlet’s shared monthly limit. Keep the reservation on timeout because the provider may have processed the image. Keep credentials on the backend and send only explicitly confirmed images. Treat the result as an editable transcription with no confidence scores. Keep existing edits or use local OCR if the service fails.
 
 - 2026-12-16 (Android staff group). Keep the staff channel independent of customer messages. Require a matching Android app, explicit group conversation, exact title and a sender phone URI in international format. Ignore display names and ambiguous notifications. Only a possible report enters the encrypted queue. Bind delivery and retries to the selected group, and require a separate decision to discard waiting staff reports while paused. The installation’s receiver resolves membership and stock. Unsupported notifications need manual review in Team or Stock.

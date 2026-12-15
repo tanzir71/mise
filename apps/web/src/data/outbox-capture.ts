@@ -1,4 +1,5 @@
 import Dexie,{type Transaction} from 'dexie';
+import {assertShopAudit,requiredShopEvents} from '@mise/core/command-audit';
 import type {DBCore,DBCoreMutateRequest,DBCoreTable,DBCoreTransaction} from 'dexie';
 import {backupTableNames,type BackupTable} from '@mise/core/backup-tables';
 import {nativePaymentWriteTables} from '@mise/core/native-payment-outbox';
@@ -49,7 +50,20 @@ export async function withOutboxIntents<T>(db:Dexie,inputs:readonly ShopCommand[
  if(currentNativeIntent())throw new ReconciliationError('integrity');
  if(hasCanonicalWrites(tx))throw new ReconciliationError('integrity');
  const previous=intents.get(tx),commands=inputs.map(parseShopCommand);if(!commands.length||commands.length>1000||new Set(commands.map(command=>command.id)).size!==commands.length)throw new Error('Keep between one and 1,000 distinct original commands.');intents.set(tx,commands);
- try{return await write();}catch(error){try{tx.abort();}catch{/* A failed financial command stays atomic even if its caller catches it. */}throw error;}finally{if(previous)intents.set(tx,previous);else intents.delete(tx);}
+ try{
+  // Check inside the same transaction even when this installation is offline.
+  // A previous event cannot stand in for a new command or be overwritten.
+  const events = tx.table('events');
+  const required = commands.flatMap(requiredShopEvents);
+  const ids = required.map(event => event.id);
+  if (new Set(ids).size !== ids.length || await events.where(':id').anyOf(ids).count()) {
+   throw new Error('Keep each original audit event. This command was already recorded.');
+  }
+  const result = await write();
+  const saved = await events.bulkGet(ids);
+  required.forEach((expected, index) => assertShopAudit(expected, saved[index]));
+  return result;
+ }catch(error){try{tx.abort();}catch{/* A failed financial command stays atomic even if its caller catches it. */}throw error;}finally{if(previous)intents.set(tx,previous);else intents.delete(tx);}
 }
 function currentIntent():readonly ShopCommand[]|undefined {for(let tx:Transaction|undefined=Dexie.currentTransaction;tx;tx=tx.parent){const commands=intents.get(tx);if(commands)return commands;}return undefined;}
 /** All writes, including the receiving worker and narrow/raw transactions, share this fence. */
