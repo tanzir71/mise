@@ -230,8 +230,8 @@ Spec: `phases/phase-4-capture.md`
 ## Phase 5 — AI operator (T4) → tag `v0.6.0`
 Spec: `phases/phase-5-ai-operator.md`
 
-- [ ] **M50** Audit log + undo for every action (prerequisite) · M · T2
-  - [Local audit checks](../../docs/command-audit.md) cover all 54 shop command types and rollback of incomplete batches. [Verification](../../docs/command-audit-verification.json) covers order, stock, khata and reply reversals. The shared activity feed and visible undo controls remain open.
+- [x] **M50** Audit log + undo for every action (prerequisite) · M · T2
+  - [Local audit checks](../../docs/command-audit.md) cover all 54 shop command types and rollback of incomplete batches. [Verification](../../docs/command-audit-verification.json) covers order, stock, khata and reply reversals. [Activity verification](../../docs/activity-verification.json) covers the shared Live and Operator feed, offline undo, competing edits and removal of Live access. Enable `activityLog` on the installation to review changes. Actions and Pages remain stopped.
 - [ ] **M51** Permissions (Watch / Ask / Alone per task) + limits + "who's handling" presence · M · T2
 - [ ] **M52** Remote MCP server (Streamable HTTP + OAuth, scoped agent keys) with core tools · L · T4
 - [ ] **M53** Agent console page (`/app/agent`) for browser-only agents · S · T2

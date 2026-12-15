@@ -1,5 +1,7 @@
 # Live store and every owned outlet
 
+With the optional [`activityLog` preview](command-audit.md), choose **Last hour → Review activity** to inspect recorded changes. Undo requires a matching current record on the selected device and a fresh Live access check.
+
 The `liveStore` preview adds Live to Today and More, plus an owner-only All outlets page. It defaults off. The installation uses its own backend connection and verified phone sign-in from Sync setup; no extra provider, maintainer account, phone number or credential is needed.
 
 Live shows recorded sales and net cash, active order lanes, original estimate and kitchen-alarm outlines, open tasks, table labels, on-duty people, low stock and the last hour's audit activity. All outlets includes every business actually owned by that verified account, complete totals, outlet cards, hourly sales, comparison and role descriptions. Currencies remain separate, including historical sales in an outlet's former currency. Reporting windows use each outlet's local day, Monday-based week or calendar month.

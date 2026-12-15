@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (Operator and Live history). Use a single activity feed with separate local and Live sources. Let each domain decide whether a correction is still possible. Recheck the reviewed event and affected records inside the write transaction. Live also needs a fresh server read for the same outlet and event. Never use a remote description to construct an edit. Keep source-linked payments and image invoices in their original review flows.
+
 - 2026-12-16 (shop command audit). Keep each command’s existing event names and inverse commands. Validate the saved records in the same local transaction as the business change, including every movement in a stock batch. A queued edit and its audit must succeed together even on a device that has never connected to a backend.
 
 - 2026-12-16 (optional vision). Quote each image before sending it. An installation with a fixed or guaranteed maximum price per request can reserve that amount against the outlet’s shared monthly limit. Keep the reservation on timeout because the provider may have processed the image. Keep credentials on the backend and send only explicitly confirmed images. Treat the result as an editable transcription with no confidence scores. Keep existing edits or use local OCR if the service fails.

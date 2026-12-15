@@ -17,7 +17,7 @@ Goal: Claude, Codex or any MCP agent can run the shift through Mise's own comman
 - A Live activity feed component (used on Live store and Operator).
 
 **Accept**
-- [ ] 100% of commands produce events (test that enumerates the command registry). Undo works for orders, stock, khata and replies.
+- [x] 100% of commands produce events (test that enumerates the command registry). Undo works for orders, stock, khata and replies.
 
 ## M51 · Permissions, limits, presence · M
 **Build**

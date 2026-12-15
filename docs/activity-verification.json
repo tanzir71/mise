@@ -1,0 +1,341 @@
+{
+  "milestone": "M50",
+  "complete": true,
+  "scope": "The current ShopCommand registry, audit, inverse commands and shared activity feed",
+  "base": "fe54585f33b8a293e04e3c59c9cdcd690d613b2b",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "ff0917815905c17f6532c5e4adbc7f10ca9196ca00f3baf519c584e8912918fd"
+    },
+    {
+      "path": "apps/web/src/ActivityFeed.tsx",
+      "sha256": "db95fa6107e5ce0b3af1b8eeb5410ce38a8b17a39eb75657d86e5f8493d06f33"
+    },
+    {
+      "path": "apps/web/src/LiveStore.tsx",
+      "sha256": "d9bcba2bd3bf14e4a144785fe9ae3bd621334a4f7ffe3cc024d78c8bc67579cf"
+    },
+    {
+      "path": "apps/web/src/LocalApp.tsx",
+      "sha256": "f14338eed5146757c2e8c273009e2b59dea9fc1439fa0a73b8eb29d4d3867c87"
+    },
+    {
+      "path": "apps/web/src/activity-context.ts",
+      "sha256": "98526f385979002fa0ba9c04e3a68e21b60b22df427cd636652054957e5774d7"
+    },
+    {
+      "path": "apps/web/src/activity-feed.css",
+      "sha256": "83c15cd4ed6773b669bb5e7cb30dc3034326936cf51382cfd100a0ef9807604a"
+    },
+    {
+      "path": "apps/web/src/data/activity.ts",
+      "sha256": "a48ddd45830c0972d147aee45a42657b8c25e5e542d8ce9d401956b061e592a8"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "255d11d188ee12783dd237301243e5d914f9339a3de94c4274b506bb9358a8db"
+    },
+    {
+      "path": "docs/command-audit.md",
+      "sha256": "6e095207ca3d67f984f5867ee1a743b89c27a0c9ccfa5d970baf1e7c3201145b"
+    },
+    {
+      "path": "docs/live-store.md",
+      "sha256": "b01a71dedef9b167f8093b01786980009d1b012480616a2c4d2799eb1e078e05"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "1b0d351863364ce0008c71de1108acf2d3c7ae45a98e78eafa072408a852ecf6"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "6e1735b9517bbf0e94eb75383dc96132ef229b086eacea0928e369787d7dfc0d"
+    },
+    {
+      "path": "handover/docs/phases/phase-5-ai-operator.md",
+      "sha256": "fd3ab1fdc88bf2c94b2d125ec2f8acefb363c2ccd14e9782254166a06efbb888"
+    },
+    {
+      "path": "packages/core/activity.ts",
+      "sha256": "9f863d1852e57622c7a7a78422b15f3e52a154c18130a106c22d3124a015b486"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "e6f93379b2575569df061114d1aae27ca89c67833041646e6667105cbf056f1b"
+    },
+    {
+      "path": "tests/activity.test.ts",
+      "sha256": "7b1b26cdb952c8cc51e0ae9a918bfd9a2b0b921ebaf24382f9c1b4a9e6704469"
+    },
+    {
+      "path": "tests/e2e/activity.spec.ts",
+      "sha256": "ce23e7349356ade4a4252be603d1f5fa7f2881ddd5637f1fd946c2050a6b56b3"
+    },
+    {
+      "path": "tests/e2e/live-activity.spec.ts",
+      "sha256": "2ce2c04aa668993e779cca9830d8e6454037400a2b71c05c864e49fcd2e54959"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "registry": [
+      "catalogue.availability",
+      "catalogue.create",
+      "catalogue.delete",
+      "catalogue.remove-sample",
+      "catalogue.undo",
+      "catalogue.update",
+      "closing.record",
+      "closing.undo",
+      "customer.archive",
+      "customer.create",
+      "customer.restore",
+      "customer.update",
+      "export.prepare",
+      "handoff.change",
+      "handoff.prepare",
+      "inbox.capture",
+      "inbox.change",
+      "khata.communication",
+      "khata.payment",
+      "khata.settings",
+      "khata.undo",
+      "khata.wording",
+      "order.communication",
+      "order.create",
+      "order.note",
+      "order.payment",
+      "order.payment-undo",
+      "order.refund",
+      "order.refund-undo",
+      "order.status",
+      "order.status-undo",
+      "order.update",
+      "order.warning-settings",
+      "purchase.record",
+      "purchase.undo",
+      "sale.credit",
+      "sale.record",
+      "sale.undo",
+      "setup.update",
+      "shopLink.generate",
+      "shopLink.undo",
+      "stock.adjust",
+      "stock.archive",
+      "stock.batch",
+      "stock.create",
+      "stock.restore",
+      "stock.undo",
+      "stock.update",
+      "supplier-message.record",
+      "supplier-message.undo",
+      "supplier.archive",
+      "supplier.create",
+      "supplier.restore",
+      "supplier.update"
+    ],
+    "unit": {
+      "passed": 401,
+      "files": [
+        "tests/activity.test.ts",
+        "tests/catalogue-outbox-adapters.test.ts",
+        "tests/closing-db.test.ts",
+        "tests/command-audit.test.ts",
+        "tests/credit-db.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff-db.test.ts",
+        "tests/handoff-outbox-adapters.test.ts",
+        "tests/image-capture.test.ts",
+        "tests/khata.test.ts",
+        "tests/live-store-link-lifetime.test.ts",
+        "tests/live-store-session.test.ts",
+        "tests/live-store.test.ts",
+        "tests/local-db.test.ts",
+        "tests/local-outbox-db.test.ts",
+        "tests/operator-contexts.test.ts",
+        "tests/operators-db.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-money-db.test.ts",
+        "tests/order-outbox-adapters.test.ts",
+        "tests/order-payments.test.ts",
+        "tests/orders.test.ts",
+        "tests/payment-finance.test.ts",
+        "tests/pending-replay-db.test.ts",
+        "tests/purchases-db.test.ts",
+        "tests/shop-links-db.test.ts",
+        "tests/stock-db.test.ts",
+        "tests/supplier-message-outbox.test.ts"
+      ],
+      "reportSha256": "f0c5fc7e47103d6931f411c4519217f92ff68b9bb67730a9e081c985b606465a",
+      "activityCases": 10,
+      "auditCases": 11
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "handoff-outbox.spec.ts",
+          "khata.spec.ts",
+          "live-activity.spec.ts",
+          "live-store.spec.ts",
+          "order-outbox.spec.ts",
+          "stock.spec.ts"
+        ],
+        "activity": 5,
+        "screenshots": [
+          {
+            "mode": "operator",
+            "width": 360,
+            "sha256": "142703c483606777897e87a829077e0a1f3d3fade44793554804455e7e2509e6"
+          },
+          {
+            "mode": "operator",
+            "width": 390,
+            "sha256": "668cc21c6b15b649197f669f905881c58ff452384289e898f34334b8adb45d4b"
+          },
+          {
+            "mode": "operator",
+            "width": 768,
+            "sha256": "d1b4afc37870d72959d9f82eba5b84eee48a4b567209b877e8db31779acc5a43"
+          },
+          {
+            "mode": "operator",
+            "width": 1024,
+            "sha256": "1a52e5a9d26c1d1d6a454e065c9e3f649ec459990eed978a14c4f973cc28061b"
+          },
+          {
+            "mode": "operator",
+            "width": 1440,
+            "sha256": "0b077266919cff1c200b3967b9bb78f95511f2cb75c6b4b88be36dbdda207889"
+          },
+          {
+            "mode": "live",
+            "width": 360,
+            "sha256": "e237cf2dec6910c3ee2bc1deed4a6f278d5b4a54449228bc4993178798491692"
+          },
+          {
+            "mode": "live",
+            "width": 390,
+            "sha256": "c6a3675a43adbe26d933ce63f6c60de6de6e41a785cbe2d6f8e3498f2949dbdb"
+          },
+          {
+            "mode": "live",
+            "width": 768,
+            "sha256": "3699bd0814c0a22d50022439c1c84caa60ce91795e3b5a7df73ff31310ed3562"
+          },
+          {
+            "mode": "live",
+            "width": 1024,
+            "sha256": "bdced5940d1f66b14f8f5ee623ef2c80bf25648eef1c1b26ddf4e16ce125f909"
+          },
+          {
+            "mode": "live",
+            "width": 1440,
+            "sha256": "837f1d78c5ab104d175e6be5303ab83516fd97dca992ab8e7489ef65f444aef6"
+          }
+        ],
+        "reportSha256": "7ad1f662acda20cff9b7fa482556c0c17327a6863b2d6b36cfaf2a5e68ebf993"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "handoff-outbox.spec.ts",
+          "khata.spec.ts",
+          "live-activity.spec.ts",
+          "live-store.spec.ts",
+          "order-outbox.spec.ts",
+          "stock.spec.ts"
+        ],
+        "activity": 5,
+        "screenshots": [
+          {
+            "mode": "operator",
+            "width": 360,
+            "sha256": "88f8fcde98aa0799f8bc08e4ac7c508135a9e78831d2041d4816536be7abfee1"
+          },
+          {
+            "mode": "operator",
+            "width": 390,
+            "sha256": "724d463de19b8f3d40777d767698b87b06ffc9d60a22e8c70b6775d3855d7255"
+          },
+          {
+            "mode": "operator",
+            "width": 768,
+            "sha256": "335bc6216db4314c1b1298c4530ab880a5d351cce361a7a82bd2e58d50136dcd"
+          },
+          {
+            "mode": "operator",
+            "width": 1024,
+            "sha256": "a1a30e3671a48dde3098dbb794421d1d9c3d5fc2419666f69378290230e03fac"
+          },
+          {
+            "mode": "operator",
+            "width": 1440,
+            "sha256": "d73a996570209aa2122011948df1ccf3d9744affc751134221f9606d5ce8c153"
+          },
+          {
+            "mode": "live",
+            "width": 360,
+            "sha256": "8930d1f90f84682b7d25501a8914f6dd3c8221dc4872f7791428641cc872b42a"
+          },
+          {
+            "mode": "live",
+            "width": 390,
+            "sha256": "aff0905fd987eae3447874cb48496ad55f5d2b0b1f4c55368f34cfb158150e32"
+          },
+          {
+            "mode": "live",
+            "width": 768,
+            "sha256": "d61b21ebb68baa1a201bd947f02867c713d16bcab1aae83ae4a7cb7246438f91"
+          },
+          {
+            "mode": "live",
+            "width": 1024,
+            "sha256": "f1f8f6dc966140ce52b55687eabca25fa62c89c1424e6980daa05901fd406261"
+          },
+          {
+            "mode": "live",
+            "width": 1440,
+            "sha256": "94576a754ae8216baf7a52528fcff8d028dfe883ef922d04aaa355d1b179e3b3"
+          }
+        ],
+        "reportSha256": "d12752b9054ba5284ad002df1e314a67ec2d44ef1996b8f8317743c7b89f5144"
+      }
+    ],
+    "visualReportSha256": "41ca2c8bd76810df5e6d9e985fa90facfd16d441e9f8bbaea700e375ecc78a69",
+    "references": [
+      "screens/mobile/M31 · Manager — Operator mode (Claude or Codex).png",
+      "screens/operator/Operator mode · AI agent runs service, people work alongside.png",
+      "screens/mobile/M37 · Owner ∕ manager — Live store (everything happening now).png",
+      "screens/desktop/D · Live store (owner and manager view).png"
+    ],
+    "checks": [
+      "Real native commands and the catalogue replay cover every registry key. The event and queue roll back with an incomplete command or stock batch.",
+      "A reviewed correction uses an inverse command. Order, refund, stock, khata, sale, supplier, purchase, day closing, shop link, catalogue and local reply corrections preserve their sources.",
+      "Unknown actions, expired, changed, prior and mismatched reviews cannot apply. Source-linked payments and image invoices retain their separate review.",
+      "Live rechecks outlet access before confirming. A remote-only sale is read-only and a matching local order changes once. Revoking access dismisses the review without a reversal.",
+      "Operator works offline after reload. Concurrent edits and duplicate confirmation are rejected. Browser checks cover keyboard cancellation, accessibility and both views at five widths."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Locally built app, Chromium and isolated SQL with synthetic accounts. The receipt checks cover Live and local records. Permissions, agent connections, automation and routines are later milestones."
+  }
+}
