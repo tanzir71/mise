@@ -14,6 +14,56 @@ class PhoneOutboxTest {
     private val text = "দুই কাপ চা, কত হবে?"
     private val alert = PhoneAlert.create(chat, now, "Customer", text)!!
     private fun queue() = PhoneOutbox().select(device, setOf(chat), now)
+
+    @Test fun legacySelectionsNeverGrantLiveAccessAndPausePersists() {
+        val preview = queue()
+        assertEquals(QueueResult.SAVED, add(preview))
+        val prior = JSONObject(preview.bytes().decodeToString()).put("v",1)
+        prior.remove("running")
+        val upgraded = PhoneOutbox.restore(device, prior.toString().toByteArray())
+        assertTrue(upgraded.listening.isEmpty())
+        assertEquals(1, upgraded.size)
+        val started = upgraded.start(device, setOf(chat), now + 5)
+        val restored = PhoneOutbox.restore(device, started.bytes())
+        assertEquals(setOf(chat), restored.listening)
+        assertEquals(1, restored.waiting)
+        val paused = restored.select(device, emptySet(), now + 10)
+        assertEquals(0, paused.waiting)
+        assertEquals(1, paused.size)
+        assertTrue(PhoneOutbox.restore(device, paused.bytes()).listening.isEmpty())
+        assertThrows(Exception::class.java) { upgraded.start(device, emptySet(), now) }
+        assertThrows(Exception::class.java) { upgraded.start(device, setOf(AlertApp.NAGAD), now) }
+    }
+
+    @Test fun receiverNeedsAnExactAnswerForTheApprovedDeviceAndSelectedSources() {
+        val apps = setOf(AlertApp.CHAT, chat, AlertApp.BKASH)
+        val transport = PhoneTransport { _, request ->
+            assertEquals(listOf("bkash", "whatsapp"), request.getJSONArray("sources").sources())
+            request.remove("action")
+            request.put("state", "available")
+        }
+        checkReceiver(device, apps, transport)
+        for (field in listOf("deviceId", "state", "sources", "extra")) {
+            assertThrows(Exception::class.java) {
+                checkReceiver(device, apps, PhoneTransport { d, request -> transport.send(d, request).put(field, "invalid") })
+            }
+        }
+        assertThrows(Exception::class.java) { checkReceiver(device, setOf(AlertApp.NAGAD), transport) }
+    }
+
+    @Test fun healthRequiresConsentAccessConnectionAndConfirmedDelivery() {
+        val ok = PhoneHealth(setOf(chat), true, true, true)
+        assertEquals("ready", ok.state)
+        assertEquals("listening", ok.channel("whatsapp"))
+        assertEquals("stopped", ok.channel("staff-group"))
+        assertEquals("permission", ok.copy(permitted = false).channel("whatsapp"))
+        assertEquals("stopped", ok.copy(connected = false).state)
+        assertEquals("stopped", ok.copy(delivery = false).channel("whatsapp"))
+        assertEquals("stopped", ok.copy(apps = emptySet()).state)
+        assertEquals("battery", ok.copy(batteryRestricted = true).state)
+        assertEquals("ready", ok.copy(silent = true).state)
+        assertEquals("sound", ok.copy(silent = true, apps = setOf(AlertApp.DIALER)).state)
+    }
     private fun add(queue: PhoneOutbox, item: PhoneAlert = alert) =
         queue.receive(device, chat.packageId!!, null, item.at, now) { item }
     private fun reply(item: PhoneAlert = alert) = JSONObject()
@@ -79,6 +129,8 @@ class PhoneOutboxTest {
         for (body in listOf("  ", "OTP 12345", "x".repeat(4097), "A\u0000B", "\ud800", "a\u202eb"))
             assertNull(PhoneAlert.create(chat, now, "Customer", body))
         assertNull(PhoneAlert.create(chat, now, "Login code", "684297"))
+        assertNull(PhoneAlert.create(chat, now, "Shop", "Your code 982173"))
+        assertNull(PhoneAlert.create(chat, now, "Shop", "Your code ৯৮২১৭৩"))
         assertFalse(alert.toString().contains(text))
     }
 

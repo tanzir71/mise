@@ -8,6 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 internal class AccessEnded : IOException("This phone needs a new invitation.")
+internal class ReceiverDenied : IOException("Check the receiver and assigned apps.")
 
 internal fun interface PhoneTransport {
     fun send(device: Enrollment, body: JSONObject): JSONObject
@@ -37,6 +38,7 @@ internal object ShopTransport : PhoneTransport {
             connection.setFixedLengthStreamingMode(bytes.size)
             connection.outputStream.use { it.write(bytes) }
             if (connection.responseCode == 401) throw AccessEnded()
+            if (endpoint == "captures" && connection.responseCode == 403) throw ReceiverDenied()
             if (connection.responseCode != 200 || connection.contentLengthLong > 4096 ||
                 !connection.contentType?.substringBefore(';')?.trim().equals("application/json", ignoreCase = true)) {
                 throw IOException("The shop could not confirm the request.")
@@ -86,19 +88,19 @@ internal class PhoneApi(
         return Enrollment(device.shop, device.id, device.token, keep, expiry, sources)
     }
 
-    // Connection checks cannot claim that notification delivery is running.
-    fun reportStopped(device: Enrollment): Long {
+    fun reportStopped(device: Enrollment) = report(device, PhoneHealth())
+
+    fun report(device: Enrollment, health: PhoneHealth): Long {
         require(device.paired)
         validUntil(device.expiresAt)
         val lookup = channel.send(device, JSONObject().put("action", "companion").put("health", JSONObject.NULL))
         val request = validateVisit(device, lookup, true)
         validUntil(device.expiresAt)
         val sources = JSONArray()
-        for (source in device.sources) {
-            sources.put(JSONObject().put("source", source).put("state", "stopped"))
-        }
+        for (source in device.sources)
+            sources.put(JSONObject().put("source", source).put("state", health.channel(source)))
         val report = JSONObject().put("requestId", request ?: JSONObject.NULL)
-            .put("state", "stopped").put("sources", sources)
+            .put("state", health.state).put("sources", sources)
         val ack = channel.send(device, JSONObject().put("action", "companion").put("health", report))
         require(validateVisit(device, ack, false) == request)
         validUntil(device.expiresAt)

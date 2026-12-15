@@ -9,15 +9,24 @@ internal enum class QueueResult { SAVED, DUPLICATE, IGNORED, FULL }
 // survives a pause, but cannot be sent until its exact app is enabled again.
 internal class PhoneOutbox private constructor(
     private val enabled: Set<AlertApp>, private val since: Long,
-    private val pending: MutableList<PhoneAlert>, private val recent: MutableList<String>
+    private val pending: MutableList<PhoneAlert>, private val recent: MutableList<String>,
+    private val running: Boolean = false
 ) {
     constructor() : this(emptySet(), 0, mutableListOf(), mutableListOf())
     val size get() = pending.size
+    val listening get() = if (running) enabled.toSet() else emptySet()
+    val waiting get() = if (running) pending.count { it.app in enabled } else 0
 
     fun select(device: Enrollment, apps: Set<AlertApp>, now: Long): PhoneOutbox {
         require(device.paired && now in 1 until device.expiresAt)
         require(apps.all { it.source in device.sources })
         return PhoneOutbox(apps.toSet(), now, pending.toMutableList(), recent.toMutableList())
+    }
+
+    fun start(device: Enrollment, apps: Set<AlertApp>, now: Long): PhoneOutbox {
+        require(apps.isNotEmpty())
+        val ready = select(device, apps, now)
+        return PhoneOutbox(ready.enabled, now, ready.pending, ready.recent, true)
     }
 
     private fun permits(device: Enrollment, app: AlertApp, now: Long): Boolean =
@@ -59,7 +68,7 @@ internal class PhoneOutbox private constructor(
         if (recent.size > maxRecent) recent.removeAt(0)
     }
 
-    fun bytes(): ByteArray = JSONObject().put("v", 1)
+    fun bytes(): ByteArray = JSONObject().put("v", 2).put("running", running)
         .put("apps", JSONArray(enabled.map { it.wire })).put("since", since)
         .put("pending", JSONArray(pending.map { it.json() })).put("recent", JSONArray(recent))
         .toString().toByteArray()
@@ -74,8 +83,17 @@ internal class PhoneOutbox private constructor(
         fun restore(device: Enrollment, bytes: ByteArray): PhoneOutbox {
             require(device.paired && bytes.size in 1..storageLimit)
             val state = jsonObject(bytes.decodeToString(throwOnInvalidSequence = true))
-            state.fields("v", "apps", "since", "pending", "recent")
-            require(state.time("v") == 1L)
+            val running = when (state.time("v")) {
+                1L -> {
+                    state.fields("v", "apps", "since", "pending", "recent")
+                    false // A preview queue is never permission to listen.
+                }
+                2L -> {
+                    state.fields("v", "apps", "since", "pending", "recent", "running")
+                    state.get("running") as Boolean
+                }
+                else -> error("Unknown alert storage.")
+            }
             val apps = state.getJSONArray("apps")
             val items = state.getJSONArray("pending")
             val hashes = state.getJSONArray("recent")
@@ -90,7 +108,8 @@ internal class PhoneOutbox private constructor(
             val recent = MutableList(hashes.length()) { hashes.get(it) as String }
             require(recent.all { it.matches(Regex("[0-9a-f]{64}")) })
             require((pending.map { it.key } + recent).toSet().size == pending.size + recent.size)
-            return PhoneOutbox(enabled, since, pending, recent)
+            require(!running || enabled.isNotEmpty())
+            return PhoneOutbox(enabled, since, pending, recent, running)
         }
     }
 }

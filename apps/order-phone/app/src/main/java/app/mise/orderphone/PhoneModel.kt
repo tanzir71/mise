@@ -16,6 +16,11 @@ internal class PhoneView(
 internal class PhoneModel(app: Application) : AndroidViewModel(app) {
     private val vault = PhoneVault(app)
     private val api = PhoneApi()
+    private val context = app
+    var choices = emptySet<AlertApp>()
+    var noticeRequested = false
+    var queue = QueueStatus()
+        private set
     val view = MutableLiveData(PhoneView(busy = true, message = "Opening this phone…"))
 
     companion object {
@@ -28,7 +33,14 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
             try {
                 val stored = vault.load()
                 if (stored != null && stored.expiresAt <= System.currentTimeMillis()) forget("Access expired. Pair this phone again.")
-                else view.postValue(PhoneView(stored))
+                else {
+                    if (stored?.paired == true) {
+                        queue = vault.status(stored)
+                        choices = queue.apps
+                    }
+                    val live = ListeningService.status.value?.takeIf { it.deviceId != null && it.deviceId == stored?.id }
+                    view.postValue(PhoneView(stored, live?.message.orEmpty(), lastCheck = live?.checked))
+                }
             } catch (_: Exception) { locked() }
         }
     }
@@ -39,9 +51,66 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
 
     private fun forget(note: String) {
         try {
+            ListeningService.current?.pauseNow()
             vault.clear()
+            choices = emptySet()
+            queue = QueueStatus()
             view.postValue(PhoneView(message = note))
         } catch (_: Exception) { locked() }
+    }
+
+    fun listen() {
+        val current = view.value ?: return
+        val device = current.device ?: return
+        val apps = choices.toSet()
+        if (current.busy || !device.paired || apps.isEmpty() || ListeningService.current != null) return
+        view.value = PhoneView(device, busy = true, message = "Checking the receiver before listening…")
+        jobs.execute {
+            try {
+                checkReceiver(device, apps)
+                check(context.notificationAccess() && context.indicatorAllowed())
+                vault.start(device, apps)
+                try {
+                    ListeningService.launch(context)
+                } catch (e: Exception) {
+                    vault.select(device, emptySet())
+                    throw e
+                }
+                queue = vault.status(device)
+                view.postValue(PhoneView(device, "Starting the service…"))
+            } catch (_: AccessEnded) {
+                forget("Access ended. Pair this phone again.")
+            } catch (_: Exception) {
+                view.postValue(PhoneView(device, "Could not start. Check the shop receiver, connection and permissions. Use the original apps."))
+            }
+        }
+    }
+
+    fun pause() {
+        val current = view.value ?: return
+        val device = current.device ?: return
+        if (current.busy) return
+        val service = ListeningService.current
+        if (service != null) {
+            service.pauseNow()
+            return
+        }
+        view.value = PhoneView(device, busy = true, message = "Pausing listening…")
+        jobs.execute {
+            try {
+                vault.select(device, emptySet())
+                queue = vault.status(device)
+                view.postValue(PhoneView(device, "Listening is off. Pending alerts stay on this phone."))
+            } catch (_: Exception) { locked() }
+        }
+    }
+
+    fun update(status: ListeningStatus) {
+        val old = view.value ?: return
+        val device = old.device ?: return
+        if (old.busy || !device.paired || status.deviceId != device.id) return
+        queue = status.queue
+        view.value = PhoneView(device, status.message, lastCheck = status.checked ?: old.lastCheck)
     }
 
     fun disconnect() {

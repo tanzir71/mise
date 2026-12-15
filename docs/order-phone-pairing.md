@@ -1,6 +1,6 @@
 # Pair an Android order phone
 
-This developer preview connects a phone to the shop and lets a manager check its identity. It reports **Stopped** for every assigned channel. It has no notification access. Until capture is available, check alerts on the shop phone and use **Save an order by hand** in Mise.
+This developer preview connects a phone to the shop and lets a manager check its identity. Pairing leaves all channels stopped. The phone operator chooses apps and grants access separately. Check the original apps and use **Save an order by hand** whenever delivery is uncertain.
 
 ## Connect a test phone
 
@@ -8,7 +8,7 @@ This developer preview connects a phone to the shop and lets a manager check its
 2. As the owner or assigned manager, choose **More → Manage devices → Shop PCs and order phones**. Choose **Order phone**, give it a name and select its channels. Generate the ten-minute invitation.
 3. In the [Android debug build](../apps/order-phone/README.md), choose **Scan pairing QR**. The camera reads the QR on the phone. If the camera is unavailable, choose **Enter code by hand** and enter the shop’s HTTPS address, publishable key and the 64-character code under the QR. Keep the invitation private.
 4. Compare the full shop address with the installation’s settings. Choose **Request pairing** only when they match. On the manager’s device choose **Check requests**. Compare all four groups on the two screens before approving. Cancel any unfamiliar request.
-5. On the phone choose **Check approval**. If a reply is lost, retry on this screen. The stored request keeps the same identity. After approval, **Check connection** sends a manual status report. To test a manager request, choose [Start service](start-service.md) and then check the phone within 90 seconds.
+5. On the phone choose **Check approval**. If a reply is lost, retry on this screen. The stored request keeps the same identity. After approval, **Check** beside Mise heartbeat sends a manual status report. To test a manager request, choose [Start service](start-service.md) and then check the phone within 90 seconds. Follow the [listening guide](order-phone-listening.md) to enable selected apps.
 
 ## Remove access
 
@@ -20,4 +20,4 @@ The phone creates a random device token and encrypts it with an Android Keystore
 
 The [verification record](order-phone-pairing-verification.json) distinguishes local Kotlin tests, a local HTTP and SQL shop, Android emulator checks and web regressions. The synthetic QR check uses the camera decoder with padded rows. The emulator uses manual entry and synthetic devices. No live QR scan, real alert, hosted shop or physical Android device is covered. M11 guides the Start service screen. M05 covers the separate staff check-in work.
 
-The public download remains pending until an order phone can receive and queue alerts. This preview cannot process payments, read calls, listen in the background or resume listening after reboot.
+The [listening checks](order-phone-listening-verification.json) cover newer service and queue behavior. The public download remains pending. The phone cannot settle a payment or read call audio.

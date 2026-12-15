@@ -2,10 +2,18 @@ package app.mise.orderphone
 
 import android.Manifest
 import android.app.AlertDialog
+import android.content.ComponentName
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
 import android.text.InputFilter
 import android.text.InputType
 import android.text.method.PasswordTransformationMethod
@@ -41,6 +49,7 @@ class OrderPhoneActivity : ComponentActivity() {
     private val warning = Color.rgb(150, 64, 3)
     private var scanner: InvitationScanner? = null
     private lateinit var content: LinearLayout
+    private val noticePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { redraw() }
     private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) scan() else setup("Camera access is off. Enter the invitation by hand.")
     }
@@ -66,6 +75,7 @@ class OrderPhoneActivity : ComponentActivity() {
             insets
         }
         onBackPressedDispatcher.addCallback(this, back)
+        ListeningService.status.observe(this, model::update)
         model.view.observe(this) { view ->
             when {
                 view.locked -> {
@@ -78,6 +88,17 @@ class OrderPhoneActivity : ComponentActivity() {
                 else -> pending(view, view.device)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        redraw()
+    }
+
+    private fun redraw() {
+        val state = model.view.value ?: return
+        val device = state.device ?: return
+        if (!state.busy && device.paired) connected(state, device)
     }
 
     private fun dp(n: Int) = (resources.displayMetrics.density * n + 0.5f).toInt()
@@ -132,8 +153,8 @@ class OrderPhoneActivity : ComponentActivity() {
         back.isEnabled = nested
         content.removeAllViews()
         content.setPadding(dp(16), dp(20), dp(16), dp(24))
-        label(title, 26, true).let { ViewCompat.setAccessibilityHeading(it, true) }
-        label(explanation, 15, color = muted, top = 8)
+        label(title, 24, true).let { ViewCompat.setAccessibilityHeading(it, true) }
+        label(explanation, 14, color = muted, top = 8)
         (content.parent as ScrollView).scrollTo(0, 0)
     }
 
@@ -231,27 +252,202 @@ class OrderPhoneActivity : ComponentActivity() {
     }
 
     private fun connected(view: PhoneView, device: Enrollment) {
-        begin("Start service", "Check this phone’s connection and the channels your manager assigned.")
-        val group = card()
-        fun row(title: String, description: String, ok: Boolean = false) {
-            if (group.isNotEmpty()) add(View(this).apply { setBackgroundColor(border) }, 12, group, dp(1))
-            label(title, 15, true, top = if (group.isEmpty()) 4 else 12, parent = group)
-            label(description, 14, color = if (ok) positive else muted, top = 4, parent = group)
+        val scroll = content.parent as ScrollView
+        val offset = scroll.scrollY
+        val queue = model.queue
+        val active = queue.apps.isNotEmpty()
+        val running = active && ListeningService.current != null
+        val allowed = notificationAccess()
+        val visible = indicatorAllowed()
+        val options = AlertApp.entries.filter { it.source in device.sources }
+        val selected = if (active) queue.apps else model.choices
+        val ready = selected.isNotEmpty() && allowed && visible
+        begin("Start service", when {
+            active && !running -> "Service stopped. Pause and start again to resume."
+            active -> view.message.ifEmpty { "Checking this phone’s listening status." }
+            else -> "Listening is off. Choose which shop alerts to send to Mise."
+        })
+        val group = card(16)
+        fun row(title: String, detail: String, ok: Boolean, button: String? = null, click: () -> Unit = {}) {
+            if (group.isNotEmpty()) add(View(this).apply { setBackgroundColor(border) }, 6, group, dp(1))
+            val line = add(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }, if (group.isEmpty()) 0 else 6, group)
+            val icon = object : View(this) {
+                private val path = Path()
+                private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    style = Paint.Style.STROKE
+                    strokeWidth = dp(2).toFloat()
+                    strokeJoin = Paint.Join.ROUND
+                    strokeCap = Paint.Cap.ROUND
+                    color = if (ok) positive else warning
+                }
+                override fun onDraw(canvas: Canvas) {
+                    path.rewind()
+                    val d = width / 20f
+                    if (ok) {
+                        canvas.drawCircle(10*d,10*d,8*d,p)
+                        canvas.drawPath(path.apply { moveTo(6*d,10*d); lineTo(9*d,13*d); lineTo(14*d,7*d) },p)
+                    } else {
+                        canvas.drawPath(path.apply { moveTo(10*d,2*d); lineTo(19*d,17*d); lineTo(d,17*d); close() },p)
+                        canvas.drawLine(10*d,7*d,10*d,10*d,p)
+                        canvas.drawPoint(10*d,13.5f*d,p)
+                    }
+                }
+            }
+            line.addView(icon, LinearLayout.LayoutParams(dp(18),dp(18)).apply { marginEnd = dp(8) })
+            val words = column().apply { minimumHeight = dp(44); gravity = Gravity.CENTER_VERTICAL }
+            line.addView(words, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            label(title, 13, true, parent = words)
+            label(detail, 12, color = muted, top = 2, parent = words)
+            if (button != null) {
+                line.addView(Button(this).apply {
+                    text = button
+                    isAllCaps = false
+                    textSize = 12f
+                    contentDescription = "$button · $title"
+                    typeface = resources.getFont(R.font.geist_semibold)
+                    minWidth = 0
+                    minimumWidth = 0
+                    minHeight = 0
+                    minimumHeight = dp(44)
+                    setTextColor(if (ok) ink else Color.WHITE)
+                    backgroundTintList = null
+                    val surface = if (ok) shape(Color.WHITE, border, 8) else shape(ink, ink, 8)
+                    background = android.graphics.drawable.InsetDrawable(surface, 0, dp(6), 0, dp(6))
+                    setPadding(dp(11), dp(8), dp(11), dp(8))
+                    stateListAnimator = null
+                    setOnClickListener { click() }
+                }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(8) })
+            }
         }
-        row("Shop connection", device.shop.apiUrl)
-        row("Assigned channels", device.sources.joinToString(", ") { channels.getValue(it) })
-        row("Mise heartbeat", view.lastCheck?.let {
-            "Last confirmed " + DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(it))
-        } ?: "Check the connection to report to the shop.", view.lastCheck != null)
-        row("Notification access", "Listening is off in this preview. Check alerts on the phone and save orders by hand in the Inbox.")
-        if (view.message.isNotEmpty()) label(view.message, color = muted, top = 12)
-        action("Check connection", top = 20) { model.connect() }
-        action("Disconnect this phone", false) { disconnect() }
+
+        row("Notification access", when {
+            !allowed -> "Allow Mise in Android settings."
+            !visible -> "Allow the ongoing status notice."
+            !running -> "Allowed. Listening is off."
+            !PhoneNotifications.connected -> "Waiting for Android to connect."
+            else -> "Android is connected."
+        }, allowed && visible && (!running || PhoneNotifications.connected),
+            if (active || (allowed && visible)) "Settings" else null) {
+            if (!allowed || visible) openListener() else enableNotice()
+        }
+        row("Battery saver", if (batteryRestricted()) "Android may pause alerts."
+            else "Mise can run while the screen is off.", !batteryRestricted(),
+            if (batteryRestricted()) "Review" else null) {
+            settings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+        row("Selected apps", when {
+            options.isEmpty() -> "No supported channels assigned."
+            selected.isEmpty() -> "Choose apps for this phone."
+            else -> selected.joinToString(", ") { it.label }
+        }, selected.isNotEmpty(), if (active || selected.isEmpty()) null else "Change") { chooseApps(options) }
+        row("Ringer", if (ringerSilent()) "Silent or vibrate only." else "Sound is on for calls.",
+            !ringerSilent(), if (ringerSilent()) "Turn on" else null) {
+            settings(Intent(Settings.ACTION_SOUND_SETTINGS))
+        }
+        val internet = online()
+        row("Internet", if (internet) "Connected. Offline alerts are queued." else "Offline. Use the original apps.", internet)
+        val last = view.lastCheck
+        val fresh = last != null && System.currentTimeMillis() - last in 0..89999
+        row("Mise heartbeat", last?.let { "Last confirmed " +
+            DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) } ?: "Check the connection to your shop.",
+            fresh, "Check") { if (running) ListeningService.current?.refresh() else model.connect() }
+
+        val destination = add(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }, 6)
+        val host = label(device.shop.apiUrl, 12, color = muted, parent = destination)
+        host.layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
+        destination.addView(Button(this).apply {
+            text = "Disconnect"
+            contentDescription = "Disconnect this phone"
+            textSize = 12f
+            isAllCaps = false
+            typeface = resources.getFont(R.font.geist_semibold)
+            setTextColor(ink)
+            setPadding(dp(8), 0, 0, 0)
+            background = null
+            minimumHeight = dp(44)
+            setOnClickListener { disconnect() }
+        }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        if (queue.pending > 0) label("Waiting on this phone · ${queue.pending}. Only selected apps can send.", 13, color = muted, top = 8)
+        if (!active && view.message.isNotEmpty()) label(view.message, 13, color = muted, top = 12)
+        content.addView(android.widget.Space(this), LinearLayout.LayoutParams(MATCH_PARENT,0,1f))
+        if (active) {
+            action("Pause listening", top = 18) { model.pause() }
+        } else if (options.isNotEmpty()) {
+            action(when {
+                selected.isEmpty() -> "Choose apps"
+                !allowed -> "Review notification access"
+                !visible -> "Enable service notice"
+                else -> "Start listening"
+            }, top = 18) {
+                when {
+                    selected.isEmpty() -> chooseApps(options)
+                    !allowed -> openListener()
+                    !visible -> enableNotice()
+                    ready -> confirmStart(device, selected)
+                }
+            }
+        }
+        label(if (active) "Pause before changing apps. Check the original apps for any missed alerts."
+            else "Check the original apps and enter orders or payments by hand.", 12, color = muted, top = 10)
+        if (offset > 0) scroll.post { scroll.scrollTo(0, offset) }
+    }
+
+    private fun chooseApps(options: List<AlertApp>) {
+        val chosen = model.choices.toMutableSet()
+        AlertDialog.Builder(this).setTitle("Choose shop apps")
+            .setMultiChoiceItems(options.map { it.label }.toTypedArray(),
+                BooleanArray(options.size) { options[it] in chosen }) { _, index, checked ->
+                if (checked) chosen.add(options[index]) else chosen.remove(options[index])
+            }
+            .setPositiveButton("Save choices") { _, _ -> model.choices = chosen.toSet(); redraw() }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun confirmStart(device: Enrollment, selected: Set<AlertApp>) {
+        val names = selected.joinToString(", ") { it.label }
+        AlertDialog.Builder(this).setTitle("Send selected shop alerts?")
+            .setMessage("$names\n\nMise sends customer names, direct messages, missed caller labels or filtered wallet text to:\n${device.shop.apiUrl}\n\nAlerts wait encrypted on this phone until confirmed. Listening resumes after restart. Pause anytime here or in the service notice.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Start listening") { _, _ ->
+                if (model.view.value?.device === device && model.choices == selected) model.listen()
+            }.show()
+    }
+
+    private fun settings(intent: Intent, fallback: Intent? = null) {
+        try { startActivity(intent) } catch (_: RuntimeException) {
+            if (fallback != null) settings(fallback)
+            else Toast.makeText(this, "Open Android settings to check this permission.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun openListener() {
+        AlertDialog.Builder(this).setTitle("Review Android access")
+            .setMessage("Android grants access to notifications across apps. Use a dedicated shop phone. Mise only processes new alerts from the apps you select after you start listening. Turn access off here at any time.")
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Open settings") { _, _ ->
+                val list = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                if (Build.VERSION.SDK_INT >= 30) settings(Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
+                    .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+                        ComponentName(this, PhoneNotifications::class.java).flattenToString()), list)
+                else settings(list)
+            }.show()
+    }
+
+    private fun enableNotice() {
+        if (Build.VERSION.SDK_INT >= 33 && !model.noticeRequested &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+            model.noticeRequested = true
+            noticePermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else settings(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
     }
 
     private fun disconnect() {
         AlertDialog.Builder(this).setTitle("Clear this connection?")
-            .setMessage("This removes the saved access on this phone. Also revoke the device in Mise.")
+            .setMessage("This stops listening and erases all pending alerts and saved access on this phone. Check the original apps first. Also revoke the device in Mise.")
             .setNegativeButton("Keep", null).setPositiveButton("Clear access") { _, _ -> model.disconnect() }
             .show()
     }

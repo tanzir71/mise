@@ -138,6 +138,24 @@ class PhoneApiTest {
             val rows = visible.getJSONArray("sources")
             assertEquals(3, rows.length())
             for (i in 0 until rows.length()) assertEquals("stopped", rows.getJSONObject(i).getString("state"))
+            val selected = setOf(AlertApp.BUSINESS, AlertApp.BKASH)
+            checkReceiver(approved, selected, PhoneTransport { phone, request ->
+                request.fields("action", "deviceId", "sources", "v")
+                assertEquals("phone-status", request.text("action"))
+                val reply = exchange(JSONObject().put("token", phone.token)
+                    .put("capture", true).put("payload", request))
+                assertEquals(200, reply.getInt("status"))
+                reply.getJSONObject("body")
+            })
+            assertTrue(client.report(approved, PhoneHealth(selected, true, true, true)) > 0)
+            val active = exchange(JSONObject().put("inspect", true))
+            assertEquals("ready", active.text("state"))
+            val states = active.getJSONArray("sources")
+            assertEquals(3, states.length())
+            for (i in 0 until states.length()) {
+                val row = states.getJSONObject(i)
+                assertEquals(if (row.text("source") == "calls") "stopped" else "listening", row.text("state"))
+            }
             val started = System.currentTimeMillis()
             val queue = PhoneOutbox().select(approved,
                 setOf(AlertApp.BKASH, AlertApp.BUSINESS, AlertApp.DIALER), started)

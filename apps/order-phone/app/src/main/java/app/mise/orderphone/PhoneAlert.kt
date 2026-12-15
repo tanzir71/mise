@@ -24,7 +24,7 @@ internal enum class AlertApp(val wire: String, val source: String, val packageId
 }
 
 private val sensitive = Regex(
-    """(?i)(?:\b(?:o[\s.-]*t[\s.-]*p|pin|pass[ -]?(?:word|code)|cvv|cvc|2fa|mfa|verification|verify|authentication|login|sign[ -]?in|security[ -]?code|one[ -]?time|code\s+(?:is|\d)|do not share|don.t share)\b|ওটিপি|ও টি পি|ভেরিফিকেশন|যাচাই কোড|গোপন কোড|পাসওয়ার্ড|পাসওয়ার্ড|পিন|শেয়ার করবেন না|শেয়ার করবেন না)"""
+    """(?i)(?:\b(?:o[\s.-]*t[\s.-]*p|pin|pass[ -]?(?:word|code)|cvv|cvc|2fa|mfa|verification|verify|authentication|login|sign[ -]?in|security[ -]?code|one[ -]?time|code\s+(?:is|[0-9০-৯]+)|do not share|don.t share)\b|ওটিপি|ও টি পি|ভেরিফিকেশন|যাচাই কোড|গোপন কোড|পাসওয়ার্ড|পাসওয়ার্ড|পিন|শেয়ার করবেন না|শেয়ার করবেন না)"""
 )
 private val receipt = Regex(
     """(?i)^(?:(?:bkash|nagad|বিকাশ|নগদ)\s*[:—–-]\s*)?(?:(?:(?:you\s+(?:have\s+)?)?received|(?:money|payment)\s+received|(?:আপনি\s+)?(?:পেমেন্ট\s+)?(?:পেয়েছেন|পেয়েছেন))[.!:।]?\s*(?:amount\s*[:=]?\s*)?(?:BDT|TK\.?|৳|টাকা)\s*[০-৯0-9]|(?:আপনি\s+)?[০-৯0-9,.]+\s*(?:টাকা|৳)\s*(?:পেয়েছেন|পেয়েছেন))"""

@@ -7,10 +7,13 @@ import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.inspector.WindowInspector
+import android.widget.ListView
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import androidx.test.core.app.ActivityScenario
+import androidx.test.filters.SdkSuppress
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
@@ -167,5 +170,68 @@ class OrderPhoneDeviceTest {
         } finally {
             vault.clear()
         }
+    }
+
+    @Test @SdkSuppress(minSdkVersion = 29)
+    fun appChoicesAreScopedAndCancellingNeverEnablesListening() {
+        check(vault.load() == null)
+        val request = Enrollment.prepare(Invitation(Shop("https://control.example.test",
+            "sb_publishable_fixture"), "d".repeat(64)))
+        val approved = Enrollment(request.shop,request.id,request.token,null,
+            System.currentTimeMillis()+3600000,listOf("whatsapp","calls","staff-group"))
+        try {
+            vault.save(approved)
+            ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
+                screen.withScreen("Start service") { _, rows ->
+                    rows.single { it.text.toString() == "Choose apps" }.performClick()
+                }
+                fun dialog(title: String, block: (View) -> Unit) {
+                    val end = SystemClock.uptimeMillis()+8000
+                    while (SystemClock.uptimeMillis()<end) {
+                        instrumentation.waitForIdleSync()
+                        var done = false
+                        screen.onActivity {
+                            val root = WindowInspector.getGlobalWindowViews().firstOrNull { window ->
+                                window.isShown && window.isLaidOut && window.all().filterIsInstance<TextView>()
+                                    .any { it.text.toString()==title && it.isShown }
+                            }
+                            if (root != null) { block(root); done = true }
+                        }
+                        if (done) return
+                        SystemClock.sleep(100)
+                    }
+                    fail("Missing dialog: " + title)
+                }
+                dialog("Choose shop apps") { root ->
+                    val list = root.all().filterIsInstance<ListView>().single()
+                    assertEquals(listOf("WhatsApp","WhatsApp Business","Missed calls"),
+                        (0 until list.count).map { list.getItemAtPosition(it).toString() })
+                    assertEquals(0,list.checkedItemCount)
+                    list.performItemClick(list.getChildAt(1),1,list.adapter.getItemId(1))
+                    assertEquals(1,list.checkedItemCount)
+                    root.findViewById<Button>(android.R.id.button1).performClick()
+                }
+                screen.withScreen("WhatsApp Business") { root, rows ->
+                    checkScreen(root,rows,"choices")
+                    val label = if (!context.notificationAccess()) "Review notification access"
+                        else if (context.indicatorAllowed()) "Start listening" else "Enable service notice"
+                    if (label != "Enable service notice") rows.single { it.text.toString()==label }.performClick()
+                }
+                if (!context.notificationAccess() || context.indicatorAllowed()) {
+                    dialog(if (context.notificationAccess()) "Send selected shop alerts?" else "Review Android access") { root ->
+                        val text = root.findViewById<TextView>(android.R.id.message).text.toString()
+                        if (context.notificationAccess()) {
+                            assertTrue(text.contains(approved.shop.apiUrl))
+                            assertTrue(text.contains("WhatsApp Business"))
+                        } else assertTrue(text.contains("notifications across apps"))
+                        root.findViewById<Button>(android.R.id.button2).performClick()
+                    }
+                }
+                screen.recreate()
+                screen.withScreen("WhatsApp Business")
+                assertTrue(vault.status(approved).apps.isEmpty())
+                assertNull(ListeningService.current)
+            }
+        } finally { vault.clear() }
     }
 }

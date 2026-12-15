@@ -1,6 +1,6 @@
 # Offline alerts on the order phone
 
-The [pairing preview](order-phone-pairing.md) now includes an Android notification reader and an encrypted queue that can be exercised with test data. **Live listening is off.** This build registers no notification listener, asks for no notification access and sends no shop alerts. Check the original app and record the order or payment by hand.
+The [paired phone](order-phone-pairing.md) includes an Android notification reader and an encrypted queue. **Listening starts off.** Follow the [listening guide](order-phone-listening.md) to choose apps, grant Android access and start delivery. If anything is missing, check the original app and record the order or payment by hand.
 
 ## Which alerts qualify
 
@@ -22,4 +22,4 @@ Each request carries a fingerprint of the selected app, event time, title and te
 
 ## Verification and limits
 
-The [queue test record](order-phone-alerts-verification.json) covers synthetic Android notifications, encrypted storage, a lost reply and a simulated receiver. The [receiver tests](order-phone-delivery.md) also exercise the shop database and Inbox. Notification permission controls, background delivery, reboot recovery and a timed physical phone test are still open. A manager sees **Stopped** until the full path works.
+The [queue test record](order-phone-alerts-verification.json) covers synthetic Android notifications, encrypted storage, a lost reply and a simulated receiver. The [receiver tests](order-phone-delivery.md) exercise the shop database and Inbox. The [listening checks](order-phone-listening-verification.json) cover permission controls, pause and reboot on an emulator. Timing on a physical phone remains open.

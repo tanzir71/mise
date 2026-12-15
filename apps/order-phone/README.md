@@ -1,6 +1,6 @@
 # Mise Order Phone
 
-Local pairing preview for Android 8.0 and later. Follow the [pairing guide](../../docs/order-phone-pairing.md) with a disposable test installation. The tests deliver synthetic alerts from the [offline queue](../../docs/order-phone-alerts.md) to the [shop receiver](../../docs/order-phone-delivery.md) and check the resulting Inbox tasks. This build has no live notification access.
+Android 8.0 and later. Follow the [pairing guide](../../docs/order-phone-pairing.md) with a disposable test installation. [Choose apps and start listening](../../docs/order-phone-listening.md) only on a dedicated shop phone. The [offline queue](../../docs/order-phone-alerts.md) delivers selected alerts to the [shop receiver](../../docs/order-phone-delivery.md). Listening is off by default.
 
 ## Build and test
 

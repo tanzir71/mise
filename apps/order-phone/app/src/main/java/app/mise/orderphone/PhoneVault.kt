@@ -112,6 +112,14 @@ internal class PhoneVault(context: Context) {
         box.select(device, apps, System.currentTimeMillis()) to Unit
     }
 
+    fun start(device: Enrollment, apps: Set<AlertApp>) = alerts(device) { box ->
+        box.start(device, apps, System.currentTimeMillis()) to Unit
+    }
+
+    fun status(device: Enrollment) = alerts(device) { box ->
+        null to QueueStatus(box.listening, box.size, box.waiting)
+    }
+
     fun receive(device: Enrollment, packageId: String, dialer: String?, postedAt: Long,
                 read: (AlertApp) -> PhoneAlert?) = alerts(device) { box ->
         val result = box.receive(device, packageId, dialer, postedAt, System.currentTimeMillis(), read)

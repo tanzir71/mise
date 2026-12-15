@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- The Android preview now lets a shop operator [choose apps and start listening](docs/order-phone-listening.md). The phone checks the shop receiver first, shows a persistent pause control and restores an enabled session after reboot. The public APK and physical-device test are pending.
+
 - The [order phone receiver](docs/order-phone-delivery.md) now turns missed calls and WhatsApp messages into Inbox tasks. Incoming wallet alerts can suggest a recorded receipt for review. A repeated delivery keeps the first result. Each installation controls the receiver, which starts off.
 
 - The Android preview now has an [encrypted offline queue](docs/order-phone-alerts.md) for selected shop alerts. Test notifications stay queued across interruptions until the matching receipt arrives. Live listening is still off.

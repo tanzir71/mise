@@ -140,6 +140,45 @@ const routes = async () =>
     )
   ).rows.map((r) => r.route);
 
+it('confirms only the exact approved channels before listening without admitting a notification', async () => {
+  const phone = await pair(2, 11, ['bkash', 'whatsapp']);
+  const query = {
+    v: 1,
+    action: 'phone-status',
+    deviceId: phone.device,
+    sources: ['bkash', 'whatsapp'],
+  };
+  const scope = vi.fn(store.scope),
+    accept = vi.fn(store.accept);
+  const send = (patch: Record<string, unknown> = {}, enabled = true) =>
+    createPhoneHandler(enabled, { scope, accept })(
+      request(phone.token, { ...query, ...patch }),
+    );
+  expect((await send({}, false)).status).toBe(403);
+  for (const sources of [
+    [],
+    ['bkash', 'bkash'],
+    ['staff-group'],
+    ['unknown'],
+    null,
+  ]) {
+    expect((await send({ sources })).status).toBe(400);
+  }
+  expect((await send({ text: 'a private message' })).status).toBe(400);
+  expect(scope).not.toHaveBeenCalled();
+  expect(await (await send()).json()).toEqual({
+    v: 1,
+    deviceId: phone.device,
+    sources: query.sources,
+    state: 'available',
+  });
+  expect((await send({ sources: ['bkash', 'calls'] })).status).toBe(403);
+  expect((await send({ deviceId: newInboxId() })).status).toBe(403);
+  await phone.revoke();
+  expect((await send()).status).toBe(403);
+  expect(accept).not.toHaveBeenCalled();
+  expect(await routes()).toEqual([]);
+});
 it('keeps both service RPCs private from signed-in clients, including the approving owner', async () => {
   const { proof, device } = await pair();
   for (const role of ['anon', 'authenticated'] as const) {
@@ -202,6 +241,7 @@ it('requires opt-in, native authorization, a bounded body and an exact, verifiab
   }
   for (const text of [
     'Your OTP is 123456',
+    'Your code ৯৮২১৭৩',
     'ওটিপি ১২৩৪৫৬',
     'O\u200bTP 1234',
     'Balance Tk 900',

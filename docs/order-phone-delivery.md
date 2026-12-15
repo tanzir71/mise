@@ -1,6 +1,6 @@
 # Review alerts from the shop phone
 
-A paired phone can send a selected alert to the shop’s private receiver. The Android preview uses synthetic alerts in tests. It has no live notification access. Keep checking the original apps and entering orders and payments by hand.
+A paired phone can send a selected alert to the shop’s private receiver after the operator [enables listening](order-phone-listening.md). Verify each transfer in the original app and enter missing orders and payments by hand.
 
 ## What reaches the Inbox
 
@@ -17,7 +17,7 @@ An alert cannot create an order, change stock, collect a debt or mark a sale pai
 
 1. Use an isolated shop and its own backend. Follow [Configure services](configure-services.md) to apply the migrations and install `device-access` and `captures`. Keep the service key in the backend secret manager. No maintainer project or provider account is required.
 2. Leave `MISE_PHONE_ALERTS_ENABLED` empty to refuse phone alerts. Set it to `true` on that backend only when testing the receiver. The portal import setting is independent.
-3. Enable the device pairing, Start service and owner Inbox previews for the test shop. [Pair a dedicated test phone](order-phone-pairing.md) and approve only the intended channels. The operator must also select the apps before any future live intake.
+3. Enable the device pairing, Start service and owner Inbox previews for the test shop. [Pair a dedicated test phone](order-phone-pairing.md) and approve only the intended channels. The operator selects the apps on that phone and confirms the shop address. The current receiver accepts a content-free channel check before listening starts.
 4. Use the [Android integration test](../apps/order-phone/README.md) to exercise the complete request format with a disposable local shop. The test generates its own identities and needs no credentials. The web checks use the same HTTP and database fixture.
 
 ## Delivery and privacy
@@ -30,4 +30,4 @@ A lost response leaves the alert in the [encrypted queue](order-phone-alerts.md)
 
 ## Verification boundary
 
-The [local checks](order-phone-delivery-verification.json) cover the Android protocol, database roles and transactions, and operator screens on both hosting paths. The recorded browser times measure a synthetic HTTP submission through to an open Inbox. They exclude Android notification pickup and a real shop network. Physical phone timing, background recovery, staff check-in and public APK distribution remain open.
+The [local checks](order-phone-delivery-verification.json) cover the Android protocol, database roles and transactions, and operator screens on both hosting paths. The recorded browser times measure a synthetic HTTP submission through to an open Inbox. They exclude Android notification pickup and a real shop network. See the [listening guide](order-phone-listening.md) for background recovery. Physical phone timing, staff check-in and public APK distribution remain open.

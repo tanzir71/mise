@@ -2,6 +2,7 @@ import { authHttp, AuthBodyError, readAuthBody } from './auth-http.ts';
 import { deviceAuthId } from './device-pin-handler.ts';
 import {
   deviceSecretHash,
+  isDeviceId,
   isDeviceToken,
 } from '../../../packages/core/device-access.ts';
 import {
@@ -43,13 +44,57 @@ export function createPhoneHandler(enabled: boolean, store: PhoneAdmission) {
       )
     )
       return reply(415, { error: 'Use JSON.' });
-    let input: PhoneCapture;
+    let body: unknown;
     try {
-      input = await parsePhoneCapture(await readAuthBody(request, 32768));
+      body = await readAuthBody(request, 32768);
     } catch (error) {
       return reply(error instanceof AuthBodyError ? error.status : 400, {
         error: 'Check the order phone notification.',
       });
+    }
+    // An explicit start checks the receiver with no customer data. No browser
+    // session, new enrollment, or remotely issued command can start listening.
+    if (
+      body &&
+      typeof body === 'object' &&
+      'action' in body &&
+      body.action === 'phone-status'
+    ) {
+      const check = body as Record<string, unknown>;
+      const { deviceId, sources } = check;
+      if (
+        Object.keys(check).sort().join(',') !== 'action,deviceId,sources,v' ||
+        check.v !== 1 ||
+        !isDeviceId(deviceId) ||
+        !Array.isArray(sources) ||
+        sources.length < 1 ||
+        sources.length > 4 ||
+        new Set(sources).size !== sources.length ||
+        !sources.every((s) =>
+          ['whatsapp', 'calls', 'bkash', 'nagad'].includes(s),
+        )
+      )
+        return reply(400, { error: 'Check the selected channels.' });
+      try {
+        const proof = await deviceSecretHash(token);
+        const scopes = await Promise.all(
+          sources.map((s) => store.scope(proof, deviceId, s)),
+        );
+        if (scopes.includes(null))
+          return reply(403, {
+            error: 'Check this phone and its assigned channels.',
+          });
+        scopes.forEach(phoneContext);
+        return reply(200, { v: 1, deviceId, sources, state: 'available' });
+      } catch {
+        return reply(503, { error: 'Check the shop receiver again.' });
+      }
+    }
+    let input: PhoneCapture;
+    try {
+      input = await parsePhoneCapture(body);
+    } catch {
+      return reply(400, { error: 'Check the order phone notification.' });
     }
     try {
       const proof = await deviceSecretHash(token);

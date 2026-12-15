@@ -1,6 +1,10 @@
 package app.mise.orderphone
 
 import android.app.Notification
+import android.app.NotificationManager
+import android.content.ComponentName
+import android.os.SystemClock
+import androidx.test.core.app.ActivityScenario
 import android.os.Process
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationCompat
@@ -131,6 +135,7 @@ class PhoneOutboxDeviceTest {
         }
         val reopened = PhoneVault(context)
         val stored = checkNotNull(reopened.load())
+        assertTrue(reopened.status(stored).apps.isEmpty())
         check(stored.id == id && stored.token == token && stored.shop.apiUrl == host &&
             stored.shop.publishableKey == key && stored.paired && stored.sources == listOf("whatsapp"))
         val pending = checkNotNull(reopened.next(stored))
@@ -138,6 +143,81 @@ class PhoneOutboxDeviceTest {
         assertEquals("Test customer", pending.title)
         assertEquals(body, pending.text)
         reopened.clear()
+    }
+
+    private fun waitFor(label: String, ready: () -> Boolean) {
+        val deadline = SystemClock.elapsedRealtime() + 20000
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (ready()) return
+            SystemClock.sleep(100)
+        }
+        fail(label)
+    }
+
+    @Test fun serviceStartsOnlyWithSavedConsentAndPausesFromItsNotice() {
+        val listener = context.packageManager.getServiceInfo(ComponentName(context, PhoneNotifications::class.java), 0)
+        assertFalse(listener.exported)
+        assertEquals(android.Manifest.permission.BIND_NOTIFICATION_LISTENER_SERVICE, listener.permission)
+        val mode = InstrumentationRegistry.getArguments().getString("miseListening")
+        if (mode == null) {
+            phone { device ->
+                assertTrue(vault.status(device).apps.isEmpty())
+                vault.select(device, setOf(AlertApp.CHAT))
+                assertTrue(vault.status(device).apps.isEmpty())
+                assertNull(ListeningService.current)
+            }
+            return
+        }
+        // Only the disposable, offline Android test image may run this path.
+        check(mode in setOf("pause", "seed", "verify"))
+        check(android.os.Build.MODEL.contains("sdk", true) && !context.online())
+        check(context.notificationAccess() && context.indicatorAllowed())
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val host = "https://offline.example.test"
+        val id = "0".repeat(25) + "8"
+        val key = "sb_publishable_fixture"
+        val token = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(32) { 7 })
+        if (mode != "verify") {
+            check(vault.load() == null && !file.exists())
+            val device = Enrollment(Shop(host, key), id, token, null, System.currentTimeMillis() + 3600000,
+                listOf("whatsapp", "bkash"))
+            vault.save(device)
+            vault.start(device, setOf(AlertApp.BUSINESS))
+        }
+        val device = checkNotNull(vault.load())
+        check(device.id == id && device.shop.apiUrl == host && device.token == token)
+        assertEquals(setOf(AlertApp.BUSINESS), vault.status(device).apps)
+        ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
+            screen.onActivity { ListeningService.launch(it) }
+            waitFor("Waiting for the visible, bound service") {
+                PhoneNotifications.connected && ListeningService.status.value?.deviceId == id &&
+                    manager.activeNotifications.any { it.id == 45 }
+            }
+            val service = checkNotNull(ListeningService.current)
+            if (mode != "verify") {
+                val at = System.currentTimeMillis()
+                service.posted(event(AlertApp.CHAT, at, message(at)))
+                service.posted(event(AlertApp.BUSINESS, at, message(at)))
+                service.posted(event(AlertApp.BUSINESS, at, message(at)))
+                waitFor("Missing offline shop alert") { vault.status(device).waiting == 1 }
+            }
+            assertEquals(1, vault.status(device).pending)
+            assertEquals(AlertApp.BUSINESS, vault.next(device)!!.app)
+            val notice = manager.activeNotifications.single { it.id == 45 }.notification
+            assertTrue(notice.flags and Notification.FLAG_FOREGROUND_SERVICE != 0)
+            assertFalse(notice.extras.toString().contains("Test customer"))
+            assertFalse(notice.extras.toString().contains(body))
+            if (mode == "seed") return
+            notice.actions.single().actionIntent.send()
+            waitFor("Pause was not saved") {
+                ListeningService.current == null && vault.status(device).apps.isEmpty() &&
+                    manager.activeNotifications.none { it.id == 45 }
+            }
+            assertNull(vault.next(device))
+            assertEquals(1, vault.status(device).pending)
+            assertFalse(file.readBytes().decodeToString().contains(body))
+        }
+        vault.clear()
     }
 
     @Test fun corruptStorageAndStaleDevicesCannotReleaseData() = phone { device ->
