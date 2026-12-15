@@ -1,4 +1,6 @@
 import {authHttp,AuthBodyError,readAuthBody} from './auth-http.ts';
+import {configuredPortalRecipe} from './portal-recipes.ts';
+import type {OrderPortal} from '../../../packages/core/portal-recipe.ts';
 import {deviceAuthId} from './device-pin-handler.ts';
 import {isScreenHealth,parseScreenHealthReceipt,type ScreenHealth} from '../../../packages/core/service-screen.ts';
 import {parseCompanionHealth,parseCompanionReceipt,type CompanionHealth} from '../../../packages/core/service-health.ts';
@@ -12,12 +14,13 @@ export interface DeviceAccessStore {
  report?(secret:string,sessionToken:string,state:ScreenHealth):Promise<unknown>;
  visit?(secret:string,health:CompanionHealth|null):Promise<unknown>;
  claim?(id:string,kind:'extension'|'order-phone',code:string,tokenHash:string):Promise<unknown>;
+ portal?(tokenHash:string,source:OrderPortal):Promise<unknown>;
  logout(secret:string,sessionToken:string,eventId:string):Promise<unknown>;
  reset(secret:string,id:string,attemptId:string|null):Promise<unknown>;
 }
 const object=(v:unknown):v is Record<string,unknown>=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const exact=(v:Record<string,unknown>,keys:string)=>Object.keys(v).sort().join(',')===keys.split(',').sort().join(',');
-export function createDeviceAccessHandler(deps:{store:DeviceAccessStore;origins:ReadonlySet<string>;extensionOrigins?:ReadonlySet<string>;newId?:()=>string}){
+export function createDeviceAccessHandler(deps:{store:DeviceAccessStore;origins:ReadonlySet<string>;extensionOrigins?:ReadonlySet<string>;portalRecipes?:string;newId?:()=>string}){
  const extensionOrigins=new Set(deps.extensionOrigins);
  if([...extensionOrigins].some(origin=>!/^chrome-extension:\/\/[a-p]{32}$/.test(origin)))throw Error('Check the installed extension origins.');
  const origins=new Set([...deps.origins,...extensionOrigins]),newId=deps.newId??deviceAuthId;
@@ -30,6 +33,17 @@ export function createDeviceAccessHandler(deps:{store:DeviceAccessStore;origins:
   if(!object(input)||typeof input.action!=='string')return reply(400,{error:'Choose a screen access action.'});
   const action=input.action;
   const extension=extensionOrigins.has(request.headers.get('origin')??'');
+  if(action==='portal-recipe'){
+   if(!extension)return reply(403,{error:'Use the paired shop PC.'});
+   if(!exact(input,'action,source')||(input.source!=='foodpanda'&&input.source!=='pathao')||!isDeviceToken(secret))return reply(400,{error:'Choose a paired portal.'});
+   try{
+    if(!deps.store.portal)throw Error('Unavailable');
+    const deviceId=await deps.store.portal(await deviceSecretHash(secret),input.source);
+    if(!isDeviceId(deviceId))return reply(401,{error:'Check this paired portal.'});
+    const recipe=configuredPortalRecipe(deps.portalRecipes,input.source);
+    return reply(200,{v:1,deviceId,recipe});
+   }catch{return reply(503,{error:'Check this installation’s portal settings.'});}
+  }
   if(extension&&action!=='companion'&&action!=='pair-companion')return reply(403,{error:'Use the shop app for screen access.'});
   if(action==='request'&&(!exact(input,'action,id,code,pairingId')||!isDeviceId(input.id)||typeof input.code!=='string'||!/^\d{6}$/.test(input.code)||input.pairingId!==null&&!isDeviceId(input.pairingId)))return reply(400,{error:'Check the pairing code and original request.'});
   if(action==='poll'&&(!exact(input,'action,id')||!isDeviceId(input.id)))return reply(400,{error:'Keep the original screen request.'});
@@ -111,6 +125,7 @@ export function createDeviceAccessStore(apiUrl:string,serviceKey:string,send:typ
   report:(secret,sessionToken,state)=>rpc('report_service_screen',{p_device_token:secret,p_session_token:sessionToken,p_state:state}),
   visit:(secret,health)=>rpc('visit_service_companion',{p_device_token:secret,p_health:health}),
   claim:(id,kind,code,tokenHash)=>rpc('claim_service_pairing',{p_id:id,p_kind:kind,p_code:code,p_token_hash:tokenHash}),
+  portal:(proof,source)=>rpc('portal_recipe_access',{p_proof:proof,p_source:source}),
   logout:(secret,sessionToken,eventId)=>rpc('end_device_session',{p_device_token:secret,p_session_token:sessionToken,p_event_id:eventId}),
   reset:(secret,id,attemptId)=>rpc('reset_device_signins',{p_device_secret:secret,p_id:id,p_attempt_id:attemptId}),
  };

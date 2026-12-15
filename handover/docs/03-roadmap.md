@@ -209,6 +209,7 @@ Spec: `phases/phase-4-capture.md`
 - [ ] **M42** Start service checklist + device health · S · T2
   - [Start service and device pairing](../../docs/start-service.md) adds owner and manager controls, selected channels, kitchen and counter reports, expiring PC and phone commands, and manual Inbox capture. The preview stays off by default pending the M43 and M45 clients and physical device checks. [Local verification](../../docs/start-service-verification.json) covers both hosting paths.
 - [ ] **M43** Chrome extension v1: reads Foodpanda/Pathao order tabs via site recipes → orders; side panel; **unpacked zip published to `downloads/`** · L · T3
+  - [Versioned portal readers](../../docs/portal-recipes.md) and [local checks](../../docs/portal-recipes-verification.json) cover two synthetic boards, selected channels, broken layouts and revocation. Live vendor validation, the side panel, command handling, durable capture delivery and the downloadable build remain open.
 - [ ] **M44** Completeness check (portal vs queue every 20 minutes) + "nothing missed" banner · M · T3
 - [ ] **M45** Android order phone v1: notification listener (WhatsApp, bKash, Nagad, missed calls) → backend; **debug-signed APK published to `downloads/`** · L · T3
 - [ ] **M46** Staff group listener (via M45): check-ins, stock notes → suggestions · M · T3

@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Added [order readers for Foodpanda and Pathao Food](docs/portal-recipes.md) with saved examples. A paired PC can request only its assigned portal layouts. A missing field stops the read so staff can check orders by hand. Extension packaging and live portal checks remain open.
+
 - Owners and assigned managers can [pair shop devices and check readiness](docs/start-service.md) in the optional Start service preview. Expired reports lose their green check. A sign-in problem creates a task, and staff can save an order by hand even before pairing any device.
 
 - The payment preview now lets operators [review a withdrawn capture again](docs/payment-replacement.md). Reopening it returns the same separate Inbox copy. Each new payment still requires a fresh confirmation.

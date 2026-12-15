@@ -20,6 +20,8 @@ For a shop PC, the installer sets `MISE_EXTENSION_ORIGINS` in the backend's priv
 
 Access expires after 90 days. To remove a lost or retired device, select **Revoke** beside its name and confirm **Revoke access**. Revocation blocks its next service request. It cannot erase data already stored on that device.
 
+The optional [portal readers](portal-recipes.md) use the private `MISE_PORTAL_RECIPES` setting on the installation’s backend. Keep it empty unless the shop has verified the selected portal layouts. Each layout request requires a current PC pairing, the configured extension origin and the specific channel the operator approved.
+
 ## Cloud connection
 
 Use a Supabase project controlled by your installation. Deploy this repository's migrations and Edge Functions to that project, following the installed CLI's `--help` for its current commands. Configure the backend values listed in `supabase/functions/.env.example` in that project's secret manager. Set the exact origins for your deployed app. Generate fresh installation-specific signing keys and PIN peppers; never reuse the development installation's configuration.

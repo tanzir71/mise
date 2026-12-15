@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "source": "foodpanda",
+  "url": "https://foodpanda.example.test/partner/orders",
+  "parser": "bdt-order-v1",
+  "revision": 1,
+  "selectors": {
+    "signedOut": "[data-login]",
+    "board": "[data-live-board]",
+    "empty": "[data-no-orders]",
+    "order": "[data-ticket]",
+    "id": "[data-ref]",
+    "customer": "[data-guest]",
+    "status": "[data-stage]",
+    "total": "[data-due]",
+    "item": "[data-item]",
+    "name": "[data-name]",
+    "quantity": "[data-count]",
+    "lineTotal": "[data-price]"
+  }
+}

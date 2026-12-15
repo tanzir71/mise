@@ -1,0 +1,156 @@
+{
+  "milestone": "M43",
+  "complete": false,
+  "base": "d1426020a222266d41c9fdda97810b468f5b431f",
+  "files": [
+    {
+      "path": "packages/core/portal-recipe.ts",
+      "sha256": "be6a1c3191321152aea22a0f50d5c263ee595f0363d68c11bd4d1413ac7694b6"
+    },
+    {
+      "path": "apps/extension/src/read-portal.ts",
+      "sha256": "89b4e291aa49e69d25d18667f522ba261266a22db7f9e641de4fb3e4c63571eb"
+    },
+    {
+      "path": "tests/fixtures/portals/foodpanda.json",
+      "sha256": "74702f42a5ad08d9ba38566c91645c9197d6d3afa3c6de0eaf4ae6f8ee8b16a3"
+    },
+    {
+      "path": "tests/fixtures/portals/pathao.json",
+      "sha256": "35ec1eb9653e60f4fee71d9735d92f95da7d012db64cefc30a652b11dd36a8b9"
+    },
+    {
+      "path": "tests/fixtures/portals/foodpanda.html",
+      "sha256": "089e1178a7c8945e5a1915d68d858e56daabeb2ab3e0fd2a0706f862b7b30c1e"
+    },
+    {
+      "path": "tests/fixtures/portals/pathao.html",
+      "sha256": "6ef5d14ef9fca2362e15376a70ca3d4a4a36e7d9088e9f35369372daa617b4db"
+    },
+    {
+      "path": "tests/portal-recipe.test.ts",
+      "sha256": "c289d275b21278a6077aad05b3693fbde1c79dd2021b64833a4f0832f73f4e8f"
+    },
+    {
+      "path": "tests/fixtures/portal-browser.mjs",
+      "sha256": "3de20e15e08ee5270c5b9e5bedfe8c258f66fdedadc9797f60c360da00a38548"
+    },
+    {
+      "path": "tests/fixtures/portal-browser.d.mts",
+      "sha256": "0f2f6442b79a8c1d63bd3f68c915b90536b1c8b39d62199a34ea9b24d5f9b950"
+    },
+    {
+      "path": "tests/e2e/portal-recipe.spec.ts",
+      "sha256": "72d81d7fa8d2fa98a90aa481ec1dec1981bfeb350023c0f3c2921a5aeeff3232"
+    },
+    {
+      "path": "supabase/migrations/20261215145500_portal_recipe_access.sql",
+      "sha256": "22bb5d2fbfa76e0efec61b0127693f18f96e9cf6f03c60b5a41f39d2801a8f47"
+    },
+    {
+      "path": "supabase/functions/_shared/portal-recipes.ts",
+      "sha256": "e00c75a762d237f8b2d45775085c8180002414cd170360280740423e0200d296"
+    },
+    {
+      "path": "apps/extension/src/fetch-recipe.ts",
+      "sha256": "73485b8b58c9f8859260a3f7ae66528a52b9330c08275bc1b83ad61070928e5c"
+    },
+    {
+      "path": "tests/portal-recipe-access.test.ts",
+      "sha256": "1b2ac0fbbc42ac2ec221bf3eda3c7b4c6b00c518909b73ba4aff3230900e6c7d"
+    },
+    {
+      "path": "docs/portal-recipes.md",
+      "sha256": "f640a39bd4472b4ccd1aa2e7338fa8deaa567a51536fdb8314f5ffeb61ded13b"
+    },
+    {
+      "path": "supabase/functions/.env.example",
+      "sha256": "beec0a445e47a47e338cfb0ae61bb44e6af8b27bd4ff16204ef89fb577e0c3ad"
+    },
+    {
+      "path": "supabase/functions/_shared/device-access-handler.ts",
+      "sha256": "20f86ab382c3d840d8ff094380d3a24eb7db5180ad41ef24db7eff56d1873434"
+    },
+    {
+      "path": "supabase/functions/device-access/index.ts",
+      "sha256": "f8d62ea1ab91948604a85fea449988200b72940edbf255e4c3d99cf0d2d9d98d"
+    },
+    {
+      "path": "package.json",
+      "sha256": "f62cde9d572f935eec12cd5fa3c2257640e2c858e30de059908788f6b75ecc6c"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "e4b2274fd812d6700ed6667cbc9fc9127de33070a315495e6d2dbeca314ca0e2"
+    },
+    {
+      "path": "docs/configure-services.md",
+      "sha256": "b37a51b5de221f9848d0bb30fd367929e31a507d487b5a7e0cede717622313be"
+    }
+  ],
+  "scope": "Versioned, installation-configured order readers and scoped layout requests for shop PCs.",
+  "verification": {
+    "kind": "Local synthetic examples, real DOM, local HTTP handlers and SQL role tests",
+    "lint": true,
+    "types": true,
+    "units": {
+      "files": [
+        "tests/portal-recipe.test.ts",
+        "tests/portal-recipe-access.test.ts",
+        "tests/payments.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/device-access-handler.test.ts",
+        "tests/device-access-http.test.ts",
+        "tests/device-access.test.ts",
+        "tests/service-monitor.test.ts",
+        "tests/flags.test.ts"
+      ],
+      "passed": 168,
+      "failed": 0,
+      "skipped": 0,
+      "portalCases": 37,
+      "reportSha256": "65a6d239478628c6e727c008e529b11e8864decb623be5d43be6eab841bd0993"
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 56664,
+        "reportSha256": "7e7e26e501c22080d2bc5d1a3bd64287b1db7b9de4307f1181cf7a5e39706e43",
+        "specs": [
+          "tests/e2e/portal-recipe.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts"
+        ]
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 54716,
+        "reportSha256": "6dc6cd73e79a43d6382d2d875ef5f27f9e11957d26a403572f13e8868dadde3c",
+        "specs": [
+          "tests/e2e/portal-recipe.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts"
+        ]
+      }
+    ],
+    "boundary": "No live vendor, merchant account, physical PC, packed client, portal order delivery or hosted installation was used."
+  },
+  "delivery": {
+    "configuration": "Installation owned",
+    "workflowRunsStarted": false,
+    "hostedChanges": false,
+    "release": false
+  }
+}

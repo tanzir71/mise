@@ -1,0 +1,21 @@
+{
+  "v": 1,
+  "source": "pathao",
+  "url": "https://pathao.example.test/merchant/queue",
+  "parser": "bdt-order-v1",
+  "revision": 2,
+  "selectors": {
+    "signedOut": ".login-banner",
+    "board": "#queue",
+    "empty": ".queue-empty",
+    "order": ".delivery",
+    "id": ".code",
+    "customer": ".customer",
+    "status": ".state",
+    "total": ".total",
+    "item": ".line",
+    "name": ".dish",
+    "quantity": ".units",
+    "lineTotal": ".line-amount"
+  }
+}
