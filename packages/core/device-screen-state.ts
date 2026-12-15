@@ -8,7 +8,7 @@ export type ScreenState=
  |{phase:'pairing';source:ScreenPairingSource;receipt:PairingRequest|null}
  |({phase:'enrolled'}&ScreenEnrollment)
  |({phase:'signing-in';attemptId:string;memberId:string}&ScreenEnrollment)
- |({phase:'signed-in';attemptId:string;session:StaffDeviceSession}&ScreenEnrollment)
+ |({phase:'signed-in';attemptId:string;session:StaffDeviceSession;phoneVisit?:true}&ScreenEnrollment)
  |({phase:'resetting';id:string;attemptId:string|null;forget:boolean}&ScreenEnrollment);
 export interface ScreenJournalRecord {v:1;id:'current';revision:string;state:ScreenState}
 const object=(v:unknown):v is Record<string,unknown>=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -29,7 +29,11 @@ export function parseScreenState(value:unknown):ScreenState{
  const enrollment={credential,outletNameJson:value.outletNameJson};
  if(value.phase==='enrolled'&&exact(value,'phase,credential,outletNameJson'))return {phase:'enrolled',...enrollment};
  if(value.phase==='signing-in'&&exact(value,'phase,credential,outletNameJson,attemptId,memberId')&&isDeviceId(value.attemptId)&&isDeviceId(value.memberId)&&value.attemptId!==credential.device.id)return {phase:'signing-in',...enrollment,attemptId:value.attemptId,memberId:value.memberId};
- if(value.phase==='signed-in'&&exact(value,'phase,credential,outletNameJson,attemptId,session')&&isDeviceId(value.attemptId)&&value.attemptId!==credential.device.id&&object(value.session)&&isDeviceId(value.session.memberId))return {phase:'signed-in',...enrollment,attemptId:value.attemptId,session:parseStaffDeviceSession(value.session,{deviceId:credential.device.id,memberId:value.session.memberId})};
+ if(value.phase==='signed-in'){
+  const phone=value.phoneVisit===true;
+  if(exact(value,'phase,credential,outletNameJson,attemptId,session'+(phone?',phoneVisit':''))&&isDeviceId(value.attemptId)&&value.attemptId!==credential.device.id&&object(value.session)&&isDeviceId(value.session.memberId))
+   return {phase:'signed-in',...enrollment,attemptId:value.attemptId,session:parseStaffDeviceSession(value.session,{deviceId:credential.device.id,memberId:value.session.memberId}),...(phone?{phoneVisit:true as const}:{})};
+ }
  if(value.phase==='resetting'&&exact(value,'phase,credential,outletNameJson,id,attemptId,forget')&&isDeviceId(value.id)&&value.id!==credential.device.id&&(value.attemptId===null||isDeviceId(value.attemptId)&&value.attemptId!==credential.device.id&&value.attemptId!==value.id)&&typeof value.forget==='boolean')return {phase:'resetting',...enrollment,id:value.id,attemptId:value.attemptId as string|null,forget:value.forget};
  throw Error('Keep the complete original screen state.');
 }

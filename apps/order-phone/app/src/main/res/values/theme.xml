@@ -1,5 +1,8 @@
 <resources>
     <string name="app_name">Mise Order Phone</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="staff_address">Address from the approved staff browser</string>
+    <string name="invalid_address">Copy the complete HTTPS address from the paired screen, including the part after #.</string>
     <string name="invalid_invite">Check the HTTPS address, publishable key and 64-character phone code.</string>
     <style name="AppTheme" parent="@style/AppThemeBase"/>
     <style name="AppThemeBase" parent="android:style/Theme.Material.Light.NoActionBar">

@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Staff can open [My shift from the Android order phone](docs/order-phone-staff.md). Each person signs in with their own PIN and confirms the tap. The phone keeps listening during check-in. Managers can still record attendance by hand.
+
 - The Android preview now lets a shop operator [choose apps and start listening](docs/order-phone-listening.md). The phone checks the shop receiver first, shows a persistent pause control and restores an enabled session after reboot. The public APK and physical-device test are pending.
 
 - The [order phone receiver](docs/order-phone-delivery.md) now turns missed calls and WhatsApp messages into Inbox tasks. Incoming wallet alerts can suggest a recorded receipt for review. A repeated delivery keeps the first result. Each installation controls the receiver, which starts off.

@@ -1,0 +1,778 @@
+{
+  "milestone": "M45",
+  "complete": false,
+  "base": "724bbe2422726c132ae90e32c3c285664a09aba2",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "9fb4330b0d88f26f50da4bb0785ff9d556d7950614c5e317863531fead655eea"
+    },
+    {
+      "path": "apps/order-phone/README.md",
+      "sha256": "5fa201ac19e50cdc6a0b229c784b742be7aad53d33f1ba48cddbef783f6fd4b1"
+    },
+    {
+      "path": "apps/order-phone/app/build.gradle.kts",
+      "sha256": "eb91fd1ec7ab4822ca8bcb814945ce299f4bbe5608000c18acba390d30fae468"
+    },
+    {
+      "path": "apps/order-phone/app/src/androidTest/java/app/mise/orderphone/OrderPhoneDeviceTest.kt",
+      "sha256": "e3165770ea222b4c4f3c4433b355fa7a55a8c3a9fb16223002827a63d7a18644"
+    },
+    {
+      "path": "apps/order-phone/app/src/androidTest/java/app/mise/orderphone/PhoneOutboxDeviceTest.kt",
+      "sha256": "0324b1dd69989c66eb6e331cde13ed573574419b9820c52026c51103685e9b05"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/AttendanceAddress.kt",
+      "sha256": "8be7851611e9a95e5580bed0227c9dccd59767f05d100f55c4f4da6b538e5b34"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/OrderPhoneActivity.kt",
+      "sha256": "b30e98f6fb163ca25c77bc9277970b6741f4cd9951aca405765f7079a8bb99ab"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneModel.kt",
+      "sha256": "b1b1f705acb9cce9930fe43ad691dc2aaf2a6adc9483b46fdf34a58e81b24d90"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneVault.kt",
+      "sha256": "33bc9b945b5b5287403fb1295ede4f51ccd8c7c01ae385abb61f3958f17e2ffa"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/res/values/theme.xml",
+      "sha256": "da54f63410d0bc881ca815e3bdcda6738bd7e02e51bc80d521a0daeee19dc490"
+    },
+    {
+      "path": "apps/order-phone/app/src/test/java/app/mise/orderphone/AttendanceAddressTest.kt",
+      "sha256": "cd18e0a4440d6a13fa34e44fe7fe3c768536474c84d076a9075565ae7f5fe572"
+    },
+    {
+      "path": "apps/web/src/PhoneCheckIn.tsx",
+      "sha256": "3ce0f1bf762649570fe0950222127f443d09edd20cd5c0e7d17b67cbe0d79d73"
+    },
+    {
+      "path": "apps/web/src/SharedScreen.tsx",
+      "sha256": "fb675f4641462b43f8c7f7a3323a0bc5a297610caa95993c4107f538dae68751"
+    },
+    {
+      "path": "apps/web/src/StaffDeviceScreen.tsx",
+      "sha256": "75e5c2e37733e95d92888a2485e40958861fc6699c69c02b494e16a67453013e"
+    },
+    {
+      "path": "apps/web/src/data/device-screen-session.ts",
+      "sha256": "0bb119c22912ca273eef8a11baba8f2b93f3c61da8f24508af96a245f34cccda"
+    },
+    {
+      "path": "apps/web/src/device-access.css",
+      "sha256": "6370c0264a8d18503712075e95f59b4c424537b0b721d044b47b5eb0d50e4989"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "d8acd8f52666ff4c06a46b6f7c2ad913fc3ec1745978d104a1df848c9e3657ea"
+    },
+    {
+      "path": "apps/web/src/staff-device.css",
+      "sha256": "5a11acf7a684cda3d23bfc0408b437ba573e298883f327ccf0de7117acf3a990"
+    },
+    {
+      "path": "docs/order-phone-delivery.md",
+      "sha256": "32c78ded0e4fc4fd41bd55ef4ab33dc269759008012efbff6344f80bbf343113"
+    },
+    {
+      "path": "docs/order-phone-listening.md",
+      "sha256": "caaeded29b50eb765c84d0b3bb9bdf4ea39e5c6bb2ea1b48e80da18740ed6b67"
+    },
+    {
+      "path": "docs/order-phone-staff.md",
+      "sha256": "d69a20c96bd8d44dc9aa5a96ef93731c95b7c13d3887ace53ebf43258e9de2fb"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "dfd293e69f3013bdde44348854387a29545914c628ea91d84249cc225de2b882"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "9d5010ec1c20e8d4ce527594825a01c8b58d136a0b147ba5a1ccbd2db7c72382"
+    },
+    {
+      "path": "packages/core/device-screen-state.ts",
+      "sha256": "b09171d5d1018c8051f83e130f09217782e72e9780f1f65eaa7ff55ea1453857"
+    },
+    {
+      "path": "packages/core/phone-attendance.ts",
+      "sha256": "6b8219d16e840f58d0afb5ce7e25c3663a117028517d5daf78180ab3955d71c4"
+    },
+    {
+      "path": "tests/e2e/staff-device.spec.ts",
+      "sha256": "6850a94a1e9bab4af76d09d4266f8b9de728f3353ba74ba35d1bc7660371d96f"
+    },
+    {
+      "path": "tests/phone-attendance.test.ts",
+      "sha256": "d6c4f236a1b76609570704284b46485a280f6dddbb7997e4178a8850943db162"
+    }
+  ],
+  "scope": "Android order phone to independently paired staff browser, fresh PIN, explicit attendance tap and live board confirmation.",
+  "verification": {
+    "kind": "Local Android API 35 emulator, generated shop accounts, synthetic notifications, isolated HTTP and PostgreSQL in PGlite, and Chromium.",
+    "lint": true,
+    "types": true,
+    "exports": 270,
+    "edgeBundles": [
+      "device-access",
+      "device-pin",
+      "staff-device",
+      "captures"
+    ],
+    "units": {
+      "files": [
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/device-access-handler.test.ts",
+        "tests/device-access-http.test.ts",
+        "tests/device-access.test.ts",
+        "tests/device-admin-session.test.ts",
+        "tests/device-admin-remote.test.ts",
+        "tests/device-pin-handler.test.ts",
+        "tests/device-screen-journal.test.ts",
+        "tests/device-screen-link.test.ts",
+        "tests/device-screen-remote.test.ts",
+        "tests/device-screen-session.test.ts",
+        "tests/device-signin-recovery.test.ts",
+        "tests/staff.test.ts",
+        "tests/staff-pin.test.ts",
+        "tests/staff-attendance.test.ts",
+        "tests/staff-device-board.test.ts",
+        "tests/staff-device-http.test.ts",
+        "tests/staff-device-session.test.ts",
+        "tests/staff-device-sql.test.ts",
+        "tests/staff-protocol.test.ts",
+        "tests/staff-preparation-recovery.test.ts",
+        "tests/staff-stock-session.test.ts",
+        "tests/flags.test.ts",
+        "tests/secret-guard.test.ts",
+        "tests/artifacts.test.ts",
+        "tests/downloads.test.ts",
+        "tests/phone-alerts.test.ts",
+        "tests/phone-attendance.test.ts"
+      ],
+      "passed": 323,
+      "failed": 0,
+      "skipped": 0,
+      "phoneDelivery": 15,
+      "reportSha256": "b19ee2339264454fcfc43ebe79ddad18249dda1d3ce60fad277b3f456217017f"
+    },
+    "browser": [
+      {
+        "inbox": [
+          {
+            "width": 360,
+            "ms": 5011
+          },
+          {
+            "width": 390,
+            "ms": 4947
+          },
+          {
+            "width": 768,
+            "ms": 4966
+          },
+          {
+            "width": 1024,
+            "ms": 4965
+          },
+          {
+            "width": 1440,
+            "ms": 4990
+          }
+        ],
+        "phoneScreens": [
+          {
+            "width": 360,
+            "images": [
+              {
+                "name": "phone-pin",
+                "sha256": "388c74ea279905a7a1bc3e7b97431fe662540b6c88731dc5abc49461a7d0a1e7"
+              },
+              {
+                "name": "my-shift",
+                "sha256": "2a0f0bfa4d5de3520cc14df1fb5604bc279aa6c6bf95b515f795cfbb1e6204b7"
+              },
+              {
+                "name": "shift-board",
+                "sha256": "89597bf85c555e8454af5e73aaf0772d0cbf333591804f82004384854969ff6a"
+              }
+            ]
+          },
+          {
+            "width": 390,
+            "images": [
+              {
+                "name": "phone-pin",
+                "sha256": "72a1dff7fb7d602d5a4de4678e9bb55515849bca19defdf900188ace096cda13"
+              },
+              {
+                "name": "my-shift",
+                "sha256": "d06b028f664900386d5a4296c515ba45d5b111dc72d93464a787396657e3142a"
+              },
+              {
+                "name": "shift-board",
+                "sha256": "57064d9d21b1c8a1bb3ad8d549147b10bb015e536af1c9a212690db03579716e"
+              }
+            ]
+          },
+          {
+            "width": 768,
+            "images": [
+              {
+                "name": "phone-pin",
+                "sha256": "55ac6b475709d1dc9e575dabaaf53695668ef9f79d91de405660da95e4547ccf"
+              },
+              {
+                "name": "my-shift",
+                "sha256": "c8f6dce4db4a845874904e39dd3f83892591409bd0bce80451a58cdae0876d5c"
+              },
+              {
+                "name": "shift-board",
+                "sha256": "879a43c8a46f25b675a682c8496bf1434ad711bf441909036826618129fb202f"
+              }
+            ]
+          },
+          {
+            "width": 1024,
+            "images": [
+              {
+                "name": "phone-pin",
+                "sha256": "577a5dbe380636ed530016183ba7ea760395f4f23cf2d5015358b196db5ddaec"
+              },
+              {
+                "name": "my-shift",
+                "sha256": "b82db246f63d8168f816bf9638e271a1525af0ca998d8fc539ed6c273e07b08d"
+              },
+              {
+                "name": "shift-board",
+                "sha256": "64377268fe8f7d755c15f96cb69ba5a61c9184ab2120735f570d2f894f7f9602"
+              }
+            ]
+          },
+          {
+            "width": 1440,
+            "images": [
+              {
+                "name": "phone-pin",
+                "sha256": "4ecc54a70d10fef79aeec973cef68335fae6b5310d417b38788e5a501ef01e50"
+              },
+              {
+                "name": "my-shift",
+                "sha256": "d259b9eeaa49554f6682884d1a173619e4a24e3d3d5275f9b784cf8c66a46413"
+              },
+              {
+                "name": "shift-board",
+                "sha256": "19579daf26e106f689f241b95223eddae14cac3f739efbd180d14d792295b59b"
+              }
+            ]
+          }
+        ],
+        "orderPhoneAddress": {
+          "base": "/",
+          "htmlSha256": "9a4691f4fd65b9323f83e1e4acda899e96c6bb89c2729cf0781b09ba2541ed0c",
+          "results": [
+            {
+              "denied": false,
+              "matched": true,
+              "overflow": false,
+              "fragmentRemoved": true
+            },
+            {
+              "denied": true,
+              "matched": true,
+              "overflow": false,
+              "fragmentRemoved": true
+            }
+          ]
+        },
+        "basePath": "/",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 273266,
+        "reportSha256": "3a61fd7d6c4721fccae87858d4f805a27268baedde661ba8128e3f609ff0df58",
+        "specs": [
+          "tests/e2e/staff-device.spec.ts",
+          "tests/e2e/device-access-ui.spec.ts",
+          "tests/e2e/device-screen-storage.spec.ts",
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/phone-alerts.spec.ts",
+          "tests/e2e/start-service.spec.ts"
+        ]
+      },
+      {
+        "inbox": [
+          {
+            "width": 360,
+            "ms": 5035
+          },
+          {
+            "width": 390,
+            "ms": 5002
+          },
+          {
+            "width": 768,
+            "ms": 4961
+          },
+          {
+            "width": 1024,
+            "ms": 4992
+          },
+          {
+            "width": 1440,
+            "ms": 5014
+          }
+        ],
+        "phoneScreens": [
+          {
+            "width": 360,
+            "images": [
+              {
+                "name": "phone-pin",
+                "sha256": "388c74ea279905a7a1bc3e7b97431fe662540b6c88731dc5abc49461a7d0a1e7"
+              },
+              {
+                "name": "my-shift",
+                "sha256": "ba70dc642f0510f8d01814eccb990d7ae69d756b816317f14e00c234eafc7ad8"
+              },
+              {
+                "name": "shift-board",
+                "sha256": "c74707bb7b4b8b17986c39041597ae8300eb3c59dfc281fa55a08ac5b784db1e"
+              }
+            ]
+          },
+          {
+            "width": 390,
+            "images": [
+              {
+                "name": "phone-pin",
+                "sha256": "72a1dff7fb7d602d5a4de4678e9bb55515849bca19defdf900188ace096cda13"
+              },
+              {
+                "name": "my-shift",
+                "sha256": "9dc4c50e0aa2684428201dddcc6c5d2da88c155caf0daec66ac60bf0e6c656db"
+              },
+              {
+                "name": "shift-board",
+                "sha256": "6d85a21b4687f924e6c5b27aa2c6fc4d9c3c5774dda00464e72b5dab1e93ffa6"
+              }
+            ]
+          },
+          {
+            "width": 768,
+            "images": [
+              {
+                "name": "phone-pin",
+                "sha256": "55ac6b475709d1dc9e575dabaaf53695668ef9f79d91de405660da95e4547ccf"
+              },
+              {
+                "name": "my-shift",
+                "sha256": "708f17528ef707c3792bd47b1182277db7b47d0b84f331ce2fb8f3329ed3e027"
+              },
+              {
+                "name": "shift-board",
+                "sha256": "1fa390d22fc6edf5f8a39e4ce2f3ac2ab125967f0e5a59ec236dbf771928abfa"
+              }
+            ]
+          },
+          {
+            "width": 1024,
+            "images": [
+              {
+                "name": "phone-pin",
+                "sha256": "577a5dbe380636ed530016183ba7ea760395f4f23cf2d5015358b196db5ddaec"
+              },
+              {
+                "name": "my-shift",
+                "sha256": "2678eac483f8c61741b37e0bfe4eb9dd4edba001fa010041825643301f144489"
+              },
+              {
+                "name": "shift-board",
+                "sha256": "b0dfa5a022431a720ea5b67bf1bd3edf464b732b56f92bd6f6b2c14630771668"
+              }
+            ]
+          },
+          {
+            "width": 1440,
+            "images": [
+              {
+                "name": "phone-pin",
+                "sha256": "4ecc54a70d10fef79aeec973cef68335fae6b5310d417b38788e5a501ef01e50"
+              },
+              {
+                "name": "my-shift",
+                "sha256": "f4580064f64a588553706ea48ad8010fc4340a8260c975c130a78ce84ad02234"
+              },
+              {
+                "name": "shift-board",
+                "sha256": "4c492d5d42dc909805343fa23914a53b519fe2eeef1967ad04eb556e65f44a5a"
+              }
+            ]
+          }
+        ],
+        "orderPhoneAddress": {
+          "base": "/mise/",
+          "htmlSha256": "0dadb109e6f55385153d54af55ca97553b2655e66f09d35f19d7d738c948bd5f",
+          "results": [
+            {
+              "denied": false,
+              "matched": true,
+              "overflow": false,
+              "fragmentRemoved": true
+            },
+            {
+              "denied": true,
+              "matched": true,
+              "overflow": false,
+              "fragmentRemoved": true
+            }
+          ]
+        },
+        "basePath": "/mise/",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 266257,
+        "reportSha256": "26eea44e8d7f44a67a84243c76e87e2412dccfeaf4078293f7d17ceae20d4b52",
+        "specs": [
+          "tests/e2e/staff-device.spec.ts",
+          "tests/e2e/device-access-ui.spec.ts",
+          "tests/e2e/device-screen-storage.spec.ts",
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/phone-alerts.spec.ts",
+          "tests/e2e/start-service.spec.ts"
+        ]
+      }
+    ],
+    "android": {
+      "name": "0.5.0-preview.7",
+      "code": 5,
+      "debugBuild": true,
+      "apkSha256": "65f355f1d9d71995e758d36ade5d0a5b2a70887d8131ca5c4aae5c03370c254b",
+      "signerSha256": "8fa8ea28c4c6b84dd6be2b79eb69bfb078b5a582a780b2ebd66a099afb838efb",
+      "archiveCredentialScan": true,
+      "lint": {
+        "errors": 0,
+        "warnings": [
+          "OldTargetApi",
+          "GradleDependency",
+          "GradleDependency",
+          "GradleDependency",
+          "UseKtx"
+        ]
+      },
+      "classes": [
+        {
+          "name": "PhoneApiTest",
+          "passed": 6,
+          "skipped": 0,
+          "failed": 0,
+          "sha256": "1e9cf32e25b20a0b90716f46909921ee2210badfcf899d9af5a3ea8f1a927f3a"
+        },
+        {
+          "name": "PhoneOutboxTest",
+          "passed": 9,
+          "skipped": 0,
+          "failed": 0,
+          "sha256": "4458bf2c17fa6aa7f3ca5a0f1ab6507900775c7b542d22cadfb9cd0c6e40ce8c"
+        },
+        {
+          "name": "AttendanceAddressTest",
+          "passed": 2,
+          "skipped": 0,
+          "failed": 0,
+          "sha256": "10895572c0ceb16934602e32454018386bd9d4463ae5ff466c483af3a83348b2"
+        }
+      ],
+      "emulator": {
+        "api": 35,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "androidProof": {
+          "upgrade-final-seed": {
+            "passed": 1,
+            "logSha256": "23d70ecbf4990ff496364102f17c470fbf063fb5e22d8fae8e5a4b3442ad102c"
+          },
+          "upgrade-final-verify": {
+            "passed": 1,
+            "logSha256": "253d00fdddfee845d2fdbb9f6ae5973017de6744ce16350b18d9016982baf3d4"
+          },
+          "intent-device": {
+            "passed": 11,
+            "logSha256": "5e7ec1fb5002523fb54b2b4f0ff296e718429505f4010dc91b825fe241601f48"
+          },
+          "final-notice-pause": {
+            "passed": 1,
+            "logSha256": "8c4c0ef3d00f9ec6761695edfe0768dce6f4708609721d1665c04240f406ca89"
+          }
+        },
+        "update": {
+          "fromCode": 4,
+          "toCode": 5,
+          "priorSha256": "5be3b5c3197c2a5a4458859546ec1817ab84d520118eb0aa437b8bf93d80acc9",
+          "sameDebugSigner": true,
+          "pendingAlertRetained": true
+        }
+      },
+      "visual": {
+        "frames": [
+          "M05",
+          "M11"
+        ],
+        "reportSha256": "7d0d500767f6cb5ac10d61fa5fdd7352ab7ccbfcc5cb03999268106625af6548",
+        "screens": [
+          {
+            "widthDp": 360,
+            "passed": 5,
+            "skipped": 0,
+            "logSha256": "c0c9b516b1a7ab22aa437df3fc3ab45174c489364425725ad60c91e62e3e95b9",
+            "screenshots": [
+              {
+                "screen": "pair",
+                "sha256": "5229e0740f6130b20b256c839ab598b1c6b234a4ef4d5301de3d39a6281a49b3",
+                "height": 1600,
+                "width": 720
+              },
+              {
+                "screen": "manual",
+                "sha256": "064965dad8078bfa3066162ebe8e70a72e6c6bf093a1c3f6cc1ee7e36c8239e1",
+                "height": 1600,
+                "width": 720
+              },
+              {
+                "screen": "start",
+                "sha256": "ce696567e52550153fbcc00fe2bd24a9851dfcc205119038b9bc62735d95fd3e",
+                "height": 1600,
+                "width": 720
+              },
+              {
+                "screen": "choices",
+                "sha256": "5ad4e0ac7ebdf5b10e61941e4faa9ba0134d721045c241f16191f50a80066c03",
+                "height": 1600,
+                "width": 720
+              },
+              {
+                "screen": "staff",
+                "sha256": "6d2428a94d2a6aae60d41c68f26a5f30b3cacf4dccec6424a946c068e8bafe05",
+                "height": 1461,
+                "width": 720
+              },
+              {
+                "screen": "shift",
+                "sha256": "003d4058e1a3d121d597506e7173f196a5bc93301c7f32203b5f1b2c0f0ce210",
+                "height": 1069,
+                "width": 684
+              }
+            ]
+          },
+          {
+            "widthDp": 390,
+            "passed": 5,
+            "skipped": 0,
+            "logSha256": "d9bee36c43fe9ee694d9da016418502cb9c6787e56d593a2a6442354ca7d3c6f",
+            "screenshots": [
+              {
+                "screen": "pair",
+                "sha256": "b62687c0eb86dc89d29e048ee4384f1439ea982e3389e4442444f3e63b985d56",
+                "height": 1688,
+                "width": 780
+              },
+              {
+                "screen": "manual",
+                "sha256": "d4f392e38f5c72588651b6dd2d15f88b23ed69f6b6e1023ba3132d47ff043a70",
+                "height": 1688,
+                "width": 780
+              },
+              {
+                "screen": "start",
+                "sha256": "0dd472c1e9f5d627d4e6547f057d249dc00dc957340b8a7f96095d3b9211b7c3",
+                "height": 1688,
+                "width": 780
+              },
+              {
+                "screen": "choices",
+                "sha256": "79df9c2cbfc9e63eb91d531dbde39d04d26276b55a21d9a465ff6e33c12d5192",
+                "height": 1688,
+                "width": 780
+              },
+              {
+                "screen": "staff",
+                "sha256": "18dabfa593347b988a2c8987ae8b303b19c02edbec259ab0bc77ca8ea4997d2f",
+                "height": 1542,
+                "width": 780
+              },
+              {
+                "screen": "shift",
+                "sha256": "4219fb47ba956844732e357393e3ef7388216329603dd40bbc04339b4ec98400",
+                "height": 1027,
+                "width": 741
+              }
+            ]
+          },
+          {
+            "widthDp": 768,
+            "passed": 5,
+            "skipped": 0,
+            "logSha256": "d862a73e0c6fb24c982e05665897760f28fda906f8bfe18925ee2cb63ddabd20",
+            "screenshots": [
+              {
+                "screen": "pair",
+                "sha256": "59dd1b3c7b238609da941c5e27a5454d1a53837e436b4f036323b70d512b53d4",
+                "height": 1536,
+                "width": 1152
+              },
+              {
+                "screen": "manual",
+                "sha256": "6be76eed0da8a462800d3f75e6590cec923ebdee1ec7606cb07224bff3cf5cb3",
+                "height": 1536,
+                "width": 1152
+              },
+              {
+                "screen": "start",
+                "sha256": "4a3f15b4f74cce849e8f9ad9a8cffc0f90134cdb2f2b447252be398d70ef5a91",
+                "height": 1536,
+                "width": 1152
+              },
+              {
+                "screen": "choices",
+                "sha256": "d981030244566a827664414832d19dffc76bbbc4377407981d9be7105bc139a5",
+                "height": 1536,
+                "width": 1152
+              },
+              {
+                "screen": "staff",
+                "sha256": "224260dc98571dab558a39defb5caf6380783280638130aceddec5cca650f790",
+                "height": 1399,
+                "width": 1152
+              },
+              {
+                "screen": "shift",
+                "sha256": "d641ea99aa19c05ba2ec5ca1649080c79e5984bd2313384bafaddf93f17e2e31",
+                "height": 683,
+                "width": 870
+              }
+            ]
+          },
+          {
+            "widthDp": 1024,
+            "passed": 5,
+            "skipped": 0,
+            "logSha256": "b509725b53b1a138ff2de098afb700050dabef90199f964fee37f2e935be78f3",
+            "screenshots": [
+              {
+                "screen": "pair",
+                "sha256": "d07b1da931a1a7dc19c489ff0d04e7f2aa841e0a48c6af860e23dc558c0b92ad",
+                "height": 960,
+                "width": 1024
+              },
+              {
+                "screen": "manual",
+                "sha256": "9924924468dfca294c8b83aa6ecb5a80e68c0e2d9f6cdb23f6816e16de927c09",
+                "height": 960,
+                "width": 1024
+              },
+              {
+                "screen": "start",
+                "sha256": "2d0af6d605c1aac791f36cd472e244cdbb7bdd565bc3b799906f5c773bbaa8a5",
+                "height": 960,
+                "width": 1024
+              },
+              {
+                "screen": "choices",
+                "sha256": "34b37a53200f4434a4f3602cfdca2f0d616528aaa95caa01c799c2baab5c7877",
+                "height": 960,
+                "width": 1024
+              },
+              {
+                "screen": "staff",
+                "sha256": "a90c9d63f02e16373a6ce0eff1dddf714fc6d7f14052bf0b75523d892f23889b",
+                "height": 872,
+                "width": 1024
+              },
+              {
+                "screen": "shift",
+                "sha256": "ec7f708e2b9bc2f23b64866d87dba320812d07d9a3ab27cbd2e761cf2806bbd5",
+                "height": 456,
+                "width": 580
+              }
+            ]
+          },
+          {
+            "widthDp": 1440,
+            "passed": 5,
+            "skipped": 0,
+            "logSha256": "b0cca9623e55fd5ed31cf3ae73a8e9f3cb4ec992cf6979e9954d30c59ef7833f",
+            "screenshots": [
+              {
+                "screen": "pair",
+                "sha256": "4de81d70dba80f9d9e7daaaa9548bb4c164512519784c3885b0059fa18edd0bd",
+                "height": 1000,
+                "width": 1440
+              },
+              {
+                "screen": "manual",
+                "sha256": "f7b35cc2fd8618e3301520554c8fecb1ce246c60f65f32ed08d71bbec32aa259",
+                "height": 1000,
+                "width": 1440
+              },
+              {
+                "screen": "start",
+                "sha256": "7f63e12485bd268115aa12f8b19ed8866452f293132ff808b46d68f617d78dff",
+                "height": 1000,
+                "width": 1440
+              },
+              {
+                "screen": "choices",
+                "sha256": "dc3048e85b755957d7c578e73d7562f959054f8398934a6770f0e248b4d27df3",
+                "height": 1000,
+                "width": 1440
+              },
+              {
+                "screen": "staff",
+                "sha256": "0902ca46d27814af25f4560705525dddbb66e3a9786b02ba74bddc379e630944",
+                "height": 910,
+                "width": 1440
+              },
+              {
+                "screen": "shift",
+                "sha256": "4452f38ed8a13911c0cb0eb6475d58af5b9bbef866331335b5fa48582b233a32",
+                "height": 456,
+                "width": 648
+              }
+            ]
+          }
+        ],
+        "notes": "Synthetic phone states and staff. The roster adds shift controls, PIN and sign-out. M11 shows local permission and network states. The exports include the phone frame."
+      }
+    },
+    "deliveryChecks": [
+      "Android launches a browsable HTTPS intent without extra data. The setup address is encrypted and bound to the enrolled phone.",
+      "Clipboard approval and refusal in locally intercepted HTTPS setup pages. Shared Kotlin and browser comparison vectors, changed browser, shop, outlet, app path and malformed links",
+      "A PIN can never be inherited on a new visit, after leaving the check-in page or on a separate shared-screen route",
+      "A shift needs an explicit tap. A successful arrival updates the real roster with no payment or stock operation.",
+      "The offline Android service still handles a synthetic notification while check-in is open. The notice can pause it.",
+      "PIN, My shift and roster reviewed at five widths under both app paths with no violations of tested axe rules."
+    ],
+    "timing": "Browser inbox values are milliseconds from synthetic HTTP submission through retry to Inbox visibility. They exclude OS notification pickup.",
+    "boundary": "Emulator browser dispatch intercepted locally. A separate Chromium session exercised the browser flow with generated staff and an isolated database. No real vendor notification, physical phone or hosted service was used."
+  },
+  "delivery": {
+    "configuration": "The shop configures its own deployment, approval, phone, shared browser and staff PINs.",
+    "workflowRunsStarted": false,
+    "hostedChanges": false,
+    "release": false,
+    "apkPublished": false
+  }
+}

@@ -23,6 +23,7 @@ import { watchServiceScreen } from './data/service-screen-reporter';
 import { DeviceScreenRequestError } from './data/device-screen-remote';
 import { watchScreenProfile } from './data/screen-profile';
 import { ConnectionForm } from './CloudAuthForms';
+import { CheckInGate, OrderPhoneAddress, usePhoneCheckIn } from './PhoneCheckIn';
 import { installApp, useAppInstall } from './app-install';
 import './device-access.css';
 const KitchenScreen=lazy(()=>import('./KitchenSavedTaps').then(module=>({default:module.KitchenWorkspace})));
@@ -56,7 +57,7 @@ const problem = (error: unknown) =>
     : 'This screen could not finish the step. Keep its saved setup and try again.';
 
 export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabled=false }: { setupHash?: string; kitchenEnabled?: boolean;staffEnabled?:boolean }) {
-  const [incoming] = useState(() => setupLink(setupHash)),
+  const [incoming] = useState(() => setupLink(setupHash.startsWith('#mise-check-in=') ? '' : setupHash)),
     [connection, setConnection] = useState<CloudConnection | null>(
       incoming.link?.connection ?? null,
     ),
@@ -239,7 +240,14 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
     });
   }
   poll.current = pair;
-  const phase = saved?.state.phase;
+  const visit = usePhoneCheckIn(saved, setupHash, staffEnabled);
+  const phase = visit.valid && !visit.locked ? saved?.state.phase : undefined;
+  useEffect(() => {
+    if (!visit.phone) return;
+    const clear = () => { if (document.hidden) { setPin(''); setMemberId(''); } };
+    document.addEventListener('visibilitychange', clear);
+    return () => document.removeEventListener('visibilitychange', clear);
+  }, [visit.phone]);
   useEffect(() => {
     if (phase !== 'pairing' || !online || blocked) return;
     const timer = setInterval(() => {
@@ -249,7 +257,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
     return () => clearInterval(timer);
   }, [phase, online, blocked]);
   useEffect(() => {
-    if (!saved || phase !== 'signed-in' || !online || blocked || kitchenEnabled) {
+    if (!saved || phase !== 'signed-in' || !online || blocked || kitchenEnabled || visit.phone) {
       setAccess(null);
       return;
     }
@@ -301,7 +309,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
       if (observer.current === reader) observer.current = null;
       clearInterval(timer);
     };
-  }, [saved?.revision, phase, online, blocked, accessRevision, kitchenEnabled]);
+  }, [saved?.revision, phase, online, blocked, accessRevision, kitchenEnabled, visit.phone]);
   useEffect(() => {
     if (phase !== 'enrolled' || blocked || !online) return;
     let active = true;
@@ -346,10 +354,15 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
   }
   async function signIn(event: FormEvent) {
     event.preventDefault();
+    if (phase !== 'enrolled') return;
+    const unlock = visit.startPin();
     const originalPin = digits(pin);
     setPin('');
     await run(async (current, source) => {
-      accept(await current.screen.signIn(source, memberId, originalPin));
+      const next = await current.screen.signIn(source, memberId, originalPin, visit.phone);
+      if (!current.active) return;
+      unlock(next.revision);
+      accept(next);
       setRetryAt(null);
       setNotice('PIN accepted. Checking current staff access…');
     });
@@ -385,19 +398,24 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
         : null,
     outlet = enrolled ? (JSON.parse(enrolled.outletNameJson) as string) : '',
     wait = retryAt ? Math.max(0, Math.ceil((retryAt - now) / 1000)) : 0;
-  const title = access
+  if (visit.locked || (visit.phone && (blocked || !visit.valid))) {
+    return <CheckInGate waiting={loading || visit.checking} locked={visit.valid && visit.locked && !blocked}
+      empty={!blocked && state?.phase === 'empty'} busy={working || !online}
+      error={error || (!online ? 'Reconnect to confirm staff access.' : '')} retry={() => void reset()} />;
+  }
+  const title = visit.phone ? 'Check in for your shift' : access
     ? `${access.mode === 'kitchen' ? 'Kitchen' : 'Counter'} access verified`
     : enrolled
       ? 'Sign in on this screen'
       : 'Turn this device into a shared screen';
-  if(staffEnabled&&!blocked&&saved?.state.phase==='signed-in'&&runtime.current?.active)return <Suspense fallback={<main className="coming-soon" aria-busy="true"><p>Opening attendance…</p></main>}><StaffDeviceScreen key={saved.revision} journal={runtime.current.journal} source={saved} kitchenEnabled={kitchenEnabled} onSignOut={()=>reset()} onSwitchMember={switchMember}/></Suspense>;
+  if(staffEnabled&&!blocked&&saved?.state.phase==='signed-in'&&runtime.current?.active)return <Suspense fallback={<main className="coming-soon" aria-busy="true"><p>Opening attendance…</p></main>}><StaffDeviceScreen key={saved.revision} journal={runtime.current.journal} source={saved} startOnMyShift={visit.phone} kitchenEnabled={!visit.phone && kitchenEnabled} onSignOut={()=>reset()} onSwitchMember={switchMember}/></Suspense>;
   if(kitchenEnabled&&!blocked&&saved?.state.phase==='signed-in'&&runtime.current?.active)return <Suspense fallback={<main className="coming-soon" aria-busy="true"><p>Opening kitchen tickets…</p></main>}><KitchenScreen key={saved.revision} journal={runtime.current.journal} source={saved} onSignOut={()=>reset()}/></Suspense>;
   return (
     <main className="shared-screen">
       <a className="app-skip" href="#screen-main">
         Skip to screen setup
       </a>
-      <div className="shared-screen-layout">
+      <div className={visit.phone ? 'shared-screen-layout phone-pin' : 'shared-screen-layout'}>
         <Card className="screen-setup-card">
           <header className="screen-brand">
             <span className="screen-mark" aria-hidden="true">
@@ -616,14 +634,13 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
               </section>
             ) : state?.phase === 'enrolled' ? (
               <form className="screen-step screen-pin-form" onSubmit={signIn}>
-                <span className="screen-step-number" aria-hidden="true">
-                  2
-                </span>
+                {!visit.phone && <span className="screen-step-number" aria-hidden="true">2</span>}
                 <div>
                   <h2>Your name and PIN</h2>
                   <p>
-                    Use the PIN the owner set for you. Staff see only this
-                    outlet and screen’s permitted work.
+                    {visit.phone
+                      ? 'Check the outlet above. Sign in with your own PIN, then tap I’m here to record your arrival.'
+                      : 'Use the PIN the owner set for you. Staff see only this outlet and screen’s permitted work.'}
                   </p>
                   <fieldset disabled={working || !online || wait > 0}>
                     <label>
@@ -742,7 +759,9 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                 Retry screen setup
               </Button>
             ) : null}
-            {enrolled && !blocked ? (
+            {staffEnabled && !visit.phone && !blocked && state?.phase === 'enrolled'
+              ? <OrderPhoneAddress credential={state.credential} /> : null}
+            {enrolled && !blocked && !visit.phone ? (
               <section className="screen-remove">
                 <button
                   className="text-button"
@@ -778,7 +797,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
             ) : null}
           </div>
         </Card>
-        <aside className="screen-readiness">
+        {!visit.phone && <aside className="screen-readiness">
           <Card>
             <header>
               <h2>This screen’s access</h2>
@@ -855,7 +874,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
               </p>
             </footer>
           </Card>
-        </aside>
+        </aside>}
       </div>
     </main>
   );

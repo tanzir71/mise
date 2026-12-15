@@ -30,4 +30,4 @@ A lost response leaves the alert in the [encrypted queue](order-phone-alerts.md)
 
 ## Verification boundary
 
-The [local checks](order-phone-delivery-verification.json) cover the Android protocol, database roles and transactions, and operator screens on both hosting paths. The recorded browser times measure a synthetic HTTP submission through to an open Inbox. They exclude Android notification pickup and a real shop network. See the [listening guide](order-phone-listening.md) for background recovery. Physical phone timing, staff check-in and public APK distribution remain open.
+The [local checks](order-phone-delivery-verification.json) cover the Android protocol, database roles and transactions, and operator screens on both hosting paths. The recorded browser times measure a synthetic HTTP submission through to an open Inbox. They exclude Android notification pickup and a real shop network. See the [listening guide](order-phone-listening.md) for background recovery. The [staff check-in guide](order-phone-staff.md) covers attendance. Physical phone timing and public APK distribution remain open.

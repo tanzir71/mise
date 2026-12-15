@@ -1,4 +1,5 @@
 import {expect,test,type Page} from '@playwright/test';
+import {createHash} from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import {installStaffDevice,startStaffDeviceService} from '../fixtures/install-staff-device.mjs';
 import type {startStaffDeviceService as Factory} from '../fixtures/staff-device-service';
@@ -9,6 +10,95 @@ async function signIn(page:Page,name='Karim Uddin'){
 }
 async function boot(page:Page,signed=false){const source=await service.prepare(signed);await page.goto('app/screen/attendance?flags=staffTeam,kitchenScreen');await installStaffDevice(page);await page.evaluate(source=>window.miseStaffDeviceTest.initialize(source),source);await page.reload();if(!signed)await signIn(page);else await expect(page.getByRole('button',{name:'Open my shift',exact:true})).toBeVisible();await installStaffDevice(page);return source;}
 async function mine(page:Page){await page.getByRole('button',{name:'My shift',exact:true}).click();await expect(page.getByRole('heading',{name:'Karim Uddin · Kitchen',exact:true})).toBeVisible();}
+
+async function phoneLink(page:Page,signed=false) {
+ const source=await service.prepare(signed);
+ if(!('credential' in source))throw Error('Missing test enrollment');
+ await page.goto('app/screen/check-in?flags=staffTeam');
+ await expect(page.getByRole('heading',{name:'Open the paired browser'})).toBeVisible();
+ await installStaffDevice(page);
+ await page.evaluate(value=>window.miseStaffDeviceTest.initialize(value),source);
+ const site=new URL('../',page.url()).href, {device,connection}=source.credential;
+ const digest=(...parts:string[])=>createHash('sha256').update(parts.join('\0')).digest('hex');
+ const screen=digest('mise-screen-v1',site,device.id,device.outletId);
+ const visit='0'.repeat(26);
+ return site+'screen/check-in?flags=staffTeam&visit='+visit+'#mise-check-in='+
+   digest('mise-check-in-v1',visit,screen,connection.apiUrl,connection.publishableKey);
+}
+
+for (const width of [360,390,768,1024,1440]) test(`order phone requires a new PIN and an explicit attendance tap at ${width}px`,async({page},info)=>{
+ await page.setViewportSize({width,height:width===390?844:960});
+ const review=async(name:string)=>{
+  await page.evaluate(()=>document.fonts.ready);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
+  await info.attach(name,{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'});
+ };
+ const url=await phoneLink(page),before=await service.inspect();
+ await page.goto(url);
+ await expect(page.getByRole('heading',{name:'Check in for your shift'})).toBeVisible();
+ expect(new URL(page.url()).hash).toBe('');
+ await review('phone-pin');
+ await page.getByRole('combobox',{name:'Your name',exact:true}).selectOption({label:'Karim Uddin'});
+ await page.getByLabel('Four-digit PIN',{exact:true}).fill('0042');
+ await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Karim Uddin · Kitchen'})).toBeVisible();
+ await review('my-shift');
+ expect(await service.inspect()).toEqual(before);
+ await page.getByRole('button',{name:'I’m here',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'On duty',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Who’s here',exact:true}).click();
+ await expect(page.locator('.staff-device-person').filter({hasText:'Karim Uddin'})).toContainText('On duty');
+ await review('shift-board');
+ await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+ await expect(page.getByRole('heading',{name:'Use your own PIN'})).toBeVisible();
+ await expect(page.getByText('Karim Uddin')).toHaveCount(0);
+ await page.goto('app/screen/attendance?flags=staffTeam,kitchenScreen');
+ await expect(page.getByRole('heading',{name:'Use your own PIN'})).toBeVisible();
+ await expect(page.getByText('Karim Uddin')).toHaveCount(0);
+ expect(await service.inspect()).toEqual({...before,checkIns:before.checkIns+1,originals:1});
+});
+
+test('wrong or scrubbed phone links never open inherited staff data or call the backend',async({page})=>{
+ const url=await phoneLink(page,true),before=await service.inspect();
+ const calls:string[]=[];
+ page.on('request',request=>{if(request.url().startsWith(service.apiUrl+'/'))calls.push(request.method());});
+ await page.goto(url.slice(0,-64)+'e'.repeat(64));
+ await expect(page.getByRole('heading',{name:'Open the paired browser'})).toBeVisible();
+ await expect(page.getByText('Karim Uddin')).toHaveCount(0);
+ await expect(page.getByLabel('Four-digit PIN')).toHaveCount(0);
+ await page.reload();
+ await expect(page.getByRole('heading',{name:'Open the paired browser'})).toBeVisible();
+ expect(calls).toEqual([]);
+ expect(await service.inspect()).toEqual(before);
+});
+
+test('a matching phone still needs explicit sign-out before using another PIN',async({page})=>{
+ const url=await phoneLink(page,true),before=await service.inspect();
+ await page.goto(url);
+ await expect(page.getByRole('heading',{name:'Use your own PIN'})).toBeVisible();
+ await expect(page.getByText('Karim Uddin')).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'My shift'})).toHaveCount(0);
+ await page.getByRole('button',{name:'Sign out and use my PIN'}).click();
+ await expect(page.getByRole('heading',{name:'Check in for your shift'})).toBeVisible();
+ await expect(page.getByLabel('Four-digit PIN')).toHaveValue('');
+ await page.getByRole('combobox',{name:'Your name',exact:true}).selectOption({label:'Jamal Mia'});
+ await page.getByLabel('Four-digit PIN',{exact:true}).fill('0042');
+ await page.getByRole('button',{name:'Sign in',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Jamal Mia · Rider'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Karim Uddin · Kitchen'})).toHaveCount(0);
+ expect(await service.inspect()).toEqual(before);
+});
+
+test('unpaired phone browsers offer shared screen setup and never ask for an owner account',async({page})=>{
+ await page.goto('app/screen/check-in?flags=staffTeam');
+ await expect(page.getByRole('link',{name:'Set up this screen'})).toBeVisible();
+ expect(await page.evaluate(()=>localStorage.getItem('mise.flags'))).toBeNull();
+ await expect(page.getByLabel('Four-digit PIN')).toHaveCount(0);
+ await expect(page.getByRole('heading',{name:'Open the paired browser'})).toBeVisible();
+ await page.getByRole('link',{name:'Set up this screen'}).click();
+ await expect(page.getByRole('heading',{name:'Turn this device into a shared screen'})).toBeVisible();
+});
 test('shared attendance navigation opens personal preparation recovery independently of the board',async({page})=>{
  await boot(page);await page.getByRole('button',{name:'My saved taps',exact:true}).click();await expect(page.getByRole('heading',{name:'My saved taps',exact:true})).toBeVisible();await expect(page.getByText('No saved preparation taps for your PIN on this screen.',{exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Got it',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'My shift',exact:true}).click();await expect(page.getByRole('heading',{name:'Karim Uddin · Kitchen',exact:true})).toBeVisible();

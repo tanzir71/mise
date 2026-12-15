@@ -19,6 +19,8 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
     private val context = app
     var choices = emptySet<AlertApp>()
     var noticeRequested = false
+    var staffAddress: AttendanceAddress? = null
+        private set
     var queue = QueueStatus()
         private set
     val view = MutableLiveData(PhoneView(busy = true, message = "Opening this phone…"))
@@ -37,6 +39,8 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
                     if (stored?.paired == true) {
                         queue = vault.status(stored)
                         choices = queue.apps
+                        // Optional attendance setup must never block alert recovery.
+                        staffAddress = runCatching { vault.staffAddress(stored) }.getOrNull()
                     }
                     val live = ListeningService.status.value?.takeIf { it.deviceId != null && it.deviceId == stored?.id }
                     view.postValue(PhoneView(stored, live?.message.orEmpty(), lastCheck = live?.checked))
@@ -53,10 +57,28 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
         try {
             ListeningService.current?.pauseNow()
             vault.clear()
+            staffAddress = null
             choices = emptySet()
             queue = QueueStatus()
             view.postValue(PhoneView(message = note))
         } catch (_: Exception) { locked() }
+    }
+
+    fun setStaffAddress(device: Enrollment, address: AttendanceAddress?) {
+        val current = view.value ?: return
+        if (current.busy || current.device !== device || !device.paired) return
+        view.value = PhoneView(device, busy = true, message = "Saving staff setup…")
+        jobs.execute {
+            try {
+                vault.setStaffAddress(device, address)
+                staffAddress = address
+                view.postValue(current)
+            } catch (_: AccessEnded) {
+                forget("Access ended. Pair this phone again.")
+            } catch (_: Exception) {
+                view.postValue(PhoneView(device, "Couldn’t save staff setup. Ask the manager to log your arrival in Team."))
+            }
+        }
     }
 
     fun listen() {

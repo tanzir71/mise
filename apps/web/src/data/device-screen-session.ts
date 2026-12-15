@@ -65,7 +65,7 @@ export function createDeviceScreenSession(journal:ScreenJournal,deps:{blank?:()=
   async directory(input:ScreenJournalRecord,after:string|null=null,limit=50){return run(input,async(original,at)=>{
    if(original.state.phase!=='enrolled')throw new ScreenStorageError('changed');const page=await remote(original,at).directory(original.state.credential.device,after,limit,controller.signal);await verify(original,at);return page;
   });},
-  async signIn(input:ScreenJournalRecord,memberId:string,pin:string){
+  async signIn(input:ScreenJournalRecord,memberId:string,pin:string,phoneVisit=false){
    // The PIN remains only in this invocation and the HTTPS request. No journal
    // transition or error stores it, including failures before/after SQL finish.
    const member=memberId,digits=pin;if(!isDeviceId(member)||typeof digits!=='string'||!/^\d{4}$/.test(digits))throw new DeviceScreenRequestError('review');
@@ -73,7 +73,7 @@ export function createDeviceScreenSession(journal:ScreenJournal,deps:{blank?:()=
     if(original.state.phase!=='enrolled')throw new ScreenStorageError('changed');const setup=enrollment(original),attemptId=newInboxId();
     const pending=await write(original,{phase:'signing-in',...setup,attemptId,memberId:member},at);
     await verify(pending,at);const session=await remote(pending,at).signIn(setup.credential.device,attemptId,member,digits,controller.signal);await verify(pending,at);
-    return write(pending,{phase:'signed-in',...setup,attemptId,session},at);
+    return write(pending,{phase:'signed-in',...setup,attemptId,session,...(phoneVisit?{phoneVisit:true as const}:{})},at);
    });
   },
   async access(input:ScreenJournalRecord){return run(input,async(original,at)=>{

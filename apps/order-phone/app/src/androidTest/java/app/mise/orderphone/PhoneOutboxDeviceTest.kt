@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.os.SystemClock
+import android.view.View
 import androidx.test.core.app.ActivityScenario
 import android.os.Process
 import android.service.notification.StatusBarNotification
@@ -183,6 +184,8 @@ class PhoneOutboxDeviceTest {
                 listOf("whatsapp", "bkash"))
             vault.save(device)
             vault.start(device, setOf(AlertApp.BUSINESS))
+            if (mode == "pause") vault.setStaffAddress(device,
+                AttendanceAddress("https://shop.example.test/app/#mise-shift=" + "a".repeat(64)))
         }
         val device = checkNotNull(vault.load())
         check(device.id == id && device.shop.apiUrl == host && device.token == token)
@@ -194,6 +197,17 @@ class PhoneOutboxDeviceTest {
                     manager.activeNotifications.any { it.id == 45 }
             }
             val service = checkNotNull(ListeningService.current)
+            if (mode == "pause") {
+                waitFor("Missing check-in while listening") {
+                    var opened = false
+                    screen.onActivity {
+                        val actions = arrayListOf<View>()
+                        it.window.decorView.findViewsWithText(actions, "I’m here", View.FIND_VIEWS_WITH_TEXT)
+                        opened = actions.singleOrNull()?.performClick() == true
+                    }
+                    opened
+                }
+            }
             if (mode != "verify") {
                 val at = System.currentTimeMillis()
                 service.posted(event(AlertApp.CHAT, at, message(at)))

@@ -1,5 +1,8 @@
 package app.mise.orderphone
 
+import android.app.Activity
+import android.app.Instrumentation
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.content.pm.ApplicationInfo
@@ -185,24 +188,7 @@ class OrderPhoneDeviceTest {
                 screen.withScreen("Start service") { _, rows ->
                     rows.single { it.text.toString() == "Choose apps" }.performClick()
                 }
-                fun dialog(title: String, block: (View) -> Unit) {
-                    val end = SystemClock.uptimeMillis()+8000
-                    while (SystemClock.uptimeMillis()<end) {
-                        instrumentation.waitForIdleSync()
-                        var done = false
-                        screen.onActivity {
-                            val root = WindowInspector.getGlobalWindowViews().firstOrNull { window ->
-                                window.isShown && window.isLaidOut && window.all().filterIsInstance<TextView>()
-                                    .any { it.text.toString()==title && it.isShown }
-                            }
-                            if (root != null) { block(root); done = true }
-                        }
-                        if (done) return
-                        SystemClock.sleep(100)
-                    }
-                    fail("Missing dialog: " + title)
-                }
-                dialog("Choose shop apps") { root ->
+                screen.dialog("Choose shop apps") { root ->
                     val list = root.all().filterIsInstance<ListView>().single()
                     assertEquals(listOf("WhatsApp","WhatsApp Business","Missed calls"),
                         (0 until list.count).map { list.getItemAtPosition(it).toString() })
@@ -218,7 +204,7 @@ class OrderPhoneDeviceTest {
                     if (label != "Enable service notice") rows.single { it.text.toString()==label }.performClick()
                 }
                 if (!context.notificationAccess() || context.indicatorAllowed()) {
-                    dialog(if (context.notificationAccess()) "Send selected shop alerts?" else "Review Android access") { root ->
+                    screen.dialog(if (context.notificationAccess()) "Send selected shop alerts?" else "Review Android access") { root ->
                         val text = root.findViewById<TextView>(android.R.id.message).text.toString()
                         if (context.notificationAccess()) {
                             assertTrue(text.contains(approved.shop.apiUrl))
@@ -233,5 +219,103 @@ class OrderPhoneDeviceTest {
                 assertNull(ListeningService.current)
             }
         } finally { vault.clear() }
+    }
+
+    @SdkSuppress(minSdkVersion = 29)
+    private fun ActivityScenario<OrderPhoneActivity>.dialog(title: String, block: (View) -> Unit) {
+        val end = SystemClock.uptimeMillis()+8000
+        while (SystemClock.uptimeMillis()<end) {
+            instrumentation.waitForIdleSync()
+            var done = false
+            onActivity {
+                val root = WindowInspector.getGlobalWindowViews().firstOrNull { window ->
+                    window.isShown && window.isLaidOut && window.all().filterIsInstance<TextView>()
+                        .any { it.text.toString()==title && it.isShown }
+                }
+                if (root != null) { block(root); done = true }
+            }
+            if (done) return
+            SystemClock.sleep(100)
+        }
+        fail("Missing dialog: " + title)
+    }
+
+    @Test @SdkSuppress(minSdkVersion = 29)
+    fun checkInRequiresAnApprovedAddressAndKeepsListeningSeparate() {
+        check(vault.load() == null)
+        val request = Enrollment.prepare(Invitation(Shop("https://api.example.test",
+            "sb_publishable_fixture"), "d".repeat(64)))
+        val approved = Enrollment(request.shop, request.id, request.token, null,
+            System.currentTimeMillis() + 3600000, listOf("calls"))
+        val site = "https://shop.example.test/mise/app/"
+        val setup = site + "#mise-shift=" + "a".repeat(64)
+        val saved = File(context.noBackupFilesDir, "attendance.v1")
+        try {
+            vault.save(approved)
+            assertNull(vault.staffAddress(approved))
+            ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
+                screen.withScreen("I’m here") { _, rows -> rows.single { it.text.toString() == "I’m here" }.performClick() }
+                screen.dialog("Set up staff check-in") { root ->
+                    val field = root.all().filterIsInstance<EditText>().single()
+                    assertFalse(field.isSaveEnabled)
+                    field.setText("http://other.test/")
+                    root.findViewById<Button>(android.R.id.button1).performClick()
+                    assertNotNull(field.error)
+                    field.setText(setup)
+                    root.findViewById<Button>(android.R.id.button1).performClick()
+                }
+                screen.dialog("Use this shop address?") { root ->
+                    assertTrue(root.findViewById<TextView>(android.R.id.message).text.contains(site))
+                    assertFalse(saved.exists())
+                    root.findViewById<Button>(android.R.id.button1).performClick()
+                }
+                val address = "Use your own staff PIN · " + site
+                screen.withScreen(address)
+                assertFalse(saved.readBytes().decodeToString().contains(site))
+                assertEquals(site, PhoneVault(context).staffAddress(approved)?.site)
+                assertTrue(runCatching { vault.setStaffAddress(request, null) }.isFailure)
+                screen.recreate()
+                screen.withScreen(address) { root, rows ->
+                    checkScreen(root, rows, "staff")
+                    rows.single { it.text.toString() == "I’m here" }.performClick()
+                }
+                screen.dialog("My shift") { root ->
+                    val rows = root.all().filterIsInstance<TextView>().filter { it.isShown }
+                    assertTrue(rows.any { it.text.toString() == site })
+                    assertTrue(rows.any { it.text.toString() == "Open My shift" })
+                    assertTrue(rows.any { it.text.toString() == "Copy link" })
+                    assertFalse(rows.any { it.text.contains(approved.token) || it.text.contains("sb_publishable_") })
+                    checkScreen(root, rows, "shift")
+                    // Intercept dispatch on the device. Never open a real site during a test.
+                    var opened: Intent? = null
+                    val monitor = object : Instrumentation.ActivityMonitor() {
+                        override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult {
+                            opened = intent
+                            return Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null)
+                        }
+                    }
+                    instrumentation.addMonitor(monitor)
+                    try {
+                        rows.single { it.text.toString() == "Open My shift" }.performClick()
+                    } finally { instrumentation.removeMonitor(monitor) }
+                    val intent = checkNotNull(opened)
+                    assertEquals(Intent.ACTION_VIEW, intent.action)
+                    assertTrue(intent.hasCategory(Intent.CATEGORY_BROWSABLE))
+                    assertNull(intent.extras)
+                    val visit = checkNotNull(intent.data?.getQueryParameter("visit"))
+                    assertEquals(AttendanceAddress(setup).link(approved.shop, visit), intent.dataString)
+                    rows.single { it.text.toString() == "Mark done" }.performClick()
+                }
+                screen.withScreen(address)
+                assertTrue(vault.status(approved).apps.isEmpty())
+                assertNull(ListeningService.current)
+            }
+            vault.setStaffAddress(approved, null)
+            assertNull(vault.staffAddress(approved))
+            vault.setStaffAddress(approved, AttendanceAddress(setup))
+        } finally {
+            vault.clear()
+            assertFalse(saved.exists())
+        }
     }
 }

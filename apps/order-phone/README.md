@@ -2,6 +2,8 @@
 
 Android 8.0 and later. Follow the [pairing guide](../../docs/order-phone-pairing.md) with a disposable test installation. [Choose apps and start listening](../../docs/order-phone-listening.md) only on a dedicated shop phone. The [offline queue](../../docs/order-phone-alerts.md) delivers selected alerts to the [shop receiver](../../docs/order-phone-delivery.md). Listening is off by default.
 
+[Set up staff check-in](../../docs/order-phone-staff.md) in the phone’s paired browser. **I’m here** works with listening off. The browser checks each member’s PIN and outlet. The notification service never receives a staff PIN.
+
 ## Build and test
 
 Install JDK 17, Android SDK platform 36 and its build tools. Set `ANDROID_HOME` locally. Run `pnpm install` in the repository root using the project’s supported Node version. The integration test uses Node and an isolated shop with generated data.

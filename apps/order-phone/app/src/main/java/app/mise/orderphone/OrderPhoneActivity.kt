@@ -2,6 +2,8 @@ package app.mise.orderphone
 
 import android.Manifest
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,6 +12,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.os.Build
 import android.provider.Settings
@@ -124,7 +127,8 @@ class OrderPhoneActivity : ComponentActivity() {
         setLineSpacing(dp(2).toFloat(), 1f)
     }, top, parent)
 
-    private fun action(value: String, primary: Boolean = true, top: Int = 12, click: () -> Unit) =
+    private fun action(value: String, primary: Boolean = true, top: Int = 12,
+                       parent: LinearLayout = content, click: () -> Unit) =
         add(Button(this).apply {
             text = value
             isAllCaps = false
@@ -140,7 +144,7 @@ class OrderPhoneActivity : ComponentActivity() {
             minimumHeight = dp(48)
             setPadding(dp(16), dp(12), dp(16), dp(12))
             setOnClickListener { click() }
-        }, top)
+        }, top, parent)
 
     private fun card(top: Int = 20) = add(column().apply {
         background = shape(Color.WHITE)
@@ -359,7 +363,7 @@ class OrderPhoneActivity : ComponentActivity() {
         val host = label(device.shop.apiUrl, 12, color = muted, parent = destination)
         host.layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
         destination.addView(Button(this).apply {
-            text = "Disconnect"
+            setText(R.string.disconnect)
             contentDescription = "Disconnect this phone"
             textSize = 12f
             isAllCaps = false
@@ -372,6 +376,9 @@ class OrderPhoneActivity : ComponentActivity() {
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
         if (queue.pending > 0) label("Waiting on this phone · ${queue.pending}. Only selected apps can send.", 13, color = muted, top = 8)
         if (!active && view.message.isNotEmpty()) label(view.message, 13, color = muted, top = 12)
+        action("I’m here", false, top = 12) { attendance(device) }
+        label(model.staffAddress?.let { "Use your own staff PIN · " + it.site } ?: "Set up staff check-in on this phone.",
+            12, color = muted, top = 8)
         content.addView(android.widget.Space(this), LinearLayout.LayoutParams(MATCH_PARENT,0,1f))
         if (active) {
             action("Pause listening", top = 18) { model.pause() }
@@ -393,6 +400,79 @@ class OrderPhoneActivity : ComponentActivity() {
         label(if (active) "Pause before changing apps. Check the original apps for any missed alerts."
             else "Check the original apps and enter orders or payments by hand.", 12, color = muted, top = 10)
         if (offset > 0) scroll.post { scroll.scrollTo(0, offset) }
+    }
+
+    private fun attendance(device: Enrollment) {
+        val address = model.staffAddress ?: return editAttendance(device)
+        val body = column().apply { setPadding(dp(20), dp(12), dp(20), dp(12)) }
+        val dialog = AlertDialog.Builder(this).setTitle("My shift")
+            .setView(ScrollView(this).apply { addView(body) }).create()
+        label(address.site, 15, true, parent = body)
+        label("Check the address with your manager. Choose your name, enter your own PIN and confirm in My shift. Sign out before handing back the phone.",
+            color = muted, top = 8, parent = body)
+        fun currentLink(): String? {
+            if (model.view.value?.device === device && model.staffAddress === address &&
+                device.expiresAt > System.currentTimeMillis()) return address.link(device.shop)
+            dialog.dismiss()
+            Toast.makeText(this, "Check the phone’s connection with your manager.", Toast.LENGTH_LONG).show()
+            return null
+        }
+        action("Open My shift", parent = body) {
+            val url = currentLink() ?: return@action
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
+            } catch (_: RuntimeException) {
+                Toast.makeText(this, "Copy the link into the paired browser on this phone.", Toast.LENGTH_LONG).show()
+            }
+        }
+        action("Copy link", false, parent = body) {
+            val url = currentLink() ?: return@action
+            try {
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("My shift", url))
+                Toast.makeText(this, "Copied. Paste into the paired browser.", Toast.LENGTH_SHORT).show()
+            } catch (_: RuntimeException) {
+                AlertDialog.Builder(this).setTitle("Select and copy this link")
+                    .setView(TextView(this).apply {
+                        text = url
+                        setTextIsSelectable(true)
+                        setPadding(dp(20), dp(12), dp(20), dp(12))
+                    }).setPositiveButton("Close", null).show()
+            }
+        }
+        label("Can’t open your shift? Ask the manager to record your arrival in Team. Mark done only closes this window.",
+            13, color = muted, top = 12, parent = body)
+        action("Mark done", false, parent = body) { dialog.dismiss() }
+        action("Change address", false, parent = body) { dialog.dismiss(); editAttendance(device) }
+        dialog.show()
+    }
+
+    private fun editAttendance(device: Enrollment) {
+        val input = EditText(this).apply {
+            setHint(R.string.staff_address)
+            isSaveEnabled = false
+            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or
+                InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            filters = arrayOf(InputFilter.LengthFilter(1025))
+            setSingleLine()
+            minimumHeight = dp(48)
+        }
+        val builder = AlertDialog.Builder(this).setTitle("Set up staff check-in")
+            .setMessage("Ask the manager to pair this phone’s browser as a shared screen. On the PIN page, copy the order phone address and paste it here. The manager can also log your arrival in Team.")
+            .setView(input).setPositiveButton("Check address", null).setNegativeButton("Cancel", null)
+        if (model.staffAddress != null) builder.setNeutralButton("Remove") { _, _ -> model.setStaffAddress(device, null) }
+        val dialog = builder.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val address = runCatching { AttendanceAddress(input.text.toString().trim()) }.getOrNull()
+            if (address == null) input.error = getString(R.string.invalid_address)
+            else {
+                dialog.dismiss()
+                AlertDialog.Builder(this).setTitle("Use this shop address?")
+                    .setMessage(address.site + "\n\nCheck this address with your manager before anyone enters a PIN.")
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Save address") { _, _ -> model.setStaffAddress(device, address) }.show()
+            }
+        }
     }
 
     private fun chooseApps(options: List<AlertApp>) {
@@ -447,7 +527,7 @@ class OrderPhoneActivity : ComponentActivity() {
 
     private fun disconnect() {
         AlertDialog.Builder(this).setTitle("Clear this connection?")
-            .setMessage("This stops listening and erases all pending alerts and saved access on this phone. Check the original apps first. Also revoke the device in Mise.")
+            .setMessage("This stops listening and erases pending alerts, the staff address and this app’s connection. Check the original apps first. Revoke the order phone and its separate browser pairing in Mise.")
             .setNegativeButton("Keep", null).setPositiveButton("Clear access") { _, _ -> model.disconnect() }
             .show()
     }

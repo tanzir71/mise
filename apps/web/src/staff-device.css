@@ -24,4 +24,12 @@
 .staff-device-missing>div{display:flex;gap:8px;flex-wrap:wrap}
 .staff-device-board textarea{display:block;width:100%;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text)}
 .staff-device-workspace .button{min-height:44px;white-space:normal;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit}
+.phone-shift .staff-device-nav{padding:8px 16px}
+.phone-shift .staff-device-nav .button{padding-inline:12px}
+.phone-shift .staff-device-read{order:1}
+.phone-shift .staff-device-person{border-radius:14px}
+.phone-shift .staff-device-person-action>span:not(.staff-device-avatar,.staff-device-presence){color:var(--text-secondary)}
+.phone-shift .staff-device-person:has(.staff-device-presence.in) .staff-device-avatar{color:var(--positive-text);font-weight:600}
+.phone-shift .staff-device-person:has(.staff-device-presence.due) .staff-device-avatar{color:var(--warning-600);font-weight:600}
+.phone-shift .staff-device-board p:empty{margin:0}
 @media(min-width:768px){.staff-device-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}

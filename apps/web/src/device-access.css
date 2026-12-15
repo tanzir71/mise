@@ -177,6 +177,20 @@
 .screen-pin-form fieldset {
   max-width: 360px;
 }
+.shared-screen-layout.phone-pin {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 440px;
+}
+.phone-pin .screen-pin-form > div,
+.screen-remove textarea {
+  width: 100%;
+}
+.screen-remove textarea {
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  padding: 8px;
+  border-radius: 8px;
+}
 .screen-manual-connection {
   margin-top: 24px;
   border-top: 1px solid var(--border);
