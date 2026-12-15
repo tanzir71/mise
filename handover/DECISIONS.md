@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (Staff group). Classify a single explicit report. Keep chat text and sender names out of suggestions. Resolve stock by an active item’s name or alias in the current outlet and skip ambiguous matches. The classifier has no write access. Group selection, sender mapping and manager approval belong to the receiving workflow.
+
 - 2026-12-16 (Android updates). Use Android’s persisted network job for an optional daily public manifest check. An immediate emulator reboot lost a newly scheduled job. Recheck the encrypted opt-in on boot, package replacement and app launch, and restore a missing job under the same lock as removal. Confirm the shop’s HTTPS Setup page separately from the backend. Keep the address and result in their own encrypted record. Check the Android version locally, reject redirects and open only the confirmed Setup page. A manual check is available even if the scheduled check is delayed. The app never installs or downloads a package by itself.
 
 - 2026-12-16 (Android preview distribution). Keep all workflows stopped. Publish the locally built debug APK and checksums directly on main using the same manifest as the extension. Verify the signed bytes against the installed emulator build. A public debug key cannot authenticate a publisher, so the setup guide requires a trusted source and a checksum comparison. Leave the physical wallet test and hosted publication open.
