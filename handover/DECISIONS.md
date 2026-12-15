@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (optional vision). Quote each image before sending it. An installation with a fixed or guaranteed maximum price per request can reserve that amount against the outlet’s shared monthly limit. Keep the reservation on timeout because the provider may have processed the image. Keep credentials on the backend and send only explicitly confirmed images. Treat the result as an editable transcription with no confidence scores. Keep existing edits or use local OCR if the service fails.
+
 - 2026-12-16 (Android staff group). Keep the staff channel independent of customer messages. Require a matching Android app, explicit group conversation, exact title and a sender phone URI in international format. Ignore display names and ambiguous notifications. Only a possible report enters the encrypted queue. Bind delivery and retries to the selected group, and require a separate decision to discard waiting staff reports while paused. The installation’s receiver resolves membership and stock. Unsupported notifications need manual review in Team or Stock.
 
 - 2026-12-16 (Group review). Keep staff reports out of customer capture. Require both the assigned staff-group channel and the selected messaging app and group. Use one active member’s opted-in phone number for the outlet. Recheck access, membership and the relevant original record when a manager confirms. Use one audit ID per decision. Save delays in group history and send stock checks to the Inbox. Leave stock quantities and outbound sending to people.

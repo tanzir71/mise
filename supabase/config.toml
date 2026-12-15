@@ -157,3 +157,7 @@ verify_jwt = true
 # Device proof plus a manager's current Start service request. Installation opt-in.
 [functions.captures]
 verify_jwt = false
+
+# The function verifies the caller with Auth and checks live membership in SQL.
+[functions.vision-read]
+verify_jwt = false

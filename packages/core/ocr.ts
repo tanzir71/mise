@@ -1,4 +1,4 @@
-import {validateInboxImageBytes,type InboxImageType} from './inbox-image';
+import {validateInboxImageBytes,type InboxImageType} from './inbox-image.ts';
 
 export const ocrLimits={imageBytes:5*1024*1024,pixels:16_000_000,dimension:16_384} as const;
 export interface OcrBox {x0:number;y0:number;x1:number;y1:number}

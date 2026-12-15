@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { visionFixture } from './vision-service';
 import {staffGroupOn,demoGroup} from '../staff-group-fixture';
 import { once } from 'node:events';
 import {
@@ -49,7 +50,7 @@ import {createOwnerTaskIntent,type OwnerTaskKind,type OwnerTaskCreate} from '../
 import {capturePaymentSource,changePaymentSource,parsePaymentSourcePage} from '../../packages/core/payment-sources';
 /** Synthetic phone accounts with actual Core commands, HTTP, Auth SDK clients,
  * SQL roles, scope checks and one-time capabilities. No provider/hosted account. */
-export async function startCustomerLinkService(options:{ordering?:boolean;estimates?:boolean;checkout?:boolean;staffTeam?:boolean;liveStore?:boolean;ownerTasks?:boolean;startService?:boolean}={}) {
+export async function startCustomerLinkService(options:{ordering?:boolean;estimates?:boolean;checkout?:boolean;staffTeam?:boolean;liveStore?:boolean;ownerTasks?:boolean;startService?:boolean;vision?:boolean}={}) {
   const f = await createPairingDatabase(process.cwd()),
     origin = process.env.MISE_E2E_ORIGIN || 'http://127.0.0.1:4321';
   let apiUrl = '',
@@ -110,6 +111,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     if (at < 0) throw Error('Synthetic Auth denied');
     return at + 1;
   };
+  const vision = options.vision ? visionFixture(f,who,origin) : null;
   const user = (n: number) => ({
     id: deviceUid(n),
     aud: 'authenticated',
@@ -261,6 +263,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     );
   }
   async function reset() {
+    vision?.reset();
     await f.seed();
     if(options.ownerTasks)await f.db.exec('truncate private.payment_source_actions');
     records = resources();
@@ -348,7 +351,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     const cors = {
       'Access-Control-Allow-Origin': origin,
       'Access-Control-Allow-Headers':
-        'authorization,apikey,content-type,x-client-info,x-supabase-api-version',
+        'authorization,apikey,content-type,x-client-info,x-supabase-api-version,x-mise-vision',
       'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
       'Cache-Control': 'no-store',
     };
@@ -361,7 +364,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
       let size = 0;
       for await (const part of req) {
         size += part.length;
-        if (size > (options.ownerTasks?524288:options.ordering||options.checkout?65536:8192)) throw Error();
+        if (size > (vision?5242880:options.ownerTasks?524288:options.ordering||options.checkout?65536:8192)) throw Error();
         chunks.push(Buffer.from(part));
       }
       const raw = Buffer.concat(chunks).toString('utf8'),
@@ -384,6 +387,9 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
           response = json({ error: 'Synthetic sign-in denied' }, 401);
         }
       } else if (url.pathname === '/auth/v1/logout') response = json({});
+      else if (vision && url.pathname === '/functions/v1/vision-read')
+        response = await vision.handle(new Request(url, {method:req.method,headers,
+          body:size ? new Uint8Array(Buffer.concat(chunks)).buffer : undefined}));
       else if (url.pathname === '/functions/v1/public-read')
         response = await publicRead(
           new Request(url, { method: req.method, headers, body: raw }),
@@ -447,6 +453,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
   }
   return {
     reset,
+    vision,
     serviceDesk:()=>{if(!options.startService)throw Error('Start service fixture is not enabled');return createServiceFixture(f,setup);},
     async liveSale(expression='100',outlet=11,currency='BDT'){
       if(!options.liveStore)throw Error('Live fixture is not enabled');const branch={...setup,outlet:{...setup.outlet,id:deviceId(outlet),currency}},change=recordSaleCommand({expression,method:'cash'},{setup:branch,items:[],wallets:[]});await f.db.transaction(async tx=>{await insert(tx,encodeCommandRecord('sales',change.sale,setup.business.id));await insert(tx,encodeCommandRecord('events',change.event,setup.business.id));});return change.sale;

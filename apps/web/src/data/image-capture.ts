@@ -66,6 +66,15 @@ export async function openSavedImage(db:MiseDatabase,itemId:string,imageId:strin
   proofs.set(review,{destination,selection:syncDownloadToken(selection??null),binding,shop:shopToken(setup),revision:item.revision,content,imageId,itemId,purchaseId,orderId,textId,textEventId});return review;
  });
 }
+// An online read can disclose a complete image. Recheck the exact saved
+// source, acting member, selection and backend binding before every request.
+export async function assertVisionSource(db:MiseDatabase,review:SavedImageReview){
+ return db.transaction('r',db.tables,async()=>{
+  const {proof,setup}=await guard(db,review,true);
+  if(await originalReceipt(db,proof))throw Error('This image has already been recorded.');
+  return {setup,selection:await db.operatorState.get('active')};
+ });
+}
 async function originalReceipt(db:MiseDatabase,proof:Proof):Promise<ImageReceipt|null>{
  const event=await db.events.get(proof.imageId);if(!event)return null;
  if(event.outletId!==proof.destination.outletId||event.actor.type!=='member'||!object(event.after)||event.after.eventId!==proof.imageId)throw new Error('This image identity already belongs to another recorded action.');

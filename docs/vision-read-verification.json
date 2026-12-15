@@ -1,0 +1,257 @@
+{
+  "milestone": "M47",
+  "complete": false,
+  "implementationVerified": true,
+  "base": "bae8881c6376a6aae8de49ca19cf54408dbad748",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "84a76249b1700c8f827e13fae5bdb60ed1e205d54c31a9331cf17832956fdb1b"
+    },
+    {
+      "path": "apps/web/src/ImageCapture.tsx",
+      "sha256": "b3a2f04a28bd0662d2455b031b9e823488801e1b2c371c5ff00a5074c575d322"
+    },
+    {
+      "path": "apps/web/src/VisionReview.tsx",
+      "sha256": "a43af7bd48edb0a5b7f17a10ede21cee7c91d2dfe9c874b1ee6aff8254fd38ba"
+    },
+    {
+      "path": "apps/web/src/data/command-request.ts",
+      "sha256": "8443815435252ded4f82967dc122b12982ba4db06c8439137f37ebd0c0a6651f"
+    },
+    {
+      "path": "apps/web/src/data/image-capture.ts",
+      "sha256": "75f6f67c29af65028d9be03137d99ee729b9e7e2b3d84bffd40c7a8552ab0a8c"
+    },
+    {
+      "path": "apps/web/src/data/vision-read.ts",
+      "sha256": "1179c3f265741620d2fcea47f980fd9582d645590bf17c4d6d78508deb54a33d"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "6b3e05be8674c0cdbebea8b60451446e2adcc7a233573f238060418530255daa"
+    },
+    {
+      "path": "apps/web/src/ocr-context.tsx",
+      "sha256": "427586528c1580c16d1debe37771b8c63919667706a4b3a11b03ee0ff1ac7666"
+    },
+    {
+      "path": "apps/web/src/vision-review.css",
+      "sha256": "2c010e044dba93337bb459d07eeef901d8792eac0e115ba21115d96191852727"
+    },
+    {
+      "path": "docs/configure-services.md",
+      "sha256": "678433229fa45da6aedcf320bb2f18ce376bd524b15079e94f7cd9958b5c7c76"
+    },
+    {
+      "path": "docs/image-capture.md",
+      "sha256": "494058d0fd2f7894de44637f862336dfa1eadba148a81aaa01d70806389734bc"
+    },
+    {
+      "path": "docs/vision-read.md",
+      "sha256": "c13c21207db46d689656993af5e333ec90f86210ad74149f8d70bc93c9fe62f3"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "f191cff8dd906d2b2aaf4a60f408ce5deb929789c99732c975384c6a6cd11827"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "52e3c7ca2b7c2a6aaa05c6e80572e5ac815e77f1cf4439fcc8f8ddf1c2af85fb"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "974113d4064a893e29bd1b334e2813abd1e08190259a09ddb7cf0629ab2bb0e4"
+    },
+    {
+      "path": "packages/core/ocr.ts",
+      "sha256": "73a4c69667a944da915fdf4200463ffe57b0f9b7d35de4bf2d7be88a9ab45e92"
+    },
+    {
+      "path": "packages/core/vision.ts",
+      "sha256": "ac210b6a487bbd01ee689bfa34e9a7325458292e7a9af3f97edc57b1f7874e63"
+    },
+    {
+      "path": "supabase/config.toml",
+      "sha256": "cb09d8a212e30b1bdcaf932ec2a5d3c714a53be949a14d770d0b21eba4737431"
+    },
+    {
+      "path": "supabase/functions/.env.example",
+      "sha256": "f1c89c316ff6d28ce62d249666c8a6c5c76f5430f8611326fd0e3c09edd3d7c3"
+    },
+    {
+      "path": "supabase/functions/_shared/vision-handler.ts",
+      "sha256": "f61effd4fea1577fafb535bca8e793010d5474a544202a6fd31fc444c43b8b4c"
+    },
+    {
+      "path": "supabase/functions/_shared/vision-services.ts",
+      "sha256": "9cd855fc73e735ee8023a4e60b1e9b01166c984dd1cbb1097535f83c2a00709a"
+    },
+    {
+      "path": "supabase/functions/vision-read/index.ts",
+      "sha256": "2c1546d7e919d330586ee25a88965909a6c26e731fdaff1db61173ee15394930"
+    },
+    {
+      "path": "supabase/migrations/20261215212639_vision_budget.sql",
+      "sha256": "cafb6f68453c5caaa7328615f0c68ac378a91f838cc47cf029dac7f019b80e21"
+    },
+    {
+      "path": "tests/e2e/vision-read.spec.ts",
+      "sha256": "18f8f0cec9bfdf8f61c95468cf81415378348edc3f544ab02faa934b58463836"
+    },
+    {
+      "path": "tests/fixtures/customer-link-service.ts",
+      "sha256": "3083037a422612bccee60ce6cb22bda65aa14918d412bf23ffb57b876346ce6b"
+    },
+    {
+      "path": "tests/fixtures/vision-service.ts",
+      "sha256": "764efab037e7c99327597d18fcbd31b32ce263746afb2de15d1571248d09572d"
+    },
+    {
+      "path": "tests/vision-budget.test.ts",
+      "sha256": "841584c3d9726c27da8583bc9430e4390602b11095d5a2d30ccd1c82d808a1a7"
+    },
+    {
+      "path": "tests/vision-read.test.ts",
+      "sha256": "bf4bfdeb1bfd8360e53ada19cf2307e6bf95d4fa368b61deb2041955e28c1043"
+    }
+  ],
+  "verification": {
+    "packagedEdge": {
+      "bytes": 14860,
+      "sha256": "c7824c6020153f54466a36c8eb0d61ea519a26ffdcae7722168e558663c3c684",
+      "sources": 8,
+      "disabled": true,
+      "quote": true,
+      "simulatedRead": true
+    },
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 220,
+      "files": [
+        "tests/cloud-image-remote.test.ts",
+        "tests/command-account.test.ts",
+        "tests/flags.test.ts",
+        "tests/image-capture.test.ts",
+        "tests/inbox-image-delivery.test.ts",
+        "tests/inbox-image-handler.test.ts",
+        "tests/inbox-image-history.test.ts",
+        "tests/inbox-image-storage.test.ts",
+        "tests/ocr-assets.test.ts",
+        "tests/ocr-invoice.test.ts",
+        "tests/ocr-raster.test.ts",
+        "tests/ocr-worker.test.ts",
+        "tests/ocr.test.ts",
+        "tests/secret-guard.test.ts",
+        "tests/staff-group-review.test.ts",
+        "tests/sync-images-db.test.ts",
+        "tests/vision-budget.test.ts",
+        "tests/vision-read.test.ts"
+      ],
+      "reportSha256": "1d8ef4f971f09e0abbd218dc99d3158c79911947c8cc4f3addf7e6539e4bdaff",
+      "visionCases": 9
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "command-account.spec.ts",
+          "image-capture-sync.spec.ts",
+          "image-capture.spec.ts",
+          "ocr-engine.spec.ts",
+          "staff-group.spec.ts",
+          "vision-read.spec.ts"
+        ],
+        "vision": 7,
+        "screenshots": [
+          {
+            "width": 360,
+            "sha256": "5d2f8943de939d39c10962abbebc97f8176d7ca3a1095c034547a55706e1c753"
+          },
+          {
+            "width": 390,
+            "sha256": "d7fe2792538fe97537daf9a13ed0fbdc2855b34ba8f708a62e487ab39d59a640"
+          },
+          {
+            "width": 768,
+            "sha256": "22f898de078c153b9a1ca1d4b28794164e113fefa5862bf55c23ac052bc705cc"
+          },
+          {
+            "width": 1024,
+            "sha256": "c949e5a1317d27d2e7a7d6cff54d8c6da34af2ab389f8e34e9d0d619f03178c1"
+          },
+          {
+            "width": 1440,
+            "sha256": "71ea86ffe905c27c06c78db01916e9f1c8d18592bae0238277a4771fbc2ca991"
+          }
+        ],
+        "reportSha256": "fcd13afacb4c84bbc7f1040e0bfe13d230d2683c4cdb278ebdf4503624015437"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "command-account.spec.ts",
+          "image-capture-sync.spec.ts",
+          "image-capture.spec.ts",
+          "ocr-engine.spec.ts",
+          "staff-group.spec.ts",
+          "vision-read.spec.ts"
+        ],
+        "vision": 7,
+        "screenshots": [
+          {
+            "width": 360,
+            "sha256": "5d2f8943de939d39c10962abbebc97f8176d7ca3a1095c034547a55706e1c753"
+          },
+          {
+            "width": 390,
+            "sha256": "d7fe2792538fe97537daf9a13ed0fbdc2855b34ba8f708a62e487ab39d59a640"
+          },
+          {
+            "width": 768,
+            "sha256": "22f898de078c153b9a1ca1d4b28794164e113fefa5862bf55c23ac052bc705cc"
+          },
+          {
+            "width": 1024,
+            "sha256": "c949e5a1317d27d2e7a7d6cff54d8c6da34af2ab389f8e34e9d0d619f03178c1"
+          },
+          {
+            "width": 1440,
+            "sha256": "71ea86ffe905c27c06c78db01916e9f1c8d18592bae0238277a4771fbc2ca991"
+          }
+        ],
+        "reportSha256": "36c566f39c926b90700d9ca4f69a22d571f6e984401688e55ec6015431f36847"
+      }
+    ],
+    "visualReportSha256": "8f9a3ed4120fdb5dc73ecf0a33efa45f09d535bdd4fbca1985e0114251c4cef1",
+    "references": [
+      "screens/mobile/M26 · Manager — Snap a supplier invoice.png"
+    ],
+    "checks": [
+      "A cost check sends no image. Explicit consent covers one image and the displayed price. Changing the backend invalidates the quote.",
+      "The private ledger enforces verified membership, outlet, currency and a shared monthly allowance. Concurrent requests, replay, price changes and month boundaries are covered.",
+      "A failed provider request keeps its allowance reservation. A fresh image falls back to the local reader. Stopping a read protects manual edits.",
+      "Online text needs review. Each prescription line requires confirmation and no output can authorize an action.",
+      "The default-off flag, offline entry, accessible controls and widths from 360 to 1440 pixels were tested on both paths."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Local production builds with Chromium, isolated PostgreSQL and a simulated provider. No real provider request or customer data. Docker was unavailable for the local Supabase CLI checks. Installation commissioning and the Phase 4 release remain open."
+  }
+}

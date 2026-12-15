@@ -6,6 +6,10 @@ The shop's installer configures the backend once. Owners and staff then use thei
 
 Configure only the features available in your installed release. Backend configuration does not enable unfinished features or establish successful SMS or notification delivery by itself.
 
+## Optional online image reading
+
+Keep using the on-device reader without a provider. To add [online image reading](vision-read.md), the installer configures a private provider key, a price per attempt and a monthly limit for each eligible outlet. Enable the preview only after checking those settings. Owners and assigned managers see a quote before choosing whether to send each image. If the service fails, they can continue on the device or edit by hand.
+
 ## Shop PCs and order phones
 
 The Start service preview is off by default. Its pairing controls require an installation with the service migrations and the matching `device-access` function. The [shop PC preview](extension-preview.md) opens configured boards for local review. The Android app is a separate deliverable.

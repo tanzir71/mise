@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Optional online image reading](docs/vision-read.md) lets an owner or manager check the cost and remaining outlet budget before sharing one image. Failed reads fall back to the device or preserve an open draft. Each installation chooses its provider and limits.
 - [Mise Order Phone 0.5.0-preview.9](docs/order-phone-preview.md) can listen for staff reports in one selected WhatsApp group. Direct orders have their own switch. A manager reviews every report before it can affect the shop.
 
 - [Team → Staff group](docs/staff-group.md) lets managers confirm or dismiss arrivals, delay notes and low-stock reports. English and Bangla reminders use HandOff. The opt-in receiver requires a separately approved phone and a unique sender match.

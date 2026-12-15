@@ -134,6 +134,9 @@ export function createClosingReviewRequest(config:CloudConnection,input:CommandA
  const endpoint=new URL('functions/v1/commands',config.apiUrl+'/');endpoint.searchParams.set('review','closing-'+mode);
  return accountRequest(config,input,endpoint,'POST',send,closingReviewResponseLimit);
 }
+export function createVisionRequest(config:CloudConnection,input:CommandAccount,send:typeof fetch){
+ return accountRequest(config,input,new URL('functions/v1/vision-read',config.apiUrl+'/'),'POST',send,524288);
+}
 export function createAccountImageRequest(config:CloudConnection,input:CommandAccount,imageId:string,send:typeof fetch){
  if(!/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/.test(imageId))throw new CommandRequestError('review');
  const endpoint=new URL('functions/v1/inbox-image',config.apiUrl+'/');endpoint.searchParams.set('image',imageId);
@@ -143,7 +146,7 @@ function accountRequest(config:CloudConnection,input:CommandAccount,endpoint:URL
  if(!input||typeof input.scope!=='string'||!input.scope||input.scope.length>2048||!['accountHash','targetHash'].every(k=>typeof input[k as 'accountHash'|'targetHash']==='string'&&/^[a-f0-9]{64}$/.test(input[k as 'accountHash'|'targetHash']))||typeof input.getAuth!=='function'||typeof input.assertCurrent!=='function')throw new CommandRequestError('auth');
  const {scope,accountHash,targetHash,getAuth,assertCurrent}=input;
  const current=(value:CommandAuthorization)=>{try{const result:unknown=assertCurrent(value);if(result!==undefined){void Promise.resolve(result).catch(()=>{});throw Error();}}catch{throw new CommandRequestError('auth');}};
- return async(body:string|Blob,headers:Record<string,string>,deadline:number,signal?:AbortSignal):Promise<{value:unknown;guard:()=>void}>=>{
+ return async(body:string|Blob|null,headers:Record<string,string>,deadline:number,signal?:AbortSignal):Promise<{value:unknown;guard:()=>void}>=>{
   const controller=new AbortController(),lifetime=signal?AbortSignal.any([signal,controller.signal]):controller.signal;let response:Response|undefined;
   const timer=setTimeout(()=>controller.abort(),deadline);
   const abortable=<T>(promise:Promise<T>)=>new Promise<T>((resolve,reject)=>{

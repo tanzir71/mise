@@ -225,6 +225,7 @@ Spec: `phases/phase-4-capture.md`
 - [x] **M46** Staff group listener (via M45): check-ins, stock notes → suggestions · M · T3
   - The [staff group preview](../../docs/staff-group.md) covers 40 classifier examples, opt-in receipt, member mapping, review, attendance, Inbox stock checks, delay history and HandOff drafts. [Manager checks](../../docs/staff-group-review-verification.json) and [Android preview 9 checks](../../docs/staff-group-phone-verification.json) cover all 40 fixtures and confirmation before changes. Tested locally with synthetic notifications and an emulator. A live WhatsApp group and physical phone remain unverified. Workflows and Pages stay stopped.
 - [ ] **M47** OCR v2 (optional): server vision model via an edge function, behind a flag and with cost limits · M · T4
+  - The [online reader](../../docs/vision-read.md) requires an installation’s own provider, outlet limits and consent for each image. [Local verification](../../docs/vision-read-verification.json) covers database permissions, shared monthly caps, review and on-device fallback with a simulated provider. Live provider commissioning and the Phase 4 release remain open. Workflows and Pages stay stopped.
 
 ## Phase 5 — AI operator (T4) → tag `v0.6.0`
 Spec: `phases/phase-5-ai-operator.md`

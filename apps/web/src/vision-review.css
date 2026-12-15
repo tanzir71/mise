@@ -1,0 +1,72 @@
+.vision-review {
+  margin-block: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  background: var(--surface, #fff);
+  border-radius: 16px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.vision-review .vision-intro {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.vision-intro > div {
+  flex: 1 1 172px;
+}
+.vision-review h2,
+.vision-review p,
+.vision-review dl,
+.vision-review dd {
+  margin: 0;
+}
+.vision-review h2 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.vision-review p,
+.vision-review dt {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-secondary, #50504e);
+}
+.vision-review .vision-quote {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.vision-quote dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  border-block: 1px solid var(--border);
+  padding-block: 12px;
+}
+.vision-quote dl > div {
+  min-width: 0;
+}
+.vision-quote dd {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.vision-review .button {
+  min-height: 44px;
+  white-space: normal;
+  height: auto;
+  max-width: 100%;
+}
+.vision-status {
+  font-size: 14px;
+  margin: 8px 0;
+  line-height: 1.5;
+}
+.capture-page .form-error {
+  color: var(--ink) !important;
+  border-inline-start: 2px solid var(--negative);
+  padding-inline-start: 12px;
+}
