@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- The Android preview now has an [encrypted offline queue](docs/order-phone-alerts.md) for selected shop alerts. Test notifications stay queued across interruptions until the matching receipt arrives. Live listening is still off.
+
 - The [Android order phone](docs/order-phone-pairing.md) can pair with a shop by QR or manual entry. The manager approves the phone and can revoke it. This local preview checks the connection and reports that listening is stopped. Notification capture and a public APK are still pending.
 
 - [Portal checks](docs/portal-checks.md) compare the selected boards with the queue every 20 minutes. Orders and Live show the last complete check. A missed order creates an unpaid draft and an Inbox task for review.

@@ -14,8 +14,11 @@ internal fun interface PhoneTransport {
 }
 
 internal object ShopTransport : PhoneTransport {
-    override fun send(device: Enrollment, body: JSONObject): JSONObject {
-        val connection = URL(device.shop.apiUrl + "/functions/v1/device-access")
+    override fun send(device: Enrollment, body: JSONObject) = post(device, "device-access", body)
+    fun capture(device: Enrollment, body: JSONObject) = post(device, "captures", body)
+
+    private fun post(device: Enrollment, endpoint: String, body: JSONObject): JSONObject {
+        val connection = URL(device.shop.apiUrl + "/functions/v1/" + endpoint)
             .openConnection() as HttpsURLConnection
         try {
             connection.apply {

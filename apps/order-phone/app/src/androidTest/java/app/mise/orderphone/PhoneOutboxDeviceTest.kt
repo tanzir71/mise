@@ -1,0 +1,158 @@
+package app.mise.orderphone
+
+import android.app.Notification
+import android.os.Process
+import android.service.notification.StatusBarNotification
+import androidx.core.app.NotificationCompat
+import androidx.core.app.Person
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import java.io.IOException
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class PhoneOutboxDeviceTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val vault = PhoneVault(context)
+    private val file = File(context.noBackupFilesDir, "alerts.v1")
+    private val body = "One lunch for the office"
+    private fun phone(block: (Enrollment) -> Unit) {
+        check(vault.load() == null && !file.exists()) { "Use a blank emulator." }
+        val req = Enrollment.prepare(Invitation(Shop("https://alerts.example.test",
+            "sb_publishable_fixture"), "c".repeat(64)))
+        val device = Enrollment(req.shop, req.id, req.token, null, System.currentTimeMillis() + 3600000,
+            listOf("whatsapp", "calls", "bkash"))
+        try {
+            vault.save(device)
+            block(device)
+        } finally {
+            vault.clear()
+        }
+        assertFalse(file.exists())
+    }
+
+    private fun builder() = NotificationCompat.Builder(context, "fixture")
+        .setSmallIcon(R.mipmap.ic_launcher)
+
+    private fun message(time: Long, group: Boolean = false, own: Boolean = false): Notification {
+        val me = Person.Builder().setName("Shop").build()
+        val other = Person.Builder().setName("Test customer").build()
+        val style = NotificationCompat.MessagingStyle(me)
+            .addMessage("Previous message", time - 200, other)
+            .addMessage(body, time, if (own) null as Person? else other)
+        if (group) style.setConversationTitle("A group").setGroupConversation(true)
+        return builder().setCategory(Notification.CATEGORY_MESSAGE).setStyle(style).build()
+    }
+
+    private fun event(app: AlertApp, time: Long, notification: Notification) = StatusBarNotification(
+        app.packageId ?: "test.dialer", context.packageName, 42, null, Process.myUid(),
+        Process.myPid(), 0, notification, Process.myUserHandle(), time)
+
+    @Test fun readsOnlySelectedDirectMessagesAndMissedCallCategory() = phone { device ->
+        vault.select(device, setOf(AlertApp.BUSINESS, AlertApp.DIALER))
+        val at = System.currentTimeMillis()
+        val incoming = message(at)
+        assertEquals(QueueResult.IGNORED, vault.receivePosted(device, event(AlertApp.CHAT, at, incoming), null))
+        assertNull(projectNotification(AlertApp.BUSINESS, message(at, group = true), at))
+        assertNull(projectNotification(AlertApp.BUSINESS, message(at, own = true), at))
+        assertEquals(QueueResult.SAVED, vault.receivePosted(device, event(AlertApp.BUSINESS, at, incoming), null))
+        assertEquals(body, vault.next(device)!!.text)
+        val call = builder().setCategory(Notification.CATEGORY_CALL).setContentTitle("Caller").build()
+        assertNull(projectNotification(AlertApp.DIALER, call, at))
+        call.category = "missed_call"
+        assertEquals(QueueResult.IGNORED, vault.receivePosted(device, event(AlertApp.DIALER, at, call), "other"))
+        assertEquals(QueueResult.SAVED, vault.receivePosted(device, event(AlertApp.DIALER, at, call), "test.dialer"))
+        call.flags = call.flags or Notification.FLAG_GROUP_SUMMARY
+        assertNull(projectNotification(AlertApp.DIALER, call, at))
+    }
+
+    @Test fun usesExpandedWalletReceiptAndRefusesSecurityNotices() {
+        val at = System.currentTimeMillis()
+        val wallet = builder().setContentTitle("Payment").setContentText("You have received Tk 200")
+            .setStyle(NotificationCompat.BigTextStyle().bigText("You have received Tk 200. Balance Tk 900"))
+            .build()
+        assertEquals("You have received Tk 200.", projectNotification(AlertApp.BKASH, wallet, at)!!.text)
+        wallet.extras.putCharSequence(Notification.EXTRA_BIG_TEXT, "You have received Tk 200. OTP 2345")
+        assertNull(projectNotification(AlertApp.BKASH, wallet, at))
+    }
+
+    @Test fun reopensEncryptedPendingAlertAfterLostResponseAndConfirmsOnlyOnce() = phone { device ->
+        vault.select(device, setOf(AlertApp.BUSINESS))
+        val at = System.currentTimeMillis()
+        val notification = event(AlertApp.BUSINESS, at, message(at))
+        assertEquals(QueueResult.SAVED, vault.receivePosted(device, notification, null))
+        val first = vault.next(device)!!
+        val data = file.readBytes().decodeToString()
+        assertFalse(data.contains(body))
+        assertFalse(data.contains("Test customer"))
+        assertFalse(data.contains(first.key))
+        val receipts = mutableSetOf<String>()
+        val endpoint = PhoneTransport { phone, request ->
+            assertEquals(device.id, phone.id)
+            assertEquals(device.id, request.getString("deviceId"))
+            assertEquals(first.key, request.getString("key"))
+            assertEquals(body, request.getJSONObject("alert").getString("text"))
+            if (receipts.add(first.key)) throw IOException("Dropped response")
+            JSONObject().put("v", 1).put("deviceId", phone.id).put("key", first.key)
+                .put("captureId", newId()).put("state", "existing")
+        }
+        assertThrows(IOException::class.java) { AlertDelivery(vault, endpoint).sendNext(device) }
+        val reopened = PhoneVault(context)
+        assertEquals(first.key, reopened.next(device)!!.key)
+        val client = AlertDelivery(reopened, endpoint)
+        assertTrue(client.sendNext(device))
+        assertFalse(client.sendNext(device))
+        assertEquals(1, receipts.size)
+        assertEquals(QueueResult.DUPLICATE, vault.receivePosted(device, notification, null))
+        assertNull(vault.next(device))
+    }
+
+    @Test fun queuedAlertSurvivesRestart() {
+        val mode = InstrumentationRegistry.getArguments().getString("miseQueueRestart")
+        check(mode == null || mode == "seed" || mode == "verify")
+        val host = "https://reboot.example.test"
+        val id = "0".repeat(25) + "1"
+        val key = "sb_publishable_fixture"
+        val token = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(32) { 4 })
+        if (mode != "verify") {
+            check(vault.load() == null && !file.exists()) { "Use a blank emulator." }
+            val device = Enrollment(Shop(host, key), id, token, null,
+                System.currentTimeMillis() + 3600000, listOf("whatsapp"))
+            vault.save(device)
+            vault.select(device, setOf(AlertApp.BUSINESS))
+            val at = System.currentTimeMillis()
+            assertEquals(QueueResult.SAVED, vault.receivePosted(device,
+                event(AlertApp.BUSINESS, at, message(at)), null))
+            if (mode == "seed") return
+        }
+        val reopened = PhoneVault(context)
+        val stored = checkNotNull(reopened.load())
+        check(stored.id == id && stored.token == token && stored.shop.apiUrl == host &&
+            stored.shop.publishableKey == key && stored.paired && stored.sources == listOf("whatsapp"))
+        val pending = checkNotNull(reopened.next(stored))
+        assertEquals(AlertApp.BUSINESS, pending.app)
+        assertEquals("Test customer", pending.title)
+        assertEquals(body, pending.text)
+        reopened.clear()
+    }
+
+    @Test fun corruptStorageAndStaleDevicesCannotReleaseData() = phone { device ->
+        vault.select(device, setOf(AlertApp.BKASH))
+        val original = file.readBytes()
+        val corrupt = original.clone()
+        corrupt[corrupt.lastIndex] = (corrupt.last().toInt() xor 1).toByte()
+        file.writeBytes(corrupt)
+        assertThrows(Exception::class.java) { vault.next(device) }
+        assertArrayEquals(corrupt, file.readBytes())
+        file.writeBytes(original)
+        val stranger = Enrollment(device.shop, newId(), device.token, null, device.expiresAt, device.sources)
+        assertThrows(Exception::class.java) { vault.next(stranger) }
+        vault.clear()
+        assertThrows(Exception::class.java) { vault.next(device) }
+        assertFalse(file.exists())
+    }
+}

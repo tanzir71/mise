@@ -1,0 +1,195 @@
+{
+  "milestone": "M45",
+  "complete": false,
+  "base": "4ad3f34f3cdeb5c12c9e858f1ada7ee87c1f0e51",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "edce8589706b6c2d6cf657caf8533c1d40e6118b225d957285f86babad9f99cc"
+    },
+    {
+      "path": "apps/order-phone/README.md",
+      "sha256": "ccf34ff21df184a4d7f5d47c9e8794cdf14fe3823831137258a9c4625f981c73"
+    },
+    {
+      "path": "apps/order-phone/app/build.gradle.kts",
+      "sha256": "a112117cc71a129988b71d8a3d212e5115ba4abf031d92a938108beb01efe39f"
+    },
+    {
+      "path": "apps/order-phone/app/src/androidTest/java/app/mise/orderphone/OrderPhoneDeviceTest.kt",
+      "sha256": "2ec34104e8a46070bc87549f69fa5ea2ad7ac098cb6d008fc2d9187389b6f733"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneApi.kt",
+      "sha256": "bf4dde6984a4864e6908fef03b07a4bd3cdc3fd53fc91011da28d3b9975f1959"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneVault.kt",
+      "sha256": "bbe5baa840c743f52944b95e88a00f8d3f761d209943bfa5145eb9a099ede6c9"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "9c21761812a2fc3685a5776eecd33da8263d0dab82e8962031c33c61fe8c824c"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "eca443d6d372379a89627ca747d561b1d497c4d788eab84c3df79f223aa6d9d9"
+    },
+    {
+      "path": "apps/order-phone/app/src/androidTest/java/app/mise/orderphone/PhoneOutboxDeviceTest.kt",
+      "sha256": "5409ed092f6f26877d3e2e9a48db01902b8bb80729c4177039330a673fd45d58"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/AndroidAlert.kt",
+      "sha256": "2b25e9740eedb2da0ce1eb874b10f9fa40e449668b2eef1c9f6643d906f7412a"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneAlert.kt",
+      "sha256": "dd9927ab77caae50423d8677894415a90a026c82136d9f4589d95d29ac91ba37"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneOutbox.kt",
+      "sha256": "ed39441680f9d242bf554b363b44f31b5e16dfa8945c608545ca71bc6a58d440"
+    },
+    {
+      "path": "apps/order-phone/app/src/test/java/app/mise/orderphone/PhoneOutboxTest.kt",
+      "sha256": "327f48656a59bb349ec798d9eee52c0d6840b126435086d25c64254904a72201"
+    },
+    {
+      "path": "docs/order-phone-alerts.md",
+      "sha256": "e336cb45a63f0b7d2c7b2a45ad54739eb06d6464ac869338ad602a3f8a5fcec1"
+    }
+  ],
+  "scope": "App selection and channel checks, Android notification projection, encrypted queue, interruption recovery and strict receipt checks.",
+  "verification": {
+    "kind": "Local verification with synthetic Android notifications, emulator reboot, fake capture receipts and an isolated TLS endpoint.",
+    "lint": true,
+    "types": true,
+    "exports": 270,
+    "edgeBundles": [
+      "device-access",
+      "captures"
+    ],
+    "units": {
+      "files": [
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/device-access-handler.test.ts",
+        "tests/device-access-http.test.ts",
+        "tests/device-access.test.ts",
+        "tests/service-monitor.test.ts",
+        "tests/flags.test.ts",
+        "tests/payments.test.ts",
+        "tests/device-admin-session.test.ts",
+        "tests/device-admin-remote.test.ts",
+        "tests/secret-guard.test.ts",
+        "tests/artifacts.test.ts",
+        "tests/downloads.test.ts",
+        "tests/portal-delivery.test.ts"
+      ],
+      "passed": 200,
+      "failed": 0,
+      "skipped": 0,
+      "reportSha256": "0e737785f7e5151dd2450d7005dcc968984e17345c93788f6232bc0643486a46"
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 72057,
+        "reportSha256": "a3c6fdd38ed6432060da913a514bae62e9bc5885434ec87accc5bc7b74cb7750",
+        "specs": [
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/setup.spec.ts"
+        ]
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 71628,
+        "reportSha256": "9330f6b547e143f022674827cafe92c1a76c5e8e1e3529a3b8b7c9f8cc0d6760",
+        "specs": [
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/setup.spec.ts"
+        ]
+      }
+    ],
+    "android": {
+      "name": "0.5.0-preview.5",
+      "code": 3,
+      "minSdk": 26,
+      "targetSdk": 36,
+      "debugBuild": true,
+      "apkSha256": "fcbc9ded3455e6edc4da279ed3b94adc67850ab18a9a76143fc27fa8a8a7b1bb",
+      "signerSha256": "8fa8ea28c4c6b84dd6be2b79eb69bfb078b5a582a780b2ebd66a099afb838efb",
+      "archiveCredentialScan": true,
+      "lint": {
+        "errors": 0,
+        "warnings": [
+          "OldTargetApi",
+          "GradleDependency",
+          "GradleDependency",
+          "GradleDependency"
+        ]
+      },
+      "classes": [
+        {
+          "name": "PhoneApiTest",
+          "passed": 6,
+          "skipped": 0,
+          "failed": 0,
+          "sha256": "986b84d795e2d1cb6b13b95c28f5909792891d4d30fdfc721bdbc435bc629244"
+        },
+        {
+          "name": "PhoneOutboxTest",
+          "passed": 6,
+          "skipped": 0,
+          "failed": 0,
+          "sha256": "eea67b733031635c5b1401c5f872ec44c73a6b89e691ab543619c4dbdf719fef"
+        }
+      ],
+      "transport": {
+        "passed": 10,
+        "scope": "Private local JVM TLS harness, notification route, request headers, response and failure cases",
+        "sha256": "351c417f521671983775965f1b3e5d2ecd713638839b2f8356c2ad085ef286d4"
+      },
+      "update": {
+        "fromCode": 2,
+        "toCode": 3,
+        "sameSigner": true,
+        "retainedApprovedDevice": true
+      },
+      "api": 35,
+      "emulator": {
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "reportSha256": "551587ef25bd851c4adfa9492eb46fff91b4783715dd091fa372052b349873ab",
+        "pendingAlertAfterRestart": {
+          "bootCountIncreased": true,
+          "encryptedFileMatched": true,
+          "verified": true
+        }
+      }
+    },
+    "boundary": "The notification callbacks and receiver use synthetic fixtures. No permission request, live alert intake, deployed routing, notification listener restart, physical device, real payment matching or public APK. No Android screen changes."
+  },
+  "delivery": {
+    "configuration": "Installation owned",
+    "workflowRunsStarted": false,
+    "hostedChanges": false,
+    "release": false,
+    "apkPublished": false
+  }
+}

@@ -159,7 +159,7 @@ class OrderPhoneDeviceTest {
                 screen.withScreen("Start service")
                 assertEquals(approved.id, vault.load()!!.id)
             }
-            vault.save(Enrollment(request.shop, request.id, request.token, null, 1L, listOf("calls")))
+            vault.save(Enrollment(request.shop, request.id, request.token, null, 1L, approved.sources))
             ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
                 screen.withScreen("Access expired. Pair this phone again.")
                 assertNull(vault.load())

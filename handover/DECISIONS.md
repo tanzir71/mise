@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-15 (order phone alerts). Check both the approved channel and the operator’s app selection before reading notification content. Keep WhatsApp Business separate from personal WhatsApp and exclude groups. Use the current default dialer only for a missed call. Keep selected observations under an Android Keystore key with a separate device binding. Never remove a pending observation on timeout or accept a receipt for a different phone or alert. Hold the OS listener and public download until the server accepts and routes the phone’s requests.
+
 - 2026-12-15 (Android pairing). Use the existing order phone invitation and device health protocol. Save one generated identity under an Android Keystore key before sending a request so retries stay with the same approval. Ask the operator to verify the HTTPS destination first. Camera access is optional. A successful connection can only report stopped channels until the listener delivers captures. Keep this debug build local and the download slot empty while that work is pending.
 
 - 2026-12-15 (portal checks). Import the opening list once before comparing it. On later checks compare first, so a new import cannot hide a missing order. Require every numbered part of each board under the same device, start request and layout revision. A recovery uses the normal unpaid queue entry plus one Inbox review task. Advancing or cancelling the order closes it. Only the active outlet can show a successful check. Use the oldest complete board time and withdraw the result when any required report expires.

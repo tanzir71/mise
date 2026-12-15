@@ -5,6 +5,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.AtomicFile
 import java.io.File
+import java.io.FileNotFoundException
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -13,9 +14,16 @@ import javax.crypto.spec.GCMParameterSpec
 
 internal class PhoneVault(context: Context) {
     private val file = AtomicFile(File(context.noBackupFilesDir, "phone.v1"))
+    private val queue = AtomicFile(File(context.noBackupFilesDir, "alerts.v1"))
     private val alias = "mise.orderphone.device.v1"
     private val aad = (context.packageName + ":" + alias).toByteArray()
     private fun keys() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+
+    companion object {
+        // Activity, worker and notification callbacks can have separate vault
+        // instances. Never hold this lock for a network request.
+        private val lock = Any()
+    }
 
     private fun key(create: Boolean): SecretKey {
         (keys().getKey(alias, null) as? SecretKey)?.let { return it }
@@ -30,43 +38,99 @@ internal class PhoneVault(context: Context) {
             .apply { init(spec) }.generateKey()
     }
 
-    fun load(): Enrollment? {
-        if (!file.baseFile.exists()) return null
-        require(file.baseFile.length() in 29..8192)
-        val bytes = file.readFully()
+    private fun <T> read(target: AtomicFile, binding: ByteArray, limit: Int, decode: (ByteArray) -> T): T? {
+        val input = try { target.openRead() } catch (e: FileNotFoundException) {
+            if (target.baseFile.exists()) throw e
+            return null
+        }
+        val bytes = input.use {
+            require(it.channel.size() in 29L..(limit + 28L))
+            it.readBytes()
+        }
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key(false), GCMParameterSpec(128, bytes, 0, 12))
-        cipher.updateAAD(aad)
+        cipher.updateAAD(binding)
         val plain = cipher.doFinal(bytes, 12, bytes.size - 12)
         try {
-            return Enrollment.restore(plain)
+            return decode(plain)
         } finally {
             plain.fill(0)
         }
     }
 
-    fun save(value: Enrollment) {
+    private fun write(target: AtomicFile, binding: ByteArray, create: Boolean, plain: ByteArray) {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, key(true))
-        cipher.updateAAD(aad)
+        val sealed = try {
+            cipher.init(Cipher.ENCRYPT_MODE, key(create))
+            cipher.updateAAD(binding)
+            cipher.doFinal(plain)
+        } finally { plain.fill(0) }
         val iv = cipher.iv
         require(iv.size == 12)
-        val plain = value.toPrivateBytes()
-        val sealed = try { cipher.doFinal(plain) } finally { plain.fill(0) }
-        val out = file.startWrite()
+        val out = target.startWrite()
         try {
             out.write(iv)
             out.write(sealed)
-            file.finishWrite(out)
+            target.finishWrite(out)
         } catch (problem: Exception) {
-            file.failWrite(out)
+            target.failWrite(out)
             throw problem
         }
+        check(target.readFully().contentEquals(iv + sealed))
     }
 
-    fun clear() {
+    fun load(): Enrollment? = synchronized(lock) {
+        read(file, aad, 8192, Enrollment::restore)
+    }
+
+    fun save(value: Enrollment) = synchronized(lock) {
+        val prior = load()
+        if (prior != null) {
+            require(prior.id == value.id && prior.token == value.token &&
+                prior.shop.apiUrl == value.shop.apiUrl && prior.shop.publishableKey == value.shop.publishableKey)
+            require(!prior.paired || (value.paired && prior.sources == value.sources))
+        }
+        write(file, aad, true, value.toPrivateBytes())
+    }
+
+    private fun <T> alerts(device: Enrollment, change: (PhoneOutbox) -> Pair<PhoneOutbox?, T>): T =
+        synchronized(lock) {
+            val current = checkNotNull(load())
+            require(current.paired && device.paired && current.id == device.id && current.token == device.token &&
+                current.expiresAt == device.expiresAt && current.sources == device.sources &&
+                current.shop.apiUrl == device.shop.apiUrl && current.shop.publishableKey == device.shop.publishableKey)
+            if (current.expiresAt <= System.currentTimeMillis()) throw AccessEnded()
+            val binding = aad + (":alerts.v1:" + current.id + ":" + current.comparison()).toByteArray()
+            val box = read(queue, binding, PhoneOutbox.storageLimit) { PhoneOutbox.restore(current, it) }
+                ?: PhoneOutbox()
+            val (save, result) = change(box)
+            if (save != null) write(queue, binding, false, save.bytes())
+            result
+        }
+
+    fun select(device: Enrollment, apps: Set<AlertApp>) = alerts(device) { box ->
+        box.select(device, apps, System.currentTimeMillis()) to Unit
+    }
+
+    fun receive(device: Enrollment, packageId: String, dialer: String?, postedAt: Long,
+                read: (AlertApp) -> PhoneAlert?) = alerts(device) { box ->
+        val result = box.receive(device, packageId, dialer, postedAt, System.currentTimeMillis(), read)
+        box.takeIf { result == QueueResult.SAVED } to result
+    }
+
+    fun next(device: Enrollment): PhoneAlert? = alerts(device) { box ->
+        null to box.next(device, System.currentTimeMillis())
+    }
+
+    fun acknowledge(device: Enrollment, alert: PhoneAlert, reply: org.json.JSONObject) = alerts(device) { box ->
+        box.acknowledge(device, alert, reply, System.currentTimeMillis())
+        box to Unit
+    }
+
+    fun clear() = synchronized(lock) {
         keys().deleteEntry(alias)
+        queue.delete()
         file.delete()
-        check(!file.baseFile.exists())
+        check(!file.baseFile.exists() && !queue.baseFile.exists())
     }
 }
