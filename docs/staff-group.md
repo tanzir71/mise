@@ -1,6 +1,6 @@
 # Staff group reports
 
-Mise can recognize a short arrival, delay or low-stock report in the shared code. Reading a WhatsApp group and showing suggestions to managers are still in development. Shops can continue using the existing manual attendance and stock controls.
+An owner or assigned manager can review incoming reports in **Team → Staff group**. The receiver and manager page are an opt-in preview. Android preview 8 does not send staff-group reports. Keep using manual attendance and stock controls until a compatible phone is connected.
 
 | An incoming message | Suggested review |
 | --- | --- |
@@ -12,8 +12,29 @@ Mise can recognize a short arrival, delay or low-stock report in the shared code
 
 The [classifier](../packages/core/staff-group.ts) returns only the suggestion type and, when applicable, minutes or a stock item ID. It skips questions, instructions and ambiguous stock names. It accepts a stock item only when its name, local name or alias matches one active item at this outlet. It cannot change attendance, adjust stock, send a reply or save the original message.
 
-The receiving workflow must verify the selected group, map the sender to the right outlet and show the manager what would change before recording anything. A group display name alone cannot identify a staff member. Outbound reminders will use HandOff so a person sends the message.
+## Configure one outlet
+
+1. On your own backend, apply the migrations through [staff group review](../supabase/migrations/20261215203500_staff_group_review.sql) and deploy the matching `captures` function. Set `MISE_PHONE_ALERTS_ENABLED` and `MISE_STAFF_GROUP_ENABLED` to `true` in its private environment. Leaving either setting empty refuses staff reports. No credentials go in this repository.
+2. Enable `staffTeam` and `staffGroup` in that installation. Open **Team → Staff group → Set up group**. Select WhatsApp or WhatsApp Business and enter the exact, unique group name. A group title is a filter. It does not prove who wrote a message.
+3. In **Members**, edit each participating team member. Enter their own WhatsApp number and enable **Message in the staff group**. The receiver matches only one active, opted-in member in the outlet. It ignores ambiguous numbers and display names.
+4. Approve a compatible order phone with the separate **Staff group** channel. Confirm the same app and group on the phone. Regular WhatsApp order capture alone cannot send staff reports. If you change or stop the group, check earlier reports by hand and dismiss them.
+
+## Review or dismiss
+
+The oldest 40 pending reports appear first. The page refreshes while visible and keeps the last 20 decisions. **Refresh reports** checks immediately. Confirming an arrival writes one group check-in at the message time. A delay becomes a note in the group history. Low stock opens a task in the Inbox to check the quantity. The stock count stays unchanged. Dismissing a report closes it without making any of those changes.
+
+If a response is lost, **Retry same decision** sends the original decision ID. If another manager acted first, or the phone, membership, attendance or stock changed, refresh and check by hand. For a missed notification, use **Check-in** or **Stock**.
+
+For an outgoing reminder, choose English or Bangla, edit the HandOff draft, then share or copy it. Check the destination in WhatsApp before sending. Only tap **I sent it** after posting. Copying a draft leaves it unconfirmed.
+
+## Receiver boundary
+
+The phone checks `staff-group-status` and submits `staff-group-message` to the shop’s authenticated capture endpoint. The app and exact title form a SHA-256 fingerprint, with one zero byte between their UTF-8 values. The delivery key hashes the zero-separated fields `staff-group`, group fingerprint, E.164 sender, message time in milliseconds and text. The same observation from two devices has the same key. It never grants attendance or inventory access.
+
+The receiver checks the fingerprint and sender, rejects sensitive text and classifies a single statement. Only the matched member, report details, timestamps, device, prior state and deduplication key go into the review queue. The response does not reveal whether the sender matched. No original chat is saved in this queue.
 
 ## Local verification
+
+[Verification results](staff-group-review-verification.json) cover the local receiver, database roles, manager decisions, browser layouts and HandOff. The [receiver tests](../tests/staff-group-receiver.test.ts) and [browser tests](../tests/e2e/staff-group.spec.ts) use synthetic phone requests and isolated PostgreSQL. They do not use a live WhatsApp group or a hosted shop.
 
 Run `pnpm test tests/staff-group.test.ts`. The [40 labeled messages](../tests/staff-group.test.ts) include eight arrivals, eight delays, eight stock reports and 16 messages to ignore. The tests check the full result for every message and require at least 90% precision in each suggestion category. They also cover archived stock, duplicate aliases, other outlets, hidden characters and embedded commands. These synthetic examples do not measure accuracy on live shop messages.

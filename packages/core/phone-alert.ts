@@ -56,6 +56,9 @@ export const phoneSource = (app: App) =>
   app === 'dialer' ? 'calls' : app === 'whatsapp-business' ? 'whatsapp' : app;
 const sensitive =
   /\b(?:o[\s.-]*t[\s.-]*p|pin|pass[ -]?(?:word|code)|cvv|cvc|2fa|mfa|verification|verify|authentication|login|sign[ -]?in|security[ -]?code|one[ -]?time|code\s+is|do not share|don.t share)\b|\bcode\s+[0-9০-৯]+|ওটিপি|ও টি পি|ভেরিফিকেশন|যাচাই কোড|গোপন কোড|পাসওয়ার্ড|পাসওয়ার্ড|পিন|শেয়ার করবেন না|শেয়ার করবেন না/iu;
+export function sensitivePhoneText(input: string): boolean {
+  return sensitive.test(input.normalize('NFKC').replace(/\p{Cf}/gu, ''));
+}
 function plain(input: unknown, max: number): input is string {
   return (
     typeof input === 'string' &&

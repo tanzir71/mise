@@ -11,6 +11,10 @@ type GroupStockItem = Pick<
   'id' | 'outletId' | 'name' | 'nameLocal' | 'aliases' | 'archivedAt'
 >;
 
+export type StaffGroupCandidate =
+  | Exclude<StaffGroupSuggestion, { kind: 'low-stock' }>
+  | { kind: 'low-stock'; name: string };
+
 // Match a complete statement. Quotes, questions, negation and embedded
 // commands must never be detected by searching for a word such as “in”.
 const arrival =
@@ -23,15 +27,10 @@ const delays = [
 const low =
   /^(.+?) (?:প্রায় শেষ|শেষ হয়ে যাচ্ছে|শেষ|কম আছে|প্রায় ফুরিয়ে গেছে|(?:is )?(?:almost (?:over|out|finished)|running low|low)|shesh|pray shesh)$/u;
 
-// Run only for a selected staff group. Return a proposal without the chat
-// body, sender identity or any authority to change attendance or inventory.
-export function classifyStaffGroupMessage(
-  body: unknown,
-  outletId: string,
-  items: readonly GroupStockItem[],
-): StaffGroupSuggestion | null {
+// Only for a selected staff group. The receiver resolves a candidate against
+// the outlet's current stock inside the same transaction that admits it.
+export function staffGroupCandidate(body: unknown): StaffGroupCandidate | null {
   if (
-    !outletId?.trim() ||
     typeof body !== 'string' ||
     !body ||
     body.length > 160 ||
@@ -54,7 +53,18 @@ export function classifyStaffGroupMessage(
       return { kind: 'late', minutes: match[1] ? Number(match[1]) : null };
   }
   const name = low.exec(line)?.[1];
-  if (!name) return null;
+  return name ? { kind: 'low-stock', name } : null;
+}
+
+export function classifyStaffGroupMessage(
+  body: unknown,
+  outletId: string,
+  items: readonly GroupStockItem[],
+): StaffGroupSuggestion | null {
+  if (!outletId?.trim()) return null;
+  const suggestion = staffGroupCandidate(body);
+  if (suggestion?.kind !== 'low-stock') return suggestion;
+  const { name } = suggestion;
   let itemId: string | undefined;
   for (const item of items) {
     if (item.outletId !== outletId || item.archivedAt !== undefined) continue;

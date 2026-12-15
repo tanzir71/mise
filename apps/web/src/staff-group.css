@@ -1,0 +1,173 @@
+.staff-group,
+.group-column,
+.staff-group .group-help,
+.group-config form,
+.group-report {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  min-width: 0;
+}
+.staff-group {
+  overflow-wrap: anywhere;
+  gap: 24px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.staff-group .card {
+  padding: 16px;
+  min-width: 0;
+  border-radius: 16px;
+}
+.staff-group h2,
+.staff-group p {
+  margin: 0;
+}
+.staff-group h2 {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.staff-group strong {
+  font-weight: 500;
+}
+.staff-group p,
+.staff-group time {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.staff-group a:not(.button) {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.group-layout {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.staff-group .group-report {
+  gap: 12px;
+}
+.staff-group .group-overview,
+.group-person,
+.group-controls,
+.group-decision,
+.group-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.staff-group .group-overview {
+  flex-direction: row;
+  gap: 16px;
+  justify-content: space-between;
+}
+.group-overview,
+.group-person,
+.group-decision,
+.group-entry {
+  justify-content: space-between;
+}
+.group-overview,
+.group-decision {
+  gap: 16px;
+}
+.group-overview > div:first-child {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+.group-decision > p {
+  flex: 1 1 180px;
+  color: var(--text);
+}
+.group-phrase {
+  background: var(--fill);
+  padding: 8px 12px;
+  border-radius: 12px;
+  justify-self: start;
+  max-width: 100%;
+}
+.group-entry {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.group-entry:first-child {
+  padding-top: 0;
+}
+.group-entry:last-child {
+  border: 0;
+  padding-bottom: 0;
+}
+.group-entry > div {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+.staff-group .button {
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+}
+.staff-group .button-small {
+  min-height: 36px;
+}
+.group-help p + p,
+.group-help strong + p {
+  margin-top: -8px;
+}
+.group-config label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  min-width: 0;
+}
+.group-config input,
+.group-config select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid var(--text-secondary);
+  border-radius: 8px;
+}
+@media (min-width: 960px) {
+  .group-layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+  }
+  .staff-group .card {
+    padding: 24px;
+  }
+  .group-config form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .group-config form > :not(label) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 480px) {
+  .staff-team-tabs a {
+    font-size: 13px;
+  }
+  .group-controls .button {
+    flex: 1 1 auto;
+  }
+  .group-controls {
+    width: 100%;
+  }
+  .group-decision {
+    gap: 8px;
+  }
+  .staff-group .group-decision .button-small {
+    min-height: 36px;
+  }
+  .group-person time {
+    font-size: 12px;
+  }
+}

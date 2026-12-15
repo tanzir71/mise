@@ -131,6 +131,8 @@ export function createDeviceAccessStore(apiUrl:string,serviceKey:string,send:typ
   claim:(id,kind,code,tokenHash)=>rpc('claim_service_pairing',{p_id:id,p_kind:kind,p_code:code,p_token_hash:tokenHash}),
   portal:(proof,source)=>rpc('portal_recipe_access',{p_proof:proof,p_source:source}),
   phoneAlerts:{
+   group:(proof,device,groupKey,observation,id)=>rpc('receive_staff_group',{p_proof:proof,p_device:device,
+    p_group_key:groupKey,p_observation:observation,p_report_id:id}),
    scope:(proof,device,source)=>rpc('phone_alert_scope',{p_proof:proof,p_device:device,p_source:source}),
    accept:(proof,input,context,proposal,ids)=>rpc('admit_phone_alert',{p_proof:proof,p_device:input.deviceId,
     p_key:input.key,p_alert:input.alert,p_context:context,p_proposal:proposal,p_ids:ids}),

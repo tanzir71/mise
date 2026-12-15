@@ -1,4 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
+import {useStaffGroupEnabled} from './staff-context';
 import {Button} from '@mise/ui/primitives.tsx';
 import {Modal} from '@mise/ui/Modal.tsx';
 import {Toggle} from '@mise/ui/Toggle.tsx';
@@ -17,6 +18,7 @@ const minutes=(value:string)=>/^\d{2}:\d{2}$/.test(value)?Number(value.slice(0,2
 export function StaffMemberEditor({setup,context,owner,busy,onSave,onCopy,onClose}:{setup:SetupSnapshot;context:StaffOwnerContext;owner:StaffOwner;busy:boolean;onSave:(draft:StaffDraft)=>Promise<void>;onCopy:(draft:StaffDraft)=>void;onClose:()=>void}){
  const [draft,setDraft]=useState<StaffDraft>(()=>context.current?{...context.current.profile,name:context.current.member.name,phone:context.current.member.phone??null,role:context.current.member.role,active:context.current.member.active}:
   {...emptyStaffProfile(),name:'',phone:null,role:'staff',active:true});
+ const groups=useStaffGroupEnabled();
  const [error,setError]=useState(''),[manual,setManual]=useState(''),copyField=useRef<HTMLTextAreaElement>(null);
  useEffect(()=>{if(manual){copyField.current?.focus();copyField.current?.select();}},[manual]);
  const set=<K extends keyof StaffDraft>(key:K,value:StaffDraft[K])=>setDraft(current=>({...current,[key]:value}));
@@ -27,6 +29,7 @@ export function StaffMemberEditor({setup,context,owner,busy,onSave,onCopy,onClos
   setError('');try{
    const phone=value.phone===null||value.phone===''?null:normalisePhone(value.phone,setup.business.marketCode);
    if(value.phone&&phone===null)throw Error('Enter the complete member phone number, including its country code.');
+   if(groups&&value.methods.includes('group')&&!phone)throw Error('Enter this member’s WhatsApp number or turn off staff group reports.');
    await onSave(parseStaffDraft({...value,phone}));
   }catch(e){setError(e instanceof Error?e.message:'Keep the original change and try again.');}
  }
@@ -53,7 +56,7 @@ export function StaffMemberEditor({setup,context,owner,busy,onSave,onCopy,onClos
     <section className="staff-editor-card" aria-label="Check-in methods"><h3>How this member checks in</h3>
      <div className="staff-switch-row"><span>Tap on the order phone</span><Toggle label="Tap on the order phone" checked={draft.methods.includes('order_phone')} onChange={value=>method('order_phone',value)}/></div>
      <div className="staff-switch-row"><span>Their own staff link</span><Toggle label="Their own staff link" checked={draft.methods.includes('link')} onChange={value=>method('link',value)}/></div>
-     <div className="staff-switch-row"><span>Message in the staff group<small>Requires the shop’s connected group capture</small></span><Toggle label="Message in the staff group" disabled={!draft.methods.includes('group')} checked={draft.methods.includes('group')} onChange={value=>method('group',value)}/></div>
+     <div className="staff-switch-row"><span>Message in the staff group<small>{groups?'Match this member by their WhatsApp number. A manager reviews each report.':'Requires the shop’s connected group capture'}</small></span><Toggle label="Message in the staff group" disabled={!groups&&!draft.methods.includes('group')} checked={draft.methods.includes('group')} onChange={value=>method('group',value)}/></div>
      <p className="staff-editor-note">A manager can always log “told me in person” with their own name recorded.</p>
     </section>
     <section className="staff-editor-card" aria-label="Staff permissions"><h3>What this member can do</h3>{([['confirmOrders','Confirm orders'],['updateStock','Update stock'],['viewOwnPerformance','See their own performance']] as const).map(([key,label])=><div className="staff-switch-row" key={key}><span>{label}</span><Toggle label={label} checked={draft.permissions[key]} onChange={value=>permission(key,value)}/></div>)}<p className="staff-editor-note">Confirm orders allows Got it and Ready on a paired preparation screen. Stock and own-performance controls will be available in later previews. These choices do not grant owner or manager sign-in.</p></section>

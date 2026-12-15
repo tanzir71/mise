@@ -223,7 +223,7 @@ Spec: `phases/phase-4-capture.md`
   - [Install the Android preview](../../docs/order-phone-preview.md) from the repository. [Local checks](../../docs/order-phone-preview-verification.json) confirm the first published APK, exact download bytes and both Setup layouts. Workflows and Pages are stopped.
   - [Daily Android checks](../../docs/order-phone-updates.md) use the shop’s own Setup page. [Verification](../../docs/order-phone-updates-verification.json) covers the update notice, schedule, encrypted settings and manual download. Physical wallet timing and physical device restart checks remain open.
 - [ ] **M46** Staff group listener (via M45): check-ins, stock notes → suggestions · M · T3
-  - The [classifier and fixture checks](../../docs/staff-group.md) cover 40 examples. Group selection and capture on Android, member mapping, manager confirmation and outbound HandOff remain open. No group messages are collected by this increment.
+  - The [staff group preview](../../docs/staff-group.md) covers 40 classifier examples, opt-in receipt, member mapping, review, attendance, Inbox stock checks, delay history and HandOff drafts. [Local verification](../../docs/staff-group-review-verification.json) uses synthetic notifications. Android group selection, notification capture and physical delivery remain open.
 - [ ] **M47** OCR v2 (optional): server vision model via an edge function, behind a flag and with cost limits · M · T4
 
 ## Phase 5 — AI operator (T4) → tag `v0.6.0`

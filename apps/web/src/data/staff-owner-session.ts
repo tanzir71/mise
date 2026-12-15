@@ -1,5 +1,6 @@
 import type {CloudConnection,KeyStorage} from '@mise/core/cloud-connection';
 import {newInboxId} from '@mise/core/inbox';
+import {groupScope,parseGroupReview,type GroupChoice} from '@mise/core/staff-group-review';
 import {saveStaffMember,type StaffDraft,type StaffScope} from '@mise/core/staff';
 import {attendanceCommand,manualAttendanceContext,type CheckInType} from '@mise/core/staff-attendance';
 import {parseStaffBoardPage,parseStaffOwnerAction,parseStaffOwnerContext,parseStaffOwnerOutcome,type StaffOwnerAction,type StaffOwnerContext,type StaffOwnerOutcome} from '@mise/core/staff-protocol';
@@ -61,6 +62,10 @@ export function createStaffOwnerSession(config:CloudConnection,account:CommandAc
   if(original.outcome&&original.outcome.state!=='pending'&&JSON.stringify(outcome)!==JSON.stringify(original.outcome))throw bad();
   const next=structuredClone(before);next.actions.at(-1)!.outcome=outcome;await persist(before,next,outcome);return outcome;
  });}
- return {key,saved,read,page,prepare,call,assertCurrent:local,stop(){active=false;}};
+ async function group(choice:GroupChoice|null=null,signal?:AbortSignal){
+  const send=()=>request('manage_staff_group',{p_outlet_id:scope.outletId,p_expected:groupScope(scope),p_choice:choice},v=>parseGroupReview(v,scope,choice),signal);
+  return choice?exclusive(send):send();
+ }
+ return {key,saved,read,page,group,prepare,call,assertCurrent:local,stop(){active=false;}};
 }
 export type StaffOwnerSession=ReturnType<typeof createStaffOwnerSession>;

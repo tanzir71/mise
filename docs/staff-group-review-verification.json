@@ -1,0 +1,246 @@
+{
+  "milestone": "M46",
+  "complete": false,
+  "base": "d3ebe56dd249e2289face2131c07b7481629fa74",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "7de98adb67b67f48cf7993cf5c9af6830fd08777b15de2ad9e04c44b4a583388"
+    },
+    {
+      "path": "apps/web/src/StaffGroup.tsx",
+      "sha256": "1c1046e48658530e87f55c2c8268967303b400dcd8ccc553bd4bdcd69578e09c"
+    },
+    {
+      "path": "apps/web/src/StaffMemberEditor.tsx",
+      "sha256": "9a1eaf3ea5bcf1bf0d9d955436b7830b4b9bb4af54e1a5b21d8aad642f83cbbb"
+    },
+    {
+      "path": "apps/web/src/StaffTeam.tsx",
+      "sha256": "68b1539c1b810c16df81ff99264b95b51ab47a2e59c1a7029dbd8104733fc4b8"
+    },
+    {
+      "path": "apps/web/src/data/command-request.ts",
+      "sha256": "8c0eee1405d9c6674395057ba7f1b758dfe9b2f7408fc7213ca3648995ecdefa"
+    },
+    {
+      "path": "apps/web/src/data/staff-owner-session.ts",
+      "sha256": "6c343b7f46f1a2ab221ab9eb774814f55ff5ffded5b8497a6cba5834e7d180b1"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "dc51fd982e446722eadfaafacdd5959afa31fda3cffe9ca4bd2c7112ee27cddd"
+    },
+    {
+      "path": "apps/web/src/staff-context.ts",
+      "sha256": "f809add04a0c7008272c85e41d00a030bf6456189e6d090056f52a28661fc8c9"
+    },
+    {
+      "path": "apps/web/src/staff-group.css",
+      "sha256": "cae2f304f5d4f4ca1f755ada7ea579eaaa5c1ec7dd42ff51a2d074b80b1ea2af"
+    },
+    {
+      "path": "docs/configure-services.md",
+      "sha256": "fa29f9222b86c023e0686b6ac9b87d2df051b339dfb8c009ca843261b411ab69"
+    },
+    {
+      "path": "docs/staff-group.md",
+      "sha256": "3c708597d056a5d2cd54aaadbe3fe5c664dba3ba8364f27346eb58c94f3ef6d9"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "775174dfe684d7085f6cebe19c20e15f09b4c75ebf85ead1985d1d7fc9756820"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "d8316e75bf9106e1a255bc05491d82915392c642d739d602df7f58f027e4477b"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "ada0627bfaaf7b2c8d5e0ae5381559227ecb1c39ce19a2d9815f96e59b8dc393"
+    },
+    {
+      "path": "packages/core/handoff.ts",
+      "sha256": "dcaf9115d257e7b3837c7165c40562bc18640d9ca1ffbf0bc94e4513278a753e"
+    },
+    {
+      "path": "packages/core/phone-alert.ts",
+      "sha256": "5a1f3350bfd64069656b5f1af3a32a4a98730b03bf5bc6dbe28b0bf55b0826e8"
+    },
+    {
+      "path": "packages/core/staff-group-capture.ts",
+      "sha256": "c609c142bb70d620a209f036ec427d89c01d613ff1e6acd1c8d500222b7ac079"
+    },
+    {
+      "path": "packages/core/staff-group-review.ts",
+      "sha256": "f341fe5fd97128767b893caeff99a5ac3ff87d7132b967d629ec1be92a8da06e"
+    },
+    {
+      "path": "packages/core/staff-group.ts",
+      "sha256": "8b5d848cc20fa18f52168db167d6b59340469288136220a8b4652e81ac70302c"
+    },
+    {
+      "path": "supabase/functions/.env.example",
+      "sha256": "30d96ce145ee45dd7e3c4b626b16f499c7c050f94486b6fe39437e12b89855c6"
+    },
+    {
+      "path": "supabase/functions/_shared/device-access-handler.ts",
+      "sha256": "ff742c144e6733d4fbd9e1258d71ab665f827154ac39114405d72768407b04dc"
+    },
+    {
+      "path": "supabase/functions/_shared/phone-capture-handler.ts",
+      "sha256": "a4b59e8922c8280c9eb0bc4e3cbb17c4400b7b0f079b3e2efef495ffb8c1c5cd"
+    },
+    {
+      "path": "supabase/functions/captures/index.ts",
+      "sha256": "6deed444514248a0bc312e1f874524eb1b94b3002a535f5bca9c074ada3982e2"
+    },
+    {
+      "path": "supabase/migrations/20261215203500_staff_group_review.sql",
+      "sha256": "a124f3690ec8bbd9c2c472257a7394bf098819ee3b0a9ff5e41a5bd567cb2f50"
+    },
+    {
+      "path": "tests/e2e/staff-group.spec.ts",
+      "sha256": "0daef4e6f313060a2c20a7739165ee28cf27215a81b6200b209f96200e84e1df"
+    },
+    {
+      "path": "tests/fixtures/customer-link-service.ts",
+      "sha256": "619ae7583a15a6fc8c61241d6a7e93a2812857bd9edc3e4ab85b014dfaedb3c4"
+    },
+    {
+      "path": "tests/handoff-commands.test.ts",
+      "sha256": "c0fb02faf5fe3e0dd020c56f4834b728bc9fe042e2a01551e2c615e9fc4547cd"
+    },
+    {
+      "path": "tests/staff-group-fixture.ts",
+      "sha256": "603b14e2dc0d4d7a0df920cea8e92e2241565f1a5ead1fb4868c96df59930bcc"
+    },
+    {
+      "path": "tests/staff-group-receiver.test.ts",
+      "sha256": "40a6a27a74e9e182ee4aafa5951b980e12505200ebe641c29445500f22d6429b"
+    },
+    {
+      "path": "tests/staff-group-review.test.ts",
+      "sha256": "d88acec1744e38ce5df407dd82f81ec5b16b7b218de218b19de2f23d7a4e4412"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 349,
+      "files": [
+        "tests/device-access-handler.test.ts",
+        "tests/device-access-http.test.ts",
+        "tests/device-access.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff-command-bundle.test.ts",
+        "tests/handoff-commands.test.ts",
+        "tests/handoff-db.test.ts",
+        "tests/handoff-outbox-adapters.test.ts",
+        "tests/handoff-parts.test.ts",
+        "tests/handoff-progress.test.ts",
+        "tests/handoff.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/phone-alerts.test.ts",
+        "tests/public-handoff.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/staff-attendance.test.ts",
+        "tests/staff-group-receiver.test.ts",
+        "tests/staff-group-review.test.ts",
+        "tests/staff-group.test.ts",
+        "tests/staff-owner-session.test.ts",
+        "tests/staff-sql.test.ts",
+        "tests/staff.test.ts"
+      ],
+      "reportSha256": "35d2e6975cf793457eb5d6b5b92616c62193fd0aec04a784b7860689c61afdaf",
+      "staffGroupCases": 58,
+      "classifiedFixtures": 40
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "screenshots": [
+          {
+            "width": 360,
+            "sha256": "7a07204dbe194332153918289d6fb7ee9c62a4cbdfb9d8e5d5b5b106337c5950"
+          },
+          {
+            "width": 390,
+            "sha256": "3f5cfdd377c915beb3a6a360d881c65157c4e924bd75cabfa9be25e3870fabd0"
+          },
+          {
+            "width": 768,
+            "sha256": "ad7c3392139e625226811f9e0fcacb463acf43c9cb5b9d15b1a7b32cded9b418"
+          },
+          {
+            "width": 1024,
+            "sha256": "67056271f63ea9a80d6860241cc58b535951f679558349db79e9922b12c81b87"
+          },
+          {
+            "width": 1440,
+            "sha256": "21df0d9636bd2d7ce81a313be6af60430fbb47464e68a9fc2bfcf0e97513db4d"
+          }
+        ],
+        "reportSha256": "3b8135ef10b985c7040abddb7c600ff321dcbba6b5432e335d20006b0611568d"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "screenshots": [
+          {
+            "width": 360,
+            "sha256": "b2c36bd44b2956119be0d1b7b00fdbd66b92c20d43232e6c08a3a3b326b7daf9"
+          },
+          {
+            "width": 390,
+            "sha256": "6e738118b954b7106c03034434fe09e513731ee318f987dd973c1cd57839e034"
+          },
+          {
+            "width": 768,
+            "sha256": "9bbce8d3cea51c31a6f0eae66cc00d66a2d284c16cd5c87c6716ac8da2faa12a"
+          },
+          {
+            "width": 1024,
+            "sha256": "1afe5d7a9487bb71769527c69ace26d9dc22c49e74aff35c0e15556c9ca181e8"
+          },
+          {
+            "width": 1440,
+            "sha256": "e48c3ec1e96e4b9ee92c52fb23f7b20d25b9e41dc4137225900da01675a55e56"
+          }
+        ],
+        "reportSha256": "612e268e3ef82e72b0f7fadb2fd6f8914c95a636ee7aec856efdfedf47ba9810"
+      }
+    ],
+    "visualReportSha256": "6810d3f44734765e4de9361c02b8febf0e7e324c229114f0604bd0e1ce7f989f",
+    "references": [
+      "screens/mobile/M23 · Manager — Staff group (what comes in, what goes out, what failed).png",
+      "screens/desktop/Desktop 12 · Mise — Team › Staff group chat (in & out).png"
+    ],
+    "checks": [
+      "Only the assigned staff channel and selected app and group may submit. A participating active member must have a unique matching number.",
+      "Dismissal, changed access, stale stock and changed attendance produce no business action.",
+      "Confirming an arrival records one group check-in. Low stock creates an Inbox task and preserves quantities. Delays remain in manager history.",
+      "Lost decisions retry the same ID. A failed audit rolls back the change.",
+      "A person sends reminder drafts. HandOff copy, sent, exact retry and undo were tested.",
+      "Manager review, the duty board, member setup, changed group, lost response, Bangla draft, feature off, viewport and axe checks at both bases."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Locally built app, synthetic phone requests through the receiver, isolated PostgreSQL, Chromium. Android preview 8 has no staff-group listener. No live WhatsApp group or physical device was used."
+  }
+}

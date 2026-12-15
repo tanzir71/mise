@@ -26,6 +26,8 @@ For [order imports](https://github.com/tanzir71/mise/blob/main/docs/portal-deliv
 
 For the [order phone receiver](order-phone-delivery.md), leave `MISE_PHONE_ALERTS_ENABLED` blank unless you are testing delivery on your own backend. Apply the migrations through `phone_alert_delivery` and install the matching `device-access` and `captures` functions before setting it to `true`. Each phone still needs approval for its channels. This setting does not grant Android notification access.
 
+The [staff group preview](staff-group.md) adds a separate `MISE_STAFF_GROUP_ENABLED` setting. Keep it blank unless the shop has installed the group review migration and chosen a group, a dedicated phone channel and participating staff. Review reports under **Team → Staff group**.
+
 ## Cloud connection
 
 Use a Supabase project controlled by your installation. Deploy this repository's migrations and Edge Functions to that project, following the installed CLI's `--help` for its current commands. Configure the backend values listed in `supabase/functions/.env.example` in that project's secret manager. Set the exact origins for your deployed app. Generate fresh installation-specific signing keys and PIN peppers; never reuse the development installation's configuration.

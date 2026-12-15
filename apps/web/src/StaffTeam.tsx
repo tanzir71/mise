@@ -10,6 +10,8 @@ import type {StaffBoardEntry,StaffOwnerContext} from '@mise/core/staff-protocol'
 import {newInboxId} from '@mise/core/inbox';
 import {waLink} from '@mise/core/phone';
 import {StaffMemberEditor} from './StaffMemberEditor';
+import {useStaffGroupEnabled} from './staff-context';
+import {StaffGroup} from './StaffGroup';
 import {useStaffOwner,type StaffOwner} from './use-staff-owner';
 import type {SavedStaffAction} from './data/staff-owner-session';
 import {staffDraftText as describeDraft,staffRoleNames as roles} from './staff-display';
@@ -20,6 +22,7 @@ const time=(at:number,zone:string)=>new Intl.DateTimeFormat('en-GB',{timeZone:zo
 const shiftClock=(value:number)=>String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
 
 export function StaffTeam({setup}:{setup:SetupSnapshot}){
+ const groups=useStaffGroupEnabled();
  const {ready:owner,error:accessError,checking,refresh}=useStaffOwner(setup),ownerRef=useRef(owner);ownerRef.current=owner;
  const [board,setBoard]=useState<{ticket:string;entries:StaffBoardEntry[];next:string|null;checked:number;connected:boolean}|null>(null),[saved,setSaved]=useState<{ticket:string;item:SavedStaffAction|null}|null>(null);
  const [editor,setEditor]=useState<{ticket:string;context:StaffOwnerContext}|null>(null),[manualMember,setManualMember]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[manual,setManual]=useState(''),[query,setQuery]=useState(''),[former,setFormer]=useState(false),[contactDone,setContactDone]=useState<string[]>([]);
@@ -76,9 +79,14 @@ export function StaffTeam({setup}:{setup:SetupSnapshot}){
  const people=(visible?.entries??[]).filter(row=>row.staff.member.role!=='agent'),active=people.filter(row=>row.staff.member.active),inCount=active.filter(row=>row.latest?.type==='in').length;
  const manualRow=active.find(row=>row.staff.member.id===manualMember);
  const matches=(record:StaffRecord)=>[record.member.name,record.profile.nameLocal,record.member.phone??'',roles[record.member.role]].join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+ const tabs=<nav className="staff-team-tabs" aria-label="Team views"><NavLink to="/team" end>On duty</NavLink><NavLink to="/team/members">Members</NavLink>{groups?<NavLink to="/team/group">Staff group</NavLink>:null}</nav>;
+ if(groups&&route.pathname.replace(/\/$/,'')==='/team/group')return <section className="staff-team" aria-label="Team">
+  <header className="staff-team-heading"><h1>Staff group</h1></header>{tabs}
+  {owner?<StaffGroup key={owner.ticket} owner={owner} setup={setup} unfinished={unfinished}/>:<Card className="staff-empty"><p role="status">{accessError||'Checking access…'}</p>{!checking?<><Button kind="secondary" onClick={refresh}>Refresh access</Button><Link to="/settings/sync">Open Sync setup</Link></>:null}</Card>}
+ </section>;
  return <section className="staff-team" aria-label="Team">
   <header className="staff-team-heading"><h1>Team</h1><Button kind="secondary" disabled={!owner||busy||unfinished} onClick={()=>edit(newInboxId())}><img src={asset+'plus.svg'} width="14" height="14" alt=""/> Add member</Button></header>
-  <nav className="staff-team-tabs" aria-label="Team views"><NavLink to="/team" end>On duty</NavLink><NavLink to="/team/members">Members</NavLink></nav>
+  {tabs}
   <div className="staff-read-state"><p>{visible?.checked?`${visible.connected?'Checked':'Last checked'} ${time(visible.checked,setup.outlet.timezone)}`:'Connect to check the current team.'}</p><Button kind="secondary" disabled={checking||busy} onClick={()=>owner?safely(()=>reload.current()):refresh()}>Refresh team</Button></div>
   {accessError?<Card className="staff-empty"><p role="status">{accessError}</p><Link to="/settings/sync" className="button button-secondary">Open Sync setup</Link></Card>:null}
   {visible&&!visible.connected?<p role="status">The current board could not be checked. These earlier records do not confirm a new arrival or departure. Copy details or reconnect to log it.</p>:null}

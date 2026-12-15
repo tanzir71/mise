@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import {staffGroupOn,demoGroup} from '../staff-group-fixture';
 import { once } from 'node:events';
 import {
   createPairingDatabase,
@@ -57,7 +58,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     ...(options.startService?{portal_coverage:['p_outlet_id'],service_snapshot:['p_outlet_id'],start_service:['p_outlet_id','p_expected','p_id','p_event_id']}:{}),
     ...(options.ownerTasks?{read_owner_task_page:['p_outlet_id','p_filter','p_after_at','p_after_id','p_version','p_limit'],act_owner_task:['p_outlet_id','p_operation','p_intent_json'],read_payment_source:['p_outlet_id','p_payment_id'],read_payment_match:['p_outlet_id','p_payment_id','p_kind','p_target_id'],read_payment_candidates:['p_outlet_id','p_payment_id','p_fingerprint','p_after_at','p_after_kind','p_after_id','p_limit'],act_payment_source:['p_outlet_id','p_operation','p_intent_json']}:{}),
     ...(options.liveStore?{read_live_store:['p_outlet_id','p_all_outlets','p_period','p_after_outlet','p_view_outlet_id']}:{}),
-    ...(options.staffTeam?{read_staff_context:['p_outlet_id','p_member_id'],read_staff_board:['p_outlet_id','p_after','p_page_size'],change_staff_action:['p_outlet_id','p_action_json','p_operation'],read_staff_links:['p_outlet_id','p_member_id','p_after'],change_staff_link:['p_outlet_id','p_action_json','p_operation']}:{}),
+    ...(options.staffTeam?{manage_staff_group:['p_outlet_id','p_expected','p_choice'],read_staff_context:['p_outlet_id','p_member_id'],read_staff_board:['p_outlet_id','p_after','p_page_size'],change_staff_action:['p_outlet_id','p_action_json','p_operation'],read_staff_links:['p_outlet_id','p_member_id','p_after'],change_staff_link:['p_outlet_id','p_action_json','p_operation']}:{}),
     ...((options.ordering||options.estimates||options.checkout)?{read_checkout_policy:['p_outlet_id','p_order_id'],change_checkout_policy:['p_outlet_id','p_action','p_operation']}:{}),
     ...(options.estimates?{read_order_estimate:['p_order_id'],change_order_estimate:['p_order_id','p_action_id','p_order_revision','p_estimate_revision','p_change','p_operation']}:{}),
     ...(options.ordering?{read_public_shop_page:['p_outlet_id','p_after_id','p_page_size'],publish_public_shop:['p_id','p_event_id','p_outlet_id','p_source_url','p_payload_json','p_secret_hash','p_table','p_expiry'],revoke_public_shop:['p_id','p_event_id','p_outlet_id']}:{}),
@@ -406,12 +407,12 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
                 who(headers.get('Authorization')?.slice(7) ?? ''),
                 'authenticated',
                 `select public.${rpc}(${keys.map((k, i) => k + '=>' + ('$' + (i + 1))).join(',')}) data`,
-                keys.map((k) => ['p_change','p_action','p_expected'].includes(k)?JSON.stringify(body[k]):body[k]),
+                keys.map((k) => (['p_change','p_action','p_expected'].includes(k)||k==='p_choice'&&body[k]!==null)?JSON.stringify(body[k]):body[k]),
               ),
             );
           } catch (error) {
             const code=error&&typeof error==='object'&&'code' in error?String(error.code):'';
-            const staffRpc=['read_staff_context','read_staff_board','change_staff_action','read_staff_links','change_staff_link','read_owner_task_page','act_owner_task','read_payment_source','read_payment_match','read_payment_candidates','act_payment_source'].includes(rpc);
+            const staffRpc=['manage_staff_group','read_staff_context','read_staff_board','change_staff_action','read_staff_links','change_staff_link','read_owner_task_page','act_owner_task','read_payment_source','read_payment_match','read_payment_candidates','act_payment_source'].includes(rpc);
             const status=(staffRpc||['read_order_estimate','change_order_estimate','read_checkout_policy','change_checkout_policy'].includes(rpc))?code==='42501'?403:code==='PT409'||code==='23505'||staffRpc&&code==='40001'?409:code.startsWith('22')?400:503:403;
             response = json({ error: status===403?'Access denied':'Review the original action' },status);
           }
@@ -493,6 +494,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     async estimateCounts(){return(await f.db.query<{estimates:number;actions:number;closed:number}>("select (select count(*) from private.order_estimates) estimates,(select count(*) from private.order_estimate_actions) actions,(select count(*) from private.order_estimate_actions where state='closed') closed")).rows[0];},
     loseNext(
       rpc:
+        | 'manage_staff_group'
         | 'start_service'
         | 'create_public_link'
         | 'close_public_link_attempt'
@@ -514,6 +516,20 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     async paymentManagerReview(id:string){const scope={v:1 as const,businessId:setup.business.id,outletId:setup.outlet.id,memberId:records.members[1].id,role:'manager' as const},page=parsePaymentSourcePage(await f.asRole(2,'authenticated','select public.read_payment_source($1,$2) data',[scope.outletId,id]),scope,id),intent=changePaymentSource(scope,page.source,{type:'dismiss',reason:'Checked by another person'});return f.asRole(2,'authenticated','select public.act_payment_source($1,$2,$3) data',[scope.outletId,'submit',JSON.stringify(intent)]);},
     async paymentFacts(){return(await f.db.query<{data:{payments:number;actions:number;closed:number;sales:string;entries:string}}>("select json_build_object('payments',(select count(*) from public.payments),'actions',(select count(*) from private.payment_source_actions),'closed',(select count(*) from private.payment_source_actions where state='closed'),'sales',(select md5(coalesce(string_agg(row_to_json(s)::text,',' order by s.id),'')) from public.sales s),'entries',(select md5(coalesce(string_agg(row_to_json(e)::text,',' order by e.id),'')) from public.credit_entries e)) data")).rows[0].data;},
     async ownerTaskRevoke(n:1|2=1){await f.db.query('update public.members set active=false where id=$1',[n===1?setup.owner.id:records.members[1].id]);},
+    async groupScene(configure=true){
+      if(!options.staffTeam)throw Error('Staff fixture is not enabled');
+      const g=await staffGroupOn({...f,scope:()=>({v:1 as const,businessId:setup.business.id,outletId:setup.outlet.id,memberId:setup.owner.id,role:'owner' as const})});
+      if(configure)await g.access(g.select(demoGroup));
+      const phone=await g.pair();
+      await g.addItem();
+      for(const [member,name,number,body] of [[104,'Karim','+8801700000001','আমি চলে এসেছি'],[105,'Rafiq','+8801700000002','chicken প্রায় শেষ'],[102,'Jamal','+8801700000003','15 min late, traffic']] as const){
+        await g.member(member,number);
+        await f.db.query('update public.members set name=$1 where id=$2',[JSON.stringify(name),deviceId(member)]);
+        const response=await g.send(phone.token,await g.message(phone.device,body,number));
+        if(!response.ok)throw Error('Staff group capture did not arrive');
+      }
+      return g.access();
+    },
     async staffScene(base:string){
       if(!options.staffTeam)throw Error('Staff fixture is not enabled');
       // Initial synthetic roster, then only actual authenticated staff commands.

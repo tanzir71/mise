@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (Group review). Keep staff reports out of customer capture. Require both the assigned staff-group channel and the selected messaging app and group. Use one active member’s opted-in phone number for the outlet. Recheck access, membership and the relevant original record when a manager confirms. Use one audit ID per decision. Save delays in group history and send stock checks to the Inbox. Leave stock quantities and outbound sending to people.
+
 - 2026-12-16 (Staff group). Classify a single explicit report. Keep chat text and sender names out of suggestions. Resolve stock by an active item’s name or alias in the current outlet and skip ambiguous matches. The classifier has no write access. Group selection, sender mapping and manager approval belong to the receiving workflow.
 
 - 2026-12-16 (Android updates). Use Android’s persisted network job for an optional daily public manifest check. An immediate emulator reboot lost a newly scheduled job. Recheck the encrypted opt-in on boot, package replacement and app launch, and restore a missing job under the same lock as removal. Confirm the shop’s HTTPS Setup page separately from the backend. Keep the address and result in their own encrypted record. Check the Android version locally, reject redirects and open only the confirmed Setup page. A manual check is available even if the scheduled check is delayed. The app never installs or downloads a package by itself.

@@ -31,6 +31,7 @@ try {
     createPhoneHandler(
       Deno.env.get('MISE_PHONE_ALERTS_ENABLED') === 'true',
       store.phoneAlerts!,
+      Deno.env.get('MISE_STAFF_GROUP_ENABLED') === 'true',
     ),
   );
 } catch {

@@ -1,6 +1,10 @@
 import { authHttp, AuthBodyError, readAuthBody } from './auth-http.ts';
 import { deviceAuthId } from './device-pin-handler.ts';
 import {
+  parseStaffGroupCapture,
+  type StaffGroupObservation,
+} from '../../../packages/core/staff-group-capture.ts';
+import {
   deviceSecretHash,
   isDeviceId,
   isDeviceToken,
@@ -17,6 +21,13 @@ import {
 } from '../../../packages/core/phone-alert.ts';
 
 export interface PhoneAdmission {
+  group?(
+    proof: string,
+    device: string,
+    groupKey: string,
+    observation: StaffGroupObservation | null,
+    id: string | null,
+  ): Promise<unknown>;
   scope(proof: string, device: string, source: string): Promise<unknown>;
   accept(
     proof: string,
@@ -27,7 +38,11 @@ export interface PhoneAdmission {
   ): Promise<unknown>;
 }
 
-export function createPhoneHandler(enabled: boolean, store: PhoneAdmission) {
+export function createPhoneHandler(
+  enabled: boolean,
+  store: PhoneAdmission,
+  groupEnabled = false,
+) {
   return async (request: Request): Promise<Response> => {
     const { blocked, reply } = authHttp(request, new Set<string>());
     if (blocked) return blocked;
@@ -51,6 +66,43 @@ export function createPhoneHandler(enabled: boolean, store: PhoneAdmission) {
       return reply(error instanceof AuthBodyError ? error.status : 400, {
         error: 'Check the order phone notification.',
       });
+    }
+    if (
+      body &&
+      typeof body === 'object' &&
+      'action' in body &&
+      (body.action === 'staff-group-status' ||
+        body.action === 'staff-group-message')
+    ) {
+      if (!groupEnabled || !store.group)
+        return reply(403, { error: 'Staff group capture is off.' });
+      let report: Awaited<ReturnType<typeof parseStaffGroupCapture>>;
+      try {
+        report = await parseStaffGroupCapture(body);
+      } catch {
+        return reply(400, { error: 'Check the group report.' });
+      }
+      const { deviceId, groupKey, observation } = report;
+      try {
+        const allowed = await store.group(
+          await deviceSecretHash(token),
+          deviceId,
+          groupKey,
+          observation,
+          observation ? deviceAuthId() : null,
+        );
+        if (allowed === false)
+          return reply(403, { error: 'Check the group and paired phone.' });
+        if (allowed !== true) throw Error('Check group receipt.');
+        return reply(
+          200,
+          observation
+            ? { v: 1, deviceId, key: observation.key, state: 'received' }
+            : { v: 1, deviceId, groupKey, state: 'available' },
+        );
+      } catch {
+        return reply(503, { error: 'Keep this report and retry.' });
+      }
     }
     // An explicit start checks the receiver with no customer data. No browser
     // session, new enrollment, or remotely issued command can start listening.

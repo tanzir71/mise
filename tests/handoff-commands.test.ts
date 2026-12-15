@@ -65,6 +65,20 @@ beforeAll(async()=>{
 },30000);
 beforeEach(async()=>{lastError='';await db.exec("truncate public.customers,public.orders,public.sales,public.events cascade;delete from private.handoff_write_tickets;delete from private.supplier_message_write_tickets;update auth.users set phone='1415555010'||right(id::text,1),phone_confirmed_at=now(),banned_until=null,deleted_at=null;update public.members set active=true");for(const a of actors){await db.query('update public.members set role=$1,auth_user_id=$2 where id=$3',[a.role,uid(a.n),a.id]);await db.query('delete from public.member_outlets where member_id=$1',[a.id]);await db.query('insert into public.member_outlets values($1,$2,$3)',[a.business,a.id,a.outlet]);}await insert(initial);});
 afterAll(async()=>{await db?.close();});
+it('a staff group reminder only becomes sent after explicit HandOff confirmation',async()=>{
+ const prepared=await root({purpose:'reminder',target:'share',text:'আজকের শিফট',template:'Shift reminder'});
+ await accepted(changeIntent(prepared,{type:'copy'}));
+ const copied=await state(prepared.id);
+ expect(copied.progress.sentAt).toBeUndefined();
+ const confirm=changeIntent(copied,{type:'sent'});
+ await accepted(confirm);
+ await accepted(confirm);
+ const sent=await state(prepared.id);
+ expect(sent.progress.sentAt).toBeDefined();
+ expect(sent.progress.revision).toBe(copied.progress.revision+1);
+ await accepted(changeIntent(sent,{type:'undo-sent'}));
+ expect((await state(prepared.id)).progress.sentAt).toBeUndefined();
+});
 it.each([1,2])('operator%s prepares literal text with the exact root identity and physical clock',async n=>{const c=prepareIntent(),r=await accepted(c,n),s=await state(c.id);expect(s).toMatchObject({id:c.id,eventId:c.id,generation:1,createdAt:c.occurredAt,draft:c.draft,progress:{revision:1,status:'ready',updatedAt:c.occurredAt}});expect(r.at).toBeGreaterThan(c.occurredAt);expect(r.actionAt).toBe(c.occurredAt);});
 it('the exact hosted role fixture covers every source and compound completion then rolls back all fictional data',async()=>{const result=await db.exec(await handoffHostedProofSql()),r=result.at(-1)!.rows[0] as {proof:Record<string,unknown>;auth_rows:number;business_rows:number;ticket_rows:number};expect(r.proof).toMatchObject({commands:23,receipts:23,deviceIdsAndClocksRetained:true,replayExact:true,ordinaryCompletionDenied:true,privateReadsDenied:true,otherIdentityDenied:true,otherAdmissionDenied:true,zeroDebtMessage:true,orderConfirmed:true,orderCommunications:1,supplierMessages:2,supplierCorrected:true,manualSupplierRetained:true,stockUnchanged:true,physicalHistoryClocks:true,canonicalGeneration:true,sales:1,pendingTickets:0});expect(r).toMatchObject({auth_rows:0,business_rows:0,ticket_rows:0});});
 it('every manual choice retains a complete linear history and only explicit Sent confirms',async()=>{let s=await root();for(const action of [{type:'open',channel:'whatsapp'},{type:'failed'},{type:'copy-failed'},{type:'copy'},{type:'sent'},{type:'copy-failed'},{type:'undo-sent'}] as const){const c=changeIntent(s,action),r=await accepted(c);s=await state(s.id);expect(s.progress.revision).toBe(r.revision);expect(s.progress.updatedAt).toBe(r.actionAt);}expect(s.progress.status).toBe('failed');const events=(await db.query<{data:string}>('select row_to_json(e)::text data from public.events e where handoff_id=$1 order by handoff_revision',[s.id])).rows.map(r=>decodeCommandRecord('events',JSON.parse(r.data)) as unknown as AuditEvent);validateHandoffHistory(events);expect(await count('sales')).toBe(0);expect(await count('credit_entries')).toBe(0);});
