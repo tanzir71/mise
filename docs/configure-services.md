@@ -8,7 +8,7 @@ Configure only the features available in your installed release. Backend configu
 
 ## Shop PCs and order phones
 
-The Start service preview is off by default. Its pairing controls require an installation with the service migrations and the matching `device-access` function. The desktop extension and Android app are separate deliverables. Pairing alone cannot open a portal or read a notification.
+The Start service preview is off by default. Its pairing controls require an installation with the service migrations and the matching `device-access` function. The [shop PC preview](extension-preview.md) opens configured boards for local review. The Android app is a separate deliverable.
 
 For a shop PC, the installer sets `MISE_EXTENSION_ORIGINS` in the backend's private environment. Enter each exact `chrome-extension://` origin using the installed extension's ID, separated by commas. Leave the setting empty if the shop has no extension. These origins can submit a pairing request and check service status. They cannot use screen sign-in or staff PIN controls. Keep the web app's existing `MISE_ALLOWED_ORIGINS` separate.
 

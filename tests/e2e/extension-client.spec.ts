@@ -1,0 +1,386 @@
+import {
+  expect,
+  test,
+  chromium,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { unzipSync } from 'fflate';
+import { newInboxId } from '../../packages/core/inbox';
+import { startDeviceUiService } from '../fixtures/install-device-ui.mjs';
+import foodpanda from '../fixtures/portals/foodpanda.json';
+import pathao from '../fixtures/portals/pathao.json';
+
+test.describe.configure({ timeout: 90000 });
+const folder = resolve('apps/extension');
+const names = ['foodpanda', 'pathao'];
+const exact = (page: Page, name: string) =>
+  page.getByRole('button', { name, exact: true });
+
+async function launch(dir: string) {
+  const context = await chromium.launchPersistentContext('', {
+    headless: true,
+    channel: 'chromium',
+    args: ['--disable-extensions-except=' + dir, '--load-extension=' + dir],
+  });
+  try {
+    const worker =
+      context.serviceWorkers()[0] ??
+      (await context.waitForEvent('serviceworker'));
+    const origin = 'chrome-extension://' + new URL(worker.url()).host;
+    const page = await context.newPage();
+    await page.goto(origin + '/panel.html');
+    await expect(
+      page.getByRole('heading', { name: 'Pair this shop PC' }),
+    ).toBeVisible();
+    return { context, page, worker, origin };
+  } catch (error) {
+    await context.close();
+    throw error;
+  }
+}
+
+async function audit(page: Page, name: string) {
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 1040 });
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const audit = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(audit.violations).toEqual([]);
+    await page.screenshot({
+      path: 'qa/screens/m43-' + name + '-' + width + '.png',
+      fullPage: true,
+    });
+  }
+}
+
+test('the unpacked archive opens with no site grants and fits the side panel', async ({}, info) => {
+  execFileSync(process.execPath, ['build.mjs'], { cwd: folder, stdio: 'pipe' });
+  const target = info.outputPath('unpacked');
+  const archive = unzipSync(
+    readFileSync(resolve(folder, 'mise-extension-preview.zip')),
+  );
+  expect(Object.keys(archive)).toEqual(
+    expect.arrayContaining([
+      'manifest.json',
+      'worker.js',
+      'panel.html',
+      'reader.js',
+    ]),
+  );
+  for (const [name, data] of Object.entries(archive)) {
+    expect(name).toMatch(/^[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)*$/);
+    expect(name.split('/')).not.toContain('..');
+    const output = resolve(target, name);
+    mkdirSync(dirname(output), { recursive: true });
+    writeFileSync(output, data);
+    expect(data).toEqual(
+      new Uint8Array(readFileSync(resolve(folder, 'dist', name))),
+    );
+  }
+  const manifest = JSON.parse(
+    readFileSync(resolve(target, 'manifest.json'), 'utf8'),
+  );
+  expect(manifest.manifest_version).toBe(3);
+  expect(manifest.host_permissions).toBeUndefined();
+  expect(manifest.permissions).not.toContain('cookies');
+  expect(manifest.permissions).not.toContain('tabs');
+  const { context, page, worker } = await launch(target);
+  try {
+    const grants = await worker.evaluate(
+      async () =>
+        (
+          await (
+            globalThis as unknown as {
+              chrome: {
+                permissions: { getAll(): Promise<{ origins: string[] }> };
+              };
+            }
+          ).chrome.permissions.getAll()
+        ).origins,
+    );
+    expect(grants).toEqual([]);
+    await audit(page, 'setup');
+    await page
+      .getByLabel('Shop backend URL')
+      .fill('http://unsafe.example.test');
+    await page.getByLabel('Publishable key').fill('not-a-key');
+    await page.getByLabel('Pairing code').fill('123456');
+    await exact(page, 'Pair this PC').click();
+    await expect(page.getByRole('status')).toContainText(
+      'Check the backend URL',
+    );
+  } finally {
+    await context.close();
+  }
+});
+
+async function fixtureBoards(context: BrowserContext) {
+  // Local saved HTML only. No live portal requests, even on navigation.
+  for (const recipe of [foodpanda, pathao]) {
+    await context.route(new URL(recipe.url).origin + '/**', (route) => {
+      if (route.request().url() !== recipe.url) return route.abort();
+      return route.fulfill({
+        contentType: 'text/html; charset=utf-8',
+        path: resolve('tests/fixtures/portals/' + recipe.source + '.html'),
+      });
+    });
+  }
+}
+
+test('a shop authorizes its own PC, opens grouped portal tabs, compares orders and revokes access', async ({}, info) => {
+  execFileSync(process.execPath, ['build.mjs'], { cwd: folder, stdio: 'pipe' });
+  const target = info.outputPath('local-shop');
+  const archive = unzipSync(
+    readFileSync(resolve(folder, 'mise-extension-preview.zip')),
+  );
+  for (const [name, data] of Object.entries(archive)) {
+    if (
+      !/^[a-zA-Z0-9_.-]+(?:\/[a-zA-Z0-9_.-]+)*$/.test(name) ||
+      name.split('/').includes('..')
+    )
+      throw Error('Unexpected archive entry');
+    const output = resolve(target, name);
+    mkdirSync(dirname(output), { recursive: true });
+    writeFileSync(output, data);
+  }
+  // Native browser consent cannot be granted by a headless user. Only this
+  // temporary profile's copy declares the three synthetic fixture hosts.
+  const file = resolve(target, 'manifest.json');
+  const manifest = JSON.parse(readFileSync(file, 'utf8'));
+  manifest.host_permissions = [
+    'http://127.0.0.1/*',
+    ...[foodpanda, pathao].map((r) => new URL(r.url).origin + '/*'),
+  ];
+  writeFileSync(file, JSON.stringify(manifest));
+  const { context, page, origin, worker } = await launch(target);
+  let server: Awaited<ReturnType<typeof startDeviceUiService>> | undefined;
+  try {
+    await fixtureBoards(context);
+    server = await startDeviceUiService({
+      origin,
+      recipes: JSON.stringify([foodpanda, pathao]),
+    });
+    const config = server.config(1);
+    const outlet = config.setup.outlet.id;
+    const scope = {
+      v: 1,
+      businessId: config.setup.business.id,
+      outletId: outlet,
+      memberId: config.setup.owner.id,
+      role: 'owner',
+    };
+    async function call(rpc: string, options: object) {
+      const response = await fetch(config.apiUrl + '/rest/v1/rpc/' + rpc, {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + config.jwt,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ p_outlet_id: outlet, ...options }),
+      });
+      expect(response.status).toBe(200);
+      return response.json();
+    }
+    const manage = (choice: unknown) =>
+      call('manage_service_pairing', { p_expected: scope, p_choice: choice });
+    const id = newInboxId();
+    const created = await manage({
+      action: 'invite',
+      id,
+      eventId: newInboxId(),
+      kind: 'extension',
+      name: 'Shop PC',
+      sources: names,
+    });
+    await page.getByLabel('Shop backend URL').fill(config.apiUrl);
+    await page.getByLabel('Publishable key').fill(config.publishableKey);
+    await page.getByLabel('Pairing code').fill(created.invitations[0].code);
+    await exact(page, 'Pair this PC').click();
+    await expect(page.locator('#proof')).toBeVisible();
+    const { requests } = (await manage(null)).invitations[0];
+    expect(requests).toHaveLength(1);
+    const claim = requests[0];
+    await expect(page.locator('#proof')).toHaveText(claim.verification);
+    await page.reload();
+    await expect(page.locator('#proof')).toHaveText(claim.verification);
+    await manage({
+      action: 'approve',
+      eventId: newInboxId(),
+      id,
+      requestId: claim.id,
+      verification: claim.verification,
+    });
+    await exact(page, 'Check approval').click();
+    for (const [name, recipe] of [
+      ['Foodpanda', foodpanda],
+      ['Pathao Food', pathao],
+    ] as const) {
+      await page.getByLabel(name + ' orders URL').fill(recipe.url);
+      await exact(page, 'Allow ' + name).click();
+      const summary = page
+        .locator('#sources summary')
+        .filter({ hasText: name });
+      await expect(summary).toBeVisible();
+      await expect(exact(page, 'Remove ' + name)).toBeHidden();
+      await summary.click();
+      await expect(exact(page, 'Remove ' + name)).toBeVisible();
+      await summary.click();
+    }
+    expect(
+      server.extensionCalls.some((c) => c.action === 'portal-recipe'),
+    ).toBe(false);
+    expect(context.pages()).toHaveLength(2);
+    await call('start_service', {
+      p_expected: scope,
+      p_id: newInboxId(),
+      p_event_id: newInboxId(),
+    });
+    // Only the actual service-worker alarm can consume this remote command.
+    await expect
+      .poll(
+        () =>
+          server!.extensionCalls.filter((c) => c.action === 'portal-recipe')
+            .length,
+        { timeout: 45000 },
+      )
+      .toBe(2);
+    await expect(exact(page, 'Check portals')).toBeEnabled();
+    expect(
+      server.extensionCalls.every((c) => c.approvedOrigin && c.status === 200),
+    ).toBe(true);
+    expect(
+      server.extensionCalls.filter((c) => c.action === 'portal-recipe'),
+    ).toHaveLength(2);
+    const opened = () =>
+      worker.evaluate(async () => {
+        const api = (
+          globalThis as unknown as {
+            chrome: {
+              tabs: {
+                query(q: object): Promise<
+                  {
+                    groupId: number;
+                    url?: string;
+                    status: string;
+                    autoDiscardable: boolean;
+                  }[]
+                >;
+              };
+            };
+          }
+        ).chrome;
+        return (await api.tabs.query({}))
+          .filter(
+            (t) => t.status === 'complete' && t.url?.startsWith('https://'),
+          )
+          .map((t) => ({
+            url: t.url,
+            group: t.groupId,
+            discard: t.autoDiscardable,
+          }));
+      });
+    await expect.poll(async () => (await opened()).length).toBe(2);
+    const groups = await opened();
+    expect(groups.map((t) => t.url).sort()).toEqual([
+      foodpanda.url,
+      pathao.url,
+    ]);
+    expect(groups[0].group).toBeGreaterThanOrEqual(0);
+    expect(groups[0].group).toBe(groups[1].group);
+    expect(groups.every((t) => !t.discard)).toBe(true);
+    // Chromium can start an extension tab before Playwright attaches its route.
+    // Reload only the two test-domain error documents after attachment.
+    await expect.poll(() => context.pages().length).toBe(4);
+    for (const tab of context.pages()) {
+      if (tab.url() === 'chrome-error://chromewebdata/') await tab.reload();
+    }
+    await expect
+      .poll(
+        () =>
+          context
+            .pages()
+            .filter((p) => [foodpanda.url, pathao.url].includes(p.url()))
+            .length,
+      )
+      .toBe(2);
+    const portal = context.pages().find((p) => p.url() === foodpanda.url)!;
+    await portal.locator('main').waitFor();
+    await exact(page, 'Check portals').click();
+    await expect(page.locator('#orders .item')).toHaveCount(3);
+    await expect(page.locator('#orders')).toContainText('FP-104');
+    await expect(page.locator('#orders')).toContainText('৳40 above item total');
+    await expect(page.locator('#orders')).toContainText('৳50 below item total');
+    await expect(page.locator('#orders')).toContainText('বোরহানি');
+    expect(await opened()).toEqual(groups);
+    expect(await page.locator('body').innerText()).not.toContain(
+      config.publishableKey,
+    );
+    await audit(page, 'orders');
+    const ready = await call('service_snapshot', {});
+    expect(
+      ready.devices[0].report.sources.every(
+        (row: { state: string }) => row.state === 'stopped',
+      ),
+    ).toBe(true);
+    server.loseNext('report');
+    await exact(page, 'Check portals').click();
+    await expect(page.getByRole('status')).toContainText('Couldn’t confirm');
+    await expect(page.locator('#orders .item')).toHaveCount(0);
+    await portal
+      .locator('main')
+      .evaluate((el) => el.setAttribute('data-login', ''));
+    await exact(page, 'Check portals').click();
+    await expect(page.locator('#sources')).toContainText('Sign in on PC');
+    await expect(page.locator('#orders .item')).toHaveCount(1);
+    expect(
+      (await call('service_snapshot', {})).devices[0].report.sources,
+    ).toContainEqual({ source: 'foodpanda', state: 'signed-out' });
+    await portal
+      .locator('main')
+      .evaluate((el) => el.removeAttribute('data-login'));
+    await portal
+      .locator('[data-due]')
+      .last()
+      .evaluate((el) => el.remove());
+    await exact(page, 'Check portals').click();
+    await expect(page.locator('#sources')).toContainText('Check layout');
+    await expect(page.locator('#orders .item')).toHaveCount(1);
+    const snapshot = await call('service_snapshot', {});
+    expect(snapshot.devices[0].report.sources).toContainEqual({
+      source: 'foodpanda',
+      state: 'recipe-broken',
+    });
+    await exact(page, 'Pause').click();
+    await expect(page.locator('#orders .item')).toHaveCount(0);
+    await expect
+      .poll(async () => (await opened()).every((t) => t.discard))
+      .toBe(true);
+    await exact(page, 'Resume').click();
+    await expect(exact(page, 'Pause')).toBeVisible();
+    await expect(page.locator('#orders .item')).toHaveCount(1);
+    expect(await opened()).toEqual(groups);
+    await page.locator('#device summary').click();
+    await exact(page, 'Disconnect this PC').click();
+    await expect(exact(page, 'Disconnect')).toBeFocused();
+    await manage({ action: 'revoke', id: claim.id, eventId: newInboxId() });
+    await expect(
+      page.getByRole('heading', { name: 'Pair this shop PC' }),
+    ).toBeVisible({ timeout: 45000 });
+    await expect(page.locator('#orders .item')).toHaveCount(0);
+    expect((await opened()).every((t) => t.discard)).toBe(true);
+  } finally {
+    await context.close();
+    await server?.close();
+  }
+});

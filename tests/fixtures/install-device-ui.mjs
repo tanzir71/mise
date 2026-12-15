@@ -9,7 +9,7 @@ async function vite() {
   });
   return import(pathToFileURL(path).href);
 }
-export async function startDeviceUiService() {
+export async function startDeviceUiService(extension) {
   const { build } = await vite(),
     built = await build({
       configFile: false,
@@ -32,7 +32,7 @@ export async function startDeviceUiService() {
   writeFileSync(file, chunk.code);
   return (
     await import(pathToFileURL(file).href + '?start=' + Date.now())
-  ).startDeviceUiService();
+  ).startDeviceUiService(extension);
 }
 export async function installDeviceUi(page) {
   bundle ??= (async () => {

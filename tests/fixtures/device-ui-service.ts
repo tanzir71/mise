@@ -19,7 +19,7 @@ import {
 
 /** Real HTTP/SQL/roles/crypto, with explicitly synthetic verified Auth users.
  * No hosted project, provider, actual owner credential or SMS is involved. */
-export async function startDeviceUiService() {
+export async function startDeviceUiService(extension?: {origin:string;recipes:string}) {
   const f = await createStaffDeviceFixture(process.cwd());
   await f.seed();
   const origin = process.env.MISE_E2E_ORIGIN || 'http://127.0.0.1:4321',
@@ -57,6 +57,8 @@ export async function startDeviceUiService() {
     }
   };
   const accessStore: DeviceAccessStore = {
+    portal: (proof, source) => f.asRole(null, 'service_role',
+      'select public.portal_recipe_access($1,$2) data', [proof,source]),
     claim: (id, kind, code, hash) => f.asRole(null, 'service_role',
       'select public.claim_service_pairing($1,$2,$3,$4) data', [id,kind,code,hash]),
     visit: (secret, health) => f.asRole(null, 'service_role',
@@ -98,7 +100,8 @@ export async function startDeviceUiService() {
         [secret, id, attempt],
       ),
   };
-  const access = createDeviceAccessHandler({ store: accessStore, origins }),
+  const access = createDeviceAccessHandler({ store: accessStore, origins,
+      extensionOrigins:new Set(extension?[extension.origin]:[]),portalRecipes:extension?.recipes }),
     pin = createDevicePinHandler({
       store: {
         begin: (id, secret, member) =>
@@ -147,6 +150,8 @@ export async function startDeviceUiService() {
       },
     });
   const rpcs: Record<string, string[]> = {
+    start_service: ['p_outlet_id','p_expected','p_id','p_event_id'],
+    service_snapshot: ['p_outlet_id'],
     manage_service_pairing: ['p_outlet_id', 'p_expected', 'p_choice'],
     staff_pin_context: ['p_outlet_id','p_member_id','p_action'],
     read_device_admin: ['p_outlet_id', 'p_kind', 'p_after_id', 'p_limit'],
@@ -169,6 +174,7 @@ export async function startDeviceUiService() {
   };
   let apiUrl = '',
     lose: string | null = null;
+  const extensionCalls: { action: string; approvedOrigin: boolean; status: number }[] = [];
   const calls = { auth: 0, otp: 0, pin: 0, reset: 0, starts: 0 };
   const json = (value: unknown, status = 200) =>
     new Response(JSON.stringify(value), {
@@ -224,6 +230,11 @@ export async function startDeviceUiService() {
         const input = JSON.parse(body);
         if (input.action === 'reset') calls.reset++;
         response = await access(request);
+        if (extension) extensionCalls.push({
+          action: input.action,
+          approvedOrigin: headers.get('origin') === extension.origin,
+          status: response.status,
+        });
       } else if (url.pathname === '/functions/v1/device-pin') {
         calls.pin++;
         response = await pin(request);
@@ -273,6 +284,8 @@ export async function startDeviceUiService() {
         lose &&
         ((lose === 'start' && url.pathname.endsWith('/start_device_pairing')) ||
           (lose === 'pin' && url.pathname.endsWith('/device-pin')) ||
+          (lose === 'report' && url.pathname.endsWith('/device-access') &&
+            JSON.parse(body).action === 'companion' && JSON.parse(body).health !== null) ||
           (lose === 'reset' &&
             url.pathname.endsWith('/device-access') &&
             JSON.parse(body).action === 'reset')) &&
@@ -332,6 +345,7 @@ export async function startDeviceUiService() {
   return {
     config,
     calls,
+    extensionCalls,
     configureRider: (enabled:boolean) => f.configure(deviceId(111),{name:'Rider preview',role:'rider',methods:enabled?['order_phone']:[]}),
     reset: async () => {
       lose = null;
@@ -370,7 +384,7 @@ export async function startDeviceUiService() {
         [id, claim.id, verification, newInboxId()],
       );
     },
-    loseNext: (kind: 'start' | 'pin' | 'reset') => {
+    loseNext: (kind: 'start' | 'pin' | 'reset' | 'report') => {
       lose = kind;
     },
     async counts() {

@@ -1,0 +1,187 @@
+{
+  "milestone": "M43",
+  "complete": false,
+  "base": "e88a7c7a1d251f0ce360771f4f94f38e55303bc5",
+  "files": [
+    {
+      "path": "apps/extension/package.json",
+      "sha256": "8db809fb0069d85dade8b2e3d4aa8ef7ccd615054a6076feec5b2fd1cf32a75c"
+    },
+    {
+      "path": "apps/extension/tsconfig.json",
+      "sha256": "e3b171313981616f82d0e6048b10844d1185abab8a53f193f24e627a2b8d4648"
+    },
+    {
+      "path": "apps/extension/manifest.json",
+      "sha256": "8d4379826f7fb356f3e3a34b886f8ec1f4569099bfd651e89f55d5884ac94df2"
+    },
+    {
+      "path": "apps/extension/build.mjs",
+      "sha256": "e263f5e28adda02ff600600b6dfd86fb29f0ced34a67efe4fb22f69ca5ad85c5"
+    },
+    {
+      "path": "apps/extension/.gitignore",
+      "sha256": "29a7a374fc5aee3bb3956e20d2e425d11bf1181b72679e61708e2e548754bdd9"
+    },
+    {
+      "path": "apps/extension/panel.html",
+      "sha256": "6bce3aa24d9df101987a9a6e50cfc2d6219eaf69c410fe03d0b753fb0dd99db5"
+    },
+    {
+      "path": "apps/extension/src/companion.ts",
+      "sha256": "f00c307affd1de2ecf4f8d79421cb34c20c56aad07ab113e987b32eb5ec6380f"
+    },
+    {
+      "path": "apps/extension/src/protocol.ts",
+      "sha256": "cb0406a3be1e102e30331e8ea183042d35ef2745b44f6bba8488a7248e4a90d9"
+    },
+    {
+      "path": "apps/extension/src/panel.css",
+      "sha256": "217fb375003a38f0dc55c0c0973abd5cde135dcb87f0510301a16a0ac87bc948"
+    },
+    {
+      "path": "apps/extension/src/panel.ts",
+      "sha256": "10c77d5763b8657ebba8ccb007ac6041961c23845e90659ec4da26c28eef4a18"
+    },
+    {
+      "path": "apps/extension/src/worker.ts",
+      "sha256": "b827d50ff36783435dfa6ca09b477109c124a66f920aad756afd86e2b5a7c6e7"
+    },
+    {
+      "path": "package.json",
+      "sha256": "1a010547d52e14a5d467c75886be1dbef824e4be301c7e1e0d45e64aefc42a29"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "e7b94a52a55cb148ac31adf903cb27dab8503828634849d589be3430c922713d"
+    },
+    {
+      "path": "tests/fixtures/device-ui-service.ts",
+      "sha256": "83c63d93ec921e15c0ed3f76acdb8d53bc019a1a5a8f73b99a35a6bd2761d453"
+    },
+    {
+      "path": "tests/fixtures/install-device-ui.mjs",
+      "sha256": "f9b3d6c03f9509eb0ad07485f80234bd1ccac21073681e5b70e05f2fa28ec2ef"
+    },
+    {
+      "path": "tests/fixtures/install-device-ui.d.mts",
+      "sha256": "b3927ba4b2be890c17c0ab726f7514a2bfc7ad357e7b26117767c2c73e051305"
+    },
+    {
+      "path": "tests/e2e/extension-client.spec.ts",
+      "sha256": "2a8b3a7714dbef56bd061985498a2a4be1cb72f689f5500f02c2b60bc8781992"
+    },
+    {
+      "path": "tests/extension-companion.test.ts",
+      "sha256": "9957ac62b80d904b3c576d6a1a8058c9e541cf1e4838dfdddf193e81b35345e1"
+    },
+    {
+      "path": "docs/configure-services.md",
+      "sha256": "4160c2da93e4d0287280b5afac94486b1a902ead9c444074aeba87cf59dab385"
+    },
+    {
+      "path": "docs/portal-recipes.md",
+      "sha256": "fc713cd7664a2307a061d871230e6e3652cf4f3e11b1a10dd1bce566e51ed769"
+    },
+    {
+      "path": "docs/extension-preview.md",
+      "sha256": "196a9cbb4c28ef83374b9747964ddd1068590122afc5bbbf7b1d0ecafb7a90cb"
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "b562072fb3bcaa3bb44a03e2d150d62a57bf0eddea6e9cf2441e1c97ebdb5d26"
+    }
+  ],
+  "scope": "Shop PC pairing, selected sites, grouped portal tabs, alarm checks, local review, pause and access removal.",
+  "verification": {
+    "kind": "Unpacked Chrome extension with local browser, HTTP and SQL fixtures",
+    "lint": true,
+    "types": true,
+    "exports": 270,
+    "units": {
+      "files": [
+        "tests/portal-recipe.test.ts",
+        "tests/portal-recipe-access.test.ts",
+        "tests/payments.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/device-access-handler.test.ts",
+        "tests/device-access-http.test.ts",
+        "tests/device-access.test.ts",
+        "tests/service-monitor.test.ts",
+        "tests/flags.test.ts",
+        "tests/extension-companion.test.ts"
+      ],
+      "passed": 175,
+      "failed": 0,
+      "skipped": 0,
+      "reportSha256": "87daab3b4d4a693596124aab6be50274ce0f515ecf593a92d2083192f3d0c4f1"
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "comparisons": 10,
+        "metricsSha256": "8d7d4dc5d56bc1af2f373cab86f5e27e596ef49fd9be34c831db033ac257d5bd",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 195291,
+        "reportSha256": "212a5b6513c1567475fad4dfec5a931f5fd0d6c5758cba242c74fc7d1bf6ea57",
+        "specs": [
+          "tests/e2e/portal-recipe.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/device-access-ui.spec.ts",
+          "tests/e2e/extension-client.spec.ts"
+        ]
+      },
+      {
+        "basePath": "/mise/",
+        "comparisons": 10,
+        "metricsSha256": "dd6362615893ff77b8e69a6d36b374149a17dde6842eae6b31db02a6a3f98944",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 193271,
+        "reportSha256": "5238deeb5468950b949db93b6c520709b155efc050a9576b61a3e9e7342b21f3",
+        "specs": [
+          "tests/e2e/portal-recipe.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/device-access-ui.spec.ts",
+          "tests/e2e/extension-client.spec.ts"
+        ]
+      }
+    ],
+    "preview": {
+      "sha256": "5d2cb4c60b9fa06fc9699a4eeae42237a95af79c87c93069aad09ac9af6c8d5a",
+      "repeatBuildMatched": true,
+      "archiveCredentialScan": true,
+      "unmodifiedArchiveInitialHostGrants": 0
+    },
+    "widths": [
+      360,
+      390,
+      768,
+      1024,
+      1440
+    ],
+    "comparisonsInformational": true,
+    "references": [
+      "Desktop 02 Capture",
+      "Kitchen PWA pairing"
+    ],
+    "boundary": "The connection test grants only three synthetic fixture hosts in a separate temporary copy. Native permission prompts, physical PCs, live vendors, hosted services and durable order import remain unverified."
+  },
+  "delivery": {
+    "configuration": "Installation owned",
+    "workflowRunsStarted": false,
+    "hostedChanges": false,
+    "release": false
+  }
+}

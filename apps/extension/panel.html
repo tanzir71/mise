@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mise Capture</title>
+  </head>
+  <body>
+    <header>
+      <img src="./icons/icon-32.png" width="22" height="22" alt="" />
+      <h1>Mise Capture</h1>
+      <span id="state">Checking…</span>
+    </header>
+    <main>
+      <p role="status" id="feedback"></p>
+      <section id="setup" hidden>
+        <h2>Pair this shop PC</h2>
+        <p>
+          From More → Manage devices in Mise, choose Shop PC and create a
+          pairing code.
+        </p>
+        <form id="connect">
+          <label
+            >Shop backend URL<input
+              type="url"
+              name="apiUrl"
+              placeholder="https://"
+              autocomplete="off"
+              required
+          /></label>
+          <label
+            >Publishable key<input
+              type="password"
+              name="publishableKey"
+              autocomplete="off"
+              spellcheck="false"
+              required
+          /></label>
+          <label
+            >Pairing code<input
+              name="code"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder="000 000"
+              maxlength="9"
+              required
+          /></label>
+          <button class="primary">Pair this PC</button>
+        </form>
+        <details>
+          <summary>Installation settings</summary>
+          <p>
+            Use this exact extension origin in your shop’s private settings.
+          </p>
+          <code id="origin"></code><button id="copy-origin">Copy origin</button>
+        </details>
+      </section>
+      <section id="compare" hidden>
+        <h2>Compare both screens</h2>
+        <p>
+          On the manager’s device, choose Check requests. Approve only when all
+          four groups match.
+        </p>
+        <strong id="proof"></strong>
+        <button class="primary" id="check">Check approval</button>
+      </section>
+      <section id="paired" hidden>
+        <h2>Order portals</h2>
+        <p id="instructions">
+          Choose the exact HTTPS orders page for each approved portal. Keep
+          passwords and codes on the vendor site.
+        </p>
+        <div id="sources"></div>
+        <div class="actions">
+          <button id="scan" class="primary">Check portals</button
+          ><button id="pause">Pause</button>
+        </div>
+        <p id="summary"></p>
+        <div id="orders"></div>
+      </section>
+      <details id="device" hidden>
+        <summary>Device settings</summary>
+        <button id="forget">Disconnect this PC</button>
+        <section id="confirm" hidden>
+          <h2>Disconnect this PC?</h2>
+          <p>
+            Remove its local connection and order previews. Also revoke this PC
+            from Manage devices in Mise.
+          </p>
+          <div class="actions">
+            <button id="clear">Disconnect</button
+            ><button id="keep">Keep connected</button>
+          </div>
+        </section>
+      </details>
+    </main>
+    <footer>
+      Check the original portal before saving an order. You can always enter it
+      by hand in the Mise Inbox.
+    </footer>
+    <script type="module" src="/src/panel.ts"></script>
+  </body>
+</html>

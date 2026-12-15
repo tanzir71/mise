@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-15 (shop PC preview). Chrome keeps pinned tabs outside groups. Keep the selected boards together, request that Chrome retain them in memory while active and release matching tabs on pause or removal. Use an unpacked local archive with no initial host grants. A verified local read can show a preview and surface sign-in or layout problems. It cannot certify delivery to the shop. Keep the downloads manifest unchanged until capture delivery is ready.
+
 - 2026-12-15 (portal layouts). Keep site-specific fields in versioned JSON on each installation. The PC independently checks the approved HTTPS board address and refuses an older or changed revision. The installed reader only accepts text fields. It treats a partial list as a layout problem and keeps any unexplained difference between line totals and the order amount for review. Saved examples use test domains because the handover includes no signed-in vendor HTML.
 
 - 2026-12-15 (device readiness). Derive readiness from recent server-timed reports. Keep PC and order phone credentials separate from owner sign-in and staff PINs. A short-lived invitation needs an operator to compare the requesting device before granting access. Each start fixes its recipients and expires after 90 seconds. An explicit retry keeps its IDs so a lost response cannot send the instruction twice. The installation chooses its own backend and any permitted extension origins.

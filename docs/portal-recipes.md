@@ -1,6 +1,6 @@
 # Read orders from a shop’s portal
 
-This M43 increment covers the reader, saved example pages and delivery of versioned portal settings to a paired shop PC. It stays inactive until an installation configures it and the extension runs. There is no downloadable extension in this increment.
+The [local Chrome preview](extension-preview.md) uses these versioned portal settings on a paired shop PC. Reading stays inactive until an installation configures it and the extension runs.
 
 ## Configure an installation
 
@@ -31,4 +31,4 @@ Run this checklist once the PC extension and capture delivery are installed.
 
 ## Evidence and limits
 
-The saved pages are synthetic. The tests cover both examples, a real browser DOM, scoped database access and the checklist response to a failed report. No commercial site, live merchant account or customer record is required. Live compatibility, the packaged side panel, command handling and durable order delivery still require separate verification.
+The saved pages are synthetic. The tests cover both examples, a real browser DOM, scoped database access and the checklist response to a failed report. The [side panel checks](extension-preview-verification.json) cover the unpacked client and start command. Live compatibility and durable order delivery still require separate verification.
