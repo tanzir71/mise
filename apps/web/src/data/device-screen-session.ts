@@ -1,5 +1,6 @@
 import {parseCloudConnection,type CloudConnection} from '@mise/core/cloud-connection';
 import {newInboxId} from '@mise/core/inbox';
+import type {ScreenHealth} from '@mise/core/service-screen';
 import {deviceSecretHash,isDeviceId,newDeviceSecret,pairingCode} from '@mise/core/device-access';
 import {parseScreenJournalRecord,type ScreenJournalRecord,type ScreenEnrollment,type ScreenState} from '@mise/core/device-screen-state';
 import {createDeviceScreenRemote,DeviceScreenRequestError} from './device-screen-remote';
@@ -77,6 +78,11 @@ export function createDeviceScreenSession(journal:ScreenJournal,deps:{blank?:()=
   },
   async access(input:ScreenJournalRecord){return run(input,async(original,at)=>{
    const state=original.state;if(state.phase!=='signed-in')throw new ScreenStorageError('changed');const access=await remote(original,at).access(state.credential.device,state.session,controller.signal);await verify(original,at);return access;
+  });},
+  async report(input:ScreenJournalRecord,health:ScreenHealth){return run(input,async(original,at)=>{
+   const state=original.state;if(state.phase!=='signed-in')throw new ScreenStorageError('changed');
+   const receipt=await remote(original,at).report(state.credential.device,state.session,health,controller.signal);
+   await verify(original,at);return receipt;
   });},
   async reset(input:ScreenJournalRecord,forget=false){return run(input,async(original,at)=>{
    const state=original.state,setup=enrollment(original);

@@ -6,7 +6,27 @@ import type {startKitchenUiService as Factory} from '../fixtures/kitchen-ui-serv
 let service:Awaited<ReturnType<typeof Factory>>;
 test.beforeAll(async()=>{service=await startKitchenUiService();});
 test.afterAll(async()=>{await service?.close();});
-async function initialize(page:Page){const config=await service.prepare();await page.goto('app/screen/kitchen?flags=kitchenScreen');await installKitchenUi(page);await page.evaluate(screen=>window.miseKitchenUiTest.initialize(screen),config.screen);await page.reload();await expect(page.getByRole('heading',{name:'Kitchen',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'A-2041',exact:true})).toBeVisible();await installKitchenUi(page);return config;}
+async function initialize(page:Page,reporting=false){const config=await service.prepare();await page.goto('app/screen/kitchen?flags=kitchenScreen'+(reporting?',startService':''));await installKitchenUi(page);await page.evaluate(screen=>window.miseKitchenUiTest.initialize(screen),config.screen);await page.reload();await expect(page.getByRole('heading',{name:'Kitchen',exact:true})).toBeVisible();await expect(page.getByRole('heading',{name:'A-2041',exact:true})).toBeVisible();await installKitchenUi(page);return config;}
+test('a checked screen reports actual sound after a gesture and loses readiness when read access ends',async({page})=>{
+ await initialize(page,true);
+ await expect.poll(async()=>(await service.screenReport())?.state).toBe('sound');
+ await page.getByRole('button',{name:'Sound off',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Sound on',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Check now',exact:true}).click();
+ await expect.poll(async()=>(await service.screenReport())?.state).toBe('ready');
+ await service.denyOrderRead();
+ expect(await service.screenReport()).toBeNull();
+ await page.getByRole('button',{name:'Check now',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'A-2041',exact:true})).toHaveCount(0);
+ expect(await service.screenReport()).toBeNull();
+});
+test('an ordinary kitchen without the reporting preview never posts a status',async({page})=>{
+ const calls:string[]=[];
+ page.on('request',request=>{if(request.method()==='POST'&&request.url().endsWith('/device-access'))calls.push(request.postDataJSON().action);});
+ await initialize(page);
+ expect(await service.screenReport()).toBeNull();
+ expect(calls).not.toContain('health');
+});
 async function enterNextPin(page:Page){
  await expect(page.getByRole('combobox',{name:'Your name',exact:true})).toBeVisible();await page.getByRole('combobox',{name:'Your name',exact:true}).selectOption({label:'Member 104'});
  await page.getByLabel('Four-digit PIN',{exact:true}).fill('0042');await page.getByRole('button',{name:'Sign in',exact:true}).click();

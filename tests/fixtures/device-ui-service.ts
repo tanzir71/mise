@@ -57,6 +57,10 @@ export async function startDeviceUiService() {
     }
   };
   const accessStore: DeviceAccessStore = {
+    claim: (id, kind, code, hash) => f.asRole(null, 'service_role',
+      'select public.claim_service_pairing($1,$2,$3,$4) data', [id,kind,code,hash]),
+    visit: (secret, health) => f.asRole(null, 'service_role',
+      'select public.visit_service_companion($1,$2) data', [secret,health===null?null:JSON.stringify(health)]),
     request: (id, code, parent, hash) =>
       f.asRole(
         null,
@@ -143,6 +147,7 @@ export async function startDeviceUiService() {
       },
     });
   const rpcs: Record<string, string[]> = {
+    manage_service_pairing: ['p_outlet_id', 'p_expected', 'p_choice'],
     staff_pin_context: ['p_outlet_id','p_member_id','p_action'],
     read_device_admin: ['p_outlet_id', 'p_kind', 'p_after_id', 'p_limit'],
     start_device_pairing: [
@@ -251,7 +256,8 @@ export async function startDeviceUiService() {
               await owner(
                 jwt,
                 `select public.${rpc}(${keys.map((key, i) => key + '=>' + ('$' + (i + 1))).join(',')}) data`,
-                keys.map((key) => input[key]),
+                keys.map((key) => (key==='p_expected'||key==='p_choice') && input[key]!==null
+                  ? JSON.stringify(input[key]) : input[key]),
               ),
             );
           } catch {

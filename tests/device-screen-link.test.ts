@@ -16,6 +16,19 @@ it('carries the installer-selected shared attendance and kitchen previews withou
  const url=new URL(screenSetupUrl('https://shop.test','/mise/app/',source,{staffTeam:true,kitchenScreen:true}));expect(url.searchParams.get('flags')).toBe('deviceAccess,staffTeam,kitchenScreen');expect(decodeScreenSetupHash(url.hash)).toEqual(source);
  expect(()=>screenSetupUrl('https://shop.test','/app/',source,{pin:true} as never)).toThrow();
 });
+it.each(['/app/', '/mise/app/'])('only the chosen service preview reaches a new screen at %s and the fragment stays unchanged', base=>{
+  const counter = new URL(screenSetupUrl('https://shop.test',base,source,{startService:true}));
+  const kitchen = new URL(screenSetupUrl('https://shop.test',base,source,{kitchenScreen:true,startService:true}));
+  const ordinary = new URL(screenSetupUrl('https://shop.test',base,source,{startService:false}));
+  expect(counter.searchParams.get('flags')).toBe('deviceAccess,startService');
+  expect(kitchen.searchParams.get('flags')).toBe('deviceAccess,kitchenScreen,startService');
+  expect(ordinary.searchParams.get('flags')).toBe('deviceAccess');
+  for(const link of [counter,kitchen,ordinary]){
+    expect(decodeScreenSetupHash(link.hash)).toEqual(source);
+    expect(link.search).not.toContain(source.code);
+    expect(link.search).not.toContain(source.connection.publishableKey);
+  }
+});
 it.each(['/app/', '/mise/app/'])(
   'setup links preserve the supplied runtime connection at portable base %s, with no device/session/PIN fields',
   (base) => {

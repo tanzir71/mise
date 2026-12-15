@@ -1,0 +1,107 @@
+.service-pairing-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.service-pairing-intro > div {
+  flex: 1 1 280px;
+}
+.service-pairing .device-actions {
+  margin-top: 16px;
+}
+.service-pairing h3 {
+  font: 600 14px/20px var(--font-sans);
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.service-pairing-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  margin-top: 16px;
+}
+.service-pairing-columns > div,
+.service-pairing .device-list li > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.service-pairing .device-list li {
+  flex-wrap: wrap;
+}
+.service-pairing .service-channels {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.service-channels legend {
+  margin-bottom: 8px;
+  font: 400 12px/18px var(--font-sans);
+}
+.service-channels label,
+.service-compare label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.service-channels label {
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 0 12px;
+}
+.service-pairing input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--text);
+}
+.service-invite {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.service-compare {
+  margin: 16px 0;
+}
+.service-compare strong,
+.service-pair-code {
+  font-variant-numeric: tabular-nums;
+}
+.service-pair-code {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+.service-pair-code span {
+  font: 600 28px/36px var(--font-sans);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+}
+.service-phone-qr {
+  display: block;
+  width: min(100%, 232px);
+  height: auto;
+}
+.service-invite summary {
+  cursor: pointer;
+  font: 500 12px/20px var(--font-sans);
+  padding: 12px 0;
+}
+.service-invite code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .service-pairing-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+}

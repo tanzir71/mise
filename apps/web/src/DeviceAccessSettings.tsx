@@ -14,6 +14,9 @@ import { operatorAccountHash } from '@mise/core/operators';
 import { newInboxId } from '@mise/core/inbox';
 import { screenSetupUrl } from '@mise/core/device-screen-link';
 import {useStaffTeamEnabled} from './staff-context';
+import {useStartService} from './start-service-context';
+import { ServicePairingSettings } from './ServicePairingSettings';
+import { createServicePairingAdmin, type ServicePairingAdmin } from './data/service-pairing-admin';
 import {
   parseDevicePairing,
   type DeviceAdminPage,
@@ -38,6 +41,7 @@ import './device-access.css';
 
 interface Ready {
   session: DeviceAdminSession;
+  pairing: ServicePairingAdmin;
   config: CloudConnection;
   active: boolean;
   role: 'owner' | 'manager';
@@ -63,7 +67,7 @@ function ScreenSetupShare({
   pairing: DevicePairing;
   config: CloudConnection;
 }) {
-  const attendanceEnabled=useStaffTeamEnabled();
+  const attendanceEnabled=useStaffTeamEnabled(),serviceEnabled=useStartService();
   const [qr, setQr] = useState(''),
     [copied, setCopied] = useState(false),
     [fallback, setFallback] = useState(false);
@@ -72,7 +76,7 @@ function ScreenSetupShare({
     connection: config,
     pairingId: pairing.id,
     code: pairing.code,
-  },{staffTeam:attendanceEnabled,kitchenScreen:attendanceEnabled&&pairing.mode==='kitchen'});
+  },{staffTeam:attendanceEnabled,kitchenScreen:(attendanceEnabled||serviceEnabled)&&pairing.mode==='kitchen',startService:serviceEnabled});
   useEffect(() => {
     let current = true;
     setQr('');
@@ -143,6 +147,7 @@ export function DeviceAccessSettings({
   setup: SetupSnapshot;
   online: boolean;
 }) {
+  const serviceEnabled = useStartService();
   const selection = useLiveQuery(() => db.operatorState.get('active')),
     [config, setConfig] = useState<CloudConnection | null>(null),
     [ready, setReady] = useState<Ready | null>(null),
@@ -327,6 +332,10 @@ export function DeviceAccessSettings({
         throw new CommandRequestError('review');
       session = {
         session: api,
+        pairing: createServicePairingAdmin(originalConfig, account, {
+          v: 1, role: devices.actorRole, businessId: setup.business.id,
+          outletId: setup.outlet.id, memberId: setup.owner.id,
+        }, assertLocal),
         config: originalConfig,
         active: true,
         role: devices.actorRole,
@@ -535,10 +544,12 @@ export function DeviceAccessSettings({
   return (
     <div className="device-admin">
       <header className="app-page-heading">
-        <h1>Settings › Shared screens</h1>
+        <h1>Settings › {serviceEnabled ? 'Devices' : 'Shared screens'}</h1>
         <p>
-          Pair a kitchen or counter display with {setup.outlet.name}. Keep the
-          owner’s phone sign-in on this device.
+          {serviceEnabled
+            ? 'Pair a shop PC, order phone or shared screen'
+            : 'Pair a kitchen or counter display'}{' '}
+          with {setup.outlet.name}. Keep the owner’s phone sign-in on this device.
         </p>
       </header>
       {error ? (
@@ -599,6 +610,9 @@ export function DeviceAccessSettings({
               </p>
             </Card>
           </div>
+          {serviceEnabled && online && ready.active ? (
+            <ServicePairingSettings pairing={ready.pairing} config={ready.config} />
+          ) : null}
           {pending ? (
             <Card className="app-panel device-pending">
               <h2>A device change is unconfirmed</h2>

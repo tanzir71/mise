@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-15 (device readiness). Derive readiness from recent server-timed reports. Keep PC and order phone credentials separate from owner sign-in and staff PINs. A short-lived invitation needs an operator to compare the requesting device before granting access. Each start fixes its recipients and expires after 90 seconds. An explicit retry keeps its IDs so a lost response cannot send the instruction twice. The installation chooses its own backend and any permitted extension origins.
+
 - 2026-12-15 (replacement payment review). Derive one new Inbox item, image IDs and capture event from the withdrawn capture ID. Verify the complete source and audit when reopening the copy. Keep the original time and bytes so the operator can check the same message. Clear the classification and payment choices. An accepted source with a withdrawn financial approval stays available for a separate, newly confirmed recording. Restored copies stay local.
 
 - 2026-12-15 (restored payment history): check imported observations independently of the original archive and the outgoing queue. An empty queue cannot prove that a restored shop is synced. If the supporting archive is damaged, keep the observations and stop the export or upload. Require a complete backup whenever an older format would omit history. The regression covers the original SDK session, a separate offline restore and a stale upload plan.

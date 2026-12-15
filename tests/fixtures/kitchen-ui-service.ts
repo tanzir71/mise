@@ -41,7 +41,7 @@ export async function startKitchenUiService(){
  const rpc:typeof fetch=async(url,init)=>{
   const name=new URL(String(url)).pathname.split('/').at(-1)!;
   if(!['prepare_kitchen_action','finish_kitchen_action','read_kitchen_page','read_kitchen_changes','read_kitchen_acknowledgements','recover_kitchen_tap',
-    'request_device_pairing','read_device_pairing','read_device_signin','read_device_session','end_device_session','reset_device_signins','begin_staff_pin','finish_staff_pin'].includes(name))throw Error('Unexpected fixture RPC');
+    'request_device_pairing','read_device_pairing','read_device_signin','read_device_session','report_service_screen','end_device_session','reset_device_signins','begin_staff_pin','finish_staff_pin'].includes(name))throw Error('Unexpected fixture RPC');
   const body=JSON.parse(init!.body as string),keys=Object.keys(body);if(keys.some(key=>!/^p_[a-z_]+$/.test(key)))throw Error('Invalid named RPC');
   try{const data=await f.asRole(null,'service_role',`select public.${name}(${keys.map((key,i)=>key+'=> $'+(i+1)).join(',')}) data`,Object.values(body).map(v=>v!==null&&typeof v==='object'?JSON.stringify(v):v));return Response.json(data);}
   catch(error){const code=(error as {code?:string}).code;return new Response('{}',{status:code==='PT409'?409:code==='PT429'?429:503});}
@@ -117,6 +117,10 @@ export async function startKitchenUiService(){
  return {
   prepare,
   prepareBoard,
+  async screenReport(){
+    const snapshot=await f.asRole<{devices:{id:string;report:{state:string;at:number}|null}[]}>(1,'authenticated','select public.service_snapshot($1) data',[deviceId(11)]);
+    return snapshot.devices.find(d=>d.id===currentScreen!.credential.device.id)?.report??null;
+  },
   async denyOrderRead(){await f.db.query('update public.members set permissions=permissions||$1::jsonb where id=$2',[JSON.stringify({'orders.read':false}),currentScreen!.session.memberId]);},
   async restoreOrderRead(){await f.db.query('update public.members set permissions=permissions||$1::jsonb where id=$2',[JSON.stringify({'orders.read':true}),currentScreen!.session.memberId]);},
   async setTeamConfirmation(enabled:boolean){

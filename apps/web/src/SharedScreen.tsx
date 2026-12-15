@@ -19,6 +19,7 @@ import {
   type ScreenJournal,
 } from './data/device-screen-journal';
 import { createDeviceScreenSession } from './data/device-screen-session';
+import { watchServiceScreen } from './data/service-screen-reporter';
 import { DeviceScreenRequestError } from './data/device-screen-remote';
 import { watchScreenProfile } from './data/screen-profile';
 import { ConnectionForm } from './CloudAuthForms';
@@ -255,6 +256,8 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
     const owner = runtime.current;
     if (!owner) return;
     const reader = createDeviceScreenSession(owner.journal);
+    const reporting = saved.state.phase==='signed-in' && saved.state.credential.device.mode==='counter'
+      ? watchServiceScreen(owner.journal,saved) : undefined;
     observer.current = reader;
     let active = true,
       inflight = false;
@@ -273,6 +276,8 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
           snapshot.current?.revision === source.revision
         ) {
           setAccess(value);
+          if (value.mode==='counter' && (value.permissions.includes('counter.sell')||value.permissions.includes('orders.read')))
+            reporting?.confirmed('ready');
           setError('');
         }
       } catch (error) {
@@ -285,9 +290,13 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
       }
     };
     void read();
+    const visible=()=>{if(document.visibilityState==='visible')void read();else reporting?.hidden();};
+    if(reporting)document.addEventListener('visibilitychange',visible);
     const timer = setInterval(() => void read(), 10000);
     return () => {
       active = false;
+      if(reporting)document.removeEventListener('visibilitychange',visible);
+      reporting?.stop();
       reader.dispose();
       if (observer.current === reader) observer.current = null;
       clearInterval(timer);

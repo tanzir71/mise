@@ -1,18 +1,26 @@
 import {authHttp,AuthBodyError,readAuthBody} from './auth-http.ts';
 import {deviceAuthId} from './device-pin-handler.ts';
+import {isScreenHealth,parseScreenHealthReceipt,type ScreenHealth} from '../../../packages/core/service-screen.ts';
+import {parseCompanionHealth,parseCompanionReceipt,type CompanionHealth} from '../../../packages/core/service-health.ts';
+import {parseServiceClaim,parseServiceClaimReceipt} from '../../../packages/core/service-pairing.ts';
 import {deviceSecretHash,isDeviceId,isDeviceToken,parseDeviceDirectory,parsePairingOutcome,parsePairingRequest,parseSharedDevice,parseStaffDeviceAccess} from '../../../packages/core/device-access.ts';
 export interface DeviceAccessStore {
  request(id:string,code:string,pairingId:string|null,tokenHash:string):Promise<unknown>;
  poll(id:string,secret:string):Promise<unknown>;
  directory(secret:string,after:string|null,limit:number):Promise<unknown>;
  session(secret:string,sessionToken:string):Promise<unknown>;
+ report?(secret:string,sessionToken:string,state:ScreenHealth):Promise<unknown>;
+ visit?(secret:string,health:CompanionHealth|null):Promise<unknown>;
+ claim?(id:string,kind:'extension'|'order-phone',code:string,tokenHash:string):Promise<unknown>;
  logout(secret:string,sessionToken:string,eventId:string):Promise<unknown>;
  reset(secret:string,id:string,attemptId:string|null):Promise<unknown>;
 }
 const object=(v:unknown):v is Record<string,unknown>=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 const exact=(v:Record<string,unknown>,keys:string)=>Object.keys(v).sort().join(',')===keys.split(',').sort().join(',');
-export function createDeviceAccessHandler(deps:{store:DeviceAccessStore;origins:ReadonlySet<string>;newId?:()=>string}){
- const origins=new Set(deps.origins),newId=deps.newId??deviceAuthId;
+export function createDeviceAccessHandler(deps:{store:DeviceAccessStore;origins:ReadonlySet<string>;extensionOrigins?:ReadonlySet<string>;newId?:()=>string}){
+ const extensionOrigins=new Set(deps.extensionOrigins);
+ if([...extensionOrigins].some(origin=>!/^chrome-extension:\/\/[a-p]{32}$/.test(origin)))throw Error('Check the installed extension origins.');
+ const origins=new Set([...deps.origins,...extensionOrigins]),newId=deps.newId??deviceAuthId;
  return async(request:Request):Promise<Response>=>{
   const {reply,blocked}=authHttp(request,origins);if(blocked)return blocked;
   const secret=request.headers.get('authorization')?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
@@ -21,13 +29,38 @@ export function createDeviceAccessHandler(deps:{store:DeviceAccessStore;origins:
   let input:unknown;try{input=await readAuthBody(request);}catch(error){return reply(error instanceof AuthBodyError?error.status:400,{error:'Check the screen request.'});}
   if(!object(input)||typeof input.action!=='string')return reply(400,{error:'Choose a screen access action.'});
   const action=input.action;
+  const extension=extensionOrigins.has(request.headers.get('origin')??'');
+  if(extension&&action!=='companion'&&action!=='pair-companion')return reply(403,{error:'Use the shop app for screen access.'});
   if(action==='request'&&(!exact(input,'action,id,code,pairingId')||!isDeviceId(input.id)||typeof input.code!=='string'||!/^\d{6}$/.test(input.code)||input.pairingId!==null&&!isDeviceId(input.pairingId)))return reply(400,{error:'Check the pairing code and original request.'});
   if(action==='poll'&&(!exact(input,'action,id')||!isDeviceId(input.id)))return reply(400,{error:'Keep the original screen request.'});
   if(action==='directory'&&(!exact(input,'action,after,limit')||input.after!==null&&!isDeviceId(input.after)||typeof input.limit!=='number'||!Number.isSafeInteger(input.limit)||input.limit<1||input.limit>100))return reply(400,{error:'Check the staff page request.'});
   if((action==='session'||action==='logout')&&(!exact(input,'action,sessionToken')||!isDeviceToken(input.sessionToken)))return reply(400,{error:'Keep the original staff session.'});
   if(action==='reset'&&(!exact(input,'action,id,attemptId')||!isDeviceId(input.id)||input.attemptId!==null&&!isDeviceId(input.attemptId)||input.id===input.attemptId))return reply(400,{error:'Keep the original screen sign-out.'});
-  if(!['request','poll','directory','session','logout','reset'].includes(action))return reply(400,{error:'Choose a screen access action.'});
+  if(!['request','poll','directory','session','logout','reset','health','companion','pair-companion'].includes(action))return reply(400,{error:'Choose a screen access action.'});
   try{
+   if(action==='pair-companion'){
+    let claim:ReturnType<typeof parseServiceClaim>;
+    try{claim=parseServiceClaim(input);}catch{return reply(400,{error:'Check the invitation and original device request.'});}
+    if(extension&&claim.kind!=='extension')return reply(403,{error:'Use the order phone to scan its invitation.'});
+    if(!deps.store.claim)return reply(503,{error:'Pairing is unavailable.'});
+    const tokenHash=await deviceSecretHash(secret);
+    const result=await deps.store.claim(claim.id,claim.kind,claim.code,tokenHash);
+    return result===null?reply(401,{error:'Check the invitation and device again.'}):reply(200,parseServiceClaimReceipt(result,{id:claim.id,kind:claim.kind,tokenHash}));
+   }
+   if(action==='companion'){
+    if(!exact(input,'action,health')||!isDeviceToken(secret))return reply(400,{error:'Check the paired device.'});
+    let health:CompanionHealth|null;
+    try{health=parseCompanionHealth(input.health);}catch{return reply(400,{error:'Check the device status.'});}
+    if(!deps.store.visit)return reply(503,{error:'Device status is unavailable.'});
+    const value=await deps.store.visit(secret,health);
+    return value===null?reply(401,{error:'Pair this device again.'}):reply(200,parseCompanionReceipt(value,health));
+   }
+   if(action==='health'){
+    if(!exact(input,'action,sessionToken,state')||!isDeviceToken(input.sessionToken)||!isScreenHealth(input.state))return reply(400,{error:'Check the screen status.'});
+    if(!deps.store.report)return reply(503,{error:'Screen status is unavailable.'});
+    const value=await deps.store.report(secret,input.sessionToken,input.state);
+    return value===null?reply(401,{error:'Sign in with your PIN again.'}):reply(200,parseScreenHealthReceipt(value,input.state));
+   }
    if(action==='request'){
     const id=input.id as string,tokenHash=await deviceSecretHash(secret),value=await deps.store.request(id,input.code as string,input.pairingId as string|null,tokenHash);
     return value===null?reply(400,{error:'Check the pairing code, or ask the owner for a new one.'}):reply(200,parsePairingRequest(value,{id,tokenHash}));
@@ -75,6 +108,9 @@ export function createDeviceAccessStore(apiUrl:string,serviceKey:string,send:typ
   poll:(id,secret)=>rpc('read_device_pairing',{p_request_id:id,p_device_secret:secret}),
   directory:(secret,after,limit)=>rpc('read_device_signin',{p_device_secret:secret,p_after_id:after,p_limit:limit}),
   session:(secret,sessionToken)=>rpc('read_device_session',{p_device_token:secret,p_session_token:sessionToken}),
+  report:(secret,sessionToken,state)=>rpc('report_service_screen',{p_device_token:secret,p_session_token:sessionToken,p_state:state}),
+  visit:(secret,health)=>rpc('visit_service_companion',{p_device_token:secret,p_health:health}),
+  claim:(id,kind,code,tokenHash)=>rpc('claim_service_pairing',{p_id:id,p_kind:kind,p_code:code,p_token_hash:tokenHash}),
   logout:(secret,sessionToken,eventId)=>rpc('end_device_session',{p_device_token:secret,p_session_token:sessionToken,p_event_id:eventId}),
   reset:(secret,id,attemptId)=>rpc('reset_device_signins',{p_device_secret:secret,p_id:id,p_attempt_id:attemptId}),
  };

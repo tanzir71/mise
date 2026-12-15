@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Owners and assigned managers can [pair shop devices and check readiness](docs/start-service.md) in the optional Start service preview. Expired reports lose their green check. A sign-in problem creates a task, and staff can save an order by hand even before pairing any device.
+
 - The payment preview now lets operators [review a withdrawn capture again](docs/payment-replacement.md). Reopening it returns the same separate Inbox copy. Each new payment still requires a fresh confirmation.
 
 - Operators can [review and withdraw an original payment approval](docs/payment-withdrawal-controls.md) in the optional payment preview. A lost reply keeps the approval on hold so sync cannot record the payment again. Complete backups preserve the source and withdrawal history even before the first sync. Restoring a backup never authorizes an upload. M41 remains in progress and the preview is off by default.

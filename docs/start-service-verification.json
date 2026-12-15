@@ -1,0 +1,326 @@
+{
+  "milestone": "M42",
+  "complete": false,
+  "previewDefaultOff": true,
+  "base": "acad14810bec6aedde0b85f77333e4905b8f80b5",
+  "files": [
+    {
+      "path": "apps/web/src/DeviceAccessSettings.tsx",
+      "sha256": "1550009a66f70de07ac2e23aaa26f28a85e6abf9f67090baff49b10db79cfd86"
+    },
+    {
+      "path": "apps/web/src/KitchenScreen.tsx",
+      "sha256": "d4d9ebe011b8339fdeb92c3a401f3913eb6630fb72cd509f1dd3d2ec7fd6db38"
+    },
+    {
+      "path": "apps/web/src/LocalApp.tsx",
+      "sha256": "521b7b38d6f06708f5b63f6ec1f59a578ea67e0f415dea04a212d0d15d48f93e"
+    },
+    {
+      "path": "apps/web/src/ServicePairingSettings.tsx",
+      "sha256": "05ae1195dfc8fedb62d22afbef36a22f6d86a510aee39090428ac1a1304a916c"
+    },
+    {
+      "path": "apps/web/src/SharedScreen.tsx",
+      "sha256": "7fbe6fa25cd9fd0c3c66f4c696c1f60114c2a299d371b7232b46cbc9a38f1580"
+    },
+    {
+      "path": "apps/web/src/StartService.tsx",
+      "sha256": "5011c2ed9ff57e257a4a0a71264f2437eeb88ca02558549a227d45ed755ce1e5"
+    },
+    {
+      "path": "apps/web/src/data/command-request.ts",
+      "sha256": "d91bf829d0decdc054f0f46f399450c7e99c2635a9d62ef4a2af26b64697f5d6"
+    },
+    {
+      "path": "apps/web/src/data/device-screen-remote.ts",
+      "sha256": "f3f1fa8500786c02ba5707acc067471fec3e9aea62dafd7564bf4bce32eb00b9"
+    },
+    {
+      "path": "apps/web/src/data/device-screen-session.ts",
+      "sha256": "ca8788cb28a2cd691d373d50e29afa73a6bf2868bacf433728ce65ca87e923c9"
+    },
+    {
+      "path": "apps/web/src/data/live-store-session.ts",
+      "sha256": "494b2ee5e839f2378547c6ad902f9c244bb184e693ee43ed074ec73084228560"
+    },
+    {
+      "path": "apps/web/src/data/service-desk.ts",
+      "sha256": "bf9a5ed49895a807d612969ea960df03e8fe53ac42b4b69f1f8e3483f53488d1"
+    },
+    {
+      "path": "apps/web/src/data/service-monitor.ts",
+      "sha256": "2131ec2234bd668d2686ebcd8f5e24ee66796d2b82f021b28f33cadb06da2078"
+    },
+    {
+      "path": "apps/web/src/data/service-pairing-admin.ts",
+      "sha256": "0bf59d69e2eeb6b7ce2b7e003b8c28964ad83ad1215401ff634c5a35280af6ec"
+    },
+    {
+      "path": "apps/web/src/data/service-screen-reporter.ts",
+      "sha256": "64b4a01e0445e086941adad069e1e45f6b6ba6def5f12d4d19ad38f62d12692c"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "57382a72781909c74eceffde9c5893d28ac5c4908649c0b42c6066c817765639"
+    },
+    {
+      "path": "apps/web/src/service-pairing.css",
+      "sha256": "a8cb85850de9955a0528c8a733b75e6eec413ea9f22d186c2031cd7b815383cb"
+    },
+    {
+      "path": "apps/web/src/start-service-context.ts",
+      "sha256": "6cdc9da9d64a5cf7677e294d0a2ec232ad96a853f404bf5243abdb5f96fb6af8"
+    },
+    {
+      "path": "apps/web/src/start-service.css",
+      "sha256": "7a497bd3d14e9a0827d534cb2931708fc9aadf545d0292ec7fccbc2111211ba4"
+    },
+    {
+      "path": "docs/configure-services.md",
+      "sha256": "b32a37649c9a6ec5eca9bc0f722f58ce6d403103cdf7872cf1a493e1ec93d534"
+    },
+    {
+      "path": "packages/core/device-screen-link.ts",
+      "sha256": "92bdc6da65af7c9febf44413e968880ad633c1e2932b07ffc597637ba82af86c"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "009d7cf20ea869f5592b460d4ded2086c2e20bb08b8b9800a678fa597c0976c2"
+    },
+    {
+      "path": "packages/core/service-health.ts",
+      "sha256": "1257e5af31bee5d84214ef6451dba6b91d66451bd1e031333319ad9daf187f66"
+    },
+    {
+      "path": "packages/core/service-pairing.ts",
+      "sha256": "0fafc6e317dbbf455bf59b732d6e182bd55448cecb174c18e6f05de6350e0ee0"
+    },
+    {
+      "path": "packages/core/service-screen.ts",
+      "sha256": "346b6d6c904d09668cb73845ee3d72ddda25c2348eca36ec9b8fd45bf5c35663"
+    },
+    {
+      "path": "supabase/functions/.env.example",
+      "sha256": "31da6e15b9f227e66a025cc17e08dcf9dc86e2e80d48f6a0e86e65300e1b3590"
+    },
+    {
+      "path": "supabase/functions/_shared/device-access-handler.ts",
+      "sha256": "ff6e1b589939913c322ea839cbdd67e70bfe806140ed8340fb3847675b6d90d2"
+    },
+    {
+      "path": "supabase/functions/device-access/index.ts",
+      "sha256": "6802ac6f64c1734ab28ac6ac1992b235db41e23730097e3840be6e0566090b04"
+    },
+    {
+      "path": "supabase/migrations/20261215090300_service_screen_health.sql",
+      "sha256": "7f0ff24ba631a30a3a5e48901adb5adab0fc9f8c00066797eb2e99d9fa1d0e0a"
+    },
+    {
+      "path": "supabase/migrations/20261215091030_start_service.sql",
+      "sha256": "821848e40e9287c0c93bcbf2810b14c3e6e6f7e0a044c89ae3bb80d254dd349c"
+    },
+    {
+      "path": "supabase/migrations/20261215101000_service_pairing.sql",
+      "sha256": "32a2ab103357a4caf8e19093a3f0c41c5398faff62789ab1e0edaa22f271ef1d"
+    },
+    {
+      "path": "tests/device-screen-link.test.ts",
+      "sha256": "569754803e7f2ba31000f549ff43affd65d82232079192446573c2a42576f424"
+    },
+    {
+      "path": "tests/e2e/kitchen-screen-ui.spec.ts",
+      "sha256": "901e19a599ade8e7ef8bdb0363766b0f905e71a5b189660f5bc3b271abd15b6e"
+    },
+    {
+      "path": "tests/e2e/service-pairing.spec.ts",
+      "sha256": "ae6cc8ea3c3db7d0b02386417f85d1f7755d14abcefcff2ba322caf7167fa3a3"
+    },
+    {
+      "path": "tests/e2e/start-service.spec.ts",
+      "sha256": "228eb9fbfbade238a73023a25c300143e991a5e4e4b15f1cf7c64940c9a03485"
+    },
+    {
+      "path": "tests/fixtures/customer-link-service.ts",
+      "sha256": "9dbfedb2affb65efb62ef7e3d139c017450359e617b6a49dff7a25ec0242dc48"
+    },
+    {
+      "path": "tests/fixtures/device-ui-service.ts",
+      "sha256": "978a0f257e1e9bb1ededc38478c718c151c1a201ed2b517fdbe79dd4bc2faf6e"
+    },
+    {
+      "path": "tests/fixtures/kitchen-ui-service.ts",
+      "sha256": "beb2c7605408cbb0da34415376e18d38fe228785b00882da095502e31487a436"
+    },
+    {
+      "path": "tests/fixtures/service-fixture.ts",
+      "sha256": "a4e9893fe364cf7135ee77a93c9f0a6a31f5809016619ba8441b6d5102e6b055"
+    },
+    {
+      "path": "tests/service-companion.test.ts",
+      "sha256": "87de805a2a33e3734d5a61398f5ccd6f705c2f842a3590e3a7814744c012e256"
+    },
+    {
+      "path": "tests/service-health.test.ts",
+      "sha256": "c5b46774b9ce7fe0d47b10f21a9316461145fc85173f732420c08c287835baa6"
+    },
+    {
+      "path": "tests/service-monitor.test.ts",
+      "sha256": "70bf638c6f2a7bdf86c2d061a2fdfff3b835866d3e7bdfc4be718015013c238e"
+    },
+    {
+      "path": "tests/service-pairing.test.ts",
+      "sha256": "d91c1b11236447ccf182bdbc9edf4f6d12bb505a4246fd447bbd18eaf399d735"
+    },
+    {
+      "path": "tests/service-screen-health.test.ts",
+      "sha256": "b4aa5778e9720bf0b43ca599d5b41061752dd3fffd1d8cc085a7525f1392c94d"
+    },
+    {
+      "path": "tests/service-screen-reporter.test.ts",
+      "sha256": "50973c780a81174f1c8a8f7f24070e4a31d9736908e977039a33985202e5cf75"
+    }
+  ],
+  "scope": "Outlet-managed device pairing, screen health, explicit PC and phone requests, and a manual Inbox fallback.",
+  "verification": {
+    "kind": "Focused checks on local production builds",
+    "lint": true,
+    "types": true,
+    "exports": 270,
+    "units": {
+      "files": [
+        "tests/device-access-handler.test.ts",
+        "tests/device-access-http.test.ts",
+        "tests/device-access.test.ts",
+        "tests/device-admin-remote.test.ts",
+        "tests/device-admin-session.test.ts",
+        "tests/device-auth.test.ts",
+        "tests/device-orders-handler.test.ts",
+        "tests/device-orders.test.ts",
+        "tests/device-pairing-sync.test.ts",
+        "tests/device-pairing.test.ts",
+        "tests/device-pin-handler.test.ts",
+        "tests/device-screen-journal.test.ts",
+        "tests/device-screen-link.test.ts",
+        "tests/device-screen-remote.test.ts",
+        "tests/device-screen-session.test.ts",
+        "tests/device-signin-recovery.test.ts",
+        "tests/flags.test.ts",
+        "tests/kitchen-saved-session.test.ts",
+        "tests/live-store-link-lifetime.test.ts",
+        "tests/live-store-session.test.ts",
+        "tests/live-store.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-monitor.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/service-screen-health.test.ts",
+        "tests/service-screen-reporter.test.ts",
+        "tests/staff-device-board.test.ts",
+        "tests/staff-device-http.test.ts",
+        "tests/staff-device-session.test.ts",
+        "tests/staff-device-sql.test.ts"
+      ],
+      "passed": 376,
+      "failed": 0,
+      "skipped": 0,
+      "reportSha256": "08216517931dec6b0202f23db2443fb0599f9c110f01f33aa8f07b483999f998"
+    },
+    "beforeLayoutAdjustment": [
+      {
+        "basePath": "/",
+        "passed": 91,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 311389,
+        "reportSha256": "4f9bd6ef100adb82a529af29c3cf7578f5d854c2b5189f05667c862fa1b43510",
+        "specs": [
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/device-access-ui.spec.ts",
+          "tests/e2e/device-screen-storage.spec.ts",
+          "tests/e2e/kitchen-screen-ui.spec.ts",
+          "tests/e2e/live-store.spec.ts",
+          "tests/e2e/staff-device.spec.ts"
+        ]
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 91,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 307037,
+        "reportSha256": "1c26a9700817ad00963ee05ee86c7eb1f1c55ac82793631194102b856f3c46ae",
+        "specs": [
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/device-access-ui.spec.ts",
+          "tests/e2e/device-screen-storage.spec.ts",
+          "tests/e2e/kitchen-screen-ui.spec.ts",
+          "tests/e2e/live-store.spec.ts",
+          "tests/e2e/staff-device.spec.ts"
+        ]
+      }
+    ],
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 53164,
+        "reportSha256": "7f14b8df69bb974e100dfdaf27c290876657f75b17a8a620b41fc46b74e49a8f",
+        "comparisons": 10,
+        "metricsSha256": "0eb23bc084eb7ca49877b535314ddd7ce708dbdb29d47ab835960ede4a8a8558",
+        "specs": [
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts"
+        ]
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 53555,
+        "reportSha256": "b8a0d3a42ad4c5fb69abe6fdcf66dca077f30b37d6d536603d44ee9b6a2d7477",
+        "comparisons": 10,
+        "metricsSha256": "51312587c01f7fd00ef709705b59770d79775f44a604a7d78a7185d3bdd2ec46",
+        "specs": [
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts"
+        ]
+      }
+    ],
+    "visualChanges": "The wider tablet control and the desktop device column have explicit geometry checks in the final runs. The broader seven-spec passes preceded this CSS adjustment.",
+    "widths": [
+      360,
+      390,
+      768,
+      1024,
+      1440
+    ],
+    "comparisonsInformational": true,
+    "references": [
+      "M30 manager checklist",
+      "Desktop 16 Start service",
+      "Kitchen PWA pairing"
+    ],
+    "preliminary": "The initial empty-desk check found the same saved text in the shared source and its history. The final test requires the exact text in the visible Shared source region and verifies zero start events.",
+    "boundary": "Local browser, HTTP and database fixtures with synthetic devices. Live vendor sessions, hardware and hosted installation tests remain open."
+  },
+  "delivery": {
+    "configuration": "Installation owned",
+    "workflowRunsStarted": false,
+    "hostedChanges": false,
+    "release": false
+  }
+}

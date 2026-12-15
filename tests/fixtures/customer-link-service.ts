@@ -41,18 +41,20 @@ import {emptyStaffProfile} from '../../packages/core/staff';
 import {parseStaffOwnerAction,parseStaffOwnerContext,parseStaffOwnerOutcome} from '../../packages/core/staff-protocol';
 import {parseStaffLinkAction,parseStaffLinkContext,staffViewerUrl} from '../../packages/core/staff-links';
 import {deviceSecretHash} from '../../packages/core/device-access';
+import {createServiceFixture} from './service-fixture';
 import {recordSaleCommand} from '../../packages/core/sales';
 import {saveStockItemCommand} from '../../packages/core/stock';
 import {createOwnerTaskIntent,type OwnerTaskKind,type OwnerTaskCreate} from '../../packages/core/owner-tasks';
 import {capturePaymentSource,changePaymentSource,parsePaymentSourcePage} from '../../packages/core/payment-sources';
 /** Synthetic phone accounts with actual Core commands, HTTP, Auth SDK clients,
  * SQL roles, scope checks and one-time capabilities. No provider/hosted account. */
-export async function startCustomerLinkService(options:{ordering?:boolean;estimates?:boolean;checkout?:boolean;staffTeam?:boolean;liveStore?:boolean;ownerTasks?:boolean}={}) {
+export async function startCustomerLinkService(options:{ordering?:boolean;estimates?:boolean;checkout?:boolean;staffTeam?:boolean;liveStore?:boolean;ownerTasks?:boolean;startService?:boolean}={}) {
   const f = await createPairingDatabase(process.cwd()),
     origin = process.env.MISE_E2E_ORIGIN || 'http://127.0.0.1:4321';
   let apiUrl = '',
     lose: string | null = null;
   const rpcs: Record<string, string[]> = {
+    ...(options.startService?{service_snapshot:['p_outlet_id'],start_service:['p_outlet_id','p_expected','p_id','p_event_id']}:{}),
     ...(options.ownerTasks?{read_owner_task_page:['p_outlet_id','p_filter','p_after_at','p_after_id','p_version','p_limit'],act_owner_task:['p_outlet_id','p_operation','p_intent_json'],read_payment_source:['p_outlet_id','p_payment_id'],read_payment_match:['p_outlet_id','p_payment_id','p_kind','p_target_id'],read_payment_candidates:['p_outlet_id','p_payment_id','p_fingerprint','p_after_at','p_after_kind','p_after_id','p_limit'],act_payment_source:['p_outlet_id','p_operation','p_intent_json']}:{}),
     ...(options.liveStore?{read_live_store:['p_outlet_id','p_all_outlets','p_period','p_after_outlet','p_view_outlet_id']}:{}),
     ...(options.staffTeam?{read_staff_context:['p_outlet_id','p_member_id'],read_staff_board:['p_outlet_id','p_after','p_page_size'],change_staff_action:['p_outlet_id','p_action_json','p_operation'],read_staff_links:['p_outlet_id','p_member_id','p_after'],change_staff_link:['p_outlet_id','p_action_json','p_operation']}:{}),
@@ -404,7 +406,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
                 who(headers.get('Authorization')?.slice(7) ?? ''),
                 'authenticated',
                 `select public.${rpc}(${keys.map((k, i) => k + '=>' + ('$' + (i + 1))).join(',')}) data`,
-                keys.map((k) => ['p_change','p_action'].includes(k)?JSON.stringify(body[k]):body[k]),
+                keys.map((k) => ['p_change','p_action','p_expected'].includes(k)?JSON.stringify(body[k]):body[k]),
               ),
             );
           } catch (error) {
@@ -444,6 +446,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
   }
   return {
     reset,
+    serviceDesk:()=>{if(!options.startService)throw Error('Start service fixture is not enabled');return createServiceFixture(f,setup);},
     async liveSale(expression='100',outlet=11,currency='BDT'){
       if(!options.liveStore)throw Error('Live fixture is not enabled');const branch={...setup,outlet:{...setup.outlet,id:deviceId(outlet),currency}},change=recordSaleCommand({expression,method:'cash'},{setup:branch,items:[],wallets:[]});await f.db.transaction(async tx=>{await insert(tx,encodeCommandRecord('sales',change.sale,setup.business.id));await insert(tx,encodeCommandRecord('events',change.event,setup.business.id));});return change.sale;
     },
@@ -490,6 +493,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     async estimateCounts(){return(await f.db.query<{estimates:number;actions:number;closed:number}>("select (select count(*) from private.order_estimates) estimates,(select count(*) from private.order_estimate_actions) actions,(select count(*) from private.order_estimate_actions where state='closed') closed")).rows[0];},
     loseNext(
       rpc:
+        | 'start_service'
         | 'create_public_link'
         | 'close_public_link_attempt'
         | 'revoke_public_link' | 'publish_public_shop' | 'revoke_public_shop' | 'orders' | 'change_order_estimate' | 'change_checkout_policy' | 'order-confirmations' | 'change_staff_action' | 'change_staff_link' | 'staff' | 'act_owner_task' | 'act_payment_source',

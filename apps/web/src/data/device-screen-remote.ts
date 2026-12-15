@@ -7,6 +7,7 @@ import type {StaffDeviceAccess} from '@mise/core/device-access';
 import {parseKitchenCloseIntent,parseKitchenTapRecovery,parseRetainedKitchenTap,type KitchenCloseIntent,type RetainedKitchenTap} from '@mise/core/kitchen-recovery';
 import {parseStaffDeviceView,parseStaffDeviceOutcome} from '@mise/core/staff-device';
 import {parseStaffDeviceBoard} from '@mise/core/staff-device-board';
+import {isScreenHealth,parseScreenHealthReceipt,type ScreenHealth} from '@mise/core/service-screen';
 import {parseAttendanceIntent,type AttendanceIntent} from '@mise/core/staff-attendance';
 import {parseStaffCursor,type StaffHistoryCursor} from '@mise/core/staff-links';
 import {parseStaffStockPage,parseStaffStockRequest} from '@mise/core/staff-stock';
@@ -142,6 +143,12 @@ export function createDeviceScreenRemote(input:{connection:CloudConnection;reque
   },
   async access(device:SharedDevice,input:StaffDeviceSession,signal?:AbortSignal){
    const original=pinned(device),saved=session(input,original);return checked(parseStaffDeviceAccess(await call('device-access',{action:'session',sessionToken:saved.token},signal),{device:original,session:saved}));
+  },
+  async report(device:SharedDevice,input:StaffDeviceSession,state:ScreenHealth,signal?:AbortSignal){
+   const original=pinned(device),saved=session(input,original);
+   if(!isScreenHealth(state))throw new DeviceScreenRequestError('review');
+   const value=await call('device-access',{action:'health',sessionToken:saved.token,state},signal);
+   return checked(parseScreenHealthReceipt(value,state,original.id));
   },
   async logout(device:SharedDevice,input:StaffDeviceSession,signal?:AbortSignal){
    const original=pinned(device),saved=session(input,original),value=await call('device-access',{action:'logout',sessionToken:saved.token},signal);

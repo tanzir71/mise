@@ -10,6 +10,7 @@ import {createKitchenScreenSession} from './data/kitchen-screen-session';
 import {DeviceScreenRequestError} from './data/device-screen-remote';
 import {useAppUpdate} from './app-update';
 import {watchKitchenLive} from './data/kitchen-live';
+import {watchServiceScreen} from './data/service-screen-reporter';
 import {KitchenTapReview} from './KitchenTapReview';
 import './kitchen-screen.css';
 
@@ -80,9 +81,10 @@ export function KitchenScreen({journal,source,onSignOut,onSavedTaps}: {journal: 
     if(leavingNow.current)return;
     let active = true, checking = false, repeat = false, denied = false, stopLive: (() => void) | undefined;
     const controller = createKitchenScreenSession(journal,source,{changed: value => {if (active&&!denied) setState(value);}});
+    const reporting = watchServiceScreen(journal,source);
     board.current = controller;
     mounted.current=true;
-    pause.current=()=>{denied=true;stopLive?.();stopLive=undefined;setLive(false);controller.dispose();board.current=null;};
+    pause.current=()=>{denied=true;reporting?.stop();stopLive?.();stopLive=undefined;setLive(false);controller.dispose();board.current=null;};
     const authDenied = () => {
       denied = true; stopLive?.(); stopLive = undefined;
       if (active) {setReadStopped(true);setLive(false); setState(null);setError('Access stopped. Saving this check on the screen…');}
@@ -110,7 +112,18 @@ export function KitchenScreen({journal,source,onSignOut,onSavedTaps}: {journal: 
           repeat = false;
           try{const cached = await controller.load();if(active&&!denied&&cached)setState(cached);}
           catch(error){if(!(error instanceof DeviceScreenRequestError)||error.kind!=='auth'||!navigator.onLine)throw error;if(active)setState(null);}
-          if (navigator.onLine) {await controller.pull();denied=false;const fresh=await controller.load();if(active){setReadStopped(false);setState(fresh);}startLive();void deliver();void recover();}
+          if (navigator.onLine) {
+            await controller.pull();
+            denied=false;
+            const fresh=await controller.load();
+            if(active){
+              setReadStopped(false);
+              setState(fresh);
+              if(fresh && fresh.cursor!==null && fresh.until===null)
+                reporting?.confirmed(soundOn.current && audio.current?.state==='running'?'ready':'sound');
+            }
+            startLive();void deliver();void recover();
+          }
           if (active) setError('');
         } while (repeat && active && !denied);
       } catch (error) {
@@ -128,11 +141,11 @@ export function KitchenScreen({journal,source,onSignOut,onSavedTaps}: {journal: 
       void update(navigator.onLine);
     };
     window.addEventListener('online',changed); window.addEventListener('offline',changed);
-    const visible = () => {if (document.visibilityState === 'visible') void update();};
+    const visible = () => {if (document.visibilityState === 'visible') void update(); else if(!denied) reporting?.hidden();};
     document.addEventListener('visibilitychange',visible);
     const timer = setInterval(() => {if (document.visibilityState === 'visible') void update();},10000);
     startLive(); void update();
-    return () => {active = false;mounted.current=false;pause.current=()=>{}; stopLive?.(); controller.dispose(); if (board.current === controller) board.current = null; clearInterval(timer); window.removeEventListener('online',changed); window.removeEventListener('offline',changed); document.removeEventListener('visibilitychange',visible);};
+    return () => {active = false;mounted.current=false;pause.current=()=>{}; reporting?.stop(); stopLive?.(); controller.dispose(); if (board.current === controller) board.current = null; clearInterval(timer); window.removeEventListener('online',changed); window.removeEventListener('offline',changed); document.removeEventListener('visibilitychange',visible);};
   },[journal,source]);
   useEffect(() => {const timer = setInterval(() => setNow(Date.now()),1000); return () => clearInterval(timer);},[]);
   function beep() {

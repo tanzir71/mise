@@ -6,6 +6,20 @@ The shop's installer configures the backend once. Owners and staff then use thei
 
 Configure only the features available in your installed release. Backend configuration does not enable unfinished features or establish successful SMS or notification delivery by itself.
 
+## Shop PCs and order phones
+
+The Start service preview is off by default. Its pairing controls require an installation with the service migrations and the matching `device-access` function. The desktop extension and Android app are separate deliverables. Pairing alone cannot open a portal or read a notification.
+
+For a shop PC, the installer sets `MISE_EXTENSION_ORIGINS` in the backend's private environment. Enter each exact `chrome-extension://` origin using the installed extension's ID, separated by commas. Leave the setting empty if the shop has no extension. These origins can submit a pairing request and check service status. They cannot use screen sign-in or staff PIN controls. Keep the web app's existing `MISE_ALLOWED_ORIGINS` separate.
+
+1. Sign in as the owner or assigned manager. Choose **More → Manage devices** at the intended outlet. Under **Shop PCs and order phones**, select **Manage devices**.
+2. Choose a device type, give it a name and select the channels it may report. Create a PC code or a phone QR. The invitation expires after ten minutes.
+3. Enter the six digits in the extension or scan the QR in the order phone app. The phone QR contains the installation's public connection settings and a one-time invitation. Keep it private.
+4. Select **Check requests**. Compare all four verification groups with the device in front of you. If they match, confirm and select **Approve device**. Cancel the invitation if you see an unexpected request.
+5. Check **Start service** for a current device report. Until it arrives, check orders directly and save any missed order in the Inbox.
+
+Access expires after 90 days. To remove a lost or retired device, select **Revoke** beside its name and confirm **Revoke access**. Revocation blocks its next service request. It cannot erase data already stored on that device.
+
 ## Cloud connection
 
 Use a Supabase project controlled by your installation. Deploy this repository's migrations and Edge Functions to that project, following the installed CLI's `--help` for its current commands. Configure the backend values listed in `supabase/functions/.env.example` in that project's secret manager. Set the exact origins for your deployed app. Generate fresh installation-specific signing keys and PIN peppers; never reuse the development installation's configuration.
