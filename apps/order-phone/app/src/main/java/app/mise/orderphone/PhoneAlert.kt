@@ -11,6 +11,7 @@ internal enum class AlertApp(val wire: String, val source: String, val packageId
     BUSINESS("whatsapp-business", "whatsapp", "com.whatsapp.w4b"),
     BKASH("bkash", "bkash", "com.bKash.customerapp"),
     NAGAD("nagad", "nagad", "com.konasl.nagad"),
+    GROUP("staff-group", "staff-group", null),
     DIALER("dialer", "calls", null);
 
     companion object {
@@ -32,22 +33,35 @@ private val receipt = Regex(
 private val balance = Regex("""(?i)(?:\b(?:available\s+)?(?:balance|bal)\b|ব্যালেন্স|ব্যালান্স|স্থিতি)""")
 private val unsafe = Regex("""[\p{Cc}&&[^\n]]|[\u202a-\u202e\u2066-\u2069\ufeff]""")
 
-// Never persist raw notification objects, extras, contact identifiers or
+// Never persist raw notification objects, extras, address books or
 // Android notification keys. Domain parsing and payment decisions stay in Mise.
 internal class PhoneAlert private constructor(
-    val app: AlertApp, val at: Long, val title: String, val text: String
+    val app: AlertApp, val at: Long, val title: String, val text: String,
+    val groupKey: String? = null
 ) {
-    val key: String = MessageDigest.getInstance("SHA-256")
+    val key: String = if (groupKey != null)
+        groupFingerprint("staff-group", groupKey, title, at.toString(), text)
+    else MessageDigest.getInstance("SHA-256")
         .digest(listOf(app.wire, at.toString(), title, text).joinToString("\u0000").toByteArray())
         .joinToString("") { "%02x".format(it.toInt() and 255) }
 
     fun json(): JSONObject = JSONObject().put("app", app.wire).put("at", at)
-        .put("title", title).put("text", text)
+        .put("title", title).put("text", text).apply { if (groupKey != null) put("groupKey", groupKey) }
 
-    fun request(device: Enrollment) = JSONObject().put("v", 1).put("action", "phone-notification")
+    fun request(device: Enrollment) = if (groupKey != null)
+        JSONObject().put("v", 1).put("action", "staff-group-message").put("deviceId", device.id)
+            .put("groupKey", groupKey).put("sender", title).put("at", at).put("text", text).put("key", key)
+    else JSONObject().put("v", 1).put("action", "phone-notification")
         .put("deviceId", device.id).put("key", key).put("alert", json())
 
     companion object {
+        fun group(key: String, at: Long, sender: String, text: String): PhoneAlert? {
+            if (!key.matches(Regex("[0-9a-f]{64}")) || at !in 1..253402300799999L ||
+                groupSender("tel:$sender") == null || !staffReportCandidate(text) ||
+                sensitive.containsMatchIn(Normalizer.normalize(text, Normalizer.Form.NFKC))) return null
+            return PhoneAlert(AlertApp.GROUP, at, sender, text, key)
+        }
+
         fun create(app: AlertApp, at: Long, heading: String, body: String): PhoneAlert? {
             if (at !in 1..253402300799999L || heading.length > 200 || body.length > 4096) return null
             val title = heading.trim()
@@ -59,6 +73,7 @@ internal class PhoneAlert private constructor(
                 .replace(Regex("""\p{Cf}"""), "")
             if (sensitive.containsMatchIn(check)) return null
             return when (app) {
+                AlertApp.GROUP -> null // Only the separately verified group path can construct these.
                 AlertApp.DIALER -> if (title.isEmpty() || text.isNotEmpty()) null
                     else PhoneAlert(app, at, title, "")
                 AlertApp.CHAT, AlertApp.BUSINESS -> if (title.isEmpty() || text.isEmpty()) null
@@ -73,6 +88,10 @@ internal class PhoneAlert private constructor(
         }
 
         fun restore(obj: JSONObject): PhoneAlert {
+            if (obj.text("app") == AlertApp.GROUP.wire) {
+                obj.fields("app", "at", "title", "text", "groupKey")
+                return requireNotNull(group(obj.text("groupKey"), obj.time("at"), obj.text("title"), obj.text("text")))
+            }
             obj.fields("app", "at", "title", "text")
             val title = obj.text("title")
             val text = obj.text("text")

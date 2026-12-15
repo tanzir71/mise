@@ -6,7 +6,9 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
-- [Team → Staff group](docs/staff-group.md) lets managers confirm or dismiss arrivals, delay notes and low-stock reports. English and Bangla reminders use HandOff. The opt-in receiver requires a separately approved phone and a unique sender match. Android group listening is still in development.
+- [Mise Order Phone 0.5.0-preview.9](docs/order-phone-preview.md) can listen for staff reports in one selected WhatsApp group. Direct orders have their own switch. A manager reviews every report before it can affect the shop.
+
+- [Team → Staff group](docs/staff-group.md) lets managers confirm or dismiss arrivals, delay notes and low-stock reports. English and Bangla reminders use HandOff. The opt-in receiver requires a separately approved phone and a unique sender match.
 
 - [Mise Order Phone 0.5.0-preview.8](docs/order-phone-updates.md) can check a shop’s own Setup page daily and show new Android versions. Checks start off. Operators can check manually or stop the schedule at any time. Installation always stays manual.
 

@@ -347,7 +347,7 @@ class OrderPhoneActivity : ComponentActivity() {
         row("Selected apps", when {
             options.isEmpty() -> "No supported channels assigned."
             selected.isEmpty() -> "Choose apps for this phone."
-            else -> selected.joinToString(", ") { it.label }
+            else -> selections(selected, if (active) queue.group else model.chosenGroup)
         }, selected.isNotEmpty(), if (active || selected.isEmpty()) null else "Change") { chooseApps(options) }
         row("Ringer", if (ringerSilent()) "Silent or vibrate only." else "Sound is on for calls.",
             !ringerSilent(), if (ringerSilent()) "Turn on" else null) {
@@ -396,6 +396,16 @@ class OrderPhoneActivity : ComponentActivity() {
         }
         if (!feedback.isNullOrEmpty()) label(feedback, 13, color = muted, top = 4)
         if (queue.pending > 0) label("Waiting on this phone · ${queue.pending}. Only selected apps can send.", 13, color = muted, top = 8)
+        if (!active && queue.groupPending > 0 && queue.group != null) {
+            action("Review queued staff reports", false, top = 8) {
+                AlertDialog.Builder(this).setTitle("Waiting for " + queue.group.title)
+                    .setMessage("Staff reports waiting · " + queue.groupPending +
+                        "\n\nResume the same group to send them. Before changing groups, check Team and Stock by hand. Discarding removes these reports from this phone only. Other alerts stay queued.")
+                    .setNegativeButton("Keep reports", null)
+                    .setPositiveButton("Discard reports") { _, _ -> model.discardReports(device, queue.group.key) }
+                    .show().window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+        }
         if (!active && view.message.isNotEmpty()) label(view.message, 13, color = muted, top = 12)
         action("I’m here", false, top = 12) { attendance(device) }
         label(model.staffAddress?.let { "Use your own staff PIN · " + it.site } ?: "Set up staff check-in on this phone.",
@@ -566,18 +576,81 @@ class OrderPhoneActivity : ComponentActivity() {
                 BooleanArray(options.size) { options[it] in chosen }) { _, index, checked ->
                 if (checked) chosen.add(options[index]) else chosen.remove(options[index])
             }
-            .setPositiveButton("Save choices") { _, _ -> model.choices = chosen.toSet(); redraw() }
+            .setPositiveButton("Save choices") { _, _ ->
+                if (AlertApp.GROUP in chosen) chooseGroup(chosen.toSet())
+                else {
+                    model.chosenGroup = null
+                    model.choices = chosen.toSet()
+                    redraw()
+                }
+            }
             .setNegativeButton("Cancel", null).show()
     }
 
+    private fun chooseGroup(chosen: Set<AlertApp>) {
+        val apps = listOf(AlertApp.CHAT, AlertApp.BUSINESS)
+        AlertDialog.Builder(this).setTitle("Which app has the staff group?")
+            .setItems(apps.map { it.label }.toTypedArray()) { _, index ->
+                groupTitle(chosen, apps[index])
+            }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun groupTitle(chosen: Set<AlertApp>, chat: AlertApp) {
+        val field = EditText(this).apply {
+            hint = "Exact group name"
+            setSingleLine()
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            setText(model.chosenGroup?.takeIf { it.chat == chat }?.title)
+            setSelection(length())
+        }
+        val body = column().apply { setPadding(dp(20), dp(12), dp(20), dp(12)) }
+        label("Use the unique name in Team → Staff group. A group name alone cannot identify a sender.",
+            parent = body)
+        add(field, 12, body)
+        val dialog = AlertDialog.Builder(this).setTitle("Staff group in " + chat.label)
+            .setView(ScrollView(this).apply { addView(body) })
+            .setNegativeButton("Cancel", null).setPositiveButton("Use group", null).show()
+        dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val selected = runCatching { StaffGroup(chat, field.text.toString()) }.getOrNull()
+            if (selected == null) {
+                field.error = "Enter 1–80 characters without spaces at the ends."
+            } else if (model.queue.groupPending > 0 && model.queue.group?.key != selected.key) {
+                field.error = "Review the waiting reports before choosing another group."
+            } else {
+                model.choices = chosen
+                model.chosenGroup = selected
+                dialog.dismiss()
+                redraw()
+            }
+        }
+    }
+
+    private fun selections(apps: Set<AlertApp>, group: StaffGroup?) =
+        apps.joinToString(", ") {
+            if (it == AlertApp.GROUP && group != null) "Staff group · " + group.chat.label + " · " + group.title
+            else it.label
+        }
+
     private fun confirmStart(device: Enrollment, selected: Set<AlertApp>) {
-        val names = selected.joinToString(", ") { it.label }
+        val group = model.chosenGroup
+        val details = buildList {
+            if (AlertApp.CHAT in selected || AlertApp.BUSINESS in selected) add("Customer names and direct messages")
+            if (AlertApp.DIALER in selected) add("Missed caller labels")
+            if (AlertApp.BKASH in selected || AlertApp.NAGAD in selected) add("Filtered payment text")
+            if (AlertApp.GROUP in selected) add("Possible arrivals, delays and low stock with the sender’s number and time. Reports need manager confirmation. If a number is missing, use Team or Stock.")
+        }
+        val message = selections(selected, group) + "\n\n" + details.joinToString("\n") +
+            "\n\nSend to " + device.shop.apiUrl +
+            "\n\nAlerts wait encrypted on this phone until confirmed. Listening resumes after restart. Pause anytime here or in the service notice."
         AlertDialog.Builder(this).setTitle("Send selected shop alerts?")
-            .setMessage("$names\n\nMise sends customer names, direct messages, missed caller labels or filtered wallet text to:\n${device.shop.apiUrl}\n\nAlerts wait encrypted on this phone until confirmed. Listening resumes after restart. Pause anytime here or in the service notice.")
+            .setMessage(message)
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Start listening") { _, _ ->
-                if (model.view.value?.device === device && model.choices == selected) model.listen()
-            }.show()
+                if (model.view.value?.device === device && model.choices == selected &&
+                    model.chosenGroup === group) model.listen()
+            }.show().window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
     private fun settings(intent: Intent, fallback: Intent? = null) {

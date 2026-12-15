@@ -1,6 +1,6 @@
 # Staff group reports
 
-An owner or assigned manager can review incoming reports in **Team → Staff group**. The receiver and manager page are an opt-in preview. Android preview 8 does not send staff-group reports. Keep using manual attendance and stock controls until a compatible phone is connected.
+An owner or assigned manager can review incoming reports in **Team → Staff group**. Use [Android preview 9](order-phone-preview.md) or later with the matching receiver and web app. Each shop sets up its own connections. Listening starts off.
 
 | An incoming message | Suggested review |
 | --- | --- |
@@ -19,6 +19,16 @@ The [classifier](../packages/core/staff-group.ts) returns only the suggestion ty
 3. In **Members**, edit each participating team member. Enter their own WhatsApp number and enable **Message in the staff group**. The receiver matches only one active, opted-in member in the outlet. It ignores ambiguous numbers and display names.
 4. Approve a compatible order phone with the separate **Staff group** channel. Confirm the same app and group on the phone. Regular WhatsApp order capture alone cannot send staff reports. If you change or stop the group, check earlier reports by hand and dismiss them.
 
+## On the dedicated order phone
+
+1. In **Start service → Choose apps**, select **Staff group**. Choose the messaging app, then enter the exact group title used in Team. You can leave both direct-message channels off.
+2. Review Android access and the ongoing notice. Check the selected group and destination, then choose **Start listening**. The receiver must confirm the same group before listening starts.
+3. Test with a participating member. If no report arrives, check the group title, notification previews, assigned channel and member number. Use **Check-in** or **Stock** to enter anything missed.
+
+Mise reads the newest incoming text in a matching Android group notification. It skips attachments, summaries, self replies and messages without a sender phone URI such as `tel:+…`. A number shown only as a display name is insufficient. Some WhatsApp versions or privacy settings omit this information. Use a unique title because two groups with the same name in the same app cannot be distinguished by title.
+
+A possible report waits encrypted on the device until the receiver acknowledges it. Pausing stops delivery. Before switching to another group, resume the same group to send waiting reports or use **Review queued staff reports** while paused. Check them manually before choosing **Discard reports**. This removes unsent staff reports only. Customer alerts stay in the queue.
+
 ## Review or dismiss
 
 The oldest 40 pending reports appear first. The page refreshes while visible and keeps the last 20 decisions. **Refresh reports** checks immediately. Confirming an arrival writes one group check-in at the message time. A delay becomes a note in the group history. Low stock opens a task in the Inbox to check the quantity. The stock count stays unchanged. Dismissing a report closes it without making any of those changes.
@@ -35,6 +45,6 @@ The receiver checks the fingerprint and sender, rejects sensitive text and class
 
 ## Local verification
 
-[Verification results](staff-group-review-verification.json) cover the local receiver, database roles, manager decisions, browser layouts and HandOff. The [receiver tests](../tests/staff-group-receiver.test.ts) and [browser tests](../tests/e2e/staff-group.spec.ts) use synthetic phone requests and isolated PostgreSQL. They do not use a live WhatsApp group or a hosted shop.
+[Android verification](staff-group-phone-verification.json) covers the upgrade, encrypted queue, consent, synthetic group notifications and Android requests through the local receiver. [Manager verification results](staff-group-review-verification.json) cover the local receiver, database roles, manager decisions, browser layouts and HandOff. The [receiver tests](../tests/staff-group-receiver.test.ts) and [browser tests](../tests/e2e/staff-group.spec.ts) use synthetic phone requests and isolated PostgreSQL. They do not use a live WhatsApp group or a hosted shop.
 
 Run `pnpm test tests/staff-group.test.ts`. The [40 labeled messages](../tests/staff-group.test.ts) include eight arrivals, eight delays, eight stock reports and 16 messages to ignore. The tests check the full result for every message and require at least 90% precision in each suggestion category. They also cover archived stock, duplicate aliases, other outlets, hidden characters and embedded commands. These synthetic examples do not measure accuracy on live shop messages.

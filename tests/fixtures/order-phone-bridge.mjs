@@ -34,7 +34,7 @@ try {
   const invite = id();
   const result = await manage({
     action: 'invite', id: invite, eventId: id(), kind: 'order-phone',
-    name: 'Order phone', sources: ['whatsapp', 'bkash', 'calls'],
+    name: 'Order phone', sources: ['whatsapp', 'bkash', 'calls', 'staff-group'],
   });
   const reply = (value) => process.stdout.write(JSON.stringify(value) + '\n');
   reply({code: result.invitations[0].code});
@@ -49,7 +49,10 @@ try {
         requestId: requests[0].id, verification: requests[0].verification,
       });
       await rpc('start_service', {p_expected:expected,p_id:id(),p_event_id:id()});
+      await server.configureGroup();
       reply({approved:true});
+    } else if (action.group) {
+      reply(await server.groupReview(action.group === 'confirm'));
     } else if (action.inspect) {
       const state = await rpc('service_snapshot');
       reply(state.devices[0].report);

@@ -30,7 +30,7 @@ class PhoneOutboxDeviceTest {
         val req = Enrollment.prepare(Invitation(Shop("https://alerts.example.test",
             "sb_publishable_fixture"), "c".repeat(64)))
         val device = Enrollment(req.shop, req.id, req.token, null, System.currentTimeMillis() + 3600000,
-            listOf("whatsapp", "calls", "bkash"))
+            listOf("whatsapp", "calls", "bkash", "staff-group"))
         try {
             vault.save(device)
             block(device)
@@ -56,6 +56,63 @@ class PhoneOutboxDeviceTest {
     private fun event(app: AlertApp, time: Long, notification: Notification) = StatusBarNotification(
         app.packageId ?: "test.dialer", context.packageName, 42, null, Process.myUid(),
         Process.myPid(), 0, notification, Process.myUserHandle(), time)
+
+    private fun staffMessage(at: Long, title: String = "Staff kitchen",
+                             uri: String? = "tel:+8801700000001", text: String = "আমি এসেছি",
+                             self: Boolean = false, media: Boolean = false): Notification {
+        val me = Person.Builder().setName("Shop").build()
+        val actor = Person.Builder().setName("+8801700000001").setUri(uri).build()
+        val last = NotificationCompat.MessagingStyle.Message(text, at, if (self) null as Person? else actor)
+        if (media) last.setData("image/png", android.net.Uri.EMPTY)
+        val style = NotificationCompat.MessagingStyle(me).setConversationTitle(title)
+            .setGroupConversation(true).addMessage("An older private message", at - 200, actor)
+            .addMessage(last)
+        return builder().setCategory(Notification.CATEGORY_MESSAGE).setStyle(style).build()
+    }
+
+    @Test fun groupSelectionIsIndependentOfDirectChatsAndSurvivesOffline() = phone { device ->
+        val group = StaffGroup(AlertApp.BUSINESS, "Staff kitchen")
+        val app = AlertApp.BUSINESS
+        vault.start(device, setOf(app))
+        fun receive(note: Notification, at: Long, source: AlertApp = app) =
+            vault.receivePosted(device, event(source, at, note), null)
+        val before = System.currentTimeMillis()
+        assertEquals(QueueResult.IGNORED, receive(staffMessage(before), before))
+        vault.start(device, setOf(AlertApp.GROUP), group)
+        val at = System.currentTimeMillis()
+        val incoming = staffMessage(at)
+        assertEquals(QueueResult.IGNORED, receive(incoming, at, AlertApp.CHAT))
+        for (ignored in listOf(message(at), staffMessage(at, title = "Staff Kitchen"),
+            staffMessage(at, uri = null), staffMessage(at, uri = "tel:01700000001"),
+            staffMessage(at, text = "Dinner at 7?"), staffMessage(at, text = "PIN 1234 low"),
+            staffMessage(at, self = true), staffMessage(at, media = true),
+            staffMessage(at).apply { flags = flags or Notification.FLAG_GROUP_SUMMARY })) {
+            assertEquals(QueueResult.IGNORED, receive(ignored, at))
+        }
+        assertEquals(QueueResult.SAVED, receive(incoming, at))
+        val reopened = PhoneVault(context)
+        assertEquals(group.key, reopened.status(device).group!!.key)
+        assertEquals(QueueResult.DUPLICATE, receive(incoming, at))
+        val encrypted = file.readBytes().decodeToString()
+        for (field in listOf("Staff kitchen", "+8801700000001", "আমি এসেছি", group.key))
+            assertFalse(encrypted.contains(field))
+        vault.select(device, emptySet())
+        assertNull(reopened.next(device))
+        vault.start(device, setOf(AlertApp.GROUP, app), group)
+        val client = AlertDelivery(reopened, PhoneTransport { _, request ->
+            assertEquals("staff-group-message", request.text("action"))
+            assertEquals("আমি এসেছি", request.text("text"))
+            assertFalse(request.toString().contains("older private"))
+            assertFalse(request.toString().contains(group.title))
+            JSONObject().put("v", 1).put("deviceId", device.id).put("key", request.text("key"))
+                .put("state", "received")
+        })
+        assertTrue(client.sendNext(device))
+        assertEquals(0, reopened.status(device).pending)
+        val now = System.currentTimeMillis()
+        assertEquals(QueueResult.SAVED, receive(message(now), now))
+        assertEquals(app, vault.next(device)!!.app)
+    }
 
     @Test fun readsOnlySelectedDirectMessagesAndMissedCallCategory() = phone { device ->
         vault.select(device, setOf(AlertApp.BUSINESS, AlertApp.DIALER))

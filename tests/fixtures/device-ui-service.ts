@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { staffGroupOn } from '../staff-group-fixture';
 import { createPortalHandler } from '../../supabase/functions/_shared/portal-capture-handler';
 import { captureRouter,createPhoneHandler } from '../../supabase/functions/_shared/phone-capture-handler';
 import { once } from 'node:events';
@@ -26,6 +27,13 @@ import {
 export async function startDeviceUiService(extension?: {origin:string;recipes:string;imports?:boolean}) {
   const f = await createStaffDeviceFixture(process.cwd());
   await f.seed();
+  const group = await staffGroupOn({
+    ...f,
+    scope: () => ({
+      v: 1 as const, businessId: deviceId(1), outletId: deviceId(11),
+      memberId: deviceId(101), role: 'owner' as const,
+    }),
+  });
   const origin = process.env.MISE_E2E_ORIGIN || 'http://127.0.0.1:4321',
     origins = new Set([origin]);
   const tokens = [1, 2].map((n) =>
@@ -62,6 +70,7 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
   };
   const accessStore: DeviceAccessStore = {
     phoneAlerts:{
+      group: group.store.group,
       scope:(proof,device,source)=>f.asRole(null,'service_role','select public.phone_alert_scope($1,$2,$3) data',[proof,device,source]),
       accept:(proof,input,context,proposal,ids)=>f.asRole(null,'service_role',
         'select public.admit_phone_alert($1,$2,$3,$4,$5,$6,$7) data',
@@ -116,7 +125,7 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
       ),
   };
   const captures=captureRouter(createPortalHandler({enabled:extension?.imports===true,extensionOrigins:new Set(extension?[extension.origin]:[]),
-    recipes:extension?.recipes,admit:accessStore.admitPortal!}),createPhoneHandler(true,accessStore.phoneAlerts!));
+    recipes:extension?.recipes,admit:accessStore.admitPortal!}),createPhoneHandler(true,accessStore.phoneAlerts!,true));
   const access = createDeviceAccessHandler({ store: accessStore, origins,
       extensionOrigins:new Set(extension?[extension.origin]:[]),portalRecipes:extension?.recipes }),
     pin = createDevicePinHandler({
@@ -372,6 +381,20 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
   };
   return {
     config,
+    async configureGroup() {
+      await group.member();
+      await group.addItem();
+      await group.access(group.select());
+    },
+    async groupReview(confirm: boolean) {
+      const page = await group.access();
+      if (confirm) await group.access(group.decide(page.reports.find(r => r.kind === 'check-in')!.id));
+      const { pending, reports } = await group.access();
+      const count = await f.db.query<{ arrivals: number }>(
+        "select count(*)::int arrivals from public.check_ins where method='group'",
+      );
+      return { pending, kinds: reports.map(r => r.kind), arrivals: count.rows[0].arrivals };
+    },
     async walletReceipt(){
       const {setup}=config(1);
       const {sale,event}=recordSaleCommand({expression:'910',method:'wallet',wallet:'bKash'},

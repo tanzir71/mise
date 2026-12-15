@@ -131,12 +131,12 @@ class PhoneApiTest {
             val approved = client.claim(retry)
             assertTrue(approved.paired)
             assertNull(approved.code)
-            assertEquals(setOf("whatsapp", "bkash", "calls"), approved.sources.toSet())
+            assertEquals(setOf("whatsapp", "bkash", "calls", "staff-group"), approved.sources.toSet())
             assertTrue(client.reportStopped(approved) > 0)
             val visible = exchange(JSONObject().put("inspect", true))
             assertEquals("stopped", visible.getString("state"))
             val rows = visible.getJSONArray("sources")
-            assertEquals(3, rows.length())
+            assertEquals(4, rows.length())
             for (i in 0 until rows.length()) assertEquals("stopped", rows.getJSONObject(i).getString("state"))
             val selected = setOf(AlertApp.BUSINESS, AlertApp.BKASH)
             checkReceiver(approved, selected, PhoneTransport { phone, request ->
@@ -151,10 +151,10 @@ class PhoneApiTest {
             val active = exchange(JSONObject().put("inspect", true))
             assertEquals("ready", active.text("state"))
             val states = active.getJSONArray("sources")
-            assertEquals(3, states.length())
+            assertEquals(4, states.length())
             for (i in 0 until states.length()) {
                 val row = states.getJSONObject(i)
-                assertEquals(if (row.text("source") == "calls") "stopped" else "listening", row.text("state"))
+                assertEquals(if (row.text("source") in listOf("calls", "staff-group")) "stopped" else "listening", row.text("state"))
             }
             val started = System.currentTimeMillis()
             val queue = PhoneOutbox().select(approved,
@@ -191,6 +191,36 @@ class PhoneApiTest {
             assertEquals("notification", payment.getString("origin"))
             assertEquals(91000, payment.getInt("amount"))
             assertEquals("unmatched", payment.getString("status"))
+            // Same phone, independent consent. The authenticated receiver checks
+            // Android's hashes and deduplicates a lost reply before a manager acts.
+            val group = StaffGroup(AlertApp.CHAT, "Shorshe Team")
+            val staffOnly = setOf(AlertApp.GROUP)
+            val endpoint = PhoneTransport { phone, input ->
+                val response = exchange(JSONObject().put("token", phone.token)
+                    .put("capture", true).put("payload", input))
+                assertEquals(200, response.getInt("status"))
+                response.getJSONObject("body")
+            }
+            checkReceiver(approved, staffOnly, endpoint, group)
+            val baseline = System.currentTimeMillis()
+            val reports = PhoneOutbox().start(approved, staffOnly, baseline, group)
+            for ((index, text) in listOf("আমি এসেছি", "chicken প্রায় শেষ", "১৫ মিনিট দেরি হবে").withIndex()) {
+                val time = baseline + index
+                val alert = PhoneAlert.group(group.key, time, "+8801700000001", text)!!
+                assertEquals(QueueResult.SAVED, reports.receive(approved, "com.whatsapp", null, time, time) { alert })
+                val payload = reports.next(approved, time)!!.request(approved)
+                endpoint.send(approved, payload)
+                reports.acknowledge(approved, alert, endpoint.send(approved, payload), time)
+            }
+            assertEquals(0, reports.size)
+            val before = exchange(JSONObject().put("group", "inspect"))
+            assertEquals(3, before.getInt("pending"))
+            assertEquals(0, before.getInt("arrivals"))
+            assertEquals(setOf("check-in", "low-stock", "late"),
+                (0..2).map { before.getJSONArray("kinds").getString(it) }.toSet())
+            val after = exchange(JSONObject().put("group", "confirm"))
+            assertEquals(2, after.getInt("pending"))
+            assertEquals(1, after.getInt("arrivals"))
             assertTrue(exchange(JSONObject().put("revoke", approved.id)).getBoolean("revoked"))
             assertEquals(403, post(alerts.first()).getInt("status"))
             assertThrows(AccessEnded::class.java) { client.reportStopped(approved) }

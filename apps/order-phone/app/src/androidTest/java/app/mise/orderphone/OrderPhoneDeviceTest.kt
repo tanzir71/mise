@@ -192,7 +192,7 @@ class OrderPhoneDeviceTest {
                 }
                 screen.dialog("Choose shop apps") { root ->
                     val list = root.all().filterIsInstance<ListView>().single()
-                    assertEquals(listOf("WhatsApp","WhatsApp Business","Missed calls"),
+                    assertEquals(listOf("WhatsApp","WhatsApp Business","Staff group","Missed calls"),
                         (0 until list.count).map { list.getItemAtPosition(it).toString() })
                     assertEquals(0,list.checkedItemCount)
                     list.performItemClick(list.getChildAt(1),1,list.adapter.getItemId(1))
@@ -218,6 +218,68 @@ class OrderPhoneDeviceTest {
                 screen.recreate()
                 screen.withScreen("WhatsApp Business")
                 assertTrue(vault.status(approved).apps.isEmpty())
+                assertNull(ListeningService.current)
+            }
+        } finally { vault.clear() }
+    }
+
+    @Test @SdkSuppress(minSdkVersion = 29)
+    fun choosingAStaffGroupRequiresItsAppAndExactTitleBeforeReview() {
+        check(vault.load() == null)
+        val request = Enrollment.prepare(Invitation(Shop("https://group.example.test",
+            "sb_publishable_fixture"), "a".repeat(64)))
+        val phone = Enrollment(request.shop, request.id, request.token, null,
+            System.currentTimeMillis() + 3600000, listOf("staff-group"))
+        try {
+            vault.save(phone)
+            ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
+                fun choose() {
+                    screen.withScreen("Choose apps") { _, rows ->
+                        rows.single { it.text.toString() == "Choose apps" }.performClick()
+                    }
+                    screen.dialog("Choose shop apps") { root ->
+                        val list = root.all().filterIsInstance<ListView>().single()
+                        assertEquals(1, list.count)
+                        assertEquals("Staff group", list.getItemAtPosition(0).toString())
+                        list.performItemClick(list.getChildAt(0), 0, list.adapter.getItemId(0))
+                        root.findViewById<Button>(android.R.id.button1).performClick()
+                    }
+                    screen.dialog("Which app has the staff group?") { root ->
+                        val list = root.all().filterIsInstance<ListView>().single()
+                        list.performItemClick(list.getChildAt(1), 1, list.adapter.getItemId(1))
+                    }
+                }
+                choose()
+                screen.dialog("Staff group in WhatsApp Business") { root ->
+                    root.findViewById<Button>(android.R.id.button2).performClick()
+                }
+                choose()
+                screen.dialog("Staff group in WhatsApp Business") { root ->
+                    val name = root.all().filterIsInstance<EditText>().single()
+                    val save = root.findViewById<Button>(android.R.id.button1)
+                    save.performClick()
+                    assertNotNull(name.error)
+                    name.setText("Shorshe Team")
+                    save.performClick()
+                }
+                val choice = "Staff group · WhatsApp Business · Shorshe Team"
+                screen.withScreen(choice) { root, rows ->
+                    checkScreen(root, rows, "group")
+                    if (context.notificationAccess() && context.indicatorAllowed())
+                        rows.single { it.text.toString() == "Start listening" }.performClick()
+                }
+                if (context.notificationAccess() && context.indicatorAllowed()) {
+                    screen.dialog("Send selected shop alerts?") { root ->
+                        val body = root.findViewById<TextView>(android.R.id.message).text.toString()
+                        assertTrue(body.contains(choice) && body.contains("manager confirmation"))
+                        assertFalse(body.contains("direct messages"))
+                        root.findViewById<Button>(android.R.id.button2).performClick()
+                    }
+                }
+                screen.recreate()
+                screen.withScreen(choice)
+                assertNull(vault.status(phone).group)
+                assertTrue(vault.status(phone).apps.isEmpty())
                 assertNull(ListeningService.current)
             }
         } finally { vault.clear() }

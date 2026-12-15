@@ -20,6 +20,7 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
     private val api = PhoneApi()
     private val context = app
     var choices = emptySet<AlertApp>()
+    var chosenGroup: StaffGroup? = null
     var noticeRequested = false
     var staffAddress: AttendanceAddress? = null
         private set
@@ -42,6 +43,7 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
                     if (stored?.paired == true) {
                         queue = vault.status(stored)
                         choices = queue.apps
+                        chosenGroup = queue.group
                         // Optional attendance setup must never block alert recovery.
                         staffAddress = runCatching { vault.staffAddress(stored) }.getOrNull()
                         loadUpdates(stored, true)
@@ -62,6 +64,7 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
             ListeningService.current?.pauseNow()
             vault.clear()
             staffAddress = null
+            chosenGroup = null
             updates.postValue(null)
             choices = emptySet()
             queue = QueueStatus()
@@ -128,13 +131,14 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
         val current = view.value ?: return
         val device = current.device ?: return
         val apps = choices.toSet()
+        val group = chosenGroup
         if (current.busy || !device.paired || apps.isEmpty() || ListeningService.current != null) return
         view.value = PhoneView(device, busy = true, message = "Checking the receiver before listening…")
         jobs.execute {
             try {
-                checkReceiver(device, apps)
+                checkReceiver(device, apps, group = group)
                 check(context.notificationAccess() && context.indicatorAllowed())
-                vault.start(device, apps)
+                vault.start(device, apps, group)
                 try {
                     ListeningService.launch(context)
                 } catch (e: Exception) {
@@ -146,7 +150,22 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
             } catch (_: AccessEnded) {
                 forget("Access ended. Pair this phone again.")
             } catch (_: Exception) {
-                view.postValue(PhoneView(device, "Could not start. Check the shop receiver, connection and permissions. Use the original apps."))
+                view.postValue(PhoneView(device, "Could not start. Check the shop receiver, selected apps, group name and permissions. Use the original apps."))
+            }
+        }
+    }
+
+    fun discardReports(device: Enrollment, key: String) {
+        val current = view.value ?: return
+        if (current.busy || current.device !== device || ListeningService.current != null) return
+        view.value = PhoneView(device, busy = true, message = "Clearing queued reports…")
+        jobs.execute {
+            try {
+                vault.discardReports(device, key)
+                queue = vault.status(device)
+                view.postValue(PhoneView(device, "Queued staff reports removed. Check Team and Stock by hand."))
+            } catch (_: Exception) {
+                view.postValue(PhoneView(device, "Couldn’t clear staff reports. Check the queue and try again."))
             }
         }
     }

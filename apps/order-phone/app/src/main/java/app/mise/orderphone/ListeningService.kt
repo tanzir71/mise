@@ -125,6 +125,7 @@ class ListeningService : Service() {
     private val overflow = AtomicBoolean()
     @Volatile private var device: Enrollment? = null
     @Volatile private var apps = emptySet<AlertApp>()
+    @Volatile private var groupChat: AlertApp? = null
     @Volatile private var checked: Long? = null
     private var notified = ""
 
@@ -171,6 +172,7 @@ class ListeningService : Service() {
                 }
                 if (closing.get()) return@execute
                 device = saved
+                groupChat = state.group?.chat?.takeIf { AlertApp.GROUP in state.apps }
                 apps = state.apps
                 publish(state,"Connecting to your shop…")
                 network.scheduleWithFixedDelay({ tick() }, 0, 30, TimeUnit.SECONDS)
@@ -200,11 +202,11 @@ class ListeningService : Service() {
         val dialer = if (AlertApp.DIALER in apps)
             getSystemService(TelecomManager::class.java)?.defaultDialerPackage else null
         val app = AlertApp.identify(event.packageName, dialer) ?: return
-        if (app !in apps) return
+        if (app !in apps && app != groupChat) return
         try {
             intake.execute {
                 try {
-                    if (!active(phone) || !PhoneNotifications.connected || !permitted() || app !in apps) return@execute
+                    if (!active(phone) || !PhoneNotifications.connected || !permitted() || (app !in apps && app != groupChat)) return@execute
                     when (vault.receivePosted(phone, event, dialer)) {
                         QueueResult.SAVED -> refresh()
                         QueueResult.FULL -> { overflow.set(true); refresh() }
@@ -243,7 +245,7 @@ class ListeningService : Service() {
                 publish(state, "Offline · selected alerts wait on this phone.")
                 return
             }
-            checkReceiver(phone, state.apps)
+            checkReceiver(phone, state.apps, group = state.group)
             var sent = 0
             while (active(phone) && permitted() && sent < 10 && delivery.sendNext(phone)) sent++
             if (!active(phone)) return

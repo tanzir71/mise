@@ -166,17 +166,23 @@ internal class PhoneVault(context: Context) {
         box.select(device, apps, System.currentTimeMillis()) to Unit
     }
 
-    fun start(device: Enrollment, apps: Set<AlertApp>) = alerts(device) { box ->
-        box.start(device, apps, System.currentTimeMillis()) to Unit
+    fun start(device: Enrollment, apps: Set<AlertApp>, group: StaffGroup? = null) = alerts(device) { box ->
+        box.start(device, apps, System.currentTimeMillis(), group) to Unit
     }
 
     fun status(device: Enrollment) = alerts(device) { box ->
-        null to QueueStatus(box.listening, box.size, box.waiting)
+        null to QueueStatus(box.listening, box.size, box.waiting, box.group, box.groupPending)
     }
 
-    fun receive(device: Enrollment, packageId: String, dialer: String?, postedAt: Long,
-                read: (AlertApp) -> PhoneAlert?) = alerts(device) { box ->
-        val result = box.receive(device, packageId, dialer, postedAt, System.currentTimeMillis(), read)
+    fun discardReports(device: Enrollment, key: String) = alerts(device) { box ->
+        box.discardReports(key) to Unit
+    }
+
+    fun receiveNotification(device: Enrollment, packageId: String, dialer: String?, postedAt: Long,
+                            read: (AlertApp, StaffGroup?) -> PhoneAlert?) = alerts(device) { box ->
+        val result = box.receive(device, packageId, dialer, postedAt, System.currentTimeMillis()) { app ->
+            read(app, box.group)
+        }
         box.takeIf { result == QueueResult.SAVED } to result
     }
 

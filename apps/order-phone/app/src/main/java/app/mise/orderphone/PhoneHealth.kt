@@ -4,6 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 internal val AlertApp.label: String get() = when (this) {
+    AlertApp.GROUP -> "Staff group"
     AlertApp.CHAT -> "WhatsApp"
     AlertApp.BUSINESS -> "WhatsApp Business"
     AlertApp.BKASH -> "bKash"
@@ -12,7 +13,8 @@ internal val AlertApp.label: String get() = when (this) {
 }
 
 internal data class QueueStatus(
-    val apps: Set<AlertApp> = emptySet(), val pending: Int = 0, val waiting: Int = 0
+    val apps: Set<AlertApp> = emptySet(), val pending: Int = 0, val waiting: Int = 0,
+    val group: StaffGroup? = null, val groupPending: Int = 0
 )
 
 internal data class PhoneHealth(
@@ -44,10 +46,19 @@ internal data class PhoneHealth(
 // enrollment and the exact, ordered set of requested channels.
 internal fun checkReceiver(
     device: Enrollment, apps: Set<AlertApp>,
-    transport: PhoneTransport = PhoneTransport(ShopTransport::capture)
+    transport: PhoneTransport = PhoneTransport(ShopTransport::capture), group: StaffGroup? = null
 ) {
     require(device.paired && apps.isNotEmpty() && apps.all { it.source in device.sources })
-    val sources = apps.map { it.source }.distinct().sorted()
+    if (AlertApp.GROUP in apps) {
+        val selected = requireNotNull(group)
+        val status = transport.send(device, JSONObject().put("v", 1).put("action", "staff-group-status")
+            .put("deviceId", device.id).put("groupKey", selected.key))
+        status.fields("v", "deviceId", "groupKey", "state")
+        require(status.time("v") == 1L && status.text("deviceId") == device.id &&
+            status.text("groupKey") == selected.key && status.text("state") == "available")
+    }
+    val sources = (apps - AlertApp.GROUP).map { it.source }.distinct().sorted()
+    if (sources.isEmpty()) return
     val reply = transport.send(device, JSONObject().put("v", 1).put("action", "phone-status")
         .put("deviceId", device.id).put("sources", JSONArray(sources)))
     reply.fields("v", "deviceId", "sources", "state")

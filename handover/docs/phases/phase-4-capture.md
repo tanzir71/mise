@@ -91,7 +91,7 @@ Goal: data flows in without anyone typing. Order of work: on-device parsing firs
 - These create suggestions that the manager confirms with one tap. Outbound posts (reminders) go through HandOff: drafted, a person sends.
 
 **Accept**
-- [ ] 40 fixture messages are classified with ≥ 90% precision. Nothing is applied without a confirmation, unless a rule says so.
+- [x] 40 fixture messages are classified with ≥ 90% precision. Nothing is applied without a confirmation, unless a rule says so.
 
 ## M47 · OCR v2 (optional, flagged) · M
 **Build**

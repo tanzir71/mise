@@ -7,8 +7,8 @@ android {
     applicationId = "app.mise.orderphone"
     minSdk = 26
     targetSdk = 36
-    versionCode = 6
-    versionName = "0.5.0-preview.8"
+    versionCode = 7
+    versionName = "0.5.0-preview.9"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
   // An intentionally public development key is shared for sideloaded updates.

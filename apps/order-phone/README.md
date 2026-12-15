@@ -6,6 +6,8 @@ Android 8.0 and later. [Get the debug-signed preview and verify the checksum](..
 
 For [daily version checks](../../docs/order-phone-updates.md), choose **Updates** in Start service. The shop confirms its own public HTTPS Setup address. The app only checks the manifest and opens Setup on demand.
 
+For [staff group reports](../../docs/staff-group.md), approve the separate **Staff group** channel. Match the messaging app and unique group title exactly. A direct-message selection never authorizes group delivery. Test the notification format on the intended phone before relying on it.
+
 ## Build and test
 
 Install JDK 17, Android SDK platform 36 and its build tools. Set `ANDROID_HOME` locally. Run `pnpm install` in the repository root using the project’s supported Node version. The integration test uses Node and an isolated shop with generated data.
