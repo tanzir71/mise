@@ -11,5 +11,5 @@ export async function ownerTasksFixture(){
  const call=async(intent:OwnerTaskIntent,operation:'submit'|'inspect'|'close'='submit',n=1)=>parseOwnerTaskReceipt(await callRaw(intent,operation,n),intent);
  const draft=(patch:Partial<Parameters<typeof createOwnerTaskIntent>[1]>={},n=1,outlet=11)=>createOwnerTaskIntent(scope(n,outlet),{kind:'question',mode:'decision',title:'Can we close early?',body:'A literal request for a person.',...patch});
  const change=(task:OwnerTask,action:OwnerTaskAction,reply='',n=1)=>changeOwnerTaskIntent(scope(n),task,action,reply);
- return {...f,scope,readRaw,read,callRaw,call,draft,change,async seed(){await f.seed();await f.db.exec('truncate private.owner_task_actions');}};
+ return {...f,get setup(){return f.setup;},scope,readRaw,read,callRaw,call,draft,change,async seed(){await f.seed();await f.db.exec('truncate private.owner_task_actions');}};
 }

@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { createPortalHandler } from '../../supabase/functions/_shared/portal-capture-handler';
+import { captureRouter,createPhoneHandler } from '../../supabase/functions/_shared/phone-capture-handler';
 import { once } from 'node:events';
 import {
   deviceId,
@@ -7,6 +8,8 @@ import {
 } from '../device-pairing-fixture';
 import {createStaffDeviceFixture} from '../staff-device-fixture';
 import { setupCommand } from '../../packages/core/setup';
+import { recordSaleCommand } from '../../packages/core/sales';
+import { encodeCommandRecord } from '../../packages/core/cloud-records';
 import { newInboxId } from '../../packages/core/inbox';
 import {
   createDeviceAccessHandler,
@@ -58,6 +61,12 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
     }
   };
   const accessStore: DeviceAccessStore = {
+    phoneAlerts:{
+      scope:(proof,device,source)=>f.asRole(null,'service_role','select public.phone_alert_scope($1,$2,$3) data',[proof,device,source]),
+      accept:(proof,input,context,proposal,ids)=>f.asRole(null,'service_role',
+        'select public.admit_phone_alert($1,$2,$3,$4,$5,$6,$7) data',
+        [proof,input.deviceId,input.key,JSON.stringify(input.alert),JSON.stringify(context),JSON.stringify(proposal),JSON.stringify(ids)]),
+    },
     admitPortal: (proof, batch, ids, tasks) => batch.check ? f.asRole(null,'service_role',
       'select public.check_portal_orders($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) data',
       [proof,batch.requestId,batch.source,batch.revision,JSON.stringify(batch.orders),JSON.stringify(ids),batch.check.id,batch.check.part,batch.check.parts,JSON.stringify(tasks)]) : f.asRole(null,'service_role',
@@ -106,8 +115,8 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
         [secret, id, attempt],
       ),
   };
-  const captures=createPortalHandler({enabled:extension?.imports===true,extensionOrigins:new Set(extension?[extension.origin]:[]),
-    recipes:extension?.recipes,admit:accessStore.admitPortal!});
+  const captures=captureRouter(createPortalHandler({enabled:extension?.imports===true,extensionOrigins:new Set(extension?[extension.origin]:[]),
+    recipes:extension?.recipes,admit:accessStore.admitPortal!}),createPhoneHandler(true,accessStore.phoneAlerts!));
   const access = createDeviceAccessHandler({ store: accessStore, origins,
       extensionOrigins:new Set(extension?[extension.origin]:[]),portalRecipes:extension?.recipes }),
     pin = createDevicePinHandler({
@@ -160,6 +169,12 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
   const rpcs: Record<string, string[]> = {
     start_service: ['p_outlet_id','p_expected','p_id','p_event_id'],
     service_snapshot: ['p_outlet_id'],
+    read_owner_task_page: ['p_outlet_id','p_filter','p_after_at','p_after_id','p_version','p_limit'],
+    read_payment_source: ['p_outlet_id','p_payment_id'],
+    read_payment_candidates: ['p_outlet_id','p_payment_id','p_fingerprint','p_after_at','p_after_kind','p_after_id','p_limit'],
+    read_payment_match: ['p_outlet_id','p_payment_id','p_kind','p_target_id'],
+    act_payment_source: ['p_outlet_id','p_operation','p_intent_json'],
+    act_owner_task: ['p_outlet_id','p_operation','p_intent_json'],
     portal_coverage: ['p_outlet_id'],
     manage_service_pairing: ['p_outlet_id', 'p_expected', 'p_choice'],
     staff_pin_context: ['p_outlet_id','p_member_id','p_action'],
@@ -357,6 +372,19 @@ export async function startDeviceUiService(extension?: {origin:string;recipes:st
   };
   return {
     config,
+    async walletReceipt(){
+      const {setup}=config(1);
+      const {sale,event}=recordSaleCommand({expression:'910',method:'wallet',wallet:'bKash'},
+        {setup,items:[],wallets:['bKash']},Date.now()-1000);
+      await f.db.transaction(async tx=>{
+        for(const row of [encodeCommandRecord('sales',sale,setup.business.id),encodeCommandRecord('events',event,setup.business.id)]){
+          const keys=Object.keys(row.values);
+          await tx.query('insert into '+row.table+' ('+keys.join(',')+') values ('+
+            keys.map((_,index)=>'$'+(index+1)).join(',')+')',Object.values(row.values));
+        }
+      });
+      return sale.id;
+    },
     calls,
     extensionCalls,
     portalCounts:async()=> (await f.db.query<{orders:number;captures:number;paid:number}>(

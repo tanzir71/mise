@@ -1,0 +1,275 @@
+{
+  "milestone": "M45",
+  "complete": false,
+  "base": "2722e4257fdf24ea1b6d82f76ef28c1112ce54f1",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "32c2daf6a87628b790af0dda1ae6b2ca92aee75fa91fbfd26afc5a7e6206de9c"
+    },
+    {
+      "path": "apps/order-phone/README.md",
+      "sha256": "f28241304208de4a2b732121a773fa5fc7df2319a1c4487febabadad535cd3dc"
+    },
+    {
+      "path": "apps/order-phone/app/build.gradle.kts",
+      "sha256": "5bef4f714ed9815ae0a75d62ee3f6f6f4b93b138dd6c341591097d4ea0240344"
+    },
+    {
+      "path": "apps/order-phone/app/src/test/java/app/mise/orderphone/PhoneApiTest.kt",
+      "sha256": "fe28880a646a2d031f681b81e2dfbd67dfdaadeacc17cbb318800262536a6e64"
+    },
+    {
+      "path": "docs/configure-services.md",
+      "sha256": "c75e7bcc1b1a55b57bab1e1ea9dcde47a1853e424a563c02c3876c8fb365308e"
+    },
+    {
+      "path": "docs/order-phone-alerts.md",
+      "sha256": "693f9db0ce90dbffa3a586300fd431ce6e706a311860f5207466a62e7256576b"
+    },
+    {
+      "path": "docs/order-phone-delivery.md",
+      "sha256": "53e80e4074bedb8362aa85875ab27df28fd3fada524d12061e21914af7745b1b"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "580bbff08fde5afed8fd06d716f74c10c4272d8ac8279bceb9725d3e4219592f"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "eacb5852322e528467ca1a00170379c8f05d3a7b00914ce08ef65cfc823aa9d8"
+    },
+    {
+      "path": "packages/core/owner-tasks.ts",
+      "sha256": "5fa15f35d94f48c4183e3c5a31f79925b9116d5d35d1c39d649cd223d5bc4ec8"
+    },
+    {
+      "path": "packages/core/phone-alert.ts",
+      "sha256": "0655a05f728ed508ad17bebf96f75cf8859b7ce430004cda86a912cbcd7423e6"
+    },
+    {
+      "path": "supabase/functions/.env.example",
+      "sha256": "ecbce1bba11ed2f77a45a58086bf02f06a7168f83b7d96c8d13e584a4afda1dc"
+    },
+    {
+      "path": "supabase/functions/_shared/device-access-handler.ts",
+      "sha256": "31fffc82fee6f2a239053987bfb1b6d6b28c911f02a409efd7ef4c8e7bc11a5f"
+    },
+    {
+      "path": "supabase/functions/_shared/phone-capture-handler.ts",
+      "sha256": "d9738a1934789d2c53f60f3faa12063b93eee0d2a36a4e09162007b7e0814678"
+    },
+    {
+      "path": "supabase/functions/captures/index.ts",
+      "sha256": "8b17ef5fa9e9d05edbfb34378bd50e599b497e53a26a321b293cdea18dc4155a"
+    },
+    {
+      "path": "supabase/migrations/20261215175008_phone_alert_delivery.sql",
+      "sha256": "1092cde6d37e358107eff80f701f40883106085062b4e0a036b0f5a10f82c33e"
+    },
+    {
+      "path": "tests/e2e/phone-alerts.spec.ts",
+      "sha256": "da0ee286881a3cd25cda07d0133138513c393e43f2365d0043917716618e3e55"
+    },
+    {
+      "path": "tests/fixtures/device-ui-service.ts",
+      "sha256": "f316da3ebfd285ce273fed65820ce87cdc53cba62d8ae26abf177b565361a4fb"
+    },
+    {
+      "path": "tests/fixtures/order-phone-bridge.mjs",
+      "sha256": "f0a81657e0f0fac99228446287b751151832a3306833c8b8d5a7c825c91902a7"
+    },
+    {
+      "path": "tests/owner-tasks-fixture.ts",
+      "sha256": "8be9cae9ed1c2e3566e57c4ebdafa86e4c03a7e18038a4541fbd75caeb079c9f"
+    },
+    {
+      "path": "tests/payment-sources-fixture.ts",
+      "sha256": "170569a8c6c9e9a7794f67525581b63346816b3d6295671cbc777b501359e830"
+    },
+    {
+      "path": "tests/phone-alerts.test.ts",
+      "sha256": "f9031fca25caf7312e33e5c6715753f1059189d00eea8a759a2a39c662507243"
+    }
+  ],
+  "scope": "Paired Android alert intake, Inbox tasks and operator review of wallet observations.",
+  "verification": {
+    "kind": "Local HTTP, generated accounts, PostgreSQL in PGlite with all migrations, Android JVM and Chromium.",
+    "lint": true,
+    "types": true,
+    "exports": 270,
+    "edgeBundles": [
+      "device-access",
+      "captures"
+    ],
+    "units": {
+      "files": [
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/device-access-handler.test.ts",
+        "tests/device-access-http.test.ts",
+        "tests/device-access.test.ts",
+        "tests/service-monitor.test.ts",
+        "tests/flags.test.ts",
+        "tests/payments.test.ts",
+        "tests/device-admin-session.test.ts",
+        "tests/device-admin-remote.test.ts",
+        "tests/secret-guard.test.ts",
+        "tests/artifacts.test.ts",
+        "tests/downloads.test.ts",
+        "tests/portal-delivery.test.ts",
+        "tests/phone-alerts.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/payment-sources.test.ts",
+        "tests/payment-matches.test.ts",
+        "tests/portal-coverage.test.ts",
+        "tests/paste-order.test.ts",
+        "tests/payment-source-session.test.ts",
+        "tests/owner-task-session.test.ts"
+      ],
+      "passed": 327,
+      "failed": 0,
+      "skipped": 0,
+      "phoneDelivery": 14,
+      "reportSha256": "c0bdb754ab9f0e07ab11e8eb4d12fa7933528a79a15605cfd473da7893db91cc"
+    },
+    "browser": [
+      {
+        "inbox": [
+          {
+            "width": 360,
+            "ms": 5012
+          },
+          {
+            "width": 390,
+            "ms": 4951
+          },
+          {
+            "width": 768,
+            "ms": 4949
+          },
+          {
+            "width": 1024,
+            "ms": 4937
+          },
+          {
+            "width": 1440,
+            "ms": 5017
+          }
+        ],
+        "basePath": "/",
+        "passed": 66,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 264562,
+        "reportSha256": "5e91b570b2015a7c5ff7098f414c369124074c03c03618d0040679e843b3d729",
+        "specs": [
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/setup.spec.ts",
+          "tests/e2e/phone-alerts.spec.ts",
+          "tests/e2e/owner-tasks.spec.ts",
+          "tests/e2e/payment-sources.spec.ts",
+          "tests/e2e/portal-coverage.spec.ts",
+          "tests/e2e/portal-queue.spec.ts"
+        ]
+      },
+      {
+        "inbox": [
+          {
+            "width": 360,
+            "ms": 5039
+          },
+          {
+            "width": 390,
+            "ms": 4934
+          },
+          {
+            "width": 768,
+            "ms": 4931
+          },
+          {
+            "width": 1024,
+            "ms": 4937
+          },
+          {
+            "width": 1440,
+            "ms": 4955
+          }
+        ],
+        "basePath": "/mise/",
+        "passed": 66,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 255684,
+        "reportSha256": "e222c6cbd95a35142f2734051a6e25adde849219ccf4c18f0b1744951c5d23e7",
+        "specs": [
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/setup.spec.ts",
+          "tests/e2e/phone-alerts.spec.ts",
+          "tests/e2e/owner-tasks.spec.ts",
+          "tests/e2e/payment-sources.spec.ts",
+          "tests/e2e/portal-coverage.spec.ts",
+          "tests/e2e/portal-queue.spec.ts"
+        ]
+      }
+    ],
+    "android": {
+      "name": "0.5.0-preview.5",
+      "code": 3,
+      "debugBuild": true,
+      "apkSha256": "fcbc9ded3455e6edc4da279ed3b94adc67850ab18a9a76143fc27fa8a8a7b1bb",
+      "signerSha256": "8fa8ea28c4c6b84dd6be2b79eb69bfb078b5a582a780b2ebd66a099afb838efb",
+      "archiveCredentialScan": true,
+      "lint": {
+        "errors": 0,
+        "warnings": [
+          "OldTargetApi",
+          "GradleDependency",
+          "GradleDependency",
+          "GradleDependency"
+        ]
+      },
+      "classes": [
+        {
+          "name": "PhoneApiTest",
+          "passed": 6,
+          "skipped": 0,
+          "failed": 0,
+          "sha256": "34065f6c3ce363991fb303746135c7f0427b8b2b99f31d751fd64ddaf3dfd48c"
+        },
+        {
+          "name": "PhoneOutboxTest",
+          "passed": 6,
+          "skipped": 0,
+          "failed": 0,
+          "sha256": "e6e95d5ab839d80b09ba6e9c4336b9914b1251c0d3d1b1eaa6c490c7c4ad93bb"
+        }
+      ]
+    },
+    "deliveryChecks": [
+      "Approved phone and selected source",
+      "Revocation, assignment, expiry, account and outlet changes before commit",
+      "Per-outlet deduplication and wallet reference conflicts",
+      "Rolled back late event failure",
+      "Unmatched receipt, explicit match and undo without changing sales or credit entries",
+      "Real Android request body, synthetic data, interrupted response and retry",
+      "Five widths, Inbox and receipt dialog, no serious or critical axe violations in these views"
+    ],
+    "timing": "Browser inbox values measure milliseconds from a synthetic wallet submission through a dropped response and retry to visibility in an already open Inbox. Receipt review requires an operator.",
+    "boundary": "No live Android listener, physical phone timing, hosted changes, vendor traffic, background service, staff check-in or published APK. The local Supabase stack was unavailable for the CLI advisor. Database access checks used isolated roles and permission assertions."
+  },
+  "delivery": {
+    "configuration": "Installation owned, receiver disabled by default",
+    "workflowRunsStarted": false,
+    "hostedChanges": false,
+    "release": false,
+    "apkPublished": false
+  }
+}

@@ -22,4 +22,4 @@ Each request carries a fingerprint of the selected app, event time, title and te
 
 ## Verification and limits
 
-The [test record](order-phone-alerts-verification.json) covers synthetic Android notifications, encrypted storage, a lost reply and a simulated receiver. It does not establish live delivery or a ten-second payment match. Server admission, notification permission controls, background delivery, reboot recovery and physical-device acceptance are still open. A manager sees **Stopped** until the full path works.
+The [queue test record](order-phone-alerts-verification.json) covers synthetic Android notifications, encrypted storage, a lost reply and a simulated receiver. The [receiver tests](order-phone-delivery.md) also exercise the shop database and Inbox. Notification permission controls, background delivery, reboot recovery and a timed physical phone test are still open. A manager sees **Stopped** until the full path works.

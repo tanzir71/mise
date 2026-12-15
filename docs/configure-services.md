@@ -24,6 +24,8 @@ The optional [portal readers](portal-recipes.md) use the private `MISE_PORTAL_RE
 
 For [order imports](https://github.com/tanzir71/mise/blob/main/docs/portal-delivery.md), apply the portal delivery migration and install the matching `captures` function on the shop backend. Keep `MISE_PORTAL_ORDERS_ENABLED` blank for manual review. The installer can set it to `true` for verified boards. Each paired PC also needs **Device settings → Enable order imports** and a manager’s **Start service** request. Keep the server key on the backend.
 
+For the [order phone receiver](order-phone-delivery.md), leave `MISE_PHONE_ALERTS_ENABLED` blank unless you are testing delivery on your own backend. Apply the migrations through `phone_alert_delivery` and install the matching `device-access` and `captures` functions before setting it to `true`. Each phone still needs approval for its channels. This setting does not grant Android notification access.
+
 ## Cloud connection
 
 Use a Supabase project controlled by your installation. Deploy this repository's migrations and Edge Functions to that project, following the installed CLI's `--help` for its current commands. Configure the backend values listed in `supabase/functions/.env.example` in that project's secret manager. Set the exact origins for your deployed app. Generate fresh installation-specific signing keys and PIN peppers; never reuse the development installation's configuration.

@@ -1,6 +1,7 @@
 import {authHttp,AuthBodyError,readAuthBody} from './auth-http.ts';
 import {configuredPortalRecipe} from './portal-recipes.ts';
 import type {PortalAdmission} from './portal-capture-handler.ts';
+import type {PhoneAdmission} from './phone-capture-handler.ts';
 import type {OrderPortal} from '../../../packages/core/portal-recipe.ts';
 import {deviceAuthId} from './device-pin-handler.ts';
 import {isScreenHealth,parseScreenHealthReceipt,type ScreenHealth} from '../../../packages/core/service-screen.ts';
@@ -9,6 +10,7 @@ import {parseServiceClaim,parseServiceClaimReceipt} from '../../../packages/core
 import {deviceSecretHash,isDeviceId,isDeviceToken,parseDeviceDirectory,parsePairingOutcome,parsePairingRequest,parseSharedDevice,parseStaffDeviceAccess} from '../../../packages/core/device-access.ts';
 export interface DeviceAccessStore {
  admitPortal?:PortalAdmission;
+ phoneAlerts?:PhoneAdmission;
  request(id:string,code:string,pairingId:string|null,tokenHash:string):Promise<unknown>;
  poll(id:string,secret:string):Promise<unknown>;
  directory(secret:string,after:string|null,limit:number):Promise<unknown>;
@@ -128,6 +130,11 @@ export function createDeviceAccessStore(apiUrl:string,serviceKey:string,send:typ
   visit:(secret,health)=>rpc('visit_service_companion',{p_device_token:secret,p_health:health}),
   claim:(id,kind,code,tokenHash)=>rpc('claim_service_pairing',{p_id:id,p_kind:kind,p_code:code,p_token_hash:tokenHash}),
   portal:(proof,source)=>rpc('portal_recipe_access',{p_proof:proof,p_source:source}),
+  phoneAlerts:{
+   scope:(proof,device,source)=>rpc('phone_alert_scope',{p_proof:proof,p_device:device,p_source:source}),
+   accept:(proof,input,context,proposal,ids)=>rpc('admit_phone_alert',{p_proof:proof,p_device:input.deviceId,
+    p_key:input.key,p_alert:input.alert,p_context:context,p_proposal:proposal,p_ids:ids}),
+  },
   admitPortal:(proof,batch,ids,tasks)=>{
    const args={p_proof:proof,p_request_id:batch.requestId,p_source:batch.source,p_revision:batch.revision,p_orders:batch.orders,p_ids:ids};
    return batch.check?rpc('check_portal_orders',{...args,p_scan_id:batch.check.id,p_part:batch.check.part,p_parts:batch.check.parts,p_task_ids:tasks}):rpc('admit_portal_orders',args);

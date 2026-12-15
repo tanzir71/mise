@@ -217,6 +217,7 @@ Spec: `phases/phase-4-capture.md`
 - [ ] **M45** Android order phone v1: notification listener (WhatsApp, bKash, Nagad, missed calls) → backend; **debug-signed APK published to `downloads/`** · L · T3
   - [Android pairing](../../docs/order-phone-pairing.md) includes QR and manual entry, manager approval, encrypted local access and a stopped heartbeat. [Local checks](../../docs/order-phone-pairing-verification.json) use an emulator and a synthetic shop. Notification intake, offline delivery, reboot, staff check-in, physical phone validation and APK distribution are open.
   - [Offline alert queue](../../docs/order-phone-alerts.md) adds app filtering, encrypted storage and verified acknowledgements. [Local checks](../../docs/order-phone-alerts-verification.json) use synthetic Android notifications and a simulated receiver. Live notification access and routing remain off.
+  - [Phone alert delivery](../../docs/order-phone-delivery.md) connects the queue to the Inbox and receipt review through an opt-in backend. [Local checks](../../docs/order-phone-delivery-verification.json) use synthetic alerts. Live Android access, service recovery, staff check-in, a physical phone test and APK publication remain open.
 - [ ] **M46** Staff group listener (via M45): check-ins, stock notes → suggestions · M · T3
 - [ ] **M47** OCR v2 (optional): server vision model via an edge function, behind a flag and with cost limits · M · T4
 

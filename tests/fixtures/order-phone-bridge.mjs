@@ -53,11 +53,19 @@ try {
     } else if (action.inspect) {
       const state = await rpc('service_snapshot');
       reply(state.devices[0].report);
+    } else if (action.inbox) {
+      const page = await rpc('read_owner_task_page', {
+        p_filter:'active',p_after_at:null,p_after_id:null,p_version:null,p_limit:50,
+      });
+      const target = page.tasks.find(t=>t.source==='payment')?.target;
+      const result = target ? await rpc('read_payment_source', {p_payment_id:target.paymentId}) : null;
+      reply({titles:page.tasks.map(t=>JSON.parse(t.titleJson)),payment:result?.source});
     } else if (action.revoke) {
       await manage({action:'revoke',id:action.revoke,eventId:id()});
       reply({revoked:true});
     } else {
-      const response = await fetch(config.apiUrl + '/functions/v1/device-access', {
+      const endpoint=action.capture ? 'captures' : 'device-access';
+      const response = await fetch(config.apiUrl + '/functions/v1/' + endpoint, {
         method:'POST',
         headers:{ Authorization:'Bearer '+action.token,'Content-Type':'application/json' },
         body:JSON.stringify(action.payload),

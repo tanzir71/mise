@@ -203,6 +203,9 @@ export async function paymentSourcesFixture() {
   }
   return {
     ...f,
+    get setup() {
+      return f.setup;
+    },
     owner: f,
     capture,
     callRaw,

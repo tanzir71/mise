@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- The [order phone receiver](docs/order-phone-delivery.md) now turns missed calls and WhatsApp messages into Inbox tasks. Incoming wallet alerts can suggest a recorded receipt for review. A repeated delivery keeps the first result. Each installation controls the receiver, which starts off.
+
 - The Android preview now has an [encrypted offline queue](docs/order-phone-alerts.md) for selected shop alerts. Test notifications stay queued across interruptions until the matching receipt arrives. Live listening is still off.
 
 - The [Android order phone](docs/order-phone-pairing.md) can pair with a shop by QR or manual entry. The manager approves the phone and can revoke it. This local preview checks the connection and reports that listening is stopped. Notification capture and a public APK are still pending.

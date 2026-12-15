@@ -138,7 +138,43 @@ class PhoneApiTest {
             val rows = visible.getJSONArray("sources")
             assertEquals(3, rows.length())
             for (i in 0 until rows.length()) assertEquals("stopped", rows.getJSONObject(i).getString("state"))
+            val started = System.currentTimeMillis()
+            val queue = PhoneOutbox().select(approved,
+                setOf(AlertApp.BKASH, AlertApp.BUSINESS, AlertApp.DIALER), started)
+            val alerts = listOf(
+                PhoneAlert.create(AlertApp.BKASH, started, "Wallet",
+                    "You have received Tk 910.00. TrxID SHOP123. Balance Tk 6,000")!!,
+                PhoneAlert.create(AlertApp.BUSINESS, started, "Test buyer", "২ কেজি চাল")!!,
+                PhoneAlert.create(AlertApp.DIALER, started, "Missed caller", "")!!
+            )
+            fun post(alert: PhoneAlert) = exchange(JSONObject().put("token", approved.token)
+                .put("capture", true).put("payload", alert.request(approved)))
+            for (alert in alerts) {
+                assertEquals(QueueResult.SAVED, queue.receive(approved,
+                    alert.app.packageId ?: "fixture.phone", "fixture.phone", started, started) { alert })
+                val next = queue.next(approved, started)!!
+                val response = post(next)
+                assertEquals(200, response.getInt("status"))
+                val first = response.getJSONObject("body")
+                assertEquals("accepted", first.getString("state"))
+                // An interrupted phone retries the same payload after losing the first reply.
+                val replay = post(next).getJSONObject("body")
+                assertEquals("existing", replay.getString("state"))
+                assertEquals(first.getString("captureId"), replay.getString("captureId"))
+                queue.acknowledge(approved, next, replay, System.currentTimeMillis())
+            }
+            assertEquals(0, queue.size)
+            val inbox = exchange(JSONObject().put("inbox", true))
+            val titles = inbox.getJSONArray("titles")
+            assertEquals(3, titles.length())
+            assertEquals(setOf("Review bKash payment", "Review WhatsApp order", "Call back"),
+                (0..2).map { titles.getString(it) }.toSet())
+            val payment = inbox.getJSONObject("payment")
+            assertEquals("notification", payment.getString("origin"))
+            assertEquals(91000, payment.getInt("amount"))
+            assertEquals("unmatched", payment.getString("status"))
             assertTrue(exchange(JSONObject().put("revoke", approved.id)).getBoolean("revoked"))
+            assertEquals(403, post(alerts.first()).getInt("status"))
             assertThrows(AccessEnded::class.java) { client.reportStopped(approved) }
         } finally {
             process.outputStream.close()

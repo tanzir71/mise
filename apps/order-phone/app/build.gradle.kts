@@ -28,6 +28,12 @@ androidComponents {
   beforeVariants(selector().withBuildType("release")) { it.enable = false }
 }
 
+// The phone contract tests run the current Node receiver and SQL migrations.
+// Gradle cannot infer those external dependencies from the Kotlin sources.
+tasks.withType<Test>().configureEach {
+  outputs.upToDateWhen { false }
+}
+
 dependencies {
   implementation("androidx.activity:activity-ktx:1.11.0")
   implementation("androidx.camera:camera-camera2:1.5.3")
