@@ -52,7 +52,7 @@ The design stays calm: monochrome surfaces, clear amounts, visible status and co
 
 Sending a message is a hand-off you control: open the other app, copy the message, or mark it done yourself. Opening WhatsApp does not pretend a message was sent. Financial actions need an explicit confirmation, and recorded history keeps corrections traceable.
 
-The longer-term goal is an AI operator that can help run the shift through the same permissioned, audited actions. Shared devices and sync come first; OCR, capture integrations and agent operation follow in later phases.
+The [Operator preview](docs/operator-permissions.md) lets a shop choose when an agent must ask for permission, how much it can spend and when it must stay quiet. A person can take over any held chat or order. The remote agent connection is still on the roadmap.
 
 ## Where the build stands
 

@@ -1,0 +1,227 @@
+.operator-activity.op-board {
+  max-width: 1220px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.op-board > * {
+  min-width: 0;
+}
+.op-board :is(.op-options, .op-status, .op-presence) {
+  padding: 0 16px;
+  border-radius: 16px;
+}
+.op-board :is(.op-presence, .op-status) {
+  padding-block: 16px;
+}
+.op-board .op-status,
+.op-buttons,
+.op-presence header,
+.op-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.op-board .op-status,
+.op-buttons {
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.op-board .op-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.op-record.card {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+}
+.op-record p {
+  margin: 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.op-buttons {
+  flex: 1 1 100%;
+  justify-content: flex-end;
+}
+.op-buttons > button {
+  flex: 1;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+.op-board :is(.op-status, .op-presence, .op-rules) p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2, #565653);
+}
+.op-status [role='status'] {
+  flex-basis: 100%;
+}
+.op-status strong,
+.op-row,
+.op-presence strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+.op-status strong::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  margin: 0 8px 2px 0;
+}
+.op-rules fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.op-rules legend,
+.op-presence h2 {
+  font-weight: 500;
+  font-size: 16px;
+  margin: 0;
+  padding: 0;
+}
+.op-rules .op-options {
+  margin: 12px 0;
+}
+.op-options p {
+  padding-bottom: 12px;
+}
+.op-rules fieldset > button {
+  width: 100%;
+  margin-top: 12px;
+}
+.op-row {
+  padding-block: 10px;
+  min-height: 52px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.op-row + .op-row,
+.op-presence header + .op-row {
+  border-top: 1px solid var(--line, #e3e3e0);
+}
+.op-row > span:last-child {
+  text-align: end;
+  font-weight: 400;
+}
+.op-row input {
+  min-width: 0;
+  width: 112px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line, #e3e3e0);
+  background: white;
+  color: var(--ink, #161616);
+  font: inherit;
+  text-align: end;
+}
+.op-toggle {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  background: #ededeb;
+  border-radius: 9px;
+}
+.op-toggle button {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 7px;
+  color: #51514e;
+  background: none;
+  font-size: 13px;
+  cursor: pointer;
+}
+.op-toggle button[aria-pressed='true'] {
+  background: white;
+  color: #161616;
+  font-weight: 500;
+}
+.op-presence .op-row > div:last-child:not(:first-child) {
+  display: grid;
+  flex-shrink: 0;
+  gap: 8px;
+  text-align: center;
+}
+.op-presence a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.op-presence {
+  max-height: 520px;
+  overflow: auto;
+}
+@media (max-width: 389px) {
+  .op-board :is(.op-options, .op-status, .op-presence) {
+    padding-inline: 12px;
+  }
+  .op-buttons > button {
+    font-size: 13px;
+  }
+  .op-row {
+    font-size: 13px;
+  }
+  .op-toggle button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+}
+@media (min-width: 1024px) {
+  .operator-activity.op-board {
+    grid-template-columns: minmax(0, 1fr) minmax(350px, 40%);
+  }
+  .op-board > :is(.app-page-heading, .op-status) {
+    grid-column: 1 / -1;
+  }
+  .op-board .op-status {
+    color: #fff;
+    background: #171716;
+    padding: 16px 20px;
+  }
+  .op-board .op-status p {
+    color: #dededb;
+  }
+  .op-status .op-buttons {
+    flex: 0 1 auto;
+  }
+  .op-status .op-buttons button {
+    padding-inline: 16px;
+  }
+  .op-status .op-buttons button:last-child {
+    color: white;
+    border: 1px solid #787875;
+    background: transparent;
+  }
+  .op-board .op-rules {
+    grid-column: 2;
+    grid-row: 3 / span 2;
+  }
+  .op-board .op-presence {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .op-board .activity-card {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  .op-board {
+    grid-template-rows: auto auto auto 1fr;
+  }
+}

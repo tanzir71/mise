@@ -32,7 +32,7 @@ Goal: Claude, Codex or any MCP agent can run the shift through Mise's own comman
 - "Who's handling" presence on chats and orders. When a person acts on something an agent holds, the agent steps back and leaves a note.
 
 **Accept**
-- [ ] The server rejects agent commands outside permissions or limits (tests). "Ask" turns the command into an Inbox question with Allow / No.
+- [x] The server rejects agent commands outside permissions or limits (tests). "Ask" turns the command into an Inbox question with Allow / No.
 
 ## M52 · Remote MCP server · L
 **Build**

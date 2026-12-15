@@ -1,0 +1,242 @@
+{
+  "milestone": "M51",
+  "complete": true,
+  "scope": "Outlet permissions, limits, Inbox review and presence",
+  "base": "dc0988db36f6d3329b94efff4a93d47e85deaca4",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "09febd8399a741f3b4a39d7a22a20bcaaff9ef16bed26601a923029f1b3ac33f"
+    },
+    {
+      "path": "README.md",
+      "sha256": "5b42a8ad71fa0bca6389c6d8fc29002d3cbb51bc36299851a55281770d9161ae"
+    },
+    {
+      "path": "apps/web/src/Inbox.tsx",
+      "sha256": "cda9116b15ec74f287ca0bc8d641471b3a883f5116f3fe02a528ca9965388de5"
+    },
+    {
+      "path": "apps/web/src/LocalApp.tsx",
+      "sha256": "52bd3241b587157df4065aba20e746594117ac6501975d8d3c5115d55e2aa200"
+    },
+    {
+      "path": "apps/web/src/OperatorControls.tsx",
+      "sha256": "5c7d39f97fc25a576cbe159bff884cedc48c9dcac29ad318887c9ec3fd6d2dfd"
+    },
+    {
+      "path": "apps/web/src/OperatorPresence.tsx",
+      "sha256": "cb43b141f099de210748b72f13f7e15422c19e9ebde63bf436a7a74647b64507"
+    },
+    {
+      "path": "apps/web/src/OrderDetail.tsx",
+      "sha256": "9d2255bea189ae0576c7a82687ffdd71a36af090545e40d2be3641c7a0fce837"
+    },
+    {
+      "path": "apps/web/src/activity-context.ts",
+      "sha256": "6787b97fe6fbef018951059ec6ea2a99ea6d73061a874f839974e2716c0a86c7"
+    },
+    {
+      "path": "apps/web/src/data/command-request.ts",
+      "sha256": "38e4771c11f1a9ab49df4709c7a18d3db631b7331c94ae97fbbc8a7fff89a746"
+    },
+    {
+      "path": "apps/web/src/data/live-store-session.ts",
+      "sha256": "2c7aebba77ad322eea2fc51d09dfbdaeae825a0b2dd775c215e94cb99d6495bb"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "27e12e96e94ed18eabcac7fc870447c848b7938d8841fa4c27b21de51f74578d"
+    },
+    {
+      "path": "apps/web/src/operator-controls.css",
+      "sha256": "1a25043c0b078bc09d87092651891d64b7d83920e5cebabd03c9de6127360c3c"
+    },
+    {
+      "path": "docs/operator-permissions.md",
+      "sha256": "d9e8f54f5326eec0f0a0864a1c1acedcd14efe3bf17fa265d8286e54b7fbbd39"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "71afe4066571f6a4e82418a3e1de39dcc234a1654ab985f7607166ee9ffbcce6"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "485f29ae171b9d7a14eebf8de3fc74ce7e918c3bc8982b7103f4fd5c8d73722b"
+    },
+    {
+      "path": "handover/docs/phases/phase-5-ai-operator.md",
+      "sha256": "56edd504a45cd6aa19696d3269c31037964b39edba6a0293bd6751a42d6b5f0a"
+    },
+    {
+      "path": "packages/core/activity.ts",
+      "sha256": "66acb8e13106d53687894c7ae7bea844cbc25e8fa1b11c8eea64f8701ecd1d33"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "5c1097637d607726df7b2ec4cdac9b93b97f531905a5c43aafa4cc7b6401cab9"
+    },
+    {
+      "path": "packages/core/operator-policy.ts",
+      "sha256": "db4b461a191023aae9674f5ff3dee3bba0fc5139a20ba7a475db3c053d8bc420"
+    },
+    {
+      "path": "packages/core/owner-tasks.ts",
+      "sha256": "c9786a9c6b067f445007bf85f84fc65e709cf7670b906a3a6927feb3660422d3"
+    },
+    {
+      "path": "supabase/migrations/20261215225744_operator_permissions.sql",
+      "sha256": "8e202e34f96f40cae4e2f8c2a25c7b0b2d974ef84e91361346dc68976f24573a"
+    },
+    {
+      "path": "tests/e2e/operator-permissions.spec.ts",
+      "sha256": "65c052ffef23e879ff3a05bf4ee1c6a2b9c6002e6281d1713501d1389a7b7335"
+    },
+    {
+      "path": "tests/fixtures/customer-link-service.ts",
+      "sha256": "9e4059a6ad6241d4a5a3691594ef5e51d647026429379ea82932d40056fe2d3b"
+    },
+    {
+      "path": "tests/operator-permissions.test.ts",
+      "sha256": "1453e489e43a3c01a05131a2fe4af368a375df9489975e60ca3522a2bda03f45"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 315,
+      "files": [
+        "tests/activity.test.ts",
+        "tests/command-audit.test.ts",
+        "tests/desk-task-pages.test.ts",
+        "tests/device-pairing.test.ts",
+        "tests/flags.test.ts",
+        "tests/live-store-session.test.ts",
+        "tests/live-store.test.ts",
+        "tests/operator-contexts.test.ts",
+        "tests/operator-permissions.test.ts",
+        "tests/operators-db.test.ts",
+        "tests/order-db.test.ts",
+        "tests/orders.test.ts",
+        "tests/owner-task-recovery.test.ts",
+        "tests/owner-task-session.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/shop-records.test.ts",
+        "tests/tenant-foundation.test.ts"
+      ],
+      "reportSha256": "e6e1581be815032bde79f15192ec10ff8bf06b04215cbb7a63a9c954461384aa",
+      "operatorCases": 8
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "live-activity.spec.ts",
+          "local-inbox.spec.ts",
+          "operator-permissions.spec.ts",
+          "orders.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "operatorCases": 4,
+        "screenshots": [
+          {
+            "mode": "operator-permissions",
+            "width": 360,
+            "sha256": "9870db6dc338812dbff8767ec4070216044f3f9ce1dbcc51383b930e4de2bcfd"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 390,
+            "sha256": "1281d2e2eb67a62222936598ff4814e2e93b0beaba417094ca9df0a6ef2efad1"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 768,
+            "sha256": "59601d581adea058504ac5c41436dcf080f0a5b4331e0f743f172990c29c8f7e"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1024,
+            "sha256": "45bb87d5f96dca6898d90b23a2c06d2d91e7ade8de3f0ca31a5c1d9db33d62fb"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1440,
+            "sha256": "f69a90b4f223acd192846e0be25ee33eaa4bc8368b0893ada54cf7bb42d53d2f"
+          }
+        ],
+        "reportSha256": "2498ff5d56552ccba644f2234b587b1e6ad81af49777fc19c5e8f6afdd48e862"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "live-activity.spec.ts",
+          "local-inbox.spec.ts",
+          "operator-permissions.spec.ts",
+          "orders.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "operatorCases": 4,
+        "screenshots": [
+          {
+            "mode": "operator-permissions",
+            "width": 360,
+            "sha256": "59f4df3275f3bb646340c1389ab478ee67e70cc022987505125315688785a543"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 390,
+            "sha256": "2877e4e825cd3da604f1a1468037a9c60fb3e63b59bc74413f74cb99bb01464b"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 768,
+            "sha256": "c045ed99214149eb36ca3460a4216ccf60ec674d4520d9a241b58e6eb062dc27"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1024,
+            "sha256": "b8a9406c73ee268f1fc157caed9b5573ae64df8ea0a51807978b3949c9ec8ec1"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1440,
+            "sha256": "791fc28d87d37fbb8aa3fcb1a82010209f9d5f8268044ea58848b9fc0d62b76e"
+          }
+        ],
+        "reportSha256": "61d6e573b28d71b8febd6852f6b1b49f80d8a33aa137d956583d28681dbec467"
+      }
+    ],
+    "visualReportSha256": "3b7eb32cd563d4edccb885dc5b90f0bee7088da4433477c9233b975874fcf970",
+    "references": [
+      "screens/mobile/M31 · Manager — Operator mode (Claude or Codex).png",
+      "screens/operator/Operator mode · AI agent runs service, people work alongside.png"
+    ],
+    "checks": [
+      "Apply repository migrations in isolated PostgreSQL with synthetic identities. Reject unassigned actors, unsupported actions, excessive amounts, wrong prices, invalid targets and quiet-hour attempts.",
+      "Issue one real Inbox question per Ask proposal. Verify Allow, No, undo, expiry, revocation, rollback, exact command binding, single use and privileged helper restrictions.",
+      "Review, take over and pause from the app. A person can take over directly on the order. Staff access removal and offline mode disable settings changes.",
+      "Check five responsive widths and WCAG axe rules for the Operator view on each hosting path. Compare local screenshots with mobile and desktop references."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Local builds, Chromium and isolated SQL. No hosted service, real provider or agent dispatch. The remote command transport is a separate milestone."
+  }
+}

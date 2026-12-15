@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Operator permissions](docs/operator-permissions.md) add Watch, Ask and Alone for six tasks. An owner or assigned manager can set outlet limits, review proposals in Inbox and take over a chat or order. The preview starts paused and requires an installation’s own backend.
 - [Operator and Live activity](docs/command-audit.md) show who made each change and whether it can be undone. Owners and managers can review a correction before confirming it. The local feed works offline. Enable `activityLog` to try it.
 - [Shop command history](docs/command-audit.md) now checks each local write against its audit record. If an event is missing or mismatched, the entire change rolls back, including its sync queue entry.
 - [Optional online image reading](docs/vision-read.md) lets an owner or manager check the cost and remaining outlet budget before sharing one image. Failed reads fall back to the device or preserve an open draft. Each installation chooses its provider and limits.

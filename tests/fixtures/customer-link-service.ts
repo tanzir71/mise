@@ -57,7 +57,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     lose: string | null = null;
   const rpcs: Record<string, string[]> = {
     ...(options.startService?{portal_coverage:['p_outlet_id'],service_snapshot:['p_outlet_id'],start_service:['p_outlet_id','p_expected','p_id','p_event_id']}:{}),
-    ...(options.ownerTasks?{read_owner_task_page:['p_outlet_id','p_filter','p_after_at','p_after_id','p_version','p_limit'],act_owner_task:['p_outlet_id','p_operation','p_intent_json'],read_payment_source:['p_outlet_id','p_payment_id'],read_payment_match:['p_outlet_id','p_payment_id','p_kind','p_target_id'],read_payment_candidates:['p_outlet_id','p_payment_id','p_fingerprint','p_after_at','p_after_kind','p_after_id','p_limit'],act_payment_source:['p_outlet_id','p_operation','p_intent_json']}:{}),
+    ...(options.ownerTasks?{manage_operator:['p_outlet_id','p_action','p_revision','p_value'],read_owner_task_page:['p_outlet_id','p_filter','p_after_at','p_after_id','p_version','p_limit'],act_owner_task:['p_outlet_id','p_operation','p_intent_json'],read_payment_source:['p_outlet_id','p_payment_id'],read_payment_match:['p_outlet_id','p_payment_id','p_kind','p_target_id'],read_payment_candidates:['p_outlet_id','p_payment_id','p_fingerprint','p_after_at','p_after_kind','p_after_id','p_limit'],act_payment_source:['p_outlet_id','p_operation','p_intent_json']}:{}),
     ...(options.liveStore?{read_live_store:['p_outlet_id','p_all_outlets','p_period','p_after_outlet','p_view_outlet_id']}:{}),
     ...(options.staffTeam?{manage_staff_group:['p_outlet_id','p_expected','p_choice'],read_staff_context:['p_outlet_id','p_member_id'],read_staff_board:['p_outlet_id','p_after','p_page_size'],change_staff_action:['p_outlet_id','p_action_json','p_operation'],read_staff_links:['p_outlet_id','p_member_id','p_after'],change_staff_link:['p_outlet_id','p_action_json','p_operation']}:{}),
     ...((options.ordering||options.estimates||options.checkout)?{read_checkout_policy:['p_outlet_id','p_order_id'],change_checkout_policy:['p_outlet_id','p_action','p_operation']}:{}),
@@ -413,12 +413,12 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
                 who(headers.get('Authorization')?.slice(7) ?? ''),
                 'authenticated',
                 `select public.${rpc}(${keys.map((k, i) => k + '=>' + ('$' + (i + 1))).join(',')}) data`,
-                keys.map((k) => (['p_change','p_action','p_expected'].includes(k)||k==='p_choice'&&body[k]!==null)?JSON.stringify(body[k]):body[k]),
+                keys.map((k) => rpc==='manage_operator'?(k==='p_value'&&body[k]!==null?JSON.stringify(body[k]):body[k]):(['p_change','p_action','p_expected'].includes(k)||k==='p_choice'&&body[k]!==null)?JSON.stringify(body[k]):body[k]),
               ),
             );
           } catch (error) {
             const code=error&&typeof error==='object'&&'code' in error?String(error.code):'';
-            const staffRpc=['manage_staff_group','read_staff_context','read_staff_board','change_staff_action','read_staff_links','change_staff_link','read_owner_task_page','act_owner_task','read_payment_source','read_payment_match','read_payment_candidates','act_payment_source'].includes(rpc);
+            const staffRpc=['manage_operator','manage_staff_group','read_staff_context','read_staff_board','change_staff_action','read_staff_links','change_staff_link','read_owner_task_page','act_owner_task','read_payment_source','read_payment_match','read_payment_candidates','act_payment_source'].includes(rpc);
             const status=(staffRpc||['read_order_estimate','change_order_estimate','read_checkout_policy','change_checkout_policy'].includes(rpc))?code==='42501'?403:code==='PT409'||code==='23505'||staffRpc&&code==='40001'?409:code.startsWith('22')?400:503:403;
             response = json({ error: status===403?'Access denied':'Review the original action' },status);
           }
@@ -460,6 +460,19 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     },
     async liveQuestion(message='Please allow a little more time. আরও সময় দিন।'){
       if(!options.liveStore&&!options.ownerTasks)throw Error('Task fixture is not enabled');const link=await f.asRole<{id:string;token:string}>(1,'authenticated','select public.create_public_link($1,$2,\'khata\',$3,null) data',[newInboxId(),newInboxId(),records.account.id]),intent={v:1,id:newInboxId(),eventId:newInboxId(),taskId:newInboxId(),linkId:link.id,accountId:records.account.id,kind:'more-time',entryId:null,message,at:Date.now()};return f.asRole(null,'service_role','select public.visit_customer_khata($1,\'submit\',$2,0,3000,60) data',[link.token,JSON.stringify(intent)]);
+    },
+    async operatorOrder(){
+      if(!options.ownerTasks)throw Error('Operator fixture is not enabled');
+      const action={kind:'courier',target:order.id,revision:order.revision,amount:1000,currency:'BDT',carrier:'Local rider'};
+      return f.asRole(null,'service_role','select public.propose_operator_action($1,$2,$3,$4) data',[deviceId(11),deviceId(106),newInboxId(),JSON.stringify(action)]);
+    },
+    async operatorChat(){
+      if(!options.ownerTasks)throw Error('Operator fixture is not enabled');
+      const target=newInboxId();
+      await f.db.query(`insert into public.inbox_items(id,business_id,outlet_id,revision,title,text,url,kind,archived,created_at,updated_at)
+        values($1,$2,$3,1,'"Sadia · Messenger"','"When can I collect it?"','""','question',false,1,1)`,[target,deviceId(1),deviceId(11)]);
+      const action={kind:'reply',target,revision:1,message:'Your order is ready for collection.'};
+      return f.asRole(null,'service_role','select public.propose_operator_action($1,$2,$3,$4) data',[deviceId(11),deviceId(106),newInboxId(),JSON.stringify(action)]);
     },
     async liveRevoke(){if(!options.liveStore)throw Error('Live fixture is not enabled');await f.db.query('update public.members set active=false where id=$1',[setup.owner.id]);},
     async liveOtherBusiness(){if(!options.liveStore)throw Error('Live fixture is not enabled');await f.db.query("insert into public.businesses(id,name,business_type,market_code,created_at,updated_at) values($1,'\"Second owned shop\"','online_shop','BD',1,1)",[deviceId(3)]);await f.db.query("insert into public.outlets(id,business_id,name,timezone,currency,created_at,updated_at) values($1,$2,'\"Gulshan shop\"','Asia/Dhaka','USD',1,1)",[deviceId(31),deviceId(3)]);await f.db.query("insert into public.members(id,business_id,auth_user_id,name,role,created_at,updated_at) values($1,$2,$3,'\"Same owner\"','owner',1,1)",[deviceId(301),deviceId(3),deviceUid(1)]);},
