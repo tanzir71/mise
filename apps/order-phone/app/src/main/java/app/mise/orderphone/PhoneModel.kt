@@ -13,6 +13,8 @@ internal class PhoneView(
     val lastCheck: Long? = null
 )
 
+internal class UpdateView(val deviceId: String, val settings: UpdateSettings?, val note: String = "")
+
 internal class PhoneModel(app: Application) : AndroidViewModel(app) {
     private val vault = PhoneVault(app)
     private val api = PhoneApi()
@@ -24,6 +26,7 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
     var queue = QueueStatus()
         private set
     val view = MutableLiveData(PhoneView(busy = true, message = "Opening this phone…"))
+    val updates = MutableLiveData<UpdateView?>()
 
     companion object {
         // Serialize saves and disconnects, including activity recreation.
@@ -41,6 +44,7 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
                         choices = queue.apps
                         // Optional attendance setup must never block alert recovery.
                         staffAddress = runCatching { vault.staffAddress(stored) }.getOrNull()
+                        loadUpdates(stored, true)
                     }
                     val live = ListeningService.status.value?.takeIf { it.deviceId != null && it.deviceId == stored?.id }
                     view.postValue(PhoneView(stored, live?.message.orEmpty(), lastCheck = live?.checked))
@@ -58,10 +62,49 @@ internal class PhoneModel(app: Application) : AndroidViewModel(app) {
             ListeningService.current?.pauseNow()
             vault.clear()
             staffAddress = null
+            updates.postValue(null)
             choices = emptySet()
             queue = QueueStatus()
             view.postValue(PhoneView(message = note))
         } catch (_: Exception) { locked() }
+    }
+
+    private fun loadUpdates(device: Enrollment, checkDue: Boolean = false) {
+        try {
+            val saved = if (checkDue) vault.restoreUpdateSchedule(device) else vault.updateSettings(device)
+            if (saved != null && checkDue) {
+                if (saved.due(System.currentTimeMillis()) && context.online()) PhoneUpdates.enqueue(context)
+            }
+            updates.postValue(UpdateView(device.id, saved))
+        } catch (_: Exception) {
+            updates.postValue(UpdateView(device.id, null, "Review the saved Setup address or turn off daily checks."))
+        }
+    }
+
+    fun refreshUpdates(id: String) {
+        val device = view.value?.device ?: return
+        if (device.id == id && device.paired) jobs.execute { loadUpdates(device) }
+    }
+
+    fun configureUpdates(device: Enrollment, setup: String?) {
+        if (view.value?.device !== device || !device.paired) return
+        jobs.execute {
+            try {
+                val saved = setup?.let { UpdateSettings(it) }
+                vault.configureUpdates(device, saved)
+                if (saved == null) updates.postValue(UpdateView(device.id, null, "Daily checks are off."))
+                else if (context.online()) checkVersion(device, saved)
+                else updates.postValue(UpdateView(device.id, saved, "Offline. Android will check when connected."))
+            } catch (_: Exception) {
+                val previous = runCatching { vault.updateSettings(device) }.getOrNull()
+                updates.postValue(UpdateView(device.id, previous, "Couldn’t change daily checks. Review the address and retry."))
+            }
+        }
+    }
+
+    fun checkVersion(device: Enrollment, saved: UpdateSettings) {
+        updates.postValue(UpdateView(device.id, saved, "Checking for updates…"))
+        PhoneUpdates.enqueue(context, manualRevision = saved.revision) { refreshUpdates(device.id) }
     }
 
     fun setStaffAddress(device: Enrollment, address: AttendanceAddress?) {

@@ -1,6 +1,9 @@
 <resources>
     <string name="app_name">Mise Order Phone</string>
     <string name="disconnect">Disconnect</string>
+    <string name="updates">Updates</string>
+    <string name="setup_address">https://shop.example.com/setup/</string>
+    <string name="invalid_setup">Enter your shop’s complete HTTPS address ending in /setup/.</string>
     <string name="staff_address">Address from the approved staff browser</string>
     <string name="invalid_address">Copy the complete HTTPS address from the paired screen, including the part after #.</string>
     <string name="invalid_invite">Check the HTTPS address, publishable key and 64-character phone code.</string>

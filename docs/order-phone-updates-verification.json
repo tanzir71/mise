@@ -1,0 +1,605 @@
+{
+  "milestone": "M45",
+  "complete": false,
+  "base": "c46ba0ab67386d85175e42d11d502699721d46d6",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "b73947b9eb0e279e00fb023490948fdb146e8cf768a00432fa44772cfd574724"
+    },
+    {
+      "path": "apps/order-phone/README.md",
+      "sha256": "48e80cb0bc4e1d1324e71bb410f3b6e290ac76b2f8da32ee14d038220445f6e6"
+    },
+    {
+      "path": "apps/order-phone/app/build.gradle.kts",
+      "sha256": "bbb9af542d82aeb836ec6fde9eb81a0d52047d8b0b7ce18d113fe77167539720"
+    },
+    {
+      "path": "apps/order-phone/app/src/androidTest/java/app/mise/orderphone/OrderPhoneDeviceTest.kt",
+      "sha256": "3138168fcf187861010949dda24c4e092a00a96eb4cfbf5beddbb07c78d6fdb2"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/AndroidManifest.xml",
+      "sha256": "7d0be03709c2055e62e5618e5bacf48e82a916c770155399a09d74e9cc938966"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/ListeningService.kt",
+      "sha256": "77637bc2d7dd4a66c1441a542ddf4fc2e9f3f1d15b94a733d0415a950c7c2a99"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/OrderPhoneActivity.kt",
+      "sha256": "064ac3c7c975d34cc5bb6d8feaf94dfd41f43fd3b8396aa02192e432aa1ca825"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneModel.kt",
+      "sha256": "1ca4778f6131cbcd2cbf0f7ae5dbc97cbb0128e4b81c17c45e3a55de50441cbc"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneUpdates.kt",
+      "sha256": "fe99bb81e3f450fcf6c272d6247c5522a4b5318ad14cec35521935f53254778d"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneVault.kt",
+      "sha256": "c3040cb903359df37f8c83d0e91beb87f5c6c67d5d0a9697e37659c61c2d5502"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/UpdateManifest.kt",
+      "sha256": "f5221a1e50496d99d3c78eb6dc665d508edbb759082fc2744dc62a4e591167a7"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/res/values/theme.xml",
+      "sha256": "86ca0c29e69ad095ecb7655277dd3c3f104279c000ad1bd1793571e25fea5cfb"
+    },
+    {
+      "path": "apps/order-phone/app/src/test/java/app/mise/orderphone/UpdateManifestTest.kt",
+      "sha256": "45f56f552f0ab2a19a61a68ffdc7252bcb024516b75473a2bb244c39da209039"
+    },
+    {
+      "path": "docs/order-phone-preview.md",
+      "sha256": "90e2004603e2456212a875e09d1eebd845b69a08ab5b8772481324681b3b53a5"
+    },
+    {
+      "path": "docs/order-phone-updates.md",
+      "sha256": "1e47791b9f4c204307f1487108c62fc82851bdadd138b86415c6d819cb7b02d3"
+    },
+    {
+      "path": "downloads/0.5.0-preview.8/SHA256SUMS.txt",
+      "sha256": "bc18ec3c3c433670fea04980a6375eaa6a04a7914bb7af834f181dae9cabe9f7"
+    },
+    {
+      "path": "downloads/0.5.0-preview.8/mise-order-phone-0.5.0-preview.8.apk",
+      "sha256": "d16adc895e9dbbee5c7b50d96a2bdbf5e27f3d7914319ea25f6900f83ee0f480"
+    },
+    {
+      "path": "downloads/README.md",
+      "sha256": "289d65ab6ccc5014893b25588c4909ff28d99e6e9dc4b62f64845db57ef6ca78"
+    },
+    {
+      "path": "downloads/latest/mise-order-phone.apk",
+      "sha256": "d16adc895e9dbbee5c7b50d96a2bdbf5e27f3d7914319ea25f6900f83ee0f480"
+    },
+    {
+      "path": "downloads/manifest.json",
+      "sha256": "e281a2558a4e2d2d000b023cedb9cfad5bcf5896bc5d4599b8d95e9754ae5e04"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "eb03ce9d0aa1daafcb4c626f7c569e4f5c7c9535893cb7bea0227e6caf5a0e0b"
+    },
+    {
+      "path": "handover/copy/setup.json",
+      "sha256": "a175ea4bbbf9baf63ab372cbeda775233227477068c30cd83c019cd97ca81ad5"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "68a49136628c69d8d33d3baf1a6671e46fca7872f5cd2c7fe38ca3f7af70a072"
+    }
+  ],
+  "verification": {
+    "preview": {
+      "id": "order-phone",
+      "name": "Android order phone",
+      "version": "0.5.0-preview.8",
+      "file": "0.5.0-preview.8/mise-order-phone-0.5.0-preview.8.apk",
+      "latest": "latest/mise-order-phone.apk",
+      "bytes": 4844184,
+      "sha256": "d16adc895e9dbbee5c7b50d96a2bdbf5e27f3d7914319ea25f6900f83ee0f480",
+      "minApp": "0.5.0-preview.8",
+      "minAndroid": "8.0"
+    },
+    "signerSha256": "8fa8ea28c4c6b84dd6be2b79eb69bfb078b5a582a780b2ebd66a099afb838efb",
+    "android": {
+      "name": "0.5.0-preview.8",
+      "code": 6,
+      "apkSha256": "d16adc895e9dbbee5c7b50d96a2bdbf5e27f3d7914319ea25f6900f83ee0f480",
+      "signerSha256": "8fa8ea28c4c6b84dd6be2b79eb69bfb078b5a582a780b2ebd66a099afb838efb",
+      "checkedManifest": {
+        "sha256": "e281a2558a4e2d2d000b023cedb9cfad5bcf5896bc5d4599b8d95e9754ae5e04",
+        "parsed": "0.5.0-preview.8",
+        "availableForPrevious": true,
+        "hiddenForCurrentAndFinal": true
+      },
+      "classes": [
+        {
+          "name": "PhoneApiTest",
+          "passed": 6,
+          "skipped": 0,
+          "failed": 0,
+          "sha256": "4371bc809d3bc3eab3d6eecd326bbb8dbb1b85092eb0b1b7555a9e146d9595a8"
+        },
+        {
+          "name": "PhoneOutboxTest",
+          "passed": 9,
+          "skipped": 0,
+          "failed": 0,
+          "sha256": "3ac8dc9c152ca35d95644c1f691e418b76296cc6667700702fe553c76cdc8494"
+        },
+        {
+          "name": "AttendanceAddressTest",
+          "passed": 2,
+          "skipped": 0,
+          "failed": 0,
+          "sha256": "518673246a99240f1acfa0a9603bb1b13fe1fef8d8aaaaed57107791f6d55db1"
+        },
+        {
+          "name": "UpdateManifestTest",
+          "passed": 6,
+          "skipped": 0,
+          "failed": 0,
+          "sha256": "51c7424e650db83cee374e91166e52423cba19b8e241f7bca6d709e3d9705a89"
+        }
+      ],
+      "lint": {
+        "errors": 0,
+        "warnings": [
+          "OldTargetApi",
+          "GradleDependency",
+          "GradleDependency",
+          "GradleDependency"
+        ]
+      },
+      "emulator": {
+        "api": 35,
+        "checks": {
+          "upgrade-final-seed": {
+            "passed": 1,
+            "logSha256": "483d73742d4070d8ca5a45f6ba1cbda2384664f28d8c96d3f6207270a091515f"
+          },
+          "upgrade-final-verify": {
+            "passed": 1,
+            "logSha256": "a4f6faa1dc218b7577bfebda0fbc1032372d04c926ad8d7fa74c1f96477ab990"
+          },
+          "final-device": {
+            "passed": 13,
+            "logSha256": "c8c1c82040850fcc6ff2477664f4348b4d1683d6cb980990ceb79d74963f82f1"
+          },
+          "repair-seed": {
+            "passed": 1,
+            "logSha256": "d3f7c756ad0dd7dfd0c5377348951da8191895316760d316a89d0d4eb088234e"
+          },
+          "repair-verify": {
+            "passed": 1,
+            "logSha256": "fc5455b30c7c8485b9fa03a8dc117117545702726840caf7f8728434bcf89840"
+          },
+          "job-seed": {
+            "passed": 1,
+            "logSha256": "eb768df930179ddb5b89580442172f9f320175cd02e1858025b9d856f4f26d11"
+          },
+          "job-verify": {
+            "passed": 1,
+            "logSha256": "0de471e7d304e9daca7cf9828ca95ec1efa5e1a757a73705f3bb7347d6567dc3"
+          },
+          "final-notice-pause": {
+            "passed": 1,
+            "logSha256": "7a5f76835a45d91867c3f24e48f9a357338507a99e57d5c4d0d7900d4b5cd08a"
+          }
+        },
+        "reboot": {
+          "bootCountIncreased": true,
+          "encryptedRecordUnchangedAtBoot": true,
+          "jobStillPresent": true,
+          "forcedOfflineCheckRecorded": true
+        },
+        "repair": {
+          "bootCountIncreased": true,
+          "encryptedRecordUnchangedAtBoot": true,
+          "jobAbsentBeforeBoot": true,
+          "jobRestoredByBoot": true,
+          "forcedOfflineCheckRecorded": true
+        },
+        "upgrade": {
+          "from": "0.5.0-preview.7",
+          "to": "0.5.0-preview.8",
+          "queuedAlertRetained": true
+        },
+        "screens": [
+          {
+            "widthDp": 360,
+            "passed": 7,
+            "skipped": 0,
+            "logSha256": "cd4f1231905c1aa86dc073975b1ead691e53b2de0432b92a9bc342e1243f36e1",
+            "screenshots": [
+              {
+                "screen": "pair",
+                "sha256": "5229e0740f6130b20b256c839ab598b1c6b234a4ef4d5301de3d39a6281a49b3",
+                "height": 1600,
+                "width": 720
+              },
+              {
+                "screen": "manual",
+                "sha256": "064965dad8078bfa3066162ebe8e70a72e6c6bf093a1c3f6cc1ee7e36c8239e1",
+                "height": 1600,
+                "width": 720
+              },
+              {
+                "screen": "start",
+                "sha256": "3bb1893fda81e41d3a87386fdbf406854ad2bdc4f3468874f727d370f6c2dc30",
+                "height": 1600,
+                "width": 720
+              },
+              {
+                "screen": "choices",
+                "sha256": "f003d25049db7b710b9be5fa876dc89d5b1ac2337ae3d138983add367325963d",
+                "height": 1600,
+                "width": 720
+              },
+              {
+                "screen": "staff",
+                "sha256": "b1d7fd416a1f68e46cfe16dbebc845622169e09bc9469b4fb568e024e225769a",
+                "height": 1461,
+                "width": 720
+              },
+              {
+                "screen": "shift",
+                "sha256": "003d4058e1a3d121d597506e7173f196a5bc93301c7f32203b5f1b2c0f0ce210",
+                "height": 1069,
+                "width": 684
+              },
+              {
+                "screen": "updates",
+                "sha256": "45d537316381d7796f4fdbfd8e1c673e5af3f032df0d964db8353616e1553476",
+                "height": 1260,
+                "width": 684
+              },
+              {
+                "screen": "version",
+                "sha256": "5fe66d9cfd1467577db4b396a86b2a47547892ec8749dba0e016f7761e39e5fe",
+                "height": 1600,
+                "width": 720
+              }
+            ]
+          },
+          {
+            "widthDp": 390,
+            "passed": 7,
+            "skipped": 0,
+            "logSha256": "a9756eb833db775a30167283dde6b24064160d91a2f2e9c0dbdb8479990a28d3",
+            "screenshots": [
+              {
+                "screen": "pair",
+                "sha256": "b62687c0eb86dc89d29e048ee4384f1439ea982e3389e4442444f3e63b985d56",
+                "height": 1688,
+                "width": 780
+              },
+              {
+                "screen": "manual",
+                "sha256": "d4f392e38f5c72588651b6dd2d15f88b23ed69f6b6e1023ba3132d47ff043a70",
+                "height": 1688,
+                "width": 780
+              },
+              {
+                "screen": "start",
+                "sha256": "1aeda5e56c1fab59f1e8ee13a0f8f584969c9b852208d073a378bff82e1d5381",
+                "height": 1688,
+                "width": 780
+              },
+              {
+                "screen": "choices",
+                "sha256": "3cfbe41ea65e389488a40e5f46a68307744bc5ea478de597437dac80fcc834d4",
+                "height": 1688,
+                "width": 780
+              },
+              {
+                "screen": "staff",
+                "sha256": "d025afcb297597677dd4db0c4302af8599a0f7bb3d300cb33099ebb4a2bd158c",
+                "height": 1542,
+                "width": 780
+              },
+              {
+                "screen": "shift",
+                "sha256": "4219fb47ba956844732e357393e3ef7388216329603dd40bbc04339b4ec98400",
+                "height": 1027,
+                "width": 741
+              },
+              {
+                "screen": "updates",
+                "sha256": "36b02500f0b1c579f99129c606fb4426d3e5df3ab2237d88a8f2c5ef94054235",
+                "height": 1222,
+                "width": 741
+              },
+              {
+                "screen": "version",
+                "sha256": "ff00c7ee819059556791b520d67a2b4a5ed199c7a96d1c2ab6824bdab8362b73",
+                "height": 1688,
+                "width": 780
+              }
+            ]
+          },
+          {
+            "widthDp": 768,
+            "passed": 7,
+            "skipped": 0,
+            "logSha256": "4b0743d0fc77657151ced758882eae946d94ad17288490e3f7db44dc96b09139",
+            "screenshots": [
+              {
+                "screen": "pair",
+                "sha256": "59dd1b3c7b238609da941c5e27a5454d1a53837e436b4f036323b70d512b53d4",
+                "height": 1536,
+                "width": 1152
+              },
+              {
+                "screen": "manual",
+                "sha256": "6be76eed0da8a462800d3f75e6590cec923ebdee1ec7606cb07224bff3cf5cb3",
+                "height": 1536,
+                "width": 1152
+              },
+              {
+                "screen": "start",
+                "sha256": "d95d477018f7ca91b47b09be066ef231a4b12c02d85bde5c35775c6693a7ca1b",
+                "height": 1536,
+                "width": 1152
+              },
+              {
+                "screen": "choices",
+                "sha256": "b110feebb0aafe397a189604fc541ec20927ce75f4650b16c12ba138bb0403a1",
+                "height": 1536,
+                "width": 1152
+              },
+              {
+                "screen": "staff",
+                "sha256": "24383d8287dfcfbb8d9f068286687e4c0e55a0572b3ee9ee653096179f8960d2",
+                "height": 1399,
+                "width": 1152
+              },
+              {
+                "screen": "shift",
+                "sha256": "d641ea99aa19c05ba2ec5ca1649080c79e5984bd2313384bafaddf93f17e2e31",
+                "height": 683,
+                "width": 870
+              },
+              {
+                "screen": "updates",
+                "sha256": "3f6edb67576b35a3bbed27cb8a43eb6138a2565b43484eda5ec9b9443dbb69fe",
+                "height": 920,
+                "width": 870
+              },
+              {
+                "screen": "version",
+                "sha256": "ee12de7bdf4692a2c8ebca150c3cead293138cc061812d02845ac3b9d8fae406",
+                "height": 1536,
+                "width": 1152
+              }
+            ]
+          },
+          {
+            "widthDp": 1024,
+            "passed": 7,
+            "skipped": 0,
+            "logSha256": "c160db29b74a6987335d19ab6115f405d6f9f84cc80259a86478d3378bdf3ea9",
+            "screenshots": [
+              {
+                "screen": "pair",
+                "sha256": "d07b1da931a1a7dc19c489ff0d04e7f2aa841e0a48c6af860e23dc558c0b92ad",
+                "height": 960,
+                "width": 1024
+              },
+              {
+                "screen": "manual",
+                "sha256": "9924924468dfca294c8b83aa6ecb5a80e68c0e2d9f6cdb23f6816e16de927c09",
+                "height": 960,
+                "width": 1024
+              },
+              {
+                "screen": "start",
+                "sha256": "7e6a5d6ad53ab0db51c90421732196181eb78ca7f1f8ed97981ad69ebe68802e",
+                "height": 960,
+                "width": 1024
+              },
+              {
+                "screen": "choices",
+                "sha256": "0b8f2ec9342c3114950016af3395953aeecbfbea3dc24818608bfceeb3ddb2d0",
+                "height": 960,
+                "width": 1024
+              },
+              {
+                "screen": "staff",
+                "sha256": "ddb3524b31c43a3e41744df8ee30e9e3cab4531c7709648600896c6b9f4ec605",
+                "height": 872,
+                "width": 1024
+              },
+              {
+                "screen": "shift",
+                "sha256": "ec7f708e2b9bc2f23b64866d87dba320812d07d9a3ab27cbd2e761cf2806bbd5",
+                "height": 456,
+                "width": 580
+              },
+              {
+                "screen": "updates",
+                "sha256": "4db6907910060e9ba8d1965a2d9bac097e7b606504c10b2269ae8e10daf6454e",
+                "height": 615,
+                "width": 580
+              },
+              {
+                "screen": "version",
+                "sha256": "a3f30cd0d77714c5c8c76a511e98e503ca770e862ba907a4ac54cee59c370805",
+                "height": 960,
+                "width": 1024
+              }
+            ]
+          },
+          {
+            "widthDp": 1440,
+            "passed": 7,
+            "skipped": 0,
+            "logSha256": "3c7cb10f371ccede5eeadd7808d5959d783da98e2a2bad326bac1a65ab1bdc13",
+            "screenshots": [
+              {
+                "screen": "pair",
+                "sha256": "4de81d70dba80f9d9e7daaaa9548bb4c164512519784c3885b0059fa18edd0bd",
+                "height": 1000,
+                "width": 1440
+              },
+              {
+                "screen": "manual",
+                "sha256": "f7b35cc2fd8618e3301520554c8fecb1ce246c60f65f32ed08d71bbec32aa259",
+                "height": 1000,
+                "width": 1440
+              },
+              {
+                "screen": "start",
+                "sha256": "e9c3ee96f5e1ae1e6df691d854efd5665d80e647574746e4c665e885ac09d7cf",
+                "height": 1000,
+                "width": 1440
+              },
+              {
+                "screen": "choices",
+                "sha256": "71ce6eca21c2f45adf8091d9cb5135a7908a3bd3fd9efa36e789dd05b620549c",
+                "height": 1000,
+                "width": 1440
+              },
+              {
+                "screen": "staff",
+                "sha256": "b81887f87572e9982e61e029bf152d7f1b569bbe274df43749dd36ac60660077",
+                "height": 910,
+                "width": 1440
+              },
+              {
+                "screen": "shift",
+                "sha256": "4452f38ed8a13911c0cb0eb6475d58af5b9bbef866331335b5fa48582b233a32",
+                "height": 456,
+                "width": 648
+              },
+              {
+                "screen": "updates",
+                "sha256": "eebbd3ff269282b96cf896c6fe887771b5cd2fae208d77caf4cadd7aabee2524",
+                "height": 597,
+                "width": 648
+              },
+              {
+                "screen": "version",
+                "sha256": "ce41ff792e0bdcdcaa5cb40105248ac04522e401889f2a1a0efc5464f15f3f95",
+                "height": 1000,
+                "width": 1440
+              }
+            ]
+          }
+        ],
+        "visualReportSha256": "206510138d2db29c20cabbc70acda8541d532dcbc96e17b877769b4a81020b01"
+      }
+    },
+    "lint": true,
+    "types": true,
+    "unit": {
+      "passed": 98,
+      "files": [
+        "tests/artifacts.test.ts",
+        "tests/device-access-http.test.ts",
+        "tests/device-access.test.ts",
+        "tests/downloads.test.ts",
+        "tests/extension-updates.test.ts",
+        "tests/marketing-guard.test.ts",
+        "tests/phone-alerts.test.ts",
+        "tests/phone-attendance.test.ts",
+        "tests/secret-guard.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts"
+      ],
+      "reportSha256": "aa74531f164178320b69d93e4c5c3e8be3c0d18c1b044c86b04703d978aa053f"
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "screenshots": [
+          {
+            "width": 360,
+            "sha256": "3690cb2f8616269435c495440194a7f87ef3e9df4162145c963ae26384f1e9c8"
+          },
+          {
+            "width": 390,
+            "sha256": "25732fc750b0331a9588cff6618613a56404e19cedeea6fd4ac23d2014ca43e5"
+          },
+          {
+            "width": 768,
+            "sha256": "218740b8eeafa28be7a6cbc9386d4ce3a1dbc65d1588257272cea6f2267604e5"
+          },
+          {
+            "width": 1024,
+            "sha256": "67647d303fa8ba1e314e0dc0d8261dfadd573f9d0128a2fc8a833e52e9bba93a"
+          },
+          {
+            "width": 1440,
+            "sha256": "3d5e64c74e423b97291ee89a8ab3733d8a270af4da819725daf1828b7465bebd"
+          }
+        ],
+        "reportSha256": "3590226f822a16aec05de1461eccdbd712cfb42ea6be81532fbf4c935e77b953"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "screenshots": [
+          {
+            "width": 360,
+            "sha256": "38bd58411e05e75fa6ed94247f157d791d8510db8dddbeb1fdabcb96d3ed249c"
+          },
+          {
+            "width": 390,
+            "sha256": "9bacb6507631c45562ed629a9f734bac6a1060047079c697b39906a5b9beb5d3"
+          },
+          {
+            "width": 768,
+            "sha256": "218740b8eeafa28be7a6cbc9386d4ce3a1dbc65d1588257272cea6f2267604e5"
+          },
+          {
+            "width": 1024,
+            "sha256": "67647d303fa8ba1e314e0dc0d8261dfadd573f9d0128a2fc8a833e52e9bba93a"
+          },
+          {
+            "width": 1440,
+            "sha256": "3d5e64c74e423b97291ee89a8ab3733d8a270af4da819725daf1828b7465bebd"
+          }
+        ],
+        "reportSha256": "531d6e89a38d006f3ff4abed2c05afdae489a69ca7822a06dbc6f5e33a4d8183"
+      }
+    ],
+    "visualReportSha256": "bdfdc965422e8b9c3104c21907ad6d44df7327b21d8690f16eb3e25db4461a02",
+    "artifactScan": true,
+    "checks": [
+      "Encrypted opt-in, replacement, disconnect, permission removal and manual recovery",
+      "A missing job recovered after boot without launching the app. A second restart retained a scheduled job. Both forced offline runs recorded a failed check.",
+      "Synthetic newer version opens only the confirmed shop Setup address",
+      "Versioned and latest copies match the debug-signed emulator build",
+      "Browser download matches the repository APK byte for byte at both hosting paths",
+      "Desktop and phone Setup cards show the actual SHA-256, version and requirements",
+      "Five widths with the checksum open and no violations of tested axe rules",
+      "Chrome preview manifest entry preserved"
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "repositoryPreview": true,
+    "release": false,
+    "physicalPhoneVerified": false,
+    "limits": "Controlled update responses and forced callbacks on an isolated emulator. No live shop, real wallet notification, elapsed 24-hour interval or physical restart was tested.",
+    "configuration": "Each shop configures its own backend, staff browser, pairing, permissions and optional update address."
+  }
+}

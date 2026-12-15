@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Mise Order Phone 0.5.0-preview.8](docs/order-phone-updates.md) can check a shop’s own Setup page daily and show new Android versions. Checks start off. Operators can check manually or stop the schedule at any time. Installation always stays manual.
+
 - The [Android order phone preview](docs/order-phone-preview.md) is available from the repository. Both Setup layouts show the signed APK, its SHA-256 and the installation requirements. The Chrome download stays available.
 
 - Staff can open [My shift from the Android order phone](docs/order-phone-staff.md). Each person signs in with their own PIN and confirms the tap. The phone keeps listening during check-in. Managers can still record attendance by hand.

@@ -12,7 +12,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.net.Uri
 import android.os.Bundle
 import android.os.Build
 import android.provider.Settings
@@ -35,6 +34,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.camera.view.PreviewView
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isEmpty
@@ -79,6 +79,8 @@ class OrderPhoneActivity : ComponentActivity() {
         }
         onBackPressedDispatcher.addCallback(this, back)
         ListeningService.status.observe(this, model::update)
+        PhoneUpdates.changed.observe(this, model::refreshUpdates)
+        model.updates.observe(this) { redraw() }
         model.view.observe(this) { view ->
             when {
                 view.locked -> {
@@ -362,9 +364,9 @@ class OrderPhoneActivity : ComponentActivity() {
         val destination = add(LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }, 6)
         val host = label(device.shop.apiUrl, 12, color = muted, parent = destination)
         host.layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
-        destination.addView(Button(this).apply {
-            setText(R.string.disconnect)
-            contentDescription = "Disconnect this phone"
+        fun option(title: Int, description: String, click: () -> Unit) = destination.addView(Button(this).apply {
+            setText(title)
+            contentDescription = description
             textSize = 12f
             isAllCaps = false
             typeface = resources.getFont(R.font.geist_semibold)
@@ -372,8 +374,27 @@ class OrderPhoneActivity : ComponentActivity() {
             setPadding(dp(8), 0, 0, 0)
             background = null
             minimumHeight = dp(44)
-            setOnClickListener { disconnect() }
+            setOnClickListener { click() }
         }, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT))
+        val updates = model.updates.value?.takeIf { it.deviceId == device.id }
+        option(R.string.updates, "App updates") { updateDialog(device) }
+        option(R.string.disconnect, "Disconnect this phone") { disconnect() }
+        val newer = updates?.settings?.available(BuildConfig.VERSION_NAME)
+        if (newer != null) {
+            action("New version available · " + newer, false, top = 8) { updateDialog(device) }
+        }
+        val feedback = updates?.let {
+            it.note.ifEmpty {
+                when {
+                    it.settings?.failed == true -> "Update check failed. Try again in Updates."
+                    it.settings == null -> ""
+                    it.settings.checkedAt == 0L -> "Waiting for the first update check."
+                    newer == null -> "Daily checks on · No newer version found."
+                    else -> ""
+                }
+            }
+        }
+        if (!feedback.isNullOrEmpty()) label(feedback, 13, color = muted, top = 4)
         if (queue.pending > 0) label("Waiting on this phone · ${queue.pending}. Only selected apps can send.", 13, color = muted, top = 8)
         if (!active && view.message.isNotEmpty()) label(view.message, 13, color = muted, top = 12)
         action("I’m here", false, top = 12) { attendance(device) }
@@ -402,6 +423,66 @@ class OrderPhoneActivity : ComponentActivity() {
         if (offset > 0) scroll.post { scroll.scrollTo(0, offset) }
     }
 
+    private fun updateDialog(device: Enrollment) {
+        val status = model.updates.value?.takeIf { it.deviceId == device.id }
+        val saved = status?.settings ?: return editUpdates(device, status?.note)
+        val newer = saved.available(BuildConfig.VERSION_NAME)
+        val body = column().apply { setPadding(dp(20), dp(12), dp(20), dp(12)) }
+        val dialog = AlertDialog.Builder(this).setTitle(if (newer == null) "App updates" else "New version available")
+            .setView(ScrollView(this).apply { addView(body) }).create()
+        label("Installed · " + BuildConfig.VERSION_NAME, parent = body)
+        if (newer != null) label("Available · " + newer, 16, true, top = 8, parent = body)
+        label(saved.setup, 14, true, top = 12, parent = body)
+        label(when {
+            saved.failed -> "The last check failed. Verify the current version on Setup."
+            saved.checkedAt == 0L -> "Waiting for the first check."
+            else -> "Checked " + DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(saved.checkedAt))
+        }, color = muted, top = 8, parent = body)
+        label("Mise checks daily. Verify the download and install it yourself. Mark done only closes this window.",
+            13, color = muted, top = 8, parent = body)
+        fun current(): Boolean = model.view.value?.device === device &&
+            model.updates.value?.settings?.setup == saved.setup && device.expiresAt > System.currentTimeMillis()
+        action("Open Setup", parent = body) { if (current()) openLink(saved.setup) else dialog.dismiss() }
+        action("Copy link", false, parent = body) { if (current()) copyLink("Setup", saved.setup) else dialog.dismiss() }
+        action("Mark done", false, parent = body) { dialog.dismiss() }
+        action("Check now", false, parent = body) {
+            if (current()) model.checkVersion(device, saved)
+            dialog.dismiss()
+        }
+        action("Change address", false, parent = body) { dialog.dismiss(); editUpdates(device) }
+        action("Stop daily checks", false, parent = body) {
+            if (current()) model.configureUpdates(device, null)
+            dialog.dismiss()
+        }
+        dialog.show()
+    }
+
+    private fun editUpdates(device: Enrollment, note: String? = null) {
+        val input = addressField(R.string.setup_address)
+        val saved = model.updates.value?.takeIf { it.deviceId == device.id }?.settings
+        input.setText(saved?.setup ?: model.staffAddress?.site?.removeSuffix("app/")?.plus("setup/").orEmpty())
+        val builder = AlertDialog.Builder(this).setTitle("Daily update checks")
+            .setMessage(listOfNotNull(note?.takeIf { it.isNotEmpty() },
+                "Enter your shop’s public Setup page. Mise can check its download list once a day, even when listening is off. No shop keys or alerts are sent. You choose when to install.")
+                .joinToString("\n\n"))
+            .setView(input).setPositiveButton("Check address", null).setNegativeButton("Cancel", null)
+        if (saved != null || !note.isNullOrEmpty()) builder.setNeutralButton("Turn off") { _, _ ->
+            model.configureUpdates(device, null)
+        }
+        val dialog = builder.show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val address = runCatching { setupAddress(input.text.toString().trim()) }.getOrNull()
+            if (address == null) input.error = getString(R.string.invalid_setup)
+            else {
+                dialog.dismiss()
+                AlertDialog.Builder(this).setTitle("Check this site daily?")
+                    .setMessage(address + "\n\nConfirm the address with your manager. You can stop checks in Updates.")
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Check daily") { _, _ -> model.configureUpdates(device, address) }.show()
+            }
+        }
+    }
+
     private fun attendance(device: Enrollment) {
         val address = model.staffAddress ?: return editAttendance(device)
         val body = column().apply { setPadding(dp(20), dp(12), dp(20), dp(12)) }
@@ -417,28 +498,8 @@ class OrderPhoneActivity : ComponentActivity() {
             Toast.makeText(this, "Check the phone’s connection with your manager.", Toast.LENGTH_LONG).show()
             return null
         }
-        action("Open My shift", parent = body) {
-            val url = currentLink() ?: return@action
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
-            } catch (_: RuntimeException) {
-                Toast.makeText(this, "Copy the link into the paired browser on this phone.", Toast.LENGTH_LONG).show()
-            }
-        }
-        action("Copy link", false, parent = body) {
-            val url = currentLink() ?: return@action
-            try {
-                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("My shift", url))
-                Toast.makeText(this, "Copied. Paste into the paired browser.", Toast.LENGTH_SHORT).show()
-            } catch (_: RuntimeException) {
-                AlertDialog.Builder(this).setTitle("Select and copy this link")
-                    .setView(TextView(this).apply {
-                        text = url
-                        setTextIsSelectable(true)
-                        setPadding(dp(20), dp(12), dp(20), dp(12))
-                    }).setPositiveButton("Close", null).show()
-            }
-        }
+        action("Open My shift", parent = body) { currentLink()?.let { openLink(it) } }
+        action("Copy link", false, parent = body) { currentLink()?.let { copyLink("My shift", it) } }
         label("Can’t open your shift? Ask the manager to record your arrival in Team. Mark done only closes this window.",
             13, color = muted, top = 12, parent = body)
         action("Mark done", false, parent = body) { dialog.dismiss() }
@@ -446,9 +507,30 @@ class OrderPhoneActivity : ComponentActivity() {
         dialog.show()
     }
 
-    private fun editAttendance(device: Enrollment) {
-        val input = EditText(this).apply {
-            setHint(R.string.staff_address)
+    private fun openLink(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE))
+        } catch (_: RuntimeException) {
+            Toast.makeText(this, "Copy the link into your shop browser.", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun copyLink(name: String, url: String) {
+        try {
+            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(name, url))
+            Toast.makeText(this, "Copied. Paste into the shop browser.", Toast.LENGTH_SHORT).show()
+        } catch (_: RuntimeException) {
+            AlertDialog.Builder(this).setTitle("Select and copy this link")
+                .setView(TextView(this).apply {
+                    text = url
+                    setTextIsSelectable(true)
+                    setPadding(dp(20), dp(12), dp(20), dp(12))
+                }).setPositiveButton("Close", null).show()
+        }
+    }
+
+    private fun addressField(hint: Int) = EditText(this).apply {
+            setHint(hint)
             isSaveEnabled = false
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI or
@@ -457,6 +539,8 @@ class OrderPhoneActivity : ComponentActivity() {
             setSingleLine()
             minimumHeight = dp(48)
         }
+    private fun editAttendance(device: Enrollment) {
+        val input = addressField(R.string.staff_address)
         val builder = AlertDialog.Builder(this).setTitle("Set up staff check-in")
             .setMessage("Ask the manager to pair this phone’s browser as a shared screen. On the PIN page, copy the order phone address and paste it here. The manager can also log your arrival in Team.")
             .setView(input).setPositiveButton("Check address", null).setNegativeButton("Cancel", null)
@@ -527,7 +611,7 @@ class OrderPhoneActivity : ComponentActivity() {
 
     private fun disconnect() {
         AlertDialog.Builder(this).setTitle("Clear this connection?")
-            .setMessage("This stops listening and erases pending alerts, the staff address and this app’s connection. Check the original apps first. Revoke the order phone and its separate browser pairing in Mise.")
+            .setMessage("This stops listening and daily checks and erases pending alerts, the staff address and this app’s connection. Check the original apps first. Revoke the order phone and its separate browser pairing in Mise.")
             .setNegativeButton("Keep", null).setPositiveButton("Clear access") { _, _ -> model.disconnect() }
             .show()
     }

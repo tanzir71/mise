@@ -16,6 +16,8 @@ internal class PhoneVault(context: Context) {
     private val file = AtomicFile(File(context.noBackupFilesDir, "phone.v1"))
     private val queue = AtomicFile(File(context.noBackupFilesDir, "alerts.v1"))
     private val attendance = AtomicFile(File(context.noBackupFilesDir, "attendance.v1"))
+    private val updates = AtomicFile(File(context.noBackupFilesDir, "updates.v1"))
+    private val app = context.applicationContext
     private val alias = "mise.orderphone.device.v1"
     private val aad = (context.packageName + ":" + alias).toByteArray()
     private fun keys() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
@@ -118,6 +120,38 @@ internal class PhoneVault(context: Context) {
         }
     }
 
+    fun updateSettings(device: Enrollment): UpdateSettings? = synchronized(lock) {
+        read(updates, binding(device, "updates.v1"), 2048, UpdateSettings::restore)
+    }
+
+    // Android may restart before its scheduler has persisted a new job. Keep
+    // this check and repair under the same lock as opt-out and disconnect.
+    fun restoreUpdateSchedule(device: Enrollment): UpdateSettings? = synchronized(lock) {
+        updateSettings(device)?.also { PhoneUpdates.schedule(app) }
+    }
+
+    fun configureUpdates(device: Enrollment, value: UpdateSettings?) = synchronized(lock) {
+        val purpose = binding(device, "updates.v1")
+        if (value == null) {
+            updates.delete()
+            check(!updates.baseFile.exists())
+            PhoneUpdates.stop(app)
+        } else {
+            PhoneUpdates.schedule(app)
+            write(updates, purpose, false, value.bytes())
+        }
+    }
+
+    // Save a reply only for the original enrollment and configuration. A
+    // delayed request cannot restore a setting that was removed or replaced.
+    fun finishUpdate(device: Enrollment, original: UpdateSettings, result: UpdateSettings): Boolean =
+        synchronized(lock) {
+            val current = updateSettings(device)
+            if (current?.revision != original.revision || current.setup != result.setup) return@synchronized false
+            write(updates, binding(device, "updates.v1"), false, result.bytes())
+            true
+        }
+
     private fun <T> alerts(device: Enrollment, change: (PhoneOutbox) -> Pair<PhoneOutbox?, T>): T =
         synchronized(lock) {
             val binding = binding(device, "alerts.v1")
@@ -157,9 +191,12 @@ internal class PhoneVault(context: Context) {
 
     fun clear() = synchronized(lock) {
         keys().deleteEntry(alias)
+        updates.delete()
+        PhoneUpdates.stop(app)
         attendance.delete()
         queue.delete()
         file.delete()
-        check(!file.baseFile.exists() && !queue.baseFile.exists() && !attendance.baseFile.exists())
+        check(!file.baseFile.exists() && !queue.baseFile.exists() && !attendance.baseFile.exists() &&
+            !updates.baseFile.exists())
     }
 }

@@ -190,7 +190,7 @@
     },
     "updates": {
       "title": "Updates",
-      "text": "For optional daily checks in Chrome, open Device settings, enter your shop’s HTTPS Setup page and choose Check daily. You install updates yourself.",
+      "text": "For daily checks, open Updates on Android or Device settings in Chrome. Confirm your shop’s HTTPS Setup page and choose Check daily. You install updates yourself.",
       "items": [
         "Extension: replace the folder, then click the reload icon on chrome://extensions",
         "Android: install the new APK over the old one. Your data stays."

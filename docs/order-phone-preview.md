@@ -1,8 +1,8 @@
 # Install the Android order phone preview
 
-[Download Mise Order Phone for Android 8 or later](https://github.com/tanzir71/mise/raw/refs/heads/main/downloads/latest/mise-order-phone.apk) · [Versioned APK](../downloads/0.5.0-preview.7/mise-order-phone-0.5.0-preview.7.apk) · [SHA-256](../downloads/0.5.0-preview.7/SHA256SUMS.txt)
+[Download Mise Order Phone for Android 8 or later](https://github.com/tanzir71/mise/raw/refs/heads/main/downloads/latest/mise-order-phone.apk) · [Versioned APK](../downloads/0.5.0-preview.8/mise-order-phone-0.5.0-preview.8.apk) · [SHA-256](../downloads/0.5.0-preview.8/SHA256SUMS.txt)
 
-Use a dedicated test phone. This is a local developer build signed with Mise’s public debug key. Anyone with that key can sign another file. Check the source and the exact checksum before installing. The [local verification](order-phone-preview-verification.json) covers a synthetic shop and Android emulator. Timing with a real wallet and behaviour on a physical phone remain unverified.
+Use a dedicated test phone. This is a local developer build signed with Mise’s public debug key. Anyone with that key can sign another file. Check the source and the exact checksum before installing. The [local verification](order-phone-updates-verification.json) covers a synthetic shop and Android emulator. Timing with a real wallet and behaviour on a physical phone remain unverified.
 
 ## Install and pair
 
@@ -14,6 +14,6 @@ Use a dedicated test phone. This is a local developer build signed with Mise’s
 
 ## Update safely
 
-Check the [manifest](../downloads/manifest.json) manually for a newer Android preview. Verify the new checksum and install over the current app. Keep the old installation until you have checked all waiting alerts. Clearing app data or uninstalling erases local access and the queue. A separate browser pairing remains until removed or revoked.
+For [optional daily checks](order-phone-updates.md), open **Updates** in Start service and enter your shop’s HTTPS Setup address. You can also compare the installed version with the [manifest](../downloads/manifest.json) manually. Verify the new checksum and install over the current app. Keep the old installation until you have checked all waiting alerts. Clearing app data or uninstalling erases local access and the queue. A separate browser pairing remains until removed or revoked.
 
 This download comes directly from the repository. GitHub Actions and the Pages deployment remain stopped. The older public Pages site does not provide this build or its corresponding web features.

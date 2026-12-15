@@ -2,6 +2,8 @@ package app.mise.orderphone
 
 import android.app.Activity
 import android.app.Instrumentation
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -238,6 +240,170 @@ class OrderPhoneDeviceTest {
             SystemClock.sleep(100)
         }
         fail("Missing dialog: " + title)
+    }
+
+    private val updateSite = "https://shop.example.test/mise/setup/"
+    private val updateFile get() = File(context.noBackupFilesDir, "updates.v1")
+    private val scheduler get() = context.getSystemService(JobScheduler::class.java)
+
+    private fun updateDevice(): Enrollment {
+        check(vault.load() == null && !updateFile.exists()) { "Use an empty test profile." }
+        val request = Enrollment.prepare(Invitation(Shop("https://shop-api.example.test",
+            "sb_publishable_fixture"), "c".repeat(64)))
+        val device = Enrollment(request.shop, request.id, request.token, null,
+            System.currentTimeMillis() + 3600000, listOf("calls"))
+        vault.save(device)
+        return device
+    }
+
+    private fun checkDailyJob() {
+        val job = checkNotNull(scheduler.getPendingJob(updateJobId))
+        assertTrue(job.isPeriodic && job.isPersisted)
+        assertEquals(updateDay, job.intervalMillis)
+        assertEquals(JobInfo.NETWORK_TYPE_ANY, job.networkType)
+        assertEquals(UpdateJob::class.java.name, job.service.className)
+        assertTrue(job.extras.isEmpty)
+    }
+
+    @Test fun persistentJobRequiresOptInAndHonoursRemovalAndReplacement() {
+        val mode = InstrumentationRegistry.getArguments().getString("miseUpdateJob")
+        val device = if (mode == "verify") checkNotNull(vault.load()) else updateDevice()
+        if (mode == "seed" || mode == "seedMissing") {
+            check(!context.online() && android.os.Build.MODEL.contains("sdk", true))
+            vault.configureUpdates(device, UpdateSettings(updateSite))
+            checkDailyJob()
+            if (mode == "seedMissing") {
+                scheduler.cancel(updateJobId)
+                assertNull(scheduler.getPendingJob(updateJobId))
+            }
+            return
+        }
+        try {
+            if (mode == "verify") {
+                check(!context.online() && android.os.Build.MODEL.contains("sdk", true))
+                checkDailyJob()
+                val saved = checkNotNull(vault.updateSettings(device))
+                assertTrue(saved.failed && saved.checkedAt > 0 && saved.latest == null)
+                vault.configureUpdates(device, null)
+            } else check(mode == null)
+            assertNull(scheduler.getPendingJob(updateJobId))
+            assertNull(vault.restoreUpdateSchedule(device))
+            assertNull(scheduler.getPendingJob(updateJobId))
+            val first = UpdateSettings(updateSite).result("0.5.0-preview.22", System.currentTimeMillis())
+            vault.configureUpdates(device, first)
+            checkDailyJob()
+            scheduler.cancel(updateJobId)
+            assertEquals(first.revision, PhoneVault(context).restoreUpdateSchedule(device)?.revision)
+            checkDailyJob()
+            assertFalse(updateFile.readBytes().decodeToString().contains("shop.example.test"))
+            assertEquals(first.revision, PhoneVault(context).updateSettings(device)?.revision)
+            var opened = 0
+            val rejected = ManifestRequest { opened++; throw java.io.IOException() }
+            assertFalse(PhoneUpdates.checkNow(vault, device, first, rejected, false) { first.checkedAt })
+            assertEquals(0, opened)
+            assertTrue(PhoneUpdates.checkNow(vault, device, first, rejected, true))
+            assertEquals(1, opened)
+            val failed = checkNotNull(vault.updateSettings(device))
+            assertTrue(failed.failed)
+            assertEquals(first.latest, failed.available(BuildConfig.VERSION_NAME))
+            val changed = UpdateSettings("https://other.example.test/setup/")
+            vault.configureUpdates(device, changed)
+            assertFalse(vault.finishUpdate(device, failed, failed.result("1.0.0", System.currentTimeMillis())))
+            assertEquals(changed.setup, vault.updateSettings(device)?.setup)
+            val stopped = ManifestRequest { vault.configureUpdates(device, null); throw java.io.IOException() }
+            assertFalse(PhoneUpdates.checkNow(vault, device, changed, stopped, true))
+            assertNull(vault.updateSettings(device))
+            assertNull(scheduler.getPendingJob(updateJobId))
+            assertFalse(updateFile.exists())
+            assertTrue(vault.status(device).apps.isEmpty())
+            vault.configureUpdates(device, first)
+        } finally {
+            vault.clear()
+            assertFalse(updateFile.exists())
+            assertNull(scheduler.getPendingJob(updateJobId))
+        }
+    }
+
+    @Test @SdkSuppress(minSdkVersion = 29)
+    fun newVersionOpensOnlyTheApprovedSetupPageAndNeverAnInstaller() {
+        val device = updateDevice()
+        val available = "0.5.0-preview.22"
+        try {
+            ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
+                screen.withScreen("Start service") { _, rows ->
+                    rows.single { it.text.toString() == "Updates" }.performClick()
+                }
+                screen.dialog("Daily update checks") { root ->
+                    val input = root.all().filterIsInstance<EditText>().single()
+                    input.setText("https://bad.example.test/setup/?key=value")
+                    root.findViewById<Button>(android.R.id.button1).performClick()
+                    assertNotNull(input.error)
+                    input.setText(updateSite)
+                    root.findViewById<Button>(android.R.id.button1).performClick()
+                }
+                screen.dialog("Check this site daily?") { root ->
+                    assertTrue(root.findViewById<TextView>(android.R.id.message).text.contains(updateSite))
+                    assertNull(scheduler.getPendingJob(updateJobId))
+                    root.findViewById<Button>(android.R.id.button2).performClick()
+                }
+                assertNull(vault.updateSettings(device))
+                if (InstrumentationRegistry.getArguments().getString("miseScreens") == "synthetic") {
+                    check(!context.online() && android.os.Build.MODEL.contains("sdk", true))
+                    screen.withScreen("Start service") { _, rows ->
+                        rows.single { it.text.toString() == "Updates" }.performClick()
+                    }
+                    screen.dialog("Daily update checks") { root ->
+                        root.all().filterIsInstance<EditText>().single().setText(updateSite)
+                        root.findViewById<Button>(android.R.id.button1).performClick()
+                    }
+                    screen.dialog("Check this site daily?") { root ->
+                        root.findViewById<Button>(android.R.id.button1).performClick()
+                    }
+                    screen.withScreen("Offline. Android will check when connected.")
+                    checkDailyJob()
+                    assertEquals(updateSite, vault.updateSettings(device)?.setup)
+                }
+            }
+            vault.configureUpdates(device, UpdateSettings(updateSite).result(available, System.currentTimeMillis()))
+            ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
+                val title = "New version available · " + available
+                screen.withScreen(title) { root, rows ->
+                    checkScreen(root, rows, "version")
+                    rows.single { it.text.toString() == title }.performClick()
+                }
+                screen.dialog("New version available") { root ->
+                    val rows = root.all().filterIsInstance<TextView>().filter { it.isShown }
+                    assertTrue(rows.any { it.text.toString() == updateSite })
+                    assertTrue(rows.any { it.text.toString() == "Installed · " + BuildConfig.VERSION_NAME })
+                    assertTrue(rows.any { it.text.toString() == "Copy link" })
+                    assertTrue(rows.any { it.text.toString() == "Mark done" })
+                    checkScreen(root, rows, "updates")
+                    var opened: Intent? = null
+                    val monitor = object : Instrumentation.ActivityMonitor() {
+                        override fun onStartActivity(intent: Intent): Instrumentation.ActivityResult {
+                            opened = intent
+                            return Instrumentation.ActivityResult(Activity.RESULT_CANCELED, null)
+                        }
+                    }
+                    instrumentation.addMonitor(monitor)
+                    try {
+                        rows.single { it.text.toString() == "Open Setup" }.performClick()
+                    } finally { instrumentation.removeMonitor(monitor) }
+                    val intent = checkNotNull(opened)
+                    assertEquals(Intent.ACTION_VIEW, intent.action)
+                    assertTrue(intent.hasCategory(Intent.CATEGORY_BROWSABLE))
+                    assertNull(intent.extras)
+                    assertEquals(updateSite, intent.dataString)
+                    rows.single { it.text.toString() == "Stop daily checks" }.performClick()
+                }
+                screen.withScreen("Daily checks are off.") { _, rows ->
+                    assertFalse(rows.any { it.text.toString() == title })
+                }
+                assertNull(scheduler.getPendingJob(updateJobId))
+                assertFalse(updateFile.exists())
+                assertTrue(vault.status(device).apps.isEmpty())
+            }
+        } finally { vault.clear() }
     }
 
     @Test @SdkSuppress(minSdkVersion = 29)

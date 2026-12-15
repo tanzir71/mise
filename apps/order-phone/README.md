@@ -4,6 +4,8 @@ Android 8.0 and later. [Get the debug-signed preview and verify the checksum](..
 
 [Set up staff check-in](../../docs/order-phone-staff.md) in the phone’s paired browser. **I’m here** works with listening off. The browser checks each member’s PIN and outlet. The notification service never receives a staff PIN.
 
+For [daily version checks](../../docs/order-phone-updates.md), choose **Updates** in Start service. The shop confirms its own public HTTPS Setup address. The app only checks the manifest and opens Setup on demand.
+
 ## Build and test
 
 Install JDK 17, Android SDK platform 36 and its build tools. Set `ANDROID_HOME` locally. Run `pnpm install` in the repository root using the project’s supported Node version. The integration test uses Node and an isolated shop with generated data.

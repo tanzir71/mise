@@ -2,9 +2,9 @@
 
 ## Android preview
 
-1. [Download Mise Order Phone](https://github.com/tanzir71/mise/raw/refs/heads/main/downloads/latest/mise-order-phone.apk) on a dedicated Android 8 or newer test phone. Check its exact [SHA-256](0.5.0-preview.7/SHA256SUMS.txt) before installing. The shared debug key is public.
+1. [Download Mise Order Phone](https://github.com/tanzir71/mise/raw/refs/heads/main/downloads/latest/mise-order-phone.apk) on a dedicated Android 8 or newer test phone. Check its exact [SHA-256](0.5.0-preview.8/SHA256SUMS.txt) before installing. The shared debug key is public.
 2. Follow the [install and pairing guide](../docs/order-phone-preview.md). The shop provides its own backend, permissions and staff setup. Listening starts off. Review new alerts in the original apps.
-3. [Version 0.5.0-preview.7](0.5.0-preview.7/mise-order-phone-0.5.0-preview.7.apk) is a locally built preview tested on an emulator. Check for updates manually and install over the existing copy to keep its data.
+3. [Version 0.5.0-preview.8](0.5.0-preview.8/mise-order-phone-0.5.0-preview.8.apk) is a locally built preview tested on an emulator. [Check for updates](../docs/order-phone-updates.md) manually or daily. Install over the existing copy to keep its data.
 
 ## Chrome preview
 

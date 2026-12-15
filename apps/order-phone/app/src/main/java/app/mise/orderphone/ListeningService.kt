@@ -95,6 +95,7 @@ class ResumeListening : BroadcastReceiver() {
             try {
                 val vault = PhoneVault(app)
                 val device = vault.load() ?: return@Thread
+                if (device.paired) runCatching { vault.restoreUpdateSchedule(device) }
                 if (device.paired && vault.status(device).apps.isNotEmpty() &&
                     app.notificationAccess() && app.indicatorAllowed()) ListeningService.launch(app)
             } catch (_: Exception) {
