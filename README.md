@@ -10,6 +10,12 @@ Start on the phone or computer you already have. The app works offline after its
 
 ![Mise Today dashboard showing sales, waiting orders, payment totals and low stock](docs/screenshots/readme-today-1440.png)
 
+## Device previews
+
+[Download the Android order phone](https://github.com/tanzir71/mise/raw/refs/heads/main/downloads/latest/mise-order-phone.apk) · [Install the Chrome extension](docs/extension-preview.md) · [Verify the checksums](downloads/manifest.json)
+
+Use the [Android setup guide](docs/order-phone-preview.md) with a dedicated test phone. Both previews use your own backend and start with listening or imports off. The repository includes newer features than the public Pages site.
+
 ## A whole shift, together
 
 A customer sends a list on WhatsApp. Paste it into Mise, check the items and prices, and create the order. Record a walk-in sale at the counter, or put an agreed amount on a neighbour’s khata. Count what is running low, draft the supplier request and close the day against the cash actually in the box.

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T16:29:24.701Z",
+  "updatedAt": "2026-12-15T19:42:33.581Z",
   "items": [
     {
       "id": "extension",
@@ -10,6 +10,17 @@
       "bytes": 72056,
       "sha256": "e8257f9ae0a3e2bbe43c9631a096dd1e290fb4c8e7a399870b79cc52802a3c4e",
       "minApp": "0.5.0-preview.3"
+    },
+    {
+      "id": "order-phone",
+      "name": "Android order phone",
+      "version": "0.5.0-preview.7",
+      "file": "0.5.0-preview.7/mise-order-phone-0.5.0-preview.7.apk",
+      "latest": "latest/mise-order-phone.apk",
+      "bytes": 4826492,
+      "sha256": "65f355f1d9d71995e758d36ade5d0a5b2a70887d8131ca5c4aae5c03370c254b",
+      "minApp": "0.5.0-preview.7",
+      "minAndroid": "8.0"
     }
   ]
 }

@@ -52,6 +52,54 @@ test('the published Chrome build matches the repository ZIP, both URLs and the S
   expect(results.violations).toEqual([]);
 });
 
+test('the Android preview serves the same signed APK at both addresses and shows the matching checksum',async({page,request,baseURL})=>{
+  const manifest=parseDownloadsManifest(JSON.parse(readFileSync('downloads/manifest.json','utf8')));
+  const item=manifest.items.find(entry=>entry.id==='order-phone')!;
+  expect(item).toBeDefined();
+  const file=readFileSync('downloads/'+item.file);
+  const digest=createHash('sha256').update(file).digest('hex');
+  expect(item.sha256).toBe(digest);
+  expect(item.bytes).toBe(file.length);
+  expect(item.minAndroid).toBe('8.0');
+  expect(readFileSync('downloads/'+item.version+'/SHA256SUMS.txt','utf8').trim()).toBe(digest+'  '+item.file.split('/').at(-1));
+  expect(readFileSync('downloads/'+item.latest).equals(file)).toBe(true);
+  for(const name of [item.file,item.latest]){
+    const response=await request.get('downloads/'+name);
+    expect(response.ok()).toBe(true);
+    expect((await response.body()).equals(file)).toBe(true);
+  }
+  await page.goto('setup/');
+  await expect(page.locator('#manifest-status')).toHaveText('2 device builds available');
+  for(const selector of ['.setup-desktop [data-download="order-phone"]','.phone-download']){
+    const card=page.locator(selector);
+    await expect(card.locator('[data-version]')).toHaveText('v'+item.version);
+    await expect(card.locator('.download-link')).toHaveAttribute('href',new URL(baseURL!).pathname+'downloads/'+item.latest);
+    await expect(card.locator('[data-checksum]')).toHaveText(digest);
+    await expect(card.locator('.repo-link')).toHaveAttribute('href','https://github.com/tanzir71/mise/blob/main/downloads/'+item.file);
+  }
+  await expect(page.locator('#android-install')).toContainText('four verification groups');
+  await expect(page.locator('#android-install')).toContainText('Android notification access covers all apps');
+  await expect(page.locator('.phone-steps')).toContainText('Choose shop apps');
+  await expect(page.locator('#main')).not.toContainText('Install anyway');
+  await page.setViewportSize({width:390,height:844});
+  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('.phone-download .download-link').click()]);
+  expect(download.suggestedFilename()).toBe('mise-order-phone.apk');
+  expect(readFileSync(await download.path()).equals(file)).toBe(true);
+});
+
+for(const width of [360,390,768,1024,1440]) test(`installed device previews have usable downloads at ${width}px`,async({page},info)=>{
+  await page.setViewportSize({width,height:width===390?844:960});
+  await page.goto('setup/');
+  const card=page.locator(width<768?'.phone-download':'.setup-desktop [data-download="order-phone"]');
+  await expect(card.locator('.download-link')).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);
+  await info.attach('setup',{body:await page.screenshot({fullPage:true,animations:'disabled'}),contentType:'image/png'});
+  await card.locator('.checksum summary').click();
+  await expect(card.locator('[data-checksum]')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
+});
+
 test('two-item manifest produces stable download URLs and copyable checksums', async ({ page, context, baseURL }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.route('**/downloads/manifest.json', route => route.fulfill({ json: fixture }));

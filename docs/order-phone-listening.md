@@ -23,4 +23,4 @@ To retire the phone, check pending work, pause, remove notification access in An
 
 ## Verification boundary
 
-The [verification record](order-phone-listening-verification.json) covers an isolated Android emulator, synthetic notifications, a local HTTP and SQL shop, browser checks, permission prompts and the visible service. It does not establish timing on a physical phone or compatibility with every vendor’s notifications. See [staff check-in](order-phone-staff.md) for the separate PIN flow. The public APK is pending.
+The [verification record](order-phone-listening-verification.json) covers an isolated Android emulator, synthetic notifications, a local HTTP and SQL shop, browser checks, permission prompts and the visible service. It does not establish timing on a physical phone or compatibility with every vendor’s notifications. See [staff check-in](order-phone-staff.md) for the separate PIN flow. The [preview APK](order-phone-preview.md) is available directly from the repository.

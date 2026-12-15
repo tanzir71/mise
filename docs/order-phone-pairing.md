@@ -20,4 +20,4 @@ The phone creates a random device token and encrypts it with an Android Keystore
 
 The [verification record](order-phone-pairing-verification.json) distinguishes local Kotlin tests, a local HTTP and SQL shop, Android emulator checks and web regressions. The synthetic QR check uses the camera decoder with padded rows. The emulator uses manual entry and synthetic devices. No live QR scan, real alert, hosted shop or physical Android device is covered. M11 guides the Start service screen. M05 covers the separate staff check-in work.
 
-The [listening checks](order-phone-listening-verification.json) cover newer service and queue behavior. The public download remains pending. The phone cannot settle a payment or read call audio.
+The [listening checks](order-phone-listening-verification.json) cover newer service and queue behavior. The [Android preview](order-phone-preview.md) is available from the repository. The phone cannot settle a payment or read call audio.

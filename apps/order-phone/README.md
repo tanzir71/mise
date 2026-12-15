@@ -1,6 +1,6 @@
 # Mise Order Phone
 
-Android 8.0 and later. Follow the [pairing guide](../../docs/order-phone-pairing.md) with a disposable test installation. [Choose apps and start listening](../../docs/order-phone-listening.md) only on a dedicated shop phone. The [offline queue](../../docs/order-phone-alerts.md) delivers selected alerts to the [shop receiver](../../docs/order-phone-delivery.md). Listening is off by default.
+Android 8.0 and later. [Get the debug-signed preview and verify the checksum](../../docs/order-phone-preview.md). Follow the [pairing guide](../../docs/order-phone-pairing.md) with a disposable test installation. [Choose apps and start listening](../../docs/order-phone-listening.md) only on a dedicated shop phone. The [offline queue](../../docs/order-phone-alerts.md) delivers selected alerts to the [shop receiver](../../docs/order-phone-delivery.md). Listening is off by default.
 
 [Set up staff check-in](../../docs/order-phone-staff.md) in the phone’s paired browser. **I’m here** works with listening off. The browser checks each member’s PIN and outlet. The notification service never receives a staff PIN.
 
@@ -24,6 +24,6 @@ To check pending storage across an emulator reboot, run only `app.mise.orderphon
 
 Only the debug variant is enabled. The repository’s shared `debug.keystore` uses the public Android debug alias `androiddebugkey` and standard store and key password `android`. It preserves update compatibility and provides no proof of who published an APK. Use only a trusted source and verify its checksum. Never put a release key, a shop connection, a private phone number or service credentials in this project.
 
-The app requests camera permission only when scanning. Manual entry works without it. It stores its own encryption key in Android Keystore, independently of the build signature. See the [distribution plan](../../handover/docs/08-distribution.md) for the eventual download and update flow.
+The app requests camera permission only when scanning. Manual entry works without it. It stores its own encryption key in Android Keystore, independently of the build signature. See the [distribution plan](../../handover/docs/08-distribution.md) for the download and update flow.
 
 The bundled Geist Regular and SemiBold files use the Latin 400 and 600 faces from the workspace’s Fontsource Geist package, converted to TrueType for Android. See the [font license](app/src/main/assets/geist-OFL.txt).

@@ -16,7 +16,7 @@
     "releases": "All releases on GitHub"
   },
   "availability": {
-    "preview": "The local app handles counter sales, orders and stock. The Chrome preview needs a shop backend and verified portal settings. You can keep entering orders by hand.",
+    "preview": "The local app works offline. The Chrome and Android previews need your shop’s own backend. Keep entering orders and payments by hand until you’ve checked delivery.",
     "coming": "Coming in a later version",
     "app": "Local setup available",
     "checking": "Checking available downloads…",
@@ -68,7 +68,7 @@
       "id": "order-phone",
       "icon": "phone",
       "title": "Android order phone",
-      "subtitle": "Shop phone · reads WhatsApp, bKash, Nagad, calls",
+      "subtitle": "Shop phone · selected chats, wallet alerts and missed calls",
       "description": "downloads/latest/mise-order-phone.apk",
       "meta": "",
       "action": "Download .apk",
@@ -127,33 +127,33 @@
     {
       "id": "android-install",
       "title": "Android order phone",
-      "lead": "On the phone that receives WhatsApp, bKash and calls.",
+      "lead": "Use a dedicated Android 8 or newer test phone. This developer preview needs your shop’s own backend and manager approval.",
       "steps": [
         {
-          "title": "Open this page on the phone and tap Download .apk",
-          "text": "Or scan the QR in Mise › Settings › Devices."
+          "title": "Download the APK and compare the checksum",
+          "text": "Use the shop’s trusted Setup page. Compare the file’s SHA-256 with the published value. The shared debug signature alone cannot identify the publisher."
         },
         {
-          "title": "Allow from unknown sources",
-          "text": "Android blocks apps from unknown sources by default. When you open the file, tap Settings and turn on “Allow from this source” for Chrome (or Settings › Apps › Special app access › Install unknown apps). Older phones: Settings › Security › Unknown sources. Names vary by brand.",
+          "title": "Check the “Unknown sources” setting",
+          "text": "For a verified file, Android may ask you to allow installs from this browser. Find “Allow from this source” in Settings › Apps › Special app access › Install unknown apps. Turn it off again after installing.",
           "example": "source"
         },
         {
-          "title": "Go back, open the file and tap Install",
-          "text": "If Play Protect warns, tap More details › Install anyway. It’s a developer build, not a store app."
+          "title": "Install or update in place",
+          "text": "Open the verified file and tap Install. If Android warns that the app is unsafe, stop and check the source. Keep the existing app and any waiting alerts."
         },
         {
-          "title": "Allow notification access",
-          "text": "Choose only WhatsApp, WhatsApp Business, bKash, Nagad and Phone.",
+          "title": "Pair the order phone",
+          "text": "In Mise › Settings › Devices, create an order phone invitation. Scan the QR or enter the details by hand. Check the shop address and all four verification groups with the manager before approval."
+        },
+        {
+          "title": "Choose the apps to listen to",
+          "text": "Choose shop apps in Mise first. Android notification access covers all apps. Review that permission on this dedicated phone, allow the service notice and check the battery setting.",
           "example": "notifications"
         },
         {
-          "title": "Turn off battery optimisation for Mise",
-          "text": "So Android doesn’t stop it during a busy shift."
-        },
-        {
-          "title": "Pair the phone",
-          "text": "Scan the pairing QR in Mise › Settings › Devices. The phone appears as “Order phone · online”."
+          "title": "Start listening",
+          "text": "Check the receiver address and selected apps before you start. Pause from the service notice. Review alerts in the Inbox and confirm payments against the original wallet. Staff check-in uses its own browser pairing and PIN."
         }
       ]
     }
@@ -275,7 +275,7 @@
     "items": [
       {
         "title": "“App not installed”",
-        "text": "An older copy signed differently is on the phone. Uninstall it, then install again."
+        "text": "Check the Android version, free space and original download. Keep the installed copy until you’ve reviewed all waiting alerts with the manager."
       },
       {
         "title": "“Manifest file is missing”",
@@ -283,7 +283,7 @@
       },
       {
         "title": "No orders arriving from the phone",
-        "text": "Re-allow notification access and turn battery optimisation off. Check Settings › Devices."
+        "text": "Check Start service, the selected apps and Settings › Devices. Check the original messages and log missing orders by hand."
       },
       {
         "title": "Extension stopped after a Chrome update",
@@ -293,32 +293,32 @@
   },
   "phone": {
     "title": "Set up the order phone",
-    "lead": "A developer build from our GitHub repo. About 3 minutes.",
+    "lead": "For a dedicated shop phone with Android 8 or later. This preview needs your shop’s own backend.",
     "app": "Mise Order Phone",
     "steps": [
       {
+        "title": "Check the download",
+        "text": "Compare the APK’s SHA-256 with the published checksum. Use only a trusted copy."
+      },
+      {
         "title": "Allow from unknown sources",
-        "text": "When Android blocks the install, tap Settings and turn on “Allow from this source”. Older phones: Settings › Security › Unknown sources."
+        "text": "If needed, allow installs from this browser for this file. Install it, then turn that permission off."
       },
       {
-        "title": "Tap Install",
-        "text": "Play Protect may warn: More details › Install anyway."
+        "title": "Pair with your shop",
+        "text": "Scan the QR from Settings › Devices or enter the details by hand. Check all four groups with your manager."
       },
       {
-        "title": "Allow notification access",
-        "text": "WhatsApp, bKash, Nagad and Phone only."
+        "title": "Choose shop apps",
+        "text": "Android grants access to all notifications. Choose the apps Mise should read and allow its service notice."
       },
       {
-        "title": "Turn off battery optimisation",
-        "text": "Keeps it running all shift."
-      },
-      {
-        "title": "Scan the pairing QR",
-        "text": "From Mise › Settings › Devices on any screen."
+        "title": "Start listening",
+        "text": "Check the destination and battery setting. Pause from the service notice. Review new alerts in the Inbox."
       }
     ],
     "selfHostTitle": "Want your own copy of the web app?",
     "selfHostText": "Your AI agent can deploy it to your Vercel account. Do it from a computer:",
-    "help": "Not working? Uninstall any older copy and try again, or ask us on WhatsApp."
+    "help": "Missing an alert? Check the original app and record it by hand. Keep the existing installation until you have checked waiting alerts."
   }
 }

@@ -1,0 +1,189 @@
+{
+  "milestone": "M45",
+  "complete": false,
+  "base": "94b2222e78fec1fdb6d184fe51afc042e1857122",
+  "files": [
+    {
+      "path": "apps/order-phone/README.md",
+      "sha256": "543b8a1fc556c170c38cfd9bd8b9ff59e93f00c8b23248ed3c0126b46a650a83"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "4f1eb2b80e78083162c488e4c7a5369fe935ee70fbda656ad79234b032d6186c"
+    },
+    {
+      "path": "docs/order-phone-delivery.md",
+      "sha256": "7cb8011d32f495c595c784396ef00928144ff1c3d20369cd8dce34c962027462"
+    },
+    {
+      "path": "docs/order-phone-listening.md",
+      "sha256": "82993feab391aab34c8e4b6c201d50f924e34bf74b89512dfc4dc41927b673b8"
+    },
+    {
+      "path": "docs/order-phone-pairing.md",
+      "sha256": "932a04dd7206ec619b0e16bc4e70a21e1c8261baf81f9320a4aee6a02f84b0cf"
+    },
+    {
+      "path": "docs/order-phone-preview.md",
+      "sha256": "7db20395c0c09af8ec77b0938a6f209a8a33b707f134c3493e63402250d45a9a"
+    },
+    {
+      "path": "docs/order-phone-staff.md",
+      "sha256": "d8f839dab748727a90ed52bbf7817ebec3953d43b1ae909297216cd92bea1e8f"
+    },
+    {
+      "path": "downloads/0.5.0-preview.7/mise-order-phone-0.5.0-preview.7.apk",
+      "sha256": "65f355f1d9d71995e758d36ade5d0a5b2a70887d8131ca5c4aae5c03370c254b"
+    },
+    {
+      "path": "downloads/0.5.0-preview.7/SHA256SUMS.txt",
+      "sha256": "3aea55bd758326cf694d6347613610e232b54a4a1e103d31f0867db14be352bd"
+    },
+    {
+      "path": "downloads/latest/mise-order-phone.apk",
+      "sha256": "65f355f1d9d71995e758d36ade5d0a5b2a70887d8131ca5c4aae5c03370c254b"
+    },
+    {
+      "path": "downloads/manifest.json",
+      "sha256": "f34587cb5f7490679e6509249c951256fed769b4ae25ef768dad86b953c74271"
+    },
+    {
+      "path": "downloads/README.md",
+      "sha256": "4d72c78071446c9407e53fa96ba805f2f63d2407b6f87297936afac3da2be846"
+    },
+    {
+      "path": "handover/copy/setup.json",
+      "sha256": "2b67c0202394b4dd51d5faebb47380fc803cd9745731cc69afb208b129c801a5"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "2ebb85a732b4e2780d5e50cb99ac2a7dd1c8ae4dc7d07b66b52ca78b1db4ab2e"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "b3bd0ef4a30a0c5b58682ae0c6b0953e8fad63c1866da22481e025d7e5103a43"
+    },
+    {
+      "path": "README.md",
+      "sha256": "91bd55abb3b9e2e5b3d61872263507f5cd0161feb06e056b26fb2ef28f0fb91d"
+    },
+    {
+      "path": "scripts/capture-setup.mjs",
+      "sha256": "55f6272d0f4735d85f4a8e87edb3ecaea733faa1e7bdb6938733a75520bf071e"
+    },
+    {
+      "path": "tests/e2e/setup.spec.ts",
+      "sha256": "00d305c7e08c4458ccfe8b5420d39597f46dd7acb7acb2f159ffbebbc5e624a8"
+    }
+  ],
+  "verification": {
+    "preview": {
+      "id": "order-phone",
+      "name": "Android order phone",
+      "version": "0.5.0-preview.7",
+      "file": "0.5.0-preview.7/mise-order-phone-0.5.0-preview.7.apk",
+      "latest": "latest/mise-order-phone.apk",
+      "bytes": 4826492,
+      "sha256": "65f355f1d9d71995e758d36ade5d0a5b2a70887d8131ca5c4aae5c03370c254b",
+      "minApp": "0.5.0-preview.7",
+      "minAndroid": "8.0"
+    },
+    "signerSha256": "8fa8ea28c4c6b84dd6be2b79eb69bfb078b5a582a780b2ebd66a099afb838efb",
+    "androidEvidence": "order-phone-staff-verification.json",
+    "androidEvidenceSha256": "1c9acaed921cb24b675256f550bc3944d498ba239d2922aa2be2e534cc3d36bf",
+    "lint": true,
+    "types": true,
+    "unit": {
+      "passed": 62,
+      "files": [
+        "tests/artifacts.test.ts",
+        "tests/downloads.test.ts",
+        "tests/extension-updates.test.ts",
+        "tests/marketing-guard.test.ts",
+        "tests/phone-alerts.test.ts",
+        "tests/phone-attendance.test.ts",
+        "tests/secret-guard.test.ts"
+      ],
+      "reportSha256": "ac281f4a081fce9165bbbd43d90d1d3f601c7d1e853e57efc2aa7a9e792a3ba4"
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "screenshots": [
+          {
+            "width": 360,
+            "sha256": "35419842e2be92d47a99d8f1147e2a027bef3ec35d1f8581d4a7b24438a72aa6"
+          },
+          {
+            "width": 390,
+            "sha256": "911266051fac2b14c20a17a86fdf9ce3f198f0d7c4cf491da5b5c7cde6bdbb36"
+          },
+          {
+            "width": 768,
+            "sha256": "f471b9a00afd62066bb71b352704d878b9ac16894bbb741a9f9da9799069a8b2"
+          },
+          {
+            "width": 1024,
+            "sha256": "83dbd27d46d955121d3e26473b838466ea2c4a300e99ab7c1b963e221a59d2a4"
+          },
+          {
+            "width": 1440,
+            "sha256": "e297c246cd5a0391edb97a45eda655eb3c6f0ef34ac819a1d3bc425e61572b6d"
+          }
+        ],
+        "reportSha256": "6b7c0e766bb22a0aac8e2e9fbf1a9d5244f47c7f2f6fc179c5e33923758bb3e8"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "screenshots": [
+          {
+            "width": 360,
+            "sha256": "9b2a0ca59f2cf184ac90cca43cbc1ea7d2121dee08d9886323d72c4dda0d12ab"
+          },
+          {
+            "width": 390,
+            "sha256": "0e8c56406e52e217952a6b88fdda2e4f0a2792c0b68f63361d5c96523e3dff0d"
+          },
+          {
+            "width": 768,
+            "sha256": "f471b9a00afd62066bb71b352704d878b9ac16894bbb741a9f9da9799069a8b2"
+          },
+          {
+            "width": 1024,
+            "sha256": "83dbd27d46d955121d3e26473b838466ea2c4a300e99ab7c1b963e221a59d2a4"
+          },
+          {
+            "width": 1440,
+            "sha256": "e297c246cd5a0391edb97a45eda655eb3c6f0ef34ac819a1d3bc425e61572b6d"
+          }
+        ],
+        "reportSha256": "765a556219538e292120412fe2d53af16d9c4e164535f278ad6c675d57199c83"
+      }
+    ],
+    "visualReportSha256": "47b104d31ae9f641471b8433186a79c142a3eb98d0b6e8af360b62ae51b6329a",
+    "artifactScan": true,
+    "checks": [
+      "Versioned and latest copies match the debug-signed emulator build",
+      "Browser download matches the repository APK byte for byte at both hosting paths",
+      "Desktop and phone Setup cards show the actual SHA-256, version and requirements",
+      "Five widths with the checksum open and no violations of tested axe rules",
+      "Chrome preview manifest entry preserved"
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "repositoryPreview": true,
+    "release": false,
+    "physicalPhoneVerified": false,
+    "configuration": "Each shop configures its own backend, staff browser, pairing and permissions."
+  }
+}

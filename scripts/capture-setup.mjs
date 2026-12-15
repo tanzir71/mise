@@ -13,7 +13,7 @@ try {
     const page = await browser.newPage({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });
     if (sample) await page.route('**/downloads/manifest.json', route => route.fulfill({ json: fixture }));
     await page.goto(`${origin}setup/`);
-    await page.locator('#manifest-status').filter({ hasText: sample ? '2 device builds' : 'coming in a later version' }).waitFor({ state: 'attached' });
+    await page.locator('#manifest-status').filter({ hasText: sample ? '2 device builds' : /device builds? available|coming in a later version/ }).waitFor({ state: 'attached' });
     await page.evaluate(() => document.fonts.ready);
     const prefix = `docs/screenshots/r6-setup-${sample ? 'sample' : 'live'}`;
     await page.screenshot({ path: `${prefix}-${width}.png`, fullPage: true });
