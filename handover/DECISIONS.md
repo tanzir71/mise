@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-15 (replacement payment review). Derive one new Inbox item, image IDs and capture event from the withdrawn capture ID. Verify the complete source and audit when reopening the copy. Keep the original time and bytes so the operator can check the same message. Clear the classification and payment choices. An accepted source with a withdrawn financial approval stays available for a separate, newly confirmed recording. Restored copies stay local.
+
 - 2026-12-15 (restored payment history): check imported observations independently of the original archive and the outgoing queue. An empty queue cannot prove that a restored shop is synced. If the supporting archive is damaged, keep the observations and stop the export or upload. Require a complete backup whenever an older format would omit history. The regression covers the original SDK session, a separate offline restore and a stale upload plan.
 
 - 2026-12-15 (upgrade fixtures): preserve the exact 28 stores and indexes shipped in schema 14. Using the current database to construct older fixtures allowed later stores to appear before the upgrade. Both the native browser and local database checks now exercise the same historical starting point, preserve the original records and verify every new store.

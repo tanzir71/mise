@@ -23,7 +23,7 @@ export async function prepareInboxContent(input:SharedInboxInput):Promise<InboxC
   return content;
 }
 /** Hash full immutable blobs before opening the writer, including in the share worker. */
-async function captureImageHashes(images:readonly StoredInboxImage[]):Promise<string[]|null> {
+export async function captureImageHashes(images:readonly StoredInboxImage[]):Promise<string[]|null> {
   if(!images.length)return [];
   const subtle=globalThis.crypto?.subtle;if(!subtle)return null;
   return Promise.all(images.map(async image=>{

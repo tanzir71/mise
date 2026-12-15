@@ -27,6 +27,7 @@ import {
 import { paymentOriginalReader } from '../packages/core/payment-originals';
 import {
   recordSavedPayment,
+  startReplacementPaymentReview,
   compareSavedPaymentMoney,
   recordSavedPaymentMoney,
   compareSavedPaymentMoneyUndo,
@@ -61,6 +62,7 @@ import { backupToken } from '../packages/core/backup';
 import { newInboxId } from '../packages/core/inbox';
 import { literalToken } from '../packages/core/literal-token';
 import { readPaymentReviewFrame } from '../apps/web/src/data/payment-review';
+import { inboxImageFile } from './inbox-fixture';
 import { openConfiguredPaymentSource } from '../apps/web/src/data/payment-review-session';
 import {
   prepareSyncWaitingProof,
@@ -92,7 +94,7 @@ afterEach(async () => {
 afterAll(async () => {
   await server?.close();
 });
-async function fixture(capture = true) {
+async function fixture(capture = true, image = false) {
   const db = new MiseDatabase('native-reconcile-' + newInboxId());
   cleanup.push(() => db.delete());
   const setup = await db.saveSetup({
@@ -101,7 +103,10 @@ async function fixture(capture = true) {
       name: 'End-user native sync',
       phone: '01712345482',
     }),
-    item = await db.captureInbox({ text: 'Received Tk 15.25\0\ud800 বাংলা' }),
+    item = await db.captureInbox({
+      text: 'Received Tk 15.25\0\ud800 বাংলা',
+      ...(image ? { files: [inboxImageFile()] } : {}),
+    }),
     scope = '/app/' + setup.business.id;
   const actions: string[] = [];
   const send: typeof fetch = (url, init = {}) => {
@@ -576,6 +581,364 @@ async function workingFixture() {
   });
   return { ...f, access };
 }
+
+async function withdrawOriginal(
+  f: Awaited<ReturnType<typeof fixture>>,
+  id: string,
+) {
+  const queue = await readNativePaymentQueue(f.db, f.setup);
+  const owner = await openNativePaymentConflictReview(
+    f.db,
+    {
+      setup: f.setup,
+      config,
+      auth: f.sdk.auth,
+      storage: f.sdk.storage,
+      authScope: f.scope,
+      expectedToken: queue.token,
+      send: f.send,
+    },
+    id,
+  );
+  try {
+    if (owner.result.state !== 'review')
+      throw Error('Expected a checked original review.');
+    expect((await owner.withdraw(owner.result, true)).state).toBe('withdrawn');
+  } finally {
+    await owner.close();
+  }
+}
+
+async function withdrawnSource(image = false) {
+  const f = await fixture(false, image);
+  const checked = {
+    checked: true as const,
+    amount: 1525,
+    currency: 'BDT' as const,
+    method: 'cash' as const,
+    methodName: 'Cash',
+    reference: 'Withdrawn capture',
+    receivedAt: f.item.createdAt,
+  };
+  const first = await recordSavedPayment(f.db, f.review, checked);
+  await withdrawOriginal(f, first.payment.eventId);
+  const before = await readPaymentReviewFrame(f.db, f.setup, f.item.id);
+  expect(before.withdrawnCapture).toBeNull();
+  await expect(
+    startReplacementPaymentReview(f.db, f.review, 'pending', true),
+  ).rejects.toThrow();
+  await requestSync(f.db, true);
+  const done = await cycle(f);
+  expect(
+    done,
+    JSON.stringify(await f.db.syncSessions.get('active')) + server.lastError(),
+  ).toBe(true);
+  const setup = (await f.db.setup())!;
+  const frame = await readPaymentReviewFrame(f.db, setup, f.item.id);
+  expect(frame.withdrawnCapture).toBeTruthy();
+  const review = await f.session.review(f.item.id);
+  expect(await savedPaymentReceipt(f.db, review)).toBeNull();
+  return {
+    ...f,
+    setup,
+    review,
+    first,
+    checked,
+    token: frame.withdrawnCapture!,
+  };
+}
+
+it('a replacement review creates one fresh source across two tabs and syncs only the newly checked payment', async () => {
+  const f = await withdrawnSource(true);
+  const db2 = new MiseDatabase(f.db.name);
+  cleanup.push(async () => db2.close());
+  const secondSession = await createNativePaymentOutboxSession(db2, {
+    config,
+    authScope: f.scope,
+    auth: f.sdk.auth,
+    storage: f.sdk.storage,
+    journal: f.copies,
+    send: f.send,
+  });
+  cleanup.push(async () => secondSession.stop());
+  const other = await secondSession.review(f.item.id);
+  const [id, again] = await Promise.all([
+    startReplacementPaymentReview(f.db, f.review, f.token, true),
+    startReplacementPaymentReview(db2, other, f.token, true),
+  ]);
+  expect(id).toBe(again);
+  expect(id).not.toBe(f.item.id);
+  const source = (await f.db.inboxItems.get(id))!;
+  expect(source.kind).toBe('unclassified');
+  expect(source.createdAt).toBe(f.item.createdAt);
+  expect(source.text).toBe(f.item.text);
+  expect(source.images[0].id).not.toBe(f.item.images[0].id);
+  expect(await source.images[0].blob.arrayBuffer()).toEqual(
+    await f.item.images[0].blob.arrayBuffer(),
+  );
+  expect(await f.db.inboxItems.count()).toBe(2);
+  expect(await f.db.sales.count()).toBe(0);
+  expect((await readPaymentWorkingRecords(f.db, f.setup)).payments).toEqual([]);
+  expect(
+    (await f.db.outbox.toArray()).flatMap((q) => q.commands).map((c) => c.type),
+  ).toEqual(['inbox.capture']);
+  expect(await f.db.nativePaymentActions.count()).toBe(1);
+  const fresh = await f.session.review(id);
+  const replacement = await recordSavedPayment(f.db, fresh, {
+    ...f.checked,
+    amount: 1535,
+  });
+  expect(replacement.payment.id).not.toBe(f.first.payment.id);
+  expect(replacement.payment.eventId).not.toBe(f.first.payment.eventId);
+  expect(replacement.payment.amount).toBe(1535);
+  await requestSync(f.db, true);
+  const done = await cycle(f);
+  expect(
+    done,
+    JSON.stringify(await f.db.syncSessions.get('active')) + server.lastError(),
+  ).toBe(true);
+  const native = (await readNativePaymentState(f.db))!.projection;
+  expect(native.withdrawals!.map((w) => w.receipt.commandId)).toEqual([
+    f.first.payment.eventId,
+  ]);
+  expect(native.payments.map((p) => p.id)).toEqual([replacement.payment.id]);
+  expect(await syncWaitingCount(f.db)).toBe(0);
+  expect(
+    (
+      await server.sql.query('select id from public.sales where outlet_id=$1', [
+        f.setup.outlet.id,
+      ])
+    ).rows,
+  ).toEqual([]);
+}, 60000);
+
+it('a replacement review rejects stale consent, copied capabilities and changed image bytes, and rolls back a failed audit', async () => {
+  const f = await withdrawnSource(true);
+  const before = await f.db.readBackup();
+  const queued = await f.db.outbox.toArray();
+  await expect(
+    startReplacementPaymentReview(f.db, f.review, f.token, false),
+  ).rejects.toThrow('Confirm');
+  await expect(
+    startReplacementPaymentReview(
+      f.db,
+      structuredClone(f.review),
+      f.token,
+      true,
+    ),
+  ).rejects.toThrow();
+  await expect(
+    startReplacementPaymentReview(f.db, f.review, f.token + 'x', true),
+  ).rejects.toThrow();
+  const fail = () => {
+    throw Error('audit quota');
+  };
+  f.db.events.hook('creating', fail);
+  try {
+    await expect(
+      startReplacementPaymentReview(f.db, f.review, f.token, true),
+    ).rejects.toThrow('audit quota');
+  } finally {
+    f.db.events.hook('creating').unsubscribe(fail);
+  }
+  expect(backupToken(await f.db.readBackup())).toBe(backupToken(before));
+  expect(await f.db.outbox.toArray()).toEqual(queued);
+  const item = (await f.db.inboxItems.get(f.item.id))!;
+  const image = item.images[0],
+    bytes = new Uint8Array(await image.blob.arrayBuffer());
+  bytes[bytes.length - 1] ^= 1;
+  image.blob = new Blob([bytes], { type: image.type });
+  await f.db.inboxItems.put(item);
+  await expect(
+    startReplacementPaymentReview(f.db, f.review, f.token, true),
+  ).rejects.toThrow();
+  expect(await f.db.inboxItems.count()).toBe(1);
+  expect(await f.db.sales.count()).toBe(0);
+}, 60000);
+
+it('a replacement review reopens the sorted copy and refuses an altered audit or archived original', async () => {
+  const f = await withdrawnSource();
+  const text = await backupFile(
+    (await f.db.readCompleteBackup()).portable,
+  ).text();
+  const cold = coldWorkingDatabase();
+  await cold.restoreBackup(text, await cold.previewRestore(text));
+  const setup = (await cold.setup())!;
+  const frame = await readPaymentReviewFrame(cold, setup, f.item.id);
+  const saved = await openSavedPaymentSource(
+    cold,
+    f.item.id,
+    frame.destination,
+  );
+  const open = () =>
+    startReplacementPaymentReview(cold, saved, frame.withdrawnCapture!, true);
+  const id = await open();
+  const sorted = await cold.changeInbox(id, 1, { kind: 'payment' });
+  expect(await open()).toBe(id);
+  expect(await cold.inboxItems.get(id)).toEqual(sorted);
+  const event = (await cold.events.toArray()).find(
+    (e) => e.command === 'inbox.capture' && e.inboxId === id,
+  )!;
+  await cold.events.put({ ...event, after: null });
+  await expect(open()).rejects.toThrow();
+  await cold.events.put(event);
+  await cold.changeInbox(f.item.id, frame.item.revision, { archived: true });
+  await expect(open()).rejects.toThrow();
+  const archived = await openSavedPaymentSource(
+    cold,
+    f.item.id,
+    frame.destination,
+  );
+  await expect(
+    startReplacementPaymentReview(
+      cold,
+      archived,
+      frame.withdrawnCapture!,
+      true,
+    ),
+  ).rejects.toThrow();
+  expect(await cold.inboxItems.count()).toBe(2);
+  expect(await cold.sales.count()).toBe(0);
+  expect(await cold.nativePaymentActions.count()).toBe(0);
+  expect(await cold.outbox.count()).toBe(0);
+}, 60000);
+
+it.each([false, true])(
+  'a replacement review after cold restore remains local and cannot revive the withdrawn approval (image %s)',
+  async (image) => {
+    const f = await withdrawnSource(image);
+    const text = await backupFile(
+      (await f.db.readCompleteBackup()).portable,
+    ).text();
+    const cold = coldWorkingDatabase();
+    await cold.restoreBackup(text, await cold.previewRestore(text));
+    const setup = (await cold.setup())!;
+    const frame = await readPaymentReviewFrame(cold, setup, f.item.id);
+    const saved = await openSavedPaymentSource(
+      cold,
+      f.item.id,
+      frame.destination,
+    );
+    await expect(recordSavedPayment(cold, saved, f.checked)).rejects.toThrow(
+      /withdrawn/,
+    );
+    const id = await startReplacementPaymentReview(
+      cold,
+      saved,
+      frame.withdrawnCapture!,
+      true,
+    );
+    expect(
+      await startReplacementPaymentReview(
+        cold,
+        saved,
+        frame.withdrawnCapture!,
+        true,
+      ),
+    ).toBe(id);
+    expect(await cold.inboxItems.count()).toBe(2);
+    expect(await cold.nativePaymentActions.count()).toBe(0);
+    expect(await cold.cloudState.count()).toBe(0);
+    expect(await cold.outbox.count()).toBe(0);
+    expect(await cold.sales.count()).toBe(0);
+    const fresh = await openSavedPaymentSource(cold, id, frame.destination);
+    const recorded = await recordSavedPayment(cold, fresh, f.checked);
+    expect(recorded.payment.id).not.toBe(f.first.payment.id);
+    expect(await cold.outbox.count()).toBe(0);
+    expect(
+      (await cold.nativePaymentActions.toArray()).map((a) => a.state),
+    ).toEqual(['local']);
+  },
+  60000,
+);
+it('a replacement review for withdrawn money requires new consent on the accepted source and delivers once', async () => {
+  const f = await fixture();
+  const retired = (await f.db.nativePaymentActions.toArray()).find(
+    (r) => r.original.invocation.command.type === 'payment.record',
+  )!;
+  await f.db.recordSale({
+    expression: '7',
+    method: 'cash',
+    who: 'Independent sale',
+  });
+  await withdrawOriginal(f, retired.id);
+  await requestSync(f.db, true);
+  expect(await cycle(f)).toBe(true);
+  const setup = (await f.db.setup())!;
+  const frame = await readPaymentReviewFrame(f.db, setup, f.item.id);
+  expect(frame.withdrawnCapture).toBeNull();
+  expect(frame.withdrawnRecording).toBe(true);
+  const opened = await openConfiguredPaymentSource(
+    f.db,
+    setup,
+    f.item.id,
+    frame.key,
+    {},
+    {
+      storage: f.sdk.storage,
+      auth: f.sdk.auth,
+      send: f.send,
+      base: '/app/',
+    },
+  );
+  cleanup.push(async () => opened.stop());
+  const { review } = opened;
+  const comparison = await compareSavedPaymentMoney(f.db, review, {
+    kind: 'counter',
+    who: 'Checked buyer',
+  });
+  const id = newInboxId();
+  await expect(
+    recordSavedPaymentMoney(f.db, review, comparison, false, id),
+  ).rejects.toThrow('Confirm');
+  await expect(
+    recordSavedPaymentMoney(f.db, review, comparison, true, retired.id),
+  ).rejects.toThrow();
+  expect((await f.db.sales.toArray()).map((s) => s.amount)).toEqual([700]);
+  expect(await syncWaitingCount(f.db)).toBe(0);
+  const recorded = await recordSavedPaymentMoney(
+    f.db,
+    review,
+    comparison,
+    true,
+    id,
+  );
+  const again = await recordSavedPaymentMoney(
+    f.db,
+    review,
+    comparison,
+    true,
+    id,
+  );
+  expect(again.payment).toEqual(recorded.payment);
+  expect(again.payment.postings).toHaveLength(1);
+  expect(again.payment.inboxId).toBe(f.item.id);
+  expect(await f.db.inboxItems.count()).toBe(1);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await requestSync(f.db, true);
+    const synced = await cycle(f);
+    expect(
+      synced,
+      JSON.stringify(await f.db.syncSessions.get('active')) +
+        server.lastError(),
+    ).toBe(true);
+    expect(await syncWaitingCount(f.db)).toBe(0);
+    const native = (await readNativePaymentState(f.db))!.projection;
+    expect(native.withdrawals!.map((w) => w.receipt.commandId)).toEqual([
+      retired.id,
+    ]);
+    expect(native.payments[0].postings).toHaveLength(1);
+    expect(
+      (
+        await server.sql.query(
+          'select amount from public.sales where outlet_id=$1 order by amount',
+          [setup.outlet.id],
+        )
+      ).rows,
+    ).toEqual([{ amount: 700 }, { amount: 1525 }]);
+  }
+}, 60000);
+
 async function workingUndoInput(f: Awaited<ReturnType<typeof workingFixture>>) {
   const setup = (await f.db.setup())!,
     data = await readPaymentWorkingRecords(f.db, setup),

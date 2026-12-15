@@ -45,4 +45,4 @@ The local tests exercise the product controllers, SDK and HTTP handlers with Pos
 
 ## Remaining work
 
-M41 remains open for registration after restore, replacement approval, recovery after metadata or access changes, and final acceptance. Each installation supplies its own hosting, connection, accounts, credentials and phone numbers. GitHub Actions, Pages updates, hosted changes, provider setup, CI uploads and release tags remain on hold.
+[A new review after withdrawal](payment-replacement.md) is available in the same preview. M41 remains open for registration after restore, recovery after metadata or access changes, and final acceptance. Each installation supplies its own hosting, connection, accounts, credentials and phone numbers. GitHub Actions, Pages updates, hosted changes, provider setup, CI uploads and release tags remain on hold.

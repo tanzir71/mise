@@ -1,4 +1,5 @@
 import {savedNativePaymentReceipt} from './native-payment-receipt';
+import {captureReplacementSource} from './payment-replacement';
 import {readPaymentWorkingRecords} from './payment-working-records';
 import Dexie from 'dexie';
 import {assertNativePaymentAccess,assertNativePaymentScope,type NativePaymentAccess} from './native-payment-access';
@@ -72,6 +73,18 @@ async function receipt(db:MiseDatabase,proof:SourceProof,item:StoredInboxItem):P
  return {inspection,payment,original:structuredClone(events[0].after as Payment),events,associationCurrent:data?paymentAssociationIsCurrent(payment,data.records,data.payments):null};
 }
 export async function savedPaymentReceipt(db:MiseDatabase,review:SavedPaymentSource):Promise<SavedPaymentReceipt|null>{return db.transaction('r',db.tables,async()=>{const {proof,item}=await guard(db,review);return receipt(db,proof,item);});}
+export async function startReplacementPaymentReview(db:MiseDatabase,review:SavedPaymentSource,nativeToken:string,confirmed:boolean){
+ if(confirmed!==true)throw Error('Confirm that you want a new review of this original source.');
+ return db.transaction('rw',db.tables,async()=>{
+  const tx=Dexie.currentTransaction;
+  try{
+   const {proof,setup,item}=await guard(db,review,true);
+   const id=await captureReplacementSource(db,setup,item,nativeToken,proof.nativeAccess);
+   await guard(db,review,true);
+   return id;
+  }catch(error){try{tx?.abort();}catch{/* Keep the source and its audit atomic. */}throw error;}
+ });
+}
 function checkedFields(p:Payment):CheckedPaymentInput{return {checked:true,...paymentCheckedFields(p)};}
 async function persist(db:MiseDatabase,change:PaymentChange){await db.payments.put(change.payment);await db.events.add(change.event);for(const event of change.evidenceEvents??[])await db.events.add(event);}
 export async function recordSavedPayment(db:MiseDatabase,review:SavedPaymentSource,input:CheckedPaymentInput):Promise<SavedPaymentReceipt>{

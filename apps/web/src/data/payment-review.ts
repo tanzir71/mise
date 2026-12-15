@@ -51,12 +51,23 @@ export async function readPaymentReviewFrame(
         (!native || native.state.mode === 'canonical');
     if (native || (await db.nativePaymentWorkingFacts.count()))
       await readPaymentWorkingRecords(db, setup);
+    const withdrawn = native?.projection.withdrawals?.filter(
+      (w) => w.invocation.command.inboxId === itemId,
+    );
     return {
       setup,
       item,
       destination,
       blocked,
       nativeEligible,
+      withdrawnCapture: withdrawn?.some(
+        (w) => w.invocation.command.type === 'payment.capture',
+      )
+        ? installed
+        : null,
+      withdrawnRecording: !!withdrawn?.some(
+        (w) => w.invocation.command.type === 'payment.record',
+      ),
       key: literalToken({
         setup,
         destination,

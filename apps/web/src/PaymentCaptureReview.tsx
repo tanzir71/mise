@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@mise/ui/primitives.tsx';
 import type { Payment, SetupSnapshot } from '@mise/core/models';
 import type { InboxDestination } from './data/inbox';
@@ -14,6 +14,7 @@ import { readPaymentReviewFrame } from './data/payment-review';
 import {
   openSavedPaymentSource,
   savedPaymentReceipt,
+  startReplacementPaymentReview,
   recordSavedPayment,
   compareSavedPayment,
   associateSavedPayment,
@@ -59,6 +60,8 @@ export function PaymentCaptureReview({
       destination={f.destination}
       blocked={f.blocked}
       nativeEligible={f.nativeEligible}
+      withdrawnCapture={f.withdrawnCapture}
+      withdrawnRecording={f.withdrawnRecording}
       frameKey={f.key}
       archived={f.item.archived}
       onDone={onDone}
@@ -77,6 +80,8 @@ function OpenedPayment({
   destination,
   blocked: frameBlocked,
   nativeEligible,
+  withdrawnCapture,
+  withdrawnRecording,
   frameKey,
   archived,
   onDone,
@@ -86,6 +91,8 @@ function OpenedPayment({
   destination: InboxDestination;
   blocked: boolean;
   nativeEligible: boolean;
+  withdrawnCapture: string | null;
+  withdrawnRecording: boolean;
   frameKey: string;
   archived: boolean;
   onDone: () => void;
@@ -104,6 +111,8 @@ function OpenedPayment({
     [message, setMessage] = useState(''),
     [copyFallback, setCopyFallback] = useState(false);
   const [nativeReady, setNativeReady] = useState(false);
+  const [confirmedCopy, setConfirmedCopy] = useState(false);
+  const navigate = useNavigate();
   const blocked = frameBlocked && !(nativeEligible && nativeReady);
   const alive = useRef(true),
     running = useRef(false),
@@ -203,6 +212,35 @@ function OpenedPayment({
     if (!alive.current) return;
     setOptimistic(value);
     if (text) setMessage(text);
+  }
+  async function startAgain() {
+    if (
+      !review ||
+      !withdrawnCapture ||
+      blocked ||
+      archived ||
+      !confirmedCopy ||
+      running.current
+    )
+      return;
+    running.current = true;
+    setBusy(true);
+    setConfirmedCopy(false);
+    setError('');
+    try {
+      const id = await startReplacementPaymentReview(
+        db,
+        review,
+        withdrawnCapture,
+        confirmedCopy,
+      );
+      if (alive.current) navigate('/inbox/' + id);
+    } catch (problem) {
+      if (alive.current) setError(errorText(problem));
+    } finally {
+      running.current = false;
+      if (alive.current) setBusy(false);
+    }
   }
   async function save(input: Parameters<typeof recordSavedPayment>[2]) {
     if (!review || running.current) return;
@@ -342,15 +380,62 @@ function OpenedPayment({
       ) : saved && busy ? (
         <p aria-busy="true">Checking the saved details and current matches…</p>
       ) : saved ? (
-        <PaymentCaptureActions
-          key={saved.payment.revision}
-          setup={setup}
-          review={review}
-          saved={saved}
-          blocked={blocked}
-          archived={archived}
-          onSaved={receive}
-        />
+        <>
+          {withdrawnRecording && !post ? (
+            <p>
+              An earlier approval to record this payment was withdrawn. Check
+              the current receipts before approving a new recording.
+            </p>
+          ) : null}
+          <PaymentCaptureActions
+            key={saved.payment.revision}
+            setup={setup}
+            review={review}
+            saved={saved}
+            blocked={blocked}
+            archived={archived}
+            onSaved={receive}
+          />
+        </>
+      ) : withdrawnCapture ? (
+        <section
+          className="payment-confirm"
+          aria-label="Withdrawn payment details"
+        >
+          <h2>These payment details were withdrawn</h2>
+          <p>
+            The original stays here. To check the message again, open a separate
+            Inbox copy and choose Payment. You’ll confirm the details again
+            before saving.
+          </p>
+          <p>
+            The copy keeps the message, its time and any images. Opening it
+            again returns to the same copy. This records no money.
+          </p>
+          {archived ? (
+            <p role="status">Reopen the original in Inbox to continue.</p>
+          ) : blocked ? (
+            <Link to="/settings/sync">Review this device’s connection</Link>
+          ) : (
+            <>
+              <label className="payment-check">
+                <input
+                  type="checkbox"
+                  disabled={busy}
+                  checked={confirmedCopy}
+                  onChange={(e) => setConfirmedCopy(e.target.checked)}
+                />
+                I want to review a separate copy
+              </label>
+              <Button
+                disabled={busy || !confirmedCopy}
+                onClick={() => void startAgain()}
+              >
+                Open review copy
+              </Button>
+            </>
+          )}
+        </section>
       ) : (
         <>
           <h2>Review payment text</h2>

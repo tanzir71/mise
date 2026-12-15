@@ -1,0 +1,128 @@
+{
+  "milestone": "M41",
+  "complete": false,
+  "previewDefaultOff": true,
+  "base": "8cf33b0519ae4320a9c1985725303660ee9201b0",
+  "files": [
+    {
+      "path": "apps/web/src/PaymentCaptureReview.tsx",
+      "sha256": "3f2c188737d338db769d5df3cc05e3c12bcc9bb1d59dd44be476b8faa53ff2bd"
+    },
+    {
+      "path": "apps/web/src/data/inbox.ts",
+      "sha256": "1a34d6c621d5d8108cbaaf74452b4322fee541f7d674de5d434ef19244cf6ed3"
+    },
+    {
+      "path": "apps/web/src/data/payment-capture.ts",
+      "sha256": "51e4ef0470942309bcb792c45a4c3920276f087a26f6a2671e0b3c7945095062"
+    },
+    {
+      "path": "apps/web/src/data/payment-replacement.ts",
+      "sha256": "6d2ae244b2613e096b2bb7e893763fde4ab11a6b0a71fbbfca853c3c98671d24"
+    },
+    {
+      "path": "apps/web/src/data/payment-review.ts",
+      "sha256": "c692275d0f97e3e4e657d644af34d2b6d88f3771130807f923e2b144bec15f7a"
+    },
+    {
+      "path": "tests/e2e/native-payment-withdrawal.spec.ts",
+      "sha256": "96a29c0fa8390411e8baadca96b777fb7913eead52bc6163eeb8343ce6948f5e"
+    },
+    {
+      "path": "tests/native-payment-reconciliation.test.ts",
+      "sha256": "44ba01964c9e963dc1bcd1fc0c1da9382abc9bf24f079bf5a71b85ef1e2a9438"
+    }
+  ],
+  "scope": "Explicit review of an independent Inbox copy after capture withdrawal, with new consent required for money.",
+  "verification": {
+    "kind": "Focused checks after the preceding complete sync verification",
+    "lint": true,
+    "types": true,
+    "units": {
+      "files": [
+        "tests/native-payment-reconciliation.test.ts",
+        "tests/native-payment-withdrawal-controls.test.ts",
+        "tests/payment-review.test.ts",
+        "tests/payment-capture.test.ts",
+        "tests/payment-finance.test.ts",
+        "tests/inbox-db.test.ts",
+        "tests/local-inbox.test.ts",
+        "tests/inbox-outbox-adapters.test.ts",
+        "tests/inbox-image-storage.test.ts",
+        "tests/inbox-image-history.test.ts",
+        "tests/inbox-commands.test.ts",
+        "tests/inbox-command-bundle.test.ts"
+      ],
+      "passed": 250,
+      "failed": 0,
+      "skipped": 0,
+      "replacementCases": 6,
+      "reportSha256": "e63c3a3ff0b40b567b975a5c52aabc5c1ae3194f1222041fa04f3714217d709d"
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 51,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 757678,
+        "reportSha256": "59bdddc019b8642cf80429cf5a6e5653a7cfe69ca06e1f0d20d3a14afd542f9a",
+        "comparisons": 5,
+        "metricsSha256": "dbc2a709dd776e7ef7d034abc76fdabc645fe3cc5bbabdbcb3fc46b0516eff6e",
+        "specs": [
+          "tests/e2e/native-payment-withdrawal.spec.ts",
+          "tests/e2e/native-payment-install.spec.ts",
+          "tests/e2e/native-payment-reconciliation.spec.ts",
+          "tests/e2e/payment-capture-ui.spec.ts",
+          "tests/e2e/payment-text.spec.ts",
+          "tests/e2e/local-inbox.spec.ts",
+          "tests/e2e/inbox-outbox.spec.ts"
+        ]
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 51,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 649662,
+        "reportSha256": "0c6cc645e711c8c4b1322858d6b78704d2cdb79c3b0a7c50632da60e23f1ebec",
+        "comparisons": 5,
+        "metricsSha256": "3ef376c978bbbd03968a7ba88be37337f2bcd7f23c2eb9bed6620b837b79b019",
+        "specs": [
+          "tests/e2e/native-payment-withdrawal.spec.ts",
+          "tests/e2e/native-payment-install.spec.ts",
+          "tests/e2e/native-payment-reconciliation.spec.ts",
+          "tests/e2e/payment-capture-ui.spec.ts",
+          "tests/e2e/payment-text.spec.ts",
+          "tests/e2e/local-inbox.spec.ts",
+          "tests/e2e/inbox-outbox.spec.ts"
+        ]
+      }
+    ],
+    "widths": [
+      360,
+      390,
+      768,
+      1024,
+      1440
+    ],
+    "comparisonsInformational": true,
+    "dedicatedReplacementFrame": false,
+    "references": [
+      "M29 utility sheet",
+      "Desktop 18 utility sheet"
+    ],
+    "preliminary": "The first 360 px check missed the existing export preparation command. The corrected test verifies its original ID remains before one Inbox capture for the new item. The connected and restored paths both passed.",
+    "boundary": "Local production builds and a local role-based database fixture. No live installation, separate device or hosted provider was used."
+  },
+  "delivery": {
+    "configuration": "Installation owned",
+    "workflowRunsStarted": false,
+    "hostedChanges": false,
+    "release": false
+  }
+}
