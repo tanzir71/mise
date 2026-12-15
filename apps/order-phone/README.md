@@ -1,0 +1,25 @@
+# Mise Order Phone
+
+Local pairing preview for Android 8.0 and later. Follow the [pairing guide](../../docs/order-phone-pairing.md) with a disposable test installation. This build cannot capture notifications yet.
+
+## Build and test
+
+Install JDK 17, Android SDK platform 36 and its build tools. Set `ANDROID_HOME` locally. Run `pnpm install` in the repository root using the project’s supported Node version. The integration test uses Node and an isolated shop with generated data.
+
+From `apps/order-phone` on Windows, run
+
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+```
+
+On macOS or Linux, use `./gradlew` with the same tasks. The wrapper pins the [Gradle distribution checksum](https://gradle.org/release-checksums/). Find the local APK under `app/build/outputs/apk/debug/`. To exercise manual entry, encrypted storage, recreation and expiry, use `:app:connectedDebugAndroidTest` with only a blank test emulator connected.
+
+For an update check, install the older debug build and the current test APK on a blank emulator. Run only `app.mise.orderphone.OrderPhoneDeviceTest#reloadsTheApprovedTestDeviceAfterUpdate` with the instrumentation argument `miseUpgrade=seed`. Install the newer debug build with `adb install -r` and run the same test with `miseUpgrade=verify`. The second step verifies the encrypted test identity and removes it. Never run these tests on an enrolled shop phone.
+
+## Distribution and privacy
+
+Only the debug variant is enabled. The repository’s shared `debug.keystore` uses the public Android debug alias `androiddebugkey` and standard store and key password `android`. It preserves update compatibility and provides no proof of who published an APK. Use only a trusted source and verify its checksum. Never put a release key, a shop connection, a private phone number or service credentials in this project.
+
+The app requests camera permission only when scanning. Manual entry works without it. It stores its own encryption key in Android Keystore, independently of the build signature. See the [distribution plan](../../handover/docs/08-distribution.md) for the eventual download and update flow.
+
+The bundled Geist Regular and SemiBold files use the Latin 400 and 600 faces from the workspace’s Fontsource Geist package, converted to TrueType for Android. See the [font license](app/src/main/assets/geist-OFL.txt).

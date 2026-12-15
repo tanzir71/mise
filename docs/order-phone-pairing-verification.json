@@ -1,0 +1,441 @@
+{
+  "milestone": "M45",
+  "complete": false,
+  "base": "e78f03fc4016a6f4adb851a54f195114ef45cde9",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sha256": "9166fa4719142592a1b736c9974f586b2d74ce4c0100683598b5fba581e035a0"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "1b3dd00626e7a4a4435766af0a71b80697307bd8e10c681f4012bb58eb05a4be"
+    },
+    {
+      "path": "apps/order-phone/.gitignore",
+      "sha256": "95b435bb36d1219ce6c78022cf77fc4edaf112482bf14addd62d828e9bceae17"
+    },
+    {
+      "path": "apps/order-phone/README.md",
+      "sha256": "1b6f74f038db4435ebe6707197f9a68ec8cbfa8e8f17fd992bf2247d15b73ed6"
+    },
+    {
+      "path": "apps/order-phone/app/build.gradle.kts",
+      "sha256": "41970fa42dbde04c28032927a875a256bcb1035841ada7ea69cb75259323a7c0"
+    },
+    {
+      "path": "apps/order-phone/app/src/androidTest/java/app/mise/orderphone/OrderPhoneDeviceTest.kt",
+      "sha256": "ded4ef1e4961bd020643454216c1e8d8effc02db6347913b439ad6c430e0861f"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/AndroidManifest.xml",
+      "sha256": "04a2300e37ac318599a05ee34d953d5e30d61e471d1a9b2dea251f68619d058a"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/assets/geist-OFL.txt",
+      "sha256": "71609cbb5c78b5870d712eab73a31d76622635c6ed034ab5cee3b9ecbda8685f"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/Enrollment.kt",
+      "sha256": "cae1606530291ddfe0a68cdb1caff9030317b45d8609fec28c4ce50365b0f412"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/InvitationScanner.kt",
+      "sha256": "05d09cd045a14f8f1c58e9bd778182651e9bdfe5c1b3f2ac4b24ae1086ffacdd"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/OrderPhoneActivity.kt",
+      "sha256": "3fc9c7b12ad60e17e2ad892b7a49443922d8ae05f5e2d44c516af9df36761b59"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneApi.kt",
+      "sha256": "8a4731f7cf9dd426cfe30b28cf2e0b240487a10ef71ea05d902996de959a998a"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneModel.kt",
+      "sha256": "3a29c46850d71ba7a8303d9b718e10214e1fc5c7774e0344dd760a450f9f5cec"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/java/app/mise/orderphone/PhoneVault.kt",
+      "sha256": "ae984327903bef4561f788ba01ed032bd85ce7574c078663603889fb4bed5a81"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/res/drawable-xxxhdpi/mise_foreground.png",
+      "sha256": "a3d6532fcc2df896a0e62c37e078b73da0c5663504bbe6a0c171ffa9c5a4bd09"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/res/font/geist_regular.ttf",
+      "sha256": "c9fd7c1263a08ff523ca5908e04be3aef4c053b7f21a9c321f771fae85ec8d8a"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/res/font/geist_semibold.ttf",
+      "sha256": "d10ce38e2eb702d4b3d993c2075a1f729de5ffddbd4fbaf439c9cffa58712a9f"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/res/mipmap-anydpi/ic_launcher.xml",
+      "sha256": "2961eed45a08497b0544b17ad76c237f4cc69ee7c6e73a402fdac5ec595c6bad"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/res/values-v27/theme.xml",
+      "sha256": "74bd017a09683a1390b256b134467ec47d3f9b3eaebf185e76a2155f0b09978f"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/res/values/theme.xml",
+      "sha256": "35bebb086f6f37fcb9b3139a13537fb03d1504988537a11b16732227371c05e2"
+    },
+    {
+      "path": "apps/order-phone/app/src/main/res/xml/data_extraction_rules.xml",
+      "sha256": "fae06345d9da27121a7a4dd19f2cf9dececd0874ac8a495d496c9d5204ed96b7"
+    },
+    {
+      "path": "apps/order-phone/app/src/test/java/app/mise/orderphone/PhoneApiTest.kt",
+      "sha256": "49a6606ab569ccc756555501dcc82971ce09b6afd1c4ae954ff490ecd9d01f94"
+    },
+    {
+      "path": "apps/order-phone/build.gradle.kts",
+      "sha256": "ab47677ab74a4ad486cae3ed0fbcc57519cb0cbdbd83d4390c900de9e74a56ed"
+    },
+    {
+      "path": "apps/order-phone/debug.keystore",
+      "sha256": "b6dbcfdf92e9c1dbf93e3254ace527721ad669bc13cc6ac53d814ce469936a52"
+    },
+    {
+      "path": "apps/order-phone/gradle.properties",
+      "sha256": "835ea69251bc5957e2e5d689e3b6b8067729d9120cc52b5ec343f1783044c52c"
+    },
+    {
+      "path": "apps/order-phone/gradle/wrapper/gradle-wrapper.jar",
+      "sha256": "b3a875ddc1f044746e1b1a55f645584505f4a10438c1afea9f15e92a7c42ec13"
+    },
+    {
+      "path": "apps/order-phone/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "403eb3de832e3172dd4997df5ee795427fcf03edc7fa1e2ef73e0e046e2990c8"
+    },
+    {
+      "path": "apps/order-phone/gradlew",
+      "sha256": "fb68debc1b1acf8ec55dc0d5e5495e1dedd0bd6b61f304bee61613eeb2bd9b92"
+    },
+    {
+      "path": "apps/order-phone/gradlew.bat",
+      "sha256": "9ca26d733ada3a45f27b2151288f54e75c9f95b287d1f82ef942ec5cc2d4f006"
+    },
+    {
+      "path": "apps/order-phone/settings.gradle.kts",
+      "sha256": "a2cf2cdb453dd550f3df91576ddb60baae32289966c7162a7d4a1bbefbba7623"
+    },
+    {
+      "path": "docs/order-phone-pairing.md",
+      "sha256": "0f6ab1826e0352ce68f1721dd32e7f7fba721478d4121605f25eb627992887e0"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "347b0b121dd3691a21f5970119571051e085feda7f3831f00aa81a234adf9982"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "30506d881ac188ec5f2e783c08cacb9d83a61bfb859d79a8ce1552d8d23142c8"
+    },
+    {
+      "path": "tests/fixtures/order-phone-bridge.mjs",
+      "sha256": "1a0851b20fcdf2bc2372ff65ca6a101f0a33c10d493649833c0d304d57845d2e"
+    }
+  ],
+  "scope": "Order phone pairing, verification, encrypted local access, stopped channel reports and revocation.",
+  "transport": {
+    "kind": "Separate local JVM harness using the compiled Kotlin transport and a disposable loopback certificate",
+    "passed": 10,
+    "logSha256": "351c417f521671983775965f1b3e5d2ecd713638839b2f8356c2ad085ef286d4",
+    "cases": [
+      "Untrusted certificate",
+      "Successful UTF-8 JSON request with verified headers",
+      "Revoked device",
+      "Non-JSON reply",
+      "Redirect refused",
+      "Oversized body with declared length",
+      "Oversized streaming body",
+      "Trailing document",
+      "Invalid UTF-8",
+      "Temporary server error"
+    ]
+  },
+  "decoder": {
+    "kind": "Local check of the compiled phone decoder with the web app QR library, payload shape and rendering options",
+    "passed": 12,
+    "size": 232,
+    "orientations": 4,
+    "logSha256": "bce4e40ef00dcec7ab5ad1f10f786ca561cf4a585fa27fec3b8cde2bc754a9f0"
+  },
+  "verification": {
+    "kind": "Isolated Android emulator and local HTTP and SQL shop",
+    "lint": true,
+    "types": true,
+    "exports": 270,
+    "units": {
+      "files": [
+        "tests/portal-recipe.test.ts",
+        "tests/portal-recipe-access.test.ts",
+        "tests/payments.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/device-access-handler.test.ts",
+        "tests/device-access-http.test.ts",
+        "tests/device-access.test.ts",
+        "tests/service-monitor.test.ts",
+        "tests/flags.test.ts",
+        "tests/extension-companion.test.ts",
+        "tests/portal-delivery.test.ts",
+        "tests/extension-updates.test.ts",
+        "tests/artifacts.test.ts",
+        "tests/downloads.test.ts",
+        "tests/orders.test.ts",
+        "tests/order-commands.test.ts",
+        "tests/order-command-bundle.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-outbox-adapters.test.ts",
+        "tests/backup-db.test.ts",
+        "tests/live-store.test.ts",
+        "tests/sync-feed.test.ts",
+        "tests/portal-coverage.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/owner-task-session.test.ts",
+        "tests/owner-task-recovery.test.ts",
+        "tests/live-store-session.test.ts",
+        "tests/live-store-link-lifetime.test.ts",
+        "tests/desk-notifications.test.ts",
+        "tests/kitchen-alarm-tasks.test.ts",
+        "tests/device-admin-session.test.ts",
+        "tests/device-admin-remote.test.ts"
+      ],
+      "passed": 532,
+      "failed": 0,
+      "skipped": 0,
+      "reportSha256": "83c227e6d1f1ec64db3fb9214f5ed5f23a4609750f164728e97ee498b721f9b8"
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 164875,
+        "reportSha256": "8e69a937b6a712b71231ba9ff14f4aaf8cbaed3318853b6c0a753c88f5671b9b",
+        "specs": [
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/device-access-ui.spec.ts",
+          "tests/e2e/setup.spec.ts",
+          "tests/e2e/portal-coverage.spec.ts",
+          "tests/e2e/device-screen-storage.spec.ts"
+        ]
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "workers": 1,
+        "durationMs": 172424,
+        "reportSha256": "da57961f01e4bf35fb6ef7665df10fdfccef6152158317261fb74a775c3087eb",
+        "specs": [
+          "tests/e2e/start-service.spec.ts",
+          "tests/e2e/service-pairing.spec.ts",
+          "tests/e2e/device-access-ui.spec.ts",
+          "tests/e2e/setup.spec.ts",
+          "tests/e2e/portal-coverage.spec.ts",
+          "tests/e2e/device-screen-storage.spec.ts"
+        ]
+      }
+    ],
+    "android": {
+      "name": "0.5.0-preview.4",
+      "code": 2,
+      "minSdk": 26,
+      "targetSdk": 36,
+      "cleanDebugBuild": true,
+      "apkSha256": "6e2df5818aadbb7e4638b8e056bc2b66b1bfc47b39a1118533ccbadf647b6c30",
+      "signerSha256": "8fa8ea28c4c6b84dd6be2b79eb69bfb078b5a582a780b2ebd66a099afb838efb",
+      "archiveCredentialScan": true,
+      "lint": {
+        "errors": 0,
+        "warnings": [
+          "OldTargetApi",
+          "GradleDependency",
+          "GradleDependency",
+          "GradleDependency",
+          "ObsoleteSdkInt"
+        ]
+      },
+      "jvm": {
+        "passed": 6,
+        "skipped": 0,
+        "failed": 0,
+        "reportSha256": "dfb31195eb201dc681c68c9738c5034e60a67d332197543f3232e6e87686b855"
+      },
+      "update": {
+        "fromCode": 1,
+        "toCode": 2,
+        "sameSigner": true,
+        "retainedApprovedDevice": true,
+        "priorLocalApkSha256": "6d2affdc8b716b5503dfcaf4da0ba3a77f71595e15915f09ed6b87f0aafc8ace"
+      },
+      "api": 35,
+      "emulator": [
+        {
+          "widthDp": 360,
+          "passed": 3,
+          "skipped": 0,
+          "logSha256": "b3367293e19ef8badfa87e174737dbbbd4678f136ca2dc710062acaa3b02c2ad",
+          "screenshots": [
+            {
+              "screen": "pair",
+              "sha256": "e5849d40d4646f09e371e3bcbb4c70fef38d2684e2f960446c405617bdfe90dc",
+              "height": 1600,
+              "width": 720
+            },
+            {
+              "screen": "manual",
+              "sha256": "cbbfb8b08609a9b176f7bcecd3978b6c857f2167582730f127940c950d184e1f",
+              "height": 1600,
+              "width": 720
+            },
+            {
+              "screen": "start",
+              "sha256": "8b315de0c77ab1abd91638731858a20905ae714d16edca5ad5039943d32d6ff5",
+              "height": 1600,
+              "width": 720
+            }
+          ]
+        },
+        {
+          "widthDp": 390,
+          "passed": 3,
+          "skipped": 0,
+          "logSha256": "494e198930c05d8ed47213b41375cdf6faf7b0deb39009015fb9b5864754a30b",
+          "screenshots": [
+            {
+              "screen": "pair",
+              "sha256": "25a6c749fefdd2397aab303218b73f7b025fed418c402dca7dd555b9448b8e90",
+              "height": 1688,
+              "width": 780
+            },
+            {
+              "screen": "manual",
+              "sha256": "18a2e5b8375759cc18f7c4bb551bb6056fdb932f8b33982af792830a48364be8",
+              "height": 1688,
+              "width": 780
+            },
+            {
+              "screen": "start",
+              "sha256": "fb0f1eefab4e0eca70927100f25accbf8d9e0620b830bdf2d57220de54f075f6",
+              "height": 1688,
+              "width": 780
+            }
+          ]
+        },
+        {
+          "widthDp": 768,
+          "passed": 3,
+          "skipped": 0,
+          "logSha256": "a61f91aaf040624eeb214cd06b228a980263cd15cc72cbbd6a1928ea8208ef80",
+          "screenshots": [
+            {
+              "screen": "pair",
+              "sha256": "79c12df31c9febabaa754d6d59c06fbabcc562bad9c53a624edf153bb346500b",
+              "height": 1536,
+              "width": 1152
+            },
+            {
+              "screen": "manual",
+              "sha256": "ec00aa6a616618c8ef18a4a7bae03ae23371646dc78716b87a18a3508efb487e",
+              "height": 1536,
+              "width": 1152
+            },
+            {
+              "screen": "start",
+              "sha256": "294531155184ac160f5a08617acca77ed16fd0b0432314c0d6e3b5cdb0ba176f",
+              "height": 1536,
+              "width": 1152
+            }
+          ]
+        },
+        {
+          "widthDp": 1024,
+          "passed": 3,
+          "skipped": 0,
+          "logSha256": "00b6b3aefccf3f2c0d59465d59ee7c3f309d0af7ef71f4d5bfb6483f3a599095",
+          "screenshots": [
+            {
+              "screen": "pair",
+              "sha256": "6964df3a04c060ba2fe67551c8b3c52e11e3e8e2551b96a6226ee7d07926570f",
+              "height": 1032,
+              "width": 1024
+            },
+            {
+              "screen": "manual",
+              "sha256": "bd4df9da85111b18c1a14c05cf129727cb52c3f7d7855d982efe013dc54fe708",
+              "height": 1032,
+              "width": 1024
+            },
+            {
+              "screen": "start",
+              "sha256": "53c09f82d34f981b1ff6c0a8488a6c026cb7c6f8124fd260817ce0a365a401af",
+              "height": 1032,
+              "width": 1024
+            }
+          ]
+        },
+        {
+          "widthDp": 1440,
+          "passed": 3,
+          "skipped": 0,
+          "logSha256": "df56b54038004a2984546733e4d31ac5c0cac2a02b09cacc1a9c62394eb5f06e",
+          "screenshots": [
+            {
+              "screen": "pair",
+              "sha256": "6c543227a4b8a00d6fbbea26c2ae5f20c9995421459918be110c490636564077",
+              "height": 1000,
+              "width": 1440
+            },
+            {
+              "screen": "manual",
+              "sha256": "c84d39cf30068634f48ac171e2b0ca877de3862a99c952441750969223a3f3b3",
+              "height": 1000,
+              "width": 1440
+            },
+            {
+              "screen": "start",
+              "sha256": "7d537307c72a8e6e85504ae9bf069ed27603a9245d4168b38736331d4ce33920",
+              "height": 1000,
+              "width": 1440
+            }
+          ]
+        }
+      ]
+    },
+    "widths": [
+      360,
+      390,
+      768,
+      1024,
+      1440
+    ],
+    "comparisonsInformational": true,
+    "comparisons": 5,
+    "metricsSha256": "251de3c4d49b2a1342cbb83e9a7571cc0db746729513831a191b47f65b82725f",
+    "references": [
+      "M11 order phone Start service"
+    ],
+    "boundary": "Synthetic QR camera buffers and manual emulator entry. Local protocol exercises approval, stopped status and revocation via a private test pipe. Physical devices, live camera scans, deployed HTTPS, notification delivery, staff check-in and reboot remain unverified."
+  },
+  "delivery": {
+    "configuration": "Installation owned",
+    "workflowRunsStarted": false,
+    "hostedChanges": false,
+    "release": false,
+    "apkPublished": false
+  }
+}

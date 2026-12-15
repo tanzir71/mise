@@ -1,2 +1,5 @@
 .githooks/* text eol=lf
+apps/order-phone/gradlew text eol=lf
+apps/order-phone/gradlew.bat text eol=crlf
+apps/order-phone/debug.keystore binary
 tests/fixtures/sync-read-before-native.txt text eol=lf

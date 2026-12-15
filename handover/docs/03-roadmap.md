@@ -215,6 +215,7 @@ Spec: `phases/phase-4-capture.md`
 - [ ] **M44** Completeness check (portal vs queue every 20 minutes) + "nothing missed" banner · M · T3
   - [Portal checks](../../docs/portal-checks.md) cover open lists, stale reports, one review task per recovered draft and the Orders and Live views. [Local verification](../../docs/portal-checks-verification.json) uses a simulated 20-minute interval. Shop hardware and live vendor validation remain open.
 - [ ] **M45** Android order phone v1: notification listener (WhatsApp, bKash, Nagad, missed calls) → backend; **debug-signed APK published to `downloads/`** · L · T3
+  - [Android pairing](../../docs/order-phone-pairing.md) includes QR and manual entry, manager approval, encrypted local access and a stopped heartbeat. [Local checks](../../docs/order-phone-pairing-verification.json) use an emulator and a synthetic shop. Notification intake, offline delivery, reboot, staff check-in, physical phone validation and APK distribution are open.
 - [ ] **M46** Staff group listener (via M45): check-ins, stock notes → suggestions · M · T3
 - [ ] **M47** OCR v2 (optional): server vision model via an edge function, behind a flag and with cost limits · M · T4
 

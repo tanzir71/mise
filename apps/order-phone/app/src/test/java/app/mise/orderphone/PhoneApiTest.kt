@@ -1,0 +1,148 @@
+package app.mise.orderphone
+
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
+import java.io.File
+import java.util.concurrent.TimeUnit
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+
+class PhoneApiTest {
+    private val shop = Shop("https://phone.example.test", "sb_publishable_fixture")
+    private val invite = Invitation(shop, "a".repeat(64))
+    private fun qr() = JSONObject().put("v", 1).put("kind", "order-phone")
+        .put("connection", shop.json()).put("code", invite.code)
+
+    @Test fun scansTheVisiblePixelsOfAPaddedCameraFrameAndRejectsWrongKinds() {
+        val decoder = InvitationDecoder()
+        fun scan(payload: String): Invitation {
+            val image = QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, 512, 512)
+            val stride = 544
+            // The camera can omit the padding after its last visible row.
+            val bytes = ByteArray(511 * stride + 512)
+            for (y in 0..511) for (x in 0..511) {
+                bytes[y * stride + x] = if (image[x, y]) 0 else -1
+            }
+            return decoder.decode(bytes, stride, 512, 512)
+        }
+        val result = scan(qr().toString())
+        assertEquals(shop.apiUrl, result.shop.apiUrl)
+        assertEquals(shop.publishableKey, result.shop.publishableKey)
+        assertEquals(invite.code, result.code)
+        assertThrows(Exception::class.java) { scan(qr().put("kind", "extension").toString()) }
+        assertThrows(Exception::class.java) { decoder.decode(ByteArray(32), 32, 32, 2) }
+    }
+
+    @Test fun checksTheExactShopAndPhoneQrBeforeSendingAnything() {
+        assertEquals(shop.apiUrl, Invitation.read(qr().toString()).shop.apiUrl)
+        for (text in listOf(qr().put("v", "1").toString(), qr().put("kind", "extension").toString(),
+            qr().put("code", "123456").toString(), qr().put("token", "extra").toString(),
+            qr().toString() + "{}", "x".repeat(5000))) {
+            assertThrows(Exception::class.java) { Invitation.read(text) }
+        }
+        for (url in listOf("http://local.example.test", shop.apiUrl + "/other", shop.apiUrl + "?id=x",
+            shop.apiUrl + "#x", "https://guest@phone.example.test", "file:///tmp", "https://x:87777")) {
+            assertThrows(Exception::class.java) { Shop(url, shop.publishableKey) }
+        }
+        assertThrows(Exception::class.java) { Shop(shop.apiUrl, "private") }
+    }
+
+    @Test fun aRetryRestoresTheSameRequestWithoutLoggingSecrets() {
+        val a = Enrollment.prepare(invite)
+        val b = Enrollment.restore(a.toPrivateBytes())
+        assertTrue(idValid(b.id))
+        assertEquals(a.id, b.id)
+        assertEquals(a.token, b.token)
+        assertEquals(a.comparison(), b.comparison())
+        assertTrue(b.comparison().matches(Regex("[A-F0-9]{4}(-[A-F0-9]{4}){3}")))
+        assertFalse(b.toString().contains(a.token))
+        assertFalse(b.toString().contains(invite.code))
+        assertNotEquals(a.token, Enrollment.prepare(invite).token)
+        assertNotEquals(a.id, Enrollment.prepare(invite).id)
+    }
+
+    @Test fun expiresAndRejectsSpoofedApprovals() {
+        val device = Enrollment.prepare(invite, 1000)
+        val api = PhoneApi(PhoneTransport { _, _ -> error("Expired requests never go out") }) { 601000 }
+        assertThrows(AccessEnded::class.java) { api.claim(device) }
+        val result = JSONObject().put("v", 1).put("kind", "order-phone").put("id", device.id)
+            .put("state", "approved").put("verification", device.comparison())
+            .put("sources", JSONArray().put("calls")).put("expiresAt", 100000)
+        for ((key, value) in listOf("verification" to "AAAA-BBBB-CCCC-DDDD", "state" to "waiting",
+            "kind" to "extension", "id" to newId(), "expiresAt" to 1, "sources" to JSONArray(),
+            "sources" to JSONArray().put("foodpanda"), "sources" to JSONArray().put("calls").put("calls"))) {
+            val invalid = JSONObject(result.toString()).put(key, value)
+            val client = PhoneApi(PhoneTransport { _, _ -> invalid }) { 2000 }
+            assertThrows(Exception::class.java) { client.claim(device) }
+        }
+        val accepted = PhoneApi(PhoneTransport { _, _ -> result }) { 2000 }.claim(device)
+        assertTrue(accepted.paired)
+        assertNull(accepted.code)
+        assertFalse(accepted.toPrivateBytes().decodeToString().contains(invite.code))
+    }
+
+    @Test fun rejectsStaleAndCrossDeviceReports() {
+        val a = Enrollment.prepare(invite)
+        val device = Enrollment(shop, a.id, a.token, null, 1000000, listOf("calls"))
+        val request = newId()
+        fun bad(command: Any, id: String) {
+            val client = PhoneApi(PhoneTransport { _, _ ->
+                JSONObject().put("v", 1).put("deviceId", id).put("at", 100000)
+                    .put("requestId", request).put("command", command)
+            }) { 100000 }
+            assertThrows(Exception::class.java) { client.reportStopped(device) }
+        }
+        val command = JSONObject().put("id", request).put("deviceId", device.id).put("at", 10000)
+            .put("action", "report").put("sources", JSONArray().put("calls"))
+        bad(command, device.id)
+        bad(JSONObject.NULL, newId())
+        bad(command.put("at", 99999).put("action", "open-tabs"), device.id)
+        bad(command.put("action", "report").put("sources", JSONArray().put("bkash")), device.id)
+    }
+
+    @Test(timeout = 60000) fun actualShopApprovesOnlyOneRequestThenSeesTheStoppedReportAndRevokesAccess() {
+        val root = generateSequence(File(".").canonicalFile) { it.parentFile }
+            .first { File(it, "tests/fixtures/order-phone-bridge.mjs").isFile }
+        val process = ProcessBuilder("node", "tests/fixtures/order-phone-bridge.mjs")
+            .directory(root).redirectError(ProcessBuilder.Redirect.INHERIT).start()
+        try {
+            val input = process.inputStream.bufferedReader()
+            val out = process.outputStream.bufferedWriter()
+            fun exchange(json: JSONObject): JSONObject {
+                out.write(json.toString())
+                out.newLine()
+                out.flush()
+                return jsonObject(input.readLine() ?: error("Missing local reply."))
+            }
+            val code = jsonObject(input.readLine() ?: error("Start the synthetic shop.")).text("code")
+            val device = Enrollment.prepare(Invitation(shop, code))
+            val client = PhoneApi(PhoneTransport { pc, payload ->
+                val response = exchange(JSONObject().put("token", pc.token).put("payload", payload))
+                if (response.getInt("status") == 401) throw AccessEnded()
+                assertEquals(200, response.getInt("status"))
+                response.getJSONObject("body")
+            })
+            assertFalse(client.claim(device).paired)
+            val retry = Enrollment.restore(device.toPrivateBytes())
+            assertFalse(client.claim(retry).paired)
+            assertTrue(exchange(JSONObject().put("approve", retry.comparison())).getBoolean("approved"))
+            val approved = client.claim(retry)
+            assertTrue(approved.paired)
+            assertNull(approved.code)
+            assertEquals(setOf("whatsapp", "bkash", "calls"), approved.sources.toSet())
+            assertTrue(client.reportStopped(approved) > 0)
+            val visible = exchange(JSONObject().put("inspect", true))
+            assertEquals("stopped", visible.getString("state"))
+            val rows = visible.getJSONArray("sources")
+            assertEquals(3, rows.length())
+            for (i in 0 until rows.length()) assertEquals("stopped", rows.getJSONObject(i).getString("state"))
+            assertTrue(exchange(JSONObject().put("revoke", approved.id)).getBoolean("revoked"))
+            assertThrows(AccessEnded::class.java) { client.reportStopped(approved) }
+        } finally {
+            process.outputStream.close()
+            if (!process.waitFor(5, TimeUnit.SECONDS)) process.destroyForcibly()
+        }
+    }
+}

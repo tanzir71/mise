@@ -1,0 +1,171 @@
+package app.mise.orderphone
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.content.pm.ApplicationInfo
+import android.os.SystemClock
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.EditText
+import android.widget.TextView
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class OrderPhoneDeviceTest {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val vault = PhoneVault(context)
+
+    private fun View.all(): List<View> = listOf(this) +
+        if (this is ViewGroup) (0 until childCount).flatMap { getChildAt(it).all() } else emptyList()
+
+    private fun ActivityScenario<OrderPhoneActivity>.withScreen(
+        title: String, action: (View, List<TextView>) -> Unit = { _, _ -> }
+    ) {
+        val deadline = SystemClock.uptimeMillis() + 10000
+        while (SystemClock.uptimeMillis() < deadline) {
+            instrumentation.waitForIdleSync()
+            var found = false
+            onActivity { a ->
+                val root = a.findViewById<View>(android.R.id.content)
+                val texts = root.all().filterIsInstance<TextView>().filter { it.isShown }
+                if (root.width > 0 && texts.any { it.text.toString() == title && it.isLaidOut }) {
+                    action(root, texts)
+                    found = true
+                }
+            }
+            if (found) return
+            SystemClock.sleep(50)
+        }
+        fail("The expected test screen did not appear: " + title)
+    }
+
+    private fun checkScreen(root: View, texts: List<TextView>, name: String) {
+        for (view in texts) {
+            assertTrue(view.width <= root.width)
+            if (view is Button) assertTrue(view.height >= 44 * view.resources.displayMetrics.density)
+            val layout = view.layout ?: continue
+            for (line in 0 until layout.lineCount) assertEquals(0, layout.getEllipsisCount(line))
+        }
+        // Only the disposable emulator and synthetic screens save QA images.
+        if (InstrumentationRegistry.getArguments().getString("miseScreens") != "synthetic") return
+        val bitmap = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+        root.draw(Canvas(bitmap))
+        File(context.cacheDir, "m45-" + name + ".png").outputStream().use {
+            assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it))
+        }
+        bitmap.recycle()
+    }
+
+    @Test fun manualEntryRejectsInvalidSettingsAndRequiresConfirmation() {
+        check(vault.load() == null) { "Use a blank test profile." }
+        ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
+            screen.onActivity { activity ->
+                assertTrue(activity.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+                assertEquals(0, activity.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
+            }
+            screen.withScreen("Pair this order phone") { root, rows ->
+                checkScreen(root, rows, "pair")
+                rows.single { it.text.toString() == "Enter code by hand" }.performClick()
+            }
+            screen.withScreen("Enter pairing details") { root, rows ->
+                checkScreen(root, rows, "manual")
+                val fields = rows.filterIsInstance<EditText>()
+                assertEquals(3, fields.size)
+                assertTrue(fields.none { it.isSaveEnabled })
+                fields[0].setText("http://phone.example.test")
+                fields[1].setText("sb_publishable_fixture")
+                fields[2].setText("a".repeat(64))
+                rows.single { it.text.toString() == "Check details" }.performClick()
+            }
+            screen.withScreen("Check the HTTPS address, publishable key and 64-character phone code.") { _, rows ->
+                rows.filterIsInstance<EditText>().first().setText("https://phone.example.test")
+                rows.single { it.text.toString() == "Check details" }.performClick()
+            }
+            screen.withScreen("Check the shop") { _, rows ->
+                assertTrue(rows.any { it.text.toString() == "https://phone.example.test" })
+                assertTrue(rows.none { it.text.toString().contains("sb_publishable_") })
+                rows.single { it.text.toString() == "Cancel" }.performClick()
+            }
+            screen.withScreen("Pair this order phone")
+            assertNull(vault.load())
+        }
+    }
+
+    // A separate invocation can stop after seeding a blank test profile. Run
+    // the "verify" step after installing the next debug APK over the first.
+    @Test fun reloadsTheApprovedTestDeviceAfterUpdate() {
+        val mode = InstrumentationRegistry.getArguments().getString("miseUpgrade")
+        val address = "https://update.example.test"
+        val id = "0".repeat(26)
+        val fixtureKey = "sb_publishable_fixture"
+        val token = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(ByteArray(32) { 3 })
+        if (mode == null || mode == "seed") {
+            check(vault.load() == null) { "Use a blank test profile." }
+            vault.save(Enrollment(Shop(address, fixtureKey), id, token, null,
+                System.currentTimeMillis() + 3600000, listOf("calls")))
+            if (mode == "seed") return
+        }
+        check(mode == null || mode == "verify")
+        val saved = checkNotNull(vault.load())
+        check(saved.shop.apiUrl == address && saved.id == id && saved.token == token &&
+            saved.shop.publishableKey == fixtureKey && saved.sources == listOf("calls") && saved.paired)
+        try {
+            ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
+                screen.withScreen("Start service") { _, rows ->
+                    assertTrue(rows.any { it.text.toString() == address })
+                }
+            }
+        } finally {
+            vault.clear()
+        }
+    }
+
+    @Test fun encryptedDeviceSurvivesRecreationAndIsClearedAtExpiry() {
+        check(vault.load() == null) { "Use a blank test profile." }
+        val invitation = Invitation(Shop("https://phone.example.test", "sb_publishable_fixture"), "b".repeat(64))
+        val request = Enrollment.prepare(invitation)
+        try {
+            vault.save(request)
+            val ciphertext = File(context.noBackupFilesDir, "phone.v1").readBytes().decodeToString()
+            assertFalse(ciphertext.contains(request.token))
+            assertFalse(ciphertext.contains(invitation.code))
+            assertFalse(ciphertext.contains("phone.example.test"))
+            ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
+                screen.withScreen("Compare all four groups") { _, rows ->
+                    assertTrue(rows.any { it.text.toString() == request.comparison() })
+                }
+                screen.recreate()
+                screen.withScreen("Compare all four groups")
+            }
+            val approved = Enrollment(request.shop, request.id, request.token, null,
+                System.currentTimeMillis() + 3600000, listOf("whatsapp", "bkash", "calls"))
+            vault.save(approved)
+            ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
+                screen.withScreen("Start service") { root, rows ->
+                    checkScreen(root, rows, "start")
+                    assertTrue(rows.any { it.text.toString().contains("Listening is off") })
+                    assertTrue(rows.none { it.text.toString().contains(approved.token) })
+                }
+                screen.recreate()
+                screen.withScreen("Start service")
+                assertEquals(approved.id, vault.load()!!.id)
+            }
+            vault.save(Enrollment(request.shop, request.id, request.token, null, 1L, listOf("calls")))
+            ActivityScenario.launch(OrderPhoneActivity::class.java).use { screen ->
+                screen.withScreen("Access expired. Pair this phone again.")
+                assertNull(vault.load())
+            }
+        } finally {
+            vault.clear()
+        }
+    }
+}

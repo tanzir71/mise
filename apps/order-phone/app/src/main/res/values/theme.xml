@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Mise Order Phone</string>
+    <string name="invalid_invite">Check the HTTPS address, publishable key and 64-character phone code.</string>
+    <style name="AppTheme" parent="@style/AppThemeBase"/>
+    <style name="AppThemeBase" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">@font/geist_regular</item>
+        <item name="android:windowBackground">#F5F5F4</item>
+        <item name="android:colorAccent">#171716</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#171716</item>
+        <item name="android:statusBarColor">#F5F5F4</item>
+    </style>
+</resources>

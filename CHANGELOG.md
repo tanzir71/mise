@@ -6,6 +6,8 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- The [Android order phone](docs/order-phone-pairing.md) can pair with a shop by QR or manual entry. The manager approves the phone and can revoke it. This local preview checks the connection and reports that listening is stopped. Notification capture and a public APK are still pending.
+
 - [Portal checks](docs/portal-checks.md) compare the selected boards with the queue every 20 minutes. Orders and Live show the last complete check. A missed order creates an unpaid draft and an Inbox task for review.
 
 - The [Mise Capture preview](docs/extension-preview.md) now has a [Chrome download](downloads/README.md). Shops can opt into [portal order imports](docs/portal-delivery.md) after checking their layouts. A retry returns the original order number. A changed order needs review. Live vendor checks are still pending.
