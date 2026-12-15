@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (remote operator transport). Host the official TypeScript MCP SDK on a separate Node service behind HTTPS. Each installation supplies an OAuth 2.1 issuer, validates access tokens for the specific resource and binds each subject and client to a revocable outlet key. Keep owner sessions in the enrollment process and privileged API credentials in the commands function. A prepared reply goes to the owner’s Inbox for manual delivery. M52 remains open for order, courier, payment, stock and supplier commands.
+
 - 2026-12-16 (operator permissions). Start paused in Watch for every task. Reserve each record for up to 15 minutes and bind Inbox choices to the original agent, outlet, policy, command and revision. Use server time and current records when consuming an approval in the command transaction. Closing a hold keeps a step-back note and the original review. End users configure their installation. Remote execution follows in M52.
 
 - 2026-12-16 (Operator and Live history). Use a single activity feed with separate local and Live sources. Let each domain decide whether a correction is still possible. Recheck the reviewed event and affected records inside the write transaction. Live also needs a fresh server read for the same outlet and event. Never use a remote description to construct an edit. Keep source-linked payments and image invoices in their original review flows.

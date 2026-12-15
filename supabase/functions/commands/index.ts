@@ -1,3 +1,4 @@
+import {createOperatorHandler,operatorBackend} from '../_shared/operator-commands.ts';
 import {createCommandsHandler,createCommandStore} from '../_shared/commands-handler.ts';
 import {createOrderReviewHandler,createOrderReviewStore} from '../_shared/order-review.ts';
 import {createMoneyReviewHandler,createMoneyReviewStore} from '../_shared/money-review.ts';
@@ -12,6 +13,10 @@ try{
   if(!origins.size||[...origins].some(origin=>new URL(origin).origin!==origin))throw new Error('Origins required');
   const apiUrl=Deno.env.get('SUPABASE_URL')||'',key=Deno.env.get('MISE_PUBLISHABLE_API_KEY')||'',serviceKey=Deno.env.get('MISE_SERVICE_API_KEY'),commands=createCommandsHandler({store:createCommandStore(apiUrl,key,fetch,{serviceKey}),origins});
   handler=async request=>{
+    if(new URL(request.url).searchParams.has('operator')){
+      if(Deno.env.get('MISE_OPERATOR_COMMANDS')!=='true'||!serviceKey)return new Response(null,{status:404});
+      return createOperatorHandler(operatorBackend(apiUrl,serviceKey))(request);
+    }
     if(!new URL(request.url).searchParams.has('review'))return commands(request);
     try{
       if(new URL(request.url).searchParams.get('review')?.startsWith('money-'))return await createMoneyReviewHandler({store:createMoneyReviewStore(apiUrl,key,serviceKey||''),origins})(request);

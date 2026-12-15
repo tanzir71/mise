@@ -1,0 +1,266 @@
+{
+  "milestone": "M52",
+  "complete": false,
+  "scope": "Streamable HTTP, installation-owned OAuth, key enrollment, shifts and human-reviewed chat",
+  "base": "4702fd13b3f7114ba6471fa1f13a638316b1a69e",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "6d39de3529eb08f3cb59b24d7059cea1a8a041bf6887b684295e13dab58ad25f"
+    },
+    {
+      "path": "README.md",
+      "sha256": "59c823d2c0ddb7cd050902fdc5a814afb2ba589e8d6891f6935f0765fb89b40c"
+    },
+    {
+      "path": "docs/mcp-server.md",
+      "sha256": "8707af55ff26d2462c8b8549da79dff9ef0fa34b38bfa8fe6aadd76deda0905a"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "10b9071106c98cdfa8e6baf3b66688e329ce10f8e556876f370f97b13e724ad0"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "610960cbf850e742f07f96e6f73c9592f2e38c3cba375a379bdf7a0d7af0a3d0"
+    },
+    {
+      "path": "package.json",
+      "sha256": "04e64041f750b633a75d0588480ac88afd4f0ac769f92970f4ff5ee5e3ef04fc"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "7a5d61432ba5647703126c2c56ca213788a08654dfc3c7bfaff60c17158fa4d1"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "sha256": "f4cd4dd033cd215dd639ad6bd3a717232814711730ea924a0acba6e006b3725f"
+    },
+    {
+      "path": "services/mcp/.env.example",
+      "sha256": "c7e530b0bc7626db7aa50f27a477fa769a937bdff1ffe816d2a73664b7780168"
+    },
+    {
+      "path": "services/mcp/package.json",
+      "sha256": "32a373eaf2e361df63d88e34bcb9a72adddf635c99283cf7dae5b1e6714bc7ec"
+    },
+    {
+      "path": "services/mcp/src/access.ts",
+      "sha256": "74ebe1929b2e5508c35781f90ca075eea985a8a9b7e5eba10f63b65059e8a9d8"
+    },
+    {
+      "path": "services/mcp/src/admin.ts",
+      "sha256": "af7c2e819ae22359921e10cb1f904e3bd0c07c3640251ddc8794d7847b44f66b"
+    },
+    {
+      "path": "services/mcp/src/enrollment.ts",
+      "sha256": "7204f118c2b12fadbb6ac8cbcb9d7d4f4f496dc7f368956bba715b6b1bdb9490"
+    },
+    {
+      "path": "services/mcp/src/main.ts",
+      "sha256": "69a94788760cd1f69c1ef072b8d2a31f1497ce91b7e9524e6a38ee102e88cb6b"
+    },
+    {
+      "path": "services/mcp/src/server.ts",
+      "sha256": "cfbacc1f78e659f852e3d0feade8ac2209d80c80d11947b0b9e564e76d7ad395"
+    },
+    {
+      "path": "services/mcp/src/tools.ts",
+      "sha256": "1b768d74ec836136efe1f0bf58f9b6f6a1e2d4538647bc36f1c77adc808e36c2"
+    },
+    {
+      "path": "services/mcp/tsconfig.json",
+      "sha256": "0f55d7baf609be5fbf23666b17fb20d407103f5902f6d6c277f51957adbe5055"
+    },
+    {
+      "path": "supabase/functions/.env.example",
+      "sha256": "50e2b8093076f7fa60fd86ca8df2bb894f754bc27025a5583ae212d4bfad7517"
+    },
+    {
+      "path": "supabase/functions/_shared/operator-commands.ts",
+      "sha256": "8fc4572113d084911f461a82ad41a1ed6d7e93a71a793d766c0ce6ead92d99db"
+    },
+    {
+      "path": "supabase/functions/commands/index.ts",
+      "sha256": "43d2ed32d0e3eb013e0078a07b50474bbc66f8d71ccaca828639a97426992854"
+    },
+    {
+      "path": "supabase/migrations/20261215232834_operator_remote_commands.sql",
+      "sha256": "d177b9d10158a44db1a418772dfe2c365b9133dda49b27597e0b7d234152fa89"
+    },
+    {
+      "path": "tests/remote-mcp-fixture.ts",
+      "sha256": "b04b3bd32406db384b8e4b758948719aba55cccbaa020ff96e7dcf9bf38ba49a"
+    },
+    {
+      "path": "tests/remote-mcp.test.ts",
+      "sha256": "5d79f7cc0d60a722e0c4b95987082c38029b0ae4c3202e964d5a51aabf312c6b"
+    },
+    {
+      "path": "tests/remote-operator-fixture.ts",
+      "sha256": "2f50c81c0fe72bcab22bb13f42b7d96994ae84765e278d974d8832ff07858098"
+    },
+    {
+      "path": "tests/remote-operator.test.ts",
+      "sha256": "d8f8f154be9bd382536134dc819c9a97555924c3914edcfd2d8dc0d5d78af060"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "serverBuild": true,
+    "artifactScan": true,
+    "sdk": "1.32.2",
+    "inspector": "2.19.0",
+    "tools": [
+      "start_shift",
+      "end_shift",
+      "ping",
+      "next_tasks",
+      "wait_for_work",
+      "read_chat",
+      "reply",
+      "ask_human",
+      "hand_over",
+      "note",
+      "undo"
+    ],
+    "unit": {
+      "passed": 432,
+      "files": [
+        "tests/activity.test.ts",
+        "tests/cloud-command-remote.test.ts",
+        "tests/cloud-commands.test.ts",
+        "tests/command-account.test.ts",
+        "tests/command-audit.test.ts",
+        "tests/commands-handler.test.ts",
+        "tests/desk-task-pages.test.ts",
+        "tests/flags.test.ts",
+        "tests/inbox-commands.test.ts",
+        "tests/operator-permissions.test.ts",
+        "tests/owner-task-session.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/remote-mcp.test.ts",
+        "tests/remote-operator.test.ts",
+        "tests/shop-records.test.ts",
+        "tests/tenant-foundation.test.ts"
+      ],
+      "reportSha256": "0526b6e8281df944ac155b54bc63cc38d05d5f43cda52b98d82225c38a19bce6",
+      "permissions": 8,
+      "remote": [
+        "uses resource metadata, verifies the access token audience and scopes, and fails closed on key removal",
+        "keeps pending credentials inactive and retries lost enrollment and revocation results without issuing a second key",
+        "returns literal chat data and wakes a bounded poll on changes, timeout or revocation",
+        "MCP Inspector authenticates with PKCE, lists tools, completes an approved chat and refuses a limit violation",
+        "allows only the verified owner to issue a scoped key and never stores or returns its raw value",
+        "starts, reads only its chats, awaits an exact human decision and queues one manual reply",
+        "withdraws open notes once, preserves handover and rejects key use after revocation",
+        "respects live quiet hours, checks timeout bounds and rolls a failed reply back with the approval",
+        "the server-only command route transmits a hash and hides backend details"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "operatorCases": 4,
+        "screenshots": [
+          {
+            "mode": "operator-permissions",
+            "width": 360,
+            "sha256": "d3794db068ec633bd0a0574c8738e9e76ab4d97147d731c8f80908517bbceb34"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 390,
+            "sha256": "3c01b8189f6d385f2ee9124c057b583be1e4055dc3c8b78ed49e562a1fed2fb9"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 768,
+            "sha256": "5a7c73e5fb388f1e35d5a36ef47710e69e465235f0cc3e8f39f5c4cab2606c87"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1024,
+            "sha256": "ceb49950d80a941c2bd8cb9d8b8801e431340addcdb1a78b59e4b2a43f1ee17b"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1440,
+            "sha256": "0c1bbb4a9e9e79c64571e86d17fc408a16407843dfbbcf8acdc9b1478efe1c0d"
+          }
+        ],
+        "reportSha256": "9c8b1852421db6d20298aaaac48d23f612c66401658cd44a1b59875927ca70ec"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "operatorCases": 4,
+        "screenshots": [
+          {
+            "mode": "operator-permissions",
+            "width": 360,
+            "sha256": "b2fb6f3cc3f806123580bf8d8462766e4b5c50692ce69f8bd269d4d1ad30c8b9"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 390,
+            "sha256": "a6719603a51c6c5efcb5672ee1d06ecf5c1b29029a61d9ccb68bdc4c876f107a"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 768,
+            "sha256": "0b5346a1feb31c4e058e09d35997ce7bee4201c2625c887f087b6e3394c1c652"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1024,
+            "sha256": "6389f57cbafbeb48285998f667958055c625129872135b1247261038db20c0f8"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1440,
+            "sha256": "31e7187855b975153df1c85a2815d57d186cce110de83edd5777a77a5a826f99"
+          }
+        ],
+        "reportSha256": "398615e03c311256334d2924cac0d9c9ccf1d49bd60912436bb8e4c03c36e73f"
+      }
+    ],
+    "visualReportSha256": "4f55725854e0ca68bdf798534ddbcdd8732bf0e6a59a7bfab5eb56cf0a1d8b41",
+    "references": [
+      "screens/mobile/M31 · Manager — Operator mode (Claude or Codex).png",
+      "screens/operator/Operator mode · AI agent runs service, people work alongside.png"
+    ],
+    "checks": [
+      "Invoke the official Inspector CLI against the real MCP transport with isolated OAuth state and a loopback authorization server. Verify S256 PKCE, a single token exchange and the full permitted tool list.",
+      "Read one chat, request an exact reply, allow it through the owner Inbox and prepare it once. Refuse quiet hours and a poll longer than 300 seconds. End the shift.",
+      "Exercise real migrations in local PostgreSQL. Revoke access during polling, retry lost enrollment and revocation responses, reject changes and cross-outlet reads, roll back approval consumption with a failed receipt.",
+      "Run existing app regressions on both hosting paths, including five Operator widths and automated accessibility checks."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Local test issuer, synthetic users, isolated PostgreSQL, Node and Chromium. No real client, hosted backend, customer delivery or provider changes. The remaining order, courier, payment, stock and supplier tools are outstanding."
+  }
+}

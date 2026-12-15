@@ -13,7 +13,7 @@
     "preview": "node scripts/serve.mjs",
     "lint": "node scripts/check-secrets.mjs && eslint .",
     "format": "prettier --write .",
-    "typecheck": "tsc --noEmit && pnpm --filter @mise/extension typecheck && pnpm --filter @mise/landing check",
+    "typecheck": "tsc --noEmit && pnpm --filter @mise/mcp typecheck && pnpm --filter @mise/extension typecheck && pnpm --filter @mise/landing check",
     "test": "vitest run",
     "e2e": "playwright test",
     "screenshots": "node scripts/capture.mjs",

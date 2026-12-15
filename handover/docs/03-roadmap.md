@@ -235,6 +235,7 @@ Spec: `phases/phase-5-ai-operator.md`
 - [x] **M51** Permissions (Watch / Ask / Alone per task) + limits + "who's handling" presence · M · T2
   - [Operator controls](../../docs/operator-permissions.md) cover the six task modes, spending and time limits, single-use Inbox approvals and human takeover. [Local verification](../../docs/operator-permissions-verification.json) uses isolated PostgreSQL and both app paths. The preview is off by default. M52 adds the remote command transport. Actions and Pages remain stopped.
 - [ ] **M52** Remote MCP server (Streamable HTTP + OAuth, scoped agent keys) with core tools · L · T4
+  - [Remote operator preview](../../docs/mcp-server.md) covers OAuth, outlet keys and 11 tools. [Local Inspector verification](../../docs/mcp-transport-verification.json) exercises the sign-in, approval and manual reply cycle, quiet hours and the 300-second ceiling. Order creation, confirmation, status updates, booking, payment matching, stock updates and supplier drafts remain open. Hosted services stay installation-owned.
 - [ ] **M53** Agent console page (`/app/agent`) for browser-only agents · S · T2
 - [ ] **M54** Connect-an-agent settings (Claude/Codex instructions, start prompt, test cycle, heartbeat + 15-minute alert) · M · T4
 - [ ] **M55** Built-in checks engine (the 12 "When → Mise" rules) feeding the task queue · M · T2
