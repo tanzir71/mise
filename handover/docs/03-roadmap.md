@@ -281,6 +281,7 @@ Spec: `phases/phase-6-advanced.md`
   - [Staff and customer links](../../docs/interface-language.md#staff-and-customer-links) and [local checks](../../docs/interface-visitors-verification.json) cover role and check-in labels, the customer balance and the separate owner preference.
   - [Connection guidance](../../docs/interface-language.md#connection-guidance) and [local checks](../../docs/interface-guidance-verification.json) cover provider-free startup and empty connection fields in a new shop.
   - [Validation messages](../../docs/interface-language.md#validation-messages) and [local checks](../../docs/interface-feedback-verification.json) check invalid pasted prices and unknown items without applying their changes.
+  - [Day summaries](../../docs/interface-language.md#day-summaries) and [local checks](../../docs/interface-summaries-verification.json) cover local copy and the same saved day across language changes.
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 
 ## Rollout cadence

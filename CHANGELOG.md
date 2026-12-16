@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Bangla day summaries](docs/interface-language.md#day-summaries) use the saved amounts on screen and in the share preview, including manual copy when the clipboard is unavailable.
 - [Bangla validation messages](docs/interface-language.md#validation-messages) keep catalogue and stock validation readable while preserving the original product name.
 - [Bangla connection guidance](docs/interface-language.md#connection-guidance) explain how to connect a new shop or resume with the correct account.
 - [Bangla staff and customer links](docs/interface-language.md#staff-and-customer-links) describe the current role, saved activity and customer controls in each visitor’s chosen language.

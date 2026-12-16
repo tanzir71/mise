@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (day summaries language). Use the saved summary rows for the owner’s Bangla text handoff, including the original note and shop name. Keep the established English export and all historical handoffs intact. A change of language never adds a sale or marks a message as sent.
+
 - 2026-12-16 (validation messages language). Translate known validation messages at display time. The core returns the same diagnostics and command results for either language. Insert the original item name literally, including quote marks and replacement characters.
 
 - 2026-12-16 (connection guidance language). Keep the same access checks and recovery flow in either language. Localize the instructions shown by owner screens before setup, when a phone account changes or when a saved action needs its original account.

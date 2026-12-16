@@ -39,5 +39,8 @@ test('keeps predefined UI translations non-empty and script-specific', () => {
   for (const [key, value] of Object.entries(labels)) {
     expect(value, key).toMatch(/[\u0980-\u09ff]/);
     expect(value.trim()).toBe(value);
+    expect(value.match(/\{[^}]+\}/g) ?? [], key).toEqual(
+      key.match(/\{[^}]+\}/g) ?? [],
+    );
   }
 });

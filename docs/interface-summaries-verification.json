@@ -1,0 +1,230 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Bangla day closing notes, local time, copied amounts and share preview",
+  "base": "be7b110a2583bf8800bd37f4336e3741646f3080",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "912aa5243fd22bc38afb81ed920b9e0751ad28abaf27df438bd2721d5f7bbc75"
+    },
+    {
+      "path": "apps/web/src/ClosingCount.tsx",
+      "sha256": "f6ec2e1a9069d617eca1f836ecadf7e8c4c8c16fd1258b87c9c230be872e90e7"
+    },
+    {
+      "path": "apps/web/src/ClosingSummary.tsx",
+      "sha256": "bd8a230180f9e46c3ef2bc9919b41e965d276e8c856484bec7629abb2c182306"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "51a038f4b992f8f5448f55ce7432324869b0ca77917599ca61d9f6348216fce5"
+    },
+    {
+      "path": "apps/web/src/today-data.ts",
+      "sha256": "ac199a9db3dae7fbbacb2d34d73b77b6fd7e308b9d9233fa370d9a642b24a562"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "8f5d7c8a7bf8cfd3788adcc15a290950070e96784ae98c97b5bf989ad7a5bd14"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "369d9f04178734f31d6dd9505b3194fd3daaf101a4875ba1c8b1f5f027bd61f3"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "572adf4738ae206e8cc9c780632dd479adcda8db8d761159813eb50a659a75b5"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "4b41f77aecb59bf8017aff93766738bc05d4ccac8c243d7f52eb4d9fb7426114"
+    },
+    {
+      "path": "tests/interface-language.test.ts",
+      "sha256": "66815ffdea8f52367068d8b4bd168b2bdcb94b14d1f6f0d0e806c57bd2900fd2"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 75,
+      "files": [
+        "tests/closing-db.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff-db.test.ts",
+        "tests/handoff-parts.test.ts",
+        "tests/handoff-progress.test.ts",
+        "tests/handoff.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/sales.test.ts",
+        "tests/today.test.ts"
+      ],
+      "reportSha256": "8d7ec2deda992357a32c7b5e0c07e054db4edd2ffdde4e65fc9ffbbd728eee35",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 62,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "handoff-messages.spec.ts",
+          "handoff.spec.ts",
+          "interface-language.spec.ts",
+          "today.spec.ts"
+        ],
+        "languageCases": 24,
+        "screenshots": [
+          {
+            "mode": "bn-closing-saved",
+            "width": 360,
+            "sha256": "a7052522af2f11d5c370e664d1bedae2e00517d2aa6de9018b9bc8c6439fe281"
+          },
+          {
+            "mode": "bn-closing-saved",
+            "width": 390,
+            "sha256": "ee8b0c2cba80d92bd08058457fbf46b1e5c66101a512dc8446ddd09c65b71430"
+          },
+          {
+            "mode": "bn-closing-saved",
+            "width": 768,
+            "sha256": "95c45e7690032f0d84f8c5aedda1974e16422784b897190294b20191c433597f"
+          },
+          {
+            "mode": "bn-closing-saved",
+            "width": 1024,
+            "sha256": "cb05986df1fc25c1c37315d5eb62c725084a5f349c4da824e280191f0d8a3300"
+          },
+          {
+            "mode": "bn-closing-saved",
+            "width": 1440,
+            "sha256": "cda3ddb0871f70e115745eea4d9ec7a40383e85029b3354dfd5af00315eb6ea9"
+          },
+          {
+            "mode": "bn-closing-copy",
+            "width": 360,
+            "sha256": "a038e086b7962f941aac7cd84dfcf877087492636ff06abe5173130763f9b08e"
+          },
+          {
+            "mode": "bn-closing-copy",
+            "width": 390,
+            "sha256": "9fe31d6ee36de36a924ad5bac4129110850f593698867e3f060168bd447bcb44"
+          },
+          {
+            "mode": "bn-closing-copy",
+            "width": 768,
+            "sha256": "82b8da9e9cb9658d91b33f402d92541fc9a774fad7b826ac270833abe26a8fcd"
+          },
+          {
+            "mode": "bn-closing-copy",
+            "width": 1024,
+            "sha256": "1a4595b0de57599f701ef1e355b43778025ea4d9de31cc0c60a581b21e79a936"
+          },
+          {
+            "mode": "bn-closing-copy",
+            "width": 1440,
+            "sha256": "d141f8271cad5c70e93d4da6e7529e4481a154566aa909243e983a6c42106a8a"
+          }
+        ],
+        "reportSha256": "4de2fcd2d79f262c9a080e44934faed3d52baa971c53f951eea04b3c94650c67"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 62,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "handoff-messages.spec.ts",
+          "handoff.spec.ts",
+          "interface-language.spec.ts",
+          "today.spec.ts"
+        ],
+        "languageCases": 24,
+        "screenshots": [
+          {
+            "mode": "bn-closing-saved",
+            "width": 360,
+            "sha256": "ee02cb2181f0767656b065506e4eec6fd797b92933dbb124a344252dbbab7b10"
+          },
+          {
+            "mode": "bn-closing-saved",
+            "width": 390,
+            "sha256": "1d765279bc43a4cbc0f157948870f1744c00caab6785cde9f8d5cac334972d46"
+          },
+          {
+            "mode": "bn-closing-saved",
+            "width": 768,
+            "sha256": "db06ec0698131ea642ecc1a74a5505987146c80d912ddeabe5e39c7cb724bd0f"
+          },
+          {
+            "mode": "bn-closing-saved",
+            "width": 1024,
+            "sha256": "6cf7f0c39ce2850196037a515c250ec76a630a27dfac22710b154f1408fa412b"
+          },
+          {
+            "mode": "bn-closing-saved",
+            "width": 1440,
+            "sha256": "d785edb9da205f618754ff695bf0b2a4c1ffd9c2762364b78ddd2ebb7782ae83"
+          },
+          {
+            "mode": "bn-closing-copy",
+            "width": 360,
+            "sha256": "220bced5ccb2f0a9a2264b19c7eac8659c87a76ab79fc5741fb7de2f69d81f49"
+          },
+          {
+            "mode": "bn-closing-copy",
+            "width": 390,
+            "sha256": "75eba9e939e5db05435d2f3a11a199ca59a95c41554350ef36fa9e6c3129ddf3"
+          },
+          {
+            "mode": "bn-closing-copy",
+            "width": 768,
+            "sha256": "2e91a07e6d4069103dd2cd9e6ad4fc20bb811775f689fbcd7c46d49b5ffab947"
+          },
+          {
+            "mode": "bn-closing-copy",
+            "width": 1024,
+            "sha256": "3f70a377508088a5720b2da9deb65bc76436f8b37c4773d6e9475bf850fdf3de"
+          },
+          {
+            "mode": "bn-closing-copy",
+            "width": 1440,
+            "sha256": "7c0e8eaf01205f2beb046b05e99ec1171eca70289afb60e760bcaa9181c9f931"
+          }
+        ],
+        "reportSha256": "12101dc749172c5ffa1bb22f5fbf7a17cc57d4d05ff13547867692c7bb730bbf"
+      }
+    ],
+    "visualReportSha256": "dd6fcac1d10b3a9c51f0722f49d7b8076ba9d337163af243adf85942640d9cfa",
+    "references": [
+      "screens/corner-shop/C00 · Owner — Today at the corner shop.png",
+      "screens/desktop/Desktop 03 · Mise — Today.png",
+      "screens/mobile/M29 · Manager — Export (sheet).png",
+      "screens/desktop/Desktop 18 · Mise — Settings › Exports (every dataset, any format).png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Compare the saved sale, counted cash and difference in both languages. A hand-entered note stays literal.",
+      "Decline clipboard access, verify the manual text, switch to English and back, and check the same saved closing offline.",
+      "After an explicitly approved cash difference becomes a walk-in sale, undo the closing. Check the reversal in the shared text and that Today returns to zero."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}

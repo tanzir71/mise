@@ -1645,3 +1645,132 @@ test('translates offline validation details without translating item names or ac
     page.getByRole('button', { name: 'Edit on hand Rice,' }),
   ).toHaveText('8');
 });
+
+test('copies a saved Bangla day summary offline and preserves the exact cash count and closing note in English', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(120000);
+  page.setDefaultTimeout(15000);
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          throw Error('Manual copy');
+        },
+      },
+    }),
+  );
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  await page.goto('app/counter');
+  await page.getByLabel('হিসাব', { exact: true }).fill('75');
+  await page.locator('.counter-cash').click();
+  await expect(page.getByLabel('হিসাব', { exact: true })).toHaveValue('');
+  await page.goto('app/');
+  await expect(page.locator('[data-metric=sales]')).toContainText('৳75');
+  await button(page, 'ক্যাশবাক্সের টাকা গুনুন').click();
+  const dialog = page.getByRole('dialog');
+  const count = dialog.getByLabel('গোনা নগদ (BDT)', { exact: true });
+  await count.fill('৭৫');
+  await expect(
+    dialog.getByLabel('দিনশেষের নোট (ঐচ্ছিক)', { exact: true }),
+  ).toBeVisible();
+  await count.fill('৮০');
+  const note = 'Today · Cash $& · আগের নগদ';
+  const noteField = dialog.getByLabel('দিনশেষের নোট (আবশ্যক)', { exact: true });
+  await expect(noteField).toHaveAttribute('required', '');
+  await noteField.fill(note);
+  await button(page, 'দিনের সারাংশ রাখুন').click();
+  await expect(dialog.locator('.closing-note')).toContainText(note);
+  await capture(page, info, 'bn-closing-saved');
+  await button(page, 'সারাংশ শেয়ার করুন').click();
+  const message = page.getByRole('dialog', {
+    name: 'দিনের সারাংশ শেয়ার করুন',
+    exact: true,
+  });
+  const field = message.getByLabel('বার্তার নমুনা', { exact: true });
+  await expect(field).toBeEnabled();
+  await expect(field).toHaveAttribute('readonly', '');
+  const text = await field.inputValue();
+  expect(text.split('\n')[0]).toBe('Today');
+  for (const line of [
+    'দিনের সারাংশ · ',
+    'বিক্রি · ৳75',
+    'গোনা নগদ · ৳80',
+    'পার্থক্য · +৳5',
+    'দিনশেষের নোট · ' + note,
+    'Asia/Dhaka',
+  ])
+    expect(text).toContain(line);
+  expect(text).not.toContain('Recorded cash before closing');
+  await message
+    .getByRole('button', { name: 'বার্তা কপি করুন', exact: true })
+    .click();
+  await expect(message.getByLabel('নিজে কপি করুন', { exact: true })).toHaveValue(
+    text,
+  );
+  await capture(page, info, 'bn-closing-copy');
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('app/');
+  await button(page, 'View day summary').first().click();
+  await button(page, 'Share summary').click();
+  const english = page
+    .getByRole('dialog', { name: 'Share day summary', exact: true })
+    .getByLabel('Message preview', { exact: true });
+  await expect(english).toBeEnabled();
+  const original = await english.inputValue();
+  for (const line of [
+    'Day summary · ',
+    'Sales: ৳75',
+    'Counted cash: ৳80',
+    'Difference: ৳5',
+    'Note: ' + note,
+  ])
+    expect(original).toContain(line);
+  await page.goto('app/settings/business');
+  await button(page, 'বাংলায় দেখুন').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+  await page.goto('app/');
+  await button(page, 'দিনের সারাংশ দেখুন').first().click();
+  await button(page, 'সারাংশ শেয়ার করুন').click();
+  await expect(field).toHaveValue(text);
+});
+
+test('shows an added walk-in sale and its reversal in a Bangla summary without creating a second sale', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(60000);
+  page.setDefaultTimeout(12000);
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  await button(page, 'ক্যাশবাক্সের টাকা গুনুন').click();
+  const closing = page.getByRole('dialog');
+  await closing.getByLabel('গোনা নগদ (BDT)', { exact: true }).fill('৩০');
+  await closing.getByRole('checkbox').check();
+  await button(page, 'দিনের সারাংশ রাখুন').click();
+  await button(page, 'সারাংশ শেয়ার করুন').click();
+  const draft = page.getByRole('dialog', {
+    name: 'দিনের সারাংশ শেয়ার করুন',
+    exact: true,
+  });
+  const message = draft.getByLabel('বার্তার নমুনা', { exact: true });
+  await expect(message).toHaveValue(/সরাসরি বিক্রি হিসেবে যোগ হয়েছে · ৳30/);
+  await expect(message).not.toHaveValue(/সেই বিক্রিও ফিরিয়ে/);
+  await draft
+    .getByRole('button', { name: 'বার্তা বন্ধ করুন', exact: true })
+    .click();
+  await button(page, 'দিনশেষের হিসাব ফিরিয়ে নিন').click();
+  await expect(closing).toContainText('দিনশেষের হিসাব ফিরিয়ে নেওয়া হয়েছে');
+  await button(page, 'সারাংশ শেয়ার করুন').click();
+  await expect(message).toHaveValue(
+    /এই হিসাবের সঙ্গে সেই বিক্রিও ফিরিয়ে নেওয়া হয়েছে।/,
+  );
+  await expect(message).toHaveValue(/সরাসরি বিক্রি হিসেবে যোগ হয়েছে · ৳30/);
+  await page.reload();
+  await expect(page.locator('[data-metric=sales] strong')).toHaveText('৳0');
+});

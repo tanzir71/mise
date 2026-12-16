@@ -4787,5 +4787,7 @@
   "Stay ready between tasks.": "কাজের ফাঁকে প্রস্তুত রাখুন।",
   "Trigger link": "চালু করার লিংক",
   "Wake the agent for urgent events.": "জরুরি ঘটনায় সহকারী চালু করুন।",
-  "Test it": "পরীক্ষা করুন"
+  "Test it": "পরীক্ষা করুন",
+  "(required)": "(আবশ্যক)",
+  "(optional)": "(ঐচ্ছিক)"
 }
