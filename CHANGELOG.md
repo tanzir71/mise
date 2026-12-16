@@ -6,6 +6,10 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Bangla validation messages](docs/interface-language.md#validation-messages) keep catalogue and stock validation readable while preserving the original product name.
+- [Bangla connection guidance](docs/interface-language.md#connection-guidance) explain how to connect a new shop or resume with the correct account.
+- [Bangla staff and customer links](docs/interface-language.md#staff-and-customer-links) describe the current role, saved activity and customer controls in each visitor’s chosen language.
+- [Bangla app navigation and supplier history](docs/interface-language.md#app-navigation-and-supplier-history) cover app loading and recovery states, archived suppliers, count conflicts and undone stock moves.
 - [Bangla notification choices](docs/interface-language.md#notification-choices) keep browser permission separate from urgent Inbox alerts and let you turn off urgent alerts offline.
 - [Bangla tasks and saved requests](docs/interface-language.md#tasks-and-saved-requests) preserve the original request and its decision when switching languages.
 - [Bangla operator permissions and setup](docs/interface-language.md#operator-permissions-and-setup) keep approval choices and limits intact across language changes.

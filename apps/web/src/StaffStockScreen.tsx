@@ -1,4 +1,4 @@
-import {ui} from './interface-language';
+import {ui,stockIssueText} from './interface-language';
 import { useEffect, useMemo, useRef, useState, useCallback, memo } from 'react';
 import { Button, Card } from '@mise/ui/primitives.tsx';
 import { Modal } from '@mise/ui/Modal.tsx';
@@ -796,7 +796,7 @@ export function StaffStockScreen({
                 {preview.issues.map((issue, i) => (
                   <p role="alert" key={i}>
                     {issue.clause}:{' '}
-                    <StockValue text={issue.message} label={ui("review message")} />
+                    <StockValue text={stockIssueText(issue.message)} label={ui("review message")} />
                   </p>
                 ))}
                 <Button

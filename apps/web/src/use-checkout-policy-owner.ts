@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import {useEffect,useState} from 'react';
 import {useLiveQuery} from 'dexie-react-hooks';
 import {readCloudConnection,cloudConnectionTarget} from '@mise/core/cloud-connection';
@@ -29,11 +30,11 @@ export function useCheckoutPolicyOwner(setup:SetupSnapshot,order?:Order){
    session=createCheckoutPolicySession(config,account,{businessId:setup.business.id,outletId:setup.outlet.id,orderId:order?.id??null,actorId:setup.owner.id,actorRole:setup.owner.role as 'owner'|'manager'},{storage:localStorage,assertScope:assertLocal,assertDraftAccount:()=>assertCurrent(original)});session.saved();
    const owner:Owner={session,signal:controller.signal,active:()=>active,ticket};
    if(active)setReady(owner);
-   unsubscribe=manager.subscribe(()=>{const state=manager.getSnapshot();if(active&&(['signed-out','closed','code'].includes(state.phase)||state.userId&&state.userId!==original.userId)){stop();setReady(null);setChecking(false);setError('Phone sign-in changed. Refresh access with the original account.');}});
+   unsubscribe=manager.subscribe(()=>{const state=manager.getSnapshot();if(active&&(['signed-out','closed','code'].includes(state.phase)||state.userId&&state.userId!==original.userId)){stop();setReady(null);setChecking(false);setError(ui('Phone sign-in changed. Refresh access with the original account.'));}});
    // Original-action recovery remains usable during this read. The controls
    // compare server observations and revisions before replacing current data.
-   try{const next=await session.read(controller.signal);if(active)setContext(next);}catch{if(active)setError('Connect and refresh access to check current payment settings. Saved original changes are retained.');}
-  })().catch(e=>{const authFailure=e!==null&&typeof e==='object'&&'kind'in e&&e.kind==='auth';if(active)setError(authFailure?'Configure this installation and sign in with its owner or assigned manager in Sync setup.':'Refresh access with the original account. Saved changes are retained.');}).finally(()=>{if(active)setChecking(false);});
+   try{const next=await session.read(controller.signal);if(active)setContext(next);}catch{if(active)setError(ui('Connect and refresh access to check current payment settings. Saved original changes are retained.'));}
+  })().catch(e=>{const authFailure=e!==null&&typeof e==='object'&&'kind'in e&&e.kind==='auth';if(active)setError(authFailure?ui('Configure this installation and sign in with its owner or assigned manager in Sync setup.'):ui('Refresh access with the original account. Saved changes are retained.'));}).finally(()=>{if(active)setChecking(false);});
   return stop;
  },[ticket]);
  const current=ready?.ticket===ticket&&ready.active()?ready:null;

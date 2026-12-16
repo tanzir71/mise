@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import {useEffect,useState} from 'react';
 import {useLiveQuery} from 'dexie-react-hooks';
 import {readCloudConnection} from '@mise/core/cloud-connection';
@@ -16,7 +17,7 @@ export function useOwnerTasks(setup:SetupSnapshot){
  useEffect(()=>{
   let active=true,session:OwnerTaskSession|undefined,unsubscribe:(()=>void)|undefined;const controller=new AbortController();setReady(null);setError('');setChecking(true);
   const stop=()=>{active=false;controller.abort();session?.stop();unsubscribe?.();};
-  if(!['owner','manager'].includes(setup.owner.role)){setChecking(false);setError('Ask the owner or assigned manager to open Inbox.');return stop;}
+  if(!['owner','manager'].includes(setup.owner.role)){setChecking(false);setError(ui('Ask the owner or assigned manager to open Inbox.'));return stop;}
   void(async()=>{
    const config=readCloudConnection(localStorage);if(!config)throw new CommandRequestError('auth');
    const check=()=>{if(!active||JSON.stringify(readCloudConnection(localStorage))!==JSON.stringify(config))throw new CommandRequestError('auth');};
@@ -25,8 +26,8 @@ export function useOwnerTasks(setup:SetupSnapshot){
    const {account,assertDraftAccount}=await createOwnerTaskAccount(config,authScope,manager,selection?.connection??null,check);await assertLocal();
    session=createOwnerTaskSession(config,account,{v:1,businessId:setup.business.id,outletId:setup.outlet.id,memberId:setup.owner.id,role:setup.owner.role as 'owner'|'manager'},{storage:localStorage,assertScope:assertLocal,assertDraftAccount});session.saved();
    if(!active)return;setReady({session,signal:controller.signal,active:()=>active,ticket});
-   unsubscribe=manager.subscribe(()=>{try{assertDraftAccount();}catch{if(active){stop();setReady(null);setChecking(false);setError('The phone account changed. Open saved requests with the original account.');}}});
-  })().catch(()=>{if(active)setError('Configure this installation in Sync setup and use its original owner or assigned manager account. Saved requests are kept on this device.');}).finally(()=>{if(active)setChecking(false);});
+   unsubscribe=manager.subscribe(()=>{try{assertDraftAccount();}catch{if(active){stop();setReady(null);setChecking(false);setError(ui('The phone account changed. Open saved requests with the original account.'));}}});
+  })().catch(()=>{if(active)setError(ui('Configure this installation in Sync setup and use its original owner or assigned manager account. Saved requests are kept on this device.'));}).finally(()=>{if(active)setChecking(false);});
   return stop;
  },[ticket]);
  return {ready:ready?.ticket===ticket&&ready.active()?ready:null,error,checking,refresh:()=>setVersion(v=>v+1)};

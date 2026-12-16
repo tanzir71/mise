@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { readCloudConnection } from '@mise/core/cloud-connection';
@@ -49,7 +50,7 @@ export function usePaymentSources(setup: SetupSnapshot) {
     };
     if (!['owner', 'manager'].includes(setup.owner.role)) {
       setChecking(false);
-      setError('Ask the owner or assigned manager to open Inbox.');
+      setError(ui('Ask the owner or assigned manager to open Inbox.'));
       return stop;
     }
     void (async () => {
@@ -123,7 +124,7 @@ export function usePaymentSources(setup: SetupSnapshot) {
             setReady(null);
             setChecking(false);
             setError(
-              'The phone account changed. Open saved requests with the original account.',
+              ui('The phone account changed. Open saved requests with the original account.'),
             );
           }
         }
@@ -132,7 +133,7 @@ export function usePaymentSources(setup: SetupSnapshot) {
       .catch(() => {
         if (active)
           setError(
-            'Configure this installation in Sync setup and use its original owner or assigned manager account. Saved requests are kept on this device.',
+            ui('Configure this installation in Sync setup and use its original owner or assigned manager account. Saved requests are kept on this device.'),
           );
       })
       .finally(() => {

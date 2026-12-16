@@ -436,9 +436,9 @@ function LegacyCustomerLinkView() {
           ) : null}
           {publicShop?.address ? <small>{publicShop.address}</small> : null}
         </div>
-        <div className="customer-language" role="group" aria-label="Language">
+        <div className="customer-language" role="group" aria-label={language === 'bn' ? 'ভাষা' : 'Language'}>
           <button
-            aria-pressed={language === 'en'}
+            lang="en" aria-pressed={language === 'en'}
             onClick={() => setLanguage('en')}
           >
             EN

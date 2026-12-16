@@ -1,4 +1,4 @@
-import {ui,bangla} from './interface-language';
+import {ui,bangla,productLabel} from './interface-language';
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { creditOverview } from '@mise/core/khata-reports';
@@ -26,7 +26,7 @@ export function useKhata(setup: SetupSnapshot) {
   return {data,rows,byAccount,now:asOf};
 }
 export const displayName = (customer: {name:string;nickname:string}) => customer.nickname || customer.name;
-export const errorText = (error: unknown) => error instanceof Error ? error.message : ui("Could not save. Keep this browser’s data and try again.");
+export const errorText = (error: unknown) => error instanceof Error ? productLabel(error.message) : ui("Could not save. Keep this browser’s data and try again.");
 export function khataDate(at: number, setup: SetupSnapshot, time = false) { return new Intl.DateTimeFormat(bangla?'bn-BD':'en-GB',{timeZone:setup.outlet.timezone,dateStyle:'medium',...(time ? {timeStyle:'short' as const} : {})}).format(at); }
 export {Avatar} from '@mise/ui/Avatar.tsx';
 export function CreditMeter({account,balance}: {account:CreditAccount;balance:number}) {

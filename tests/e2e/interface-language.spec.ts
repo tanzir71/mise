@@ -1,3 +1,4 @@
+import { startCustomerKhataService } from '../fixtures/install-customer-khata.mjs';
 import {
   installDeskUi,
   startDeskUiService,
@@ -1338,4 +1339,309 @@ test('keeps Bangla browser notifications separate from urgent alerts through an 
   } finally {
     await service.close();
   }
+});
+
+test('keeps archived supplier names and notes intact across offline language switches', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(120000);
+  page.setDefaultTimeout(15000);
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  await page.goto('app/stock/suppliers');
+  await button(page, 'সরবরাহকারী যোগ করুন').click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByLabel('নাম', { exact: true }).fill('Today');
+  await sheet.locator('textarea[name="note"]').fill('Credit · Stock · Ready');
+  await button(page, 'সরবরাহকারীর তথ্য রাখুন').click();
+  const supplier = page.getByRole('button', { name: /^Today/ });
+  await supplier.click();
+  await button(page, 'সরবরাহকারী আর্কাইভে রাখুন').click();
+  await expect(supplier).toContainText('· আর্কাইভে');
+  await capture(page, info, 'bn-suppliers');
+  await supplier.click();
+  await expect(sheet.getByLabel('নাম', { exact: true })).toHaveValue('Today');
+  await expect(sheet.locator('textarea[name="note"]')).toHaveValue(
+    'Credit · Stock · Ready',
+  );
+  await expect(button(page, 'সরবরাহকারী ফিরিয়ে আনুন')).toBeVisible();
+  await capture(page, info, 'bn-supplier-edit');
+  await page.goto('app/whats-new');
+  await expect(
+    page.getByRole('heading', { name: 'নতুন কী আছে', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Mise-এ ফিরুন', exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('pre.changelog')).toHaveAttribute('lang', 'en');
+  await page.goto('app/screen/');
+  await expect(
+    page.getByRole('heading', {
+      name: 'শেয়ার করা স্ক্রিনের সেটআপ পাওয়া যাচ্ছে না।',
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('app/stock/suppliers');
+  await expect(supplier).toContainText('· archived');
+  await supplier.click();
+  await expect(sheet.getByLabel('Name', { exact: true })).toHaveValue('Today');
+  await expect(sheet.locator('textarea[name="note"]')).toHaveValue(
+    'Credit · Stock · Ready',
+  );
+  await button(page, 'Restore supplier').click();
+  await expect(supplier).not.toContainText('· archived');
+  await expect(supplier).toContainText('No phone saved');
+});
+
+test('keeps independent staff and customer language choices and describes saved actions in Bangla', async ({
+  page,
+  browser,
+}, info) => {
+  test.setTimeout(180000);
+  page.setDefaultTimeout(15000);
+  const service = await startCustomerLinkService({ staffTeam: true });
+  const guest = await browser.newContext();
+  try {
+    await service.reset();
+    await page.addInitScript(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async () => {
+            throw Error('Manual copy');
+          },
+        },
+      }),
+    );
+    const flags = '?flags=staffTeam,cloudSetup,banglaUi';
+    await page.goto('app/' + flags);
+    await installCustomerLinks(page);
+    await page.evaluate(
+      (config) => window.miseCustomerLinkTest.initialize(config),
+      service.config(),
+    );
+    await page.goto('app/team/members' + flags);
+    await expect(page.locator('.staff-read-state p')).toHaveText(
+      /^Checked \d{2}:\d{2}$/,
+    );
+    await button(page, 'Add member').click();
+    const edit = page.getByRole('dialog');
+    await edit.getByLabel('Name', { exact: true }).fill('Nadia Akter');
+    await edit
+      .getByLabel('Name in Bangla', { exact: true })
+      .fill('নাদিয়া আক্তার');
+    await edit
+      .getByRole('switch', { name: 'Their own staff link', exact: true })
+      .click();
+    await button(page, 'Save changes').click();
+    await button(page, 'Edit Nadia Akter').click();
+    await button(page, 'Create 30-day link').click();
+    await button(page, 'Copy staff link').click();
+    const link = await edit
+      .getByLabel('Staff link for manual copy', { exact: true })
+      .inputValue();
+    const staff = await guest.newPage();
+    staff.setDefaultTimeout(15000);
+    await staff.goto(link);
+    await expect(
+      staff.getByRole('heading', { name: 'Nadia Akter · Desk', exact: true }),
+    ).toBeVisible();
+    await button(staff, 'I’m here').click();
+    await expect(
+      staff.getByLabel('Current presence', { exact: true }),
+    ).toContainText('On duty');
+    const facts = await service.staffCounts();
+    await button(staff, 'বাংলা').click();
+    await expect(
+      staff.getByRole('heading', { name: 'নাদিয়া আক্তার · ডেস্ক', exact: true }),
+    ).toBeVisible();
+    await expect(
+      staff.getByLabel('বর্তমান উপস্থিতি', { exact: true }),
+    ).toContainText('ডিউটিতে আছেন');
+    await expect(
+      staff.getByLabel('আগের সংরক্ষিত অনুরোধ', { exact: true }),
+    ).toBeVisible();
+    await expect(
+      staff.getByLabel('আপনার লেখা উপস্থিতি', { exact: true }),
+    ).toBeVisible();
+    await expect(staff.getByRole('status').last()).not.toContainText(
+      'This original tap was recorded.',
+    );
+    await capture(staff, info, 'bn-shift');
+    await button(staff, 'EN').click();
+    await expect(
+      staff.getByLabel('Current presence', { exact: true }),
+    ).toContainText('On duty');
+    expect(await service.staffCounts()).toEqual(facts);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  } finally {
+    await guest.close();
+    await service.close();
+  }
+  const ledger = await startCustomerKhataService();
+  try {
+    const source = await ledger.prepare();
+    await page.goto(
+      'app/settings/business?flags=banglaUi,staffTeam,cloudSetup',
+    );
+    await button(page, 'বাংলায় দেখুন').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+    await page.goto(
+      'app/k/' +
+        source.token +
+        '?flags=customerLinks,customerKhata#mise-customer=' +
+        encodeURIComponent(JSON.stringify({ v: 1, apiUrl: source.apiUrl })),
+    );
+    await expect(
+      page.getByRole('heading', { name: '৳960 due', exact: true }),
+    ).toBeVisible();
+    const before = await ledger.financial();
+    await button(page, 'বাংলা').click();
+    await expect(
+      page.getByRole('group', { name: 'ভাষা', exact: true }),
+    ).toBeVisible();
+    await expect(page.locator('main')).toHaveAttribute('lang', 'bn');
+    await expect(button(page, 'আরও সময় চাই')).toBeEnabled();
+    await capture(page, info, 'bn-customer-khata');
+    await button(page, 'EN').click();
+    await expect(
+      page.getByRole('heading', { name: '৳960 due', exact: true }),
+    ).toBeVisible();
+    expect(await ledger.financial()).toEqual(before);
+    await page.goto('app/settings/business?flags=banglaUi');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+  } finally {
+    await ledger.close();
+  }
+});
+
+test('shows Bangla connection guidance without a provider and leaves local work available', async ({
+  page,
+}, info) => {
+  test.setTimeout(120000);
+  page.setDefaultTimeout(15000);
+  await openBanglaShop(page);
+  const flags = '?flags=banglaUi,liveStore,ownerTasks,staffTeam,cloudSetup';
+  const outbound: string[] = [];
+  const appOrigin = new URL(page.url()).origin;
+  page.on('request', (r) => {
+    if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== appOrigin)
+      outbound.push(r.resourceType());
+  });
+  await page.goto('app/live' + flags);
+  await expect(
+    page.getByText(
+      'সিঙ্ক সেটআপে এই ইনস্টলেশনের সংযোগ ঠিক করুন। দোকানের মালিক বা দায়িত্বপ্রাপ্ত ব্যবস্থাপক হিসেবে সাইন ইন করুন।',
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'সিঙ্ক সেটআপ খুলুন', exact: true }).first(),
+  ).toBeVisible();
+  await capture(page, info, 'bn-live-connect');
+  await page.goto('app/inbox' + flags);
+  await expect(
+    page.getByText(
+      'সিঙ্ক সেটআপে এই ইনস্টলেশনের সংযোগ ঠিক করুন। আগের মালিক বা দায়িত্বপ্রাপ্ত ব্যবস্থাপকের অ্যাকাউন্ট ব্যবহার করুন। সংরক্ষিত অনুরোধগুলো এই ডিভাইসেই আছে।',
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await capture(page, info, 'bn-inbox-connect');
+  await page
+    .getByRole('link', { name: 'সিঙ্ক সেটআপ খুলুন', exact: true })
+    .first()
+    .click();
+  await expect(page.getByLabel('প্রকল্পের ঠিকানা', { exact: true })).toHaveValue(
+    '',
+  );
+  await expect(page.getByLabel('প্রকাশযোগ্য কী', { exact: true })).toHaveValue(
+    '',
+  );
+  await expect(button(page, 'যাচাই কোড পাঠান')).toHaveCount(0);
+  await page.goto('app/settings/business' + flags);
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('app/live' + flags);
+  await expect(
+    page.getByText(
+      'Configure this installation and sign in with its owner or assigned manager in Sync setup.',
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await page.goto('app/');
+  await expect(
+    page.getByRole('heading', { name: 'Today', exact: true }),
+  ).toBeVisible();
+  expect(outbound).toEqual([]);
+});
+
+test('translates offline validation details without translating item names or accepting invalid rows', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(120000);
+  page.setDefaultTimeout(15000);
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  await page.goto('app/catalogue');
+  await button(page, 'তালিকা পেস্ট করুন').click();
+  const dialog = page.getByRole('dialog');
+  await dialog
+    .getByRole('textbox', { name: 'তালিকা পেস্ট করুন', exact: true })
+    .fill('Today, nope\nCash, 20');
+  await button(page, 'আগে দেখে নিন').click();
+  await expect(
+    dialog.getByRole('row').filter({ hasText: 'Today' }),
+  ).toContainText('কমার পরে সঠিক দাম দিন।');
+  await expect(
+    dialog.getByRole('row').filter({ hasText: 'Cash' }),
+  ).toContainText('প্রস্তুত');
+  await expect(
+    dialog.getByRole('button', { name: /^যোগ করুন 2/ }),
+  ).toBeDisabled();
+  await capture(page, info, 'bn-paste-error');
+  await page.goto('app/stock');
+  await page
+    .locator('.stock-heading')
+    .getByRole('button', { name: 'মজুতে পণ্য যোগ করুন', exact: true })
+    .click();
+  await dialog.getByLabel('নাম', { exact: true }).fill('Rice');
+  await dialog.getByLabel('একক', { exact: true }).fill('kg');
+  await dialog.getByLabel('হাতে আছে', { exact: true }).fill('8');
+  await dialog.getByLabel('লক্ষ্য', { exact: true }).fill('8');
+  await dialog.getByLabel('প্যাকের আকার', { exact: true }).fill('1');
+  await button(page, 'পণ্য মজুতে রাখুন').click();
+  await expect(
+    page.getByRole('button', { name: 'হাতে থাকা মজুত বদলান Rice,' }),
+  ).toHaveText('8');
+  const text = 'used 2 kg Today $&';
+  await page.getByLabel('দ্রুত পরিবর্তন', { exact: true }).fill(text);
+  await button(page, 'যাচাই করুন').click();
+  const review = page.locator('.stock-quick-preview');
+  await expect(review.getByRole('alert').first()).toContainText(
+    'মজুতে “Today $&” নামে সক্রিয় পণ্য নেই।',
+  );
+  await expect(
+    review.getByRole('button', { name: 'পরিবর্তন সংরক্ষণ করুন', exact: true }),
+  ).toBeDisabled();
+  await capture(page, info, 'bn-stock-error');
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('app/stock');
+  await page.getByLabel('Quick update', { exact: true }).fill(text);
+  await button(page, 'Review').click();
+  await expect(review.getByRole('alert').first()).toContainText(
+    'No active stock item matches “Today $&”',
+  );
+  await expect(
+    review.getByRole('button', { name: 'Save changes', exact: true }),
+  ).toBeDisabled();
+  await expect(
+    page.getByRole('button', { name: 'Edit on hand Rice,' }),
+  ).toHaveText('8');
 });

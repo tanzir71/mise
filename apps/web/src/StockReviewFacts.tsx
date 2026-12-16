@@ -11,7 +11,7 @@ export const stockDisplayText=(value:string)=>value.replace(/[\u0000-\u001f\u007
 export function stockActionName(command:StockCommand):string {
  if(command.type==='stock.batch')return command.count?ui("Saved physical counts"):ui("Saved stock updates");
  if(command.type==='stock.adjust')return command.change.reason==='count'?ui("Saved physical count"):command.change.reason==='received'?ui("Stock received"):command.change.reason==='used'?ui("Stock used"):ui("Stock wasted");
- if(command.type==='stock.update')return command.moveId===null?ui("Saved item details"):'Saved on-hand edit';
+ if(command.type==='stock.update')return command.moveId===null?ui("Saved item details"):ui('Saved on-hand edit');
  return command.type==='stock.create'?ui("New stock item and opening count"):command.type==='stock.undo'?ui("Undo original stock movement"):command.type==='stock.archive'?ui("Archive stock item"):ui("Restore stock item");
 }
 type StockFact=Pick<StockSourceItem,'name'|'unit'|'onHand'|'archivedAt'|'lastCountedAt'>;

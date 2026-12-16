@@ -1,5 +1,13 @@
 # Decisions
 
+- 2026-12-16 (validation messages language). Translate known validation messages at display time. The core returns the same diagnostics and command results for either language. Insert the original item name literally, including quote marks and replacement characters.
+
+- 2026-12-16 (connection guidance language). Keep the same access checks and recovery flow in either language. Localize the instructions shown by owner screens before setup, when a phone account changes or when a saved action needs its original account.
+
+- 2026-12-16 (staff and customer links language). Use the visitor language for public roles, attendance details and accessible names. Keep an owner’s language setting independent of customer and staff pages. Translate saved status by its meaning when the language changes.
+
+- 2026-12-16 (app navigation and supplier history language). Translate stock status, loading, recovery and navigation text independently of supplier names and notes. Give the original English changelog an explicit language so assistive technology reads it correctly.
+
 - 2026-12-16 (notification choices language). Keep browser permission, kitchen rules and urgent Inbox consent separate. Localize controls and counts. Preserve the original task, copied warning and saved removal request when switching languages.
 
 - 2026-12-16 (tasks and saved requests language). Keep a manual task’s original text and the action ID separate from its translated choice. Recovery uses the original account, even if another operator is currently selected. A change of language cannot reapply a task or run its text.

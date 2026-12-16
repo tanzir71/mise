@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { lazy, Suspense } from 'react';
 import type { SetupSnapshot } from '@mise/core/models';
 import type { CustomerLinkKind } from '@mise/core/customer-links';
@@ -17,7 +18,7 @@ export interface CustomerLinkAreaProps {
 export function CustomerLinkArea(props: CustomerLinkAreaProps) {
   return useCustomerLinks() &&
     ['owner', 'manager'].includes(props.setup.owner.role) ? (
-    <Suspense fallback={<p aria-busy="true">Opening customer links…</p>}>
+    <Suspense fallback={<p aria-busy="true">{ui("Opening customer links…")}</p>}>
       <Controls key={props.kind + ':' + props.resourceId} {...props} />
     </Suspense>
   ) : null;

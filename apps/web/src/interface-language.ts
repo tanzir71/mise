@@ -71,3 +71,23 @@ export const banglaDuration = (ms: number | null) =>
     : ms < 60000
       ? 'এক মিনিটের কম'
       : Math.round(ms / 60000) + ' মিনিট';
+
+// Only process quick-update diagnostics. Shop-entered names can include
+// quotes and replacement-pattern characters, so insert the match literally.
+const itemMessages = [
+  "No active stock item matches “{item}”. Choose an item or edit its name.",
+  "More than one stock item matches “{item}”. Use its full name.",
+  "There is not enough {item}. Edit the amount or record a physical count.",
+  "“{item}” appears twice. Combine it into one reviewed change."
+] as const;
+export function stockIssueText(message: string) {
+  if (!bangla) return message;
+  for (const template of itemMessages) {
+    const [start, end] = template.split('{item}');
+    if (message.startsWith(start) && message.endsWith(end)) {
+      const item = message.slice(start.length, -end.length);
+      return ui(template).replace('{item}', () => item);
+    }
+  }
+  return productLabel(message);
+}

@@ -70,14 +70,14 @@ export function Counter({ setup, online, khataEnabled }: { setup: SetupSnapshot;
     try {
       const sale = await db.recordSale({ expression,method,wallet,given:method === 'cash' ? given : undefined,who,items:attached });
       setLast(sale); setExpression(''); setAttached([]); setGiven(undefined); setWho(''); setFinished(false); setSheet(null); setMessage(''); setNow(Date.now());
-    } catch (error) { submitted.current = null; setError(error instanceof Error ? error.message : copy.storageHelp); }
+    } catch (error) { submitted.current = null; setError(error instanceof Error ? productLabel(error.message) : copy.storageHelp); }
     finally { busy.current = false; setSaving(false); }
   }
   async function undo(sale: Sale) {
     if (busy.current) return;
     busy.current = true; setSaving(true); setError('');
     try { await db.undoSale(sale.id); setMessage(c.undone); if (last?.id === sale.id) setLast(null); setNow(Date.now()); }
-    catch (error) { setError(error instanceof Error ? error.message : copy.storageHelp); }
+    catch (error) { setError(error instanceof Error ? productLabel(error.message) : copy.storageHelp); }
     finally { busy.current = false; setSaving(false); }
   }
   if (receipt) return <Receipt sale={receipt} onBack={() => setReceipt(null)} />;

@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import {useEffect,useState} from 'react';
 import {useLiveQuery} from 'dexie-react-hooks';
 import {readCloudConnection,cloudConnectionTarget} from '@mise/core/cloud-connection';
@@ -21,7 +22,7 @@ export function useStaffOwner(setup:SetupSnapshot){
   let active=true,session:StaffOwnerSession|undefined,unsubscribe:(()=>void)|undefined;const linkSessions=new Map<string,StaffLinkAdminSession>();
   const controller=new AbortController();setReady(null);setError('');setChecking(true);
   const stop=()=>{active=false;controller.abort();session?.stop();for(const link of linkSessions.values())link.stop();unsubscribe?.();};
-  if(!['owner','manager'].includes(setup.owner.role)){setChecking(false);setError('Ask the owner or assigned manager to open Team.');return stop;}
+  if(!['owner','manager'].includes(setup.owner.role)){setChecking(false);setError(ui('Ask the owner or assigned manager to open Team.'));return stop;}
   void(async()=>{
    const config=readCloudConnection(localStorage);if(!config)throw new CommandRequestError('auth');
    const assertLocal=async()=>{
@@ -43,11 +44,11 @@ export function useStaffOwner(setup:SetupSnapshot){
     {storage:localStorage,assertScope:assertLocal,assertDraftAccount:()=>assertCurrent(original)});linkSessions.set(memberId,value);}return value;};
    session.saved();const owner:StaffOwner={session,links,apiUrl:config.apiUrl,signal:controller.signal,active:()=>active,ticket};if(active)setReady(owner);
    unsubscribe=manager.subscribe(()=>{const state=manager.getSnapshot();if(active&&(['signed-out','closed','code'].includes(state.phase)||state.userId&&state.userId!==original.userId)){
-    stop();setReady(null);setChecking(false);setError('Phone sign-in changed. Refresh access with the original account.');
+    stop();setReady(null);setChecking(false);setError(ui('Phone sign-in changed. Refresh access with the original account.'));
    }});
   })().catch(error=>{
    const authFailure=error!==null&&typeof error==='object'&&'kind'in error&&error.kind==='auth';
-   if(active)setError(authFailure?'Configure this installation and sign in with its owner or assigned manager in Sync setup.':'Refresh access with the original account. Saved team changes are retained.');
+   if(active)setError(authFailure?ui('Configure this installation and sign in with its owner or assigned manager in Sync setup.'):ui('Refresh access with the original account. Saved team changes are retained.'));
   }).finally(()=>{if(active)setChecking(false);});
   return stop;
  },[ticket]);

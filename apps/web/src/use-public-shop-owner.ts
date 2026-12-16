@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import {useEffect,useState} from 'react';
 import {useLiveQuery} from 'dexie-react-hooks';
 import {readCloudConnection,cloudConnectionTarget,type CloudConnection} from '@mise/core/cloud-connection';
@@ -28,8 +29,8 @@ export function usePublicShopOwner(setup:SetupSnapshot,online:boolean){
    const account:CommandAccount={scope,accountHash,targetHash,getAuth:async()=>{await assertLocal();const auth=await manager.commandAuthorization();assertCurrent(auth);return auth;},assertCurrent};
    session=createPublicShopSession(config,account,{businessId:setup.business.id,outletId:setup.outlet.id,actorId:setup.owner.id,actorRole:setup.owner.role as 'owner'|'manager'},{storage:localStorage,assertScope:async()=>{await assertLocal();assertCurrent(await manager.commandAuthorization());}});
    const page=await session.page(null,50,controller.signal);session.saved();if(!active)return;setReady({session,config,page,signal:controller.signal,active:()=>active,ticket});
-   unsubscribe=manager.subscribe(()=>{const state=manager.getSnapshot();if(active&&(['signed-out','closed','code'].includes(state.phase)||state.userId&&state.userId!==original.userId)){stop();setReady(null);setError('Phone sign-in changed. Refresh access with the original account.');}});
-  })().catch(e=>{if(active)setError(e instanceof CommandRequestError&&e.kind==='auth'?'Configure this installation and sign in with its owner or assigned manager in Sync setup.':'Sync the current shop link and catalogue, then refresh access with its owner or assigned manager.');}).finally(()=>{if(active)setChecking(false);});
+   unsubscribe=manager.subscribe(()=>{const state=manager.getSnapshot();if(active&&(['signed-out','closed','code'].includes(state.phase)||state.userId&&state.userId!==original.userId)){stop();setReady(null);setError(ui('Phone sign-in changed. Refresh access with the original account.'));}});
+  })().catch(e=>{if(active)setError(e instanceof CommandRequestError&&e.kind==='auth'?ui('Configure this installation and sign in with its owner or assigned manager in Sync setup.'):ui('Sync the current shop link and catalogue, then refresh access with its owner or assigned manager.'));}).finally(()=>{if(active)setChecking(false);});
   return stop;
  },[ticket]);
  return {ready:ready?.ticket===ticket&&ready.active()?ready:null,error,checking,refresh:()=>setVersion(v=>v+1)};

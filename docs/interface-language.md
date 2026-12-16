@@ -127,3 +127,27 @@ Enable `?flags=banglaUi,ownerTasks` with your own shop service. Open **ইনব
 With `?flags=banglaUi,ownerTasks`, open **বিজ্ঞপ্তি**. Choose **এখানে চালু করুন** for this browser. To receive urgent Inbox alerts too, select **জরুরি সতর্কতা চালু করুন** separately.
 
 You can choose **জরুরি সতর্কতা বন্ধ করুন** offline. After reconnecting, open **আগের জরুরি সতর্কতার সেটআপ** to confirm any pending removal with the original account. [Local checks](interface-alerts-verification.json) use a simulated notification service and the M20 and Desktop 14 layouts.
+
+## App navigation and supplier history
+
+In **মজুত**, open **সরবরাহকারী**. An archived contact has the label **আর্কাইভে**. Open it to check the original phone number and note. Choose **সরবরাহকারী ফিরিয়ে আনুন** to make the contact available again.
+
+[Offline checks](interface-shell-verification.json) preserve the supplier name and note, check release navigation and shared screen setup, and restore the same contact after switching to English. M16 and Desktop 04 provide the stock layouts.
+
+## Staff and customer links
+
+Staff can select **বাংলা** on their shift link to read their role, attendance and saved check-in details. A customer can choose **বাংলা** or **EN** on their tracking or khata link. These choices apply to the open page.
+
+[Local checks](interface-visitors-verification.json) compare the recorded attendance and the original customer balance across language changes and return to the owner’s setting. The comparison frames are M07 and C10.
+
+## Connection guidance
+
+A new installation starts with blank connection fields. If you open Live or Inbox before connecting your own service, **সিঙ্ক সেটআপ খুলুন** opens the connection form. Return to **আজ** to keep working locally. Where a saved request belongs to a previous account, the app explains which sign-in is needed.
+
+[Local checks](interface-guidance-verification.json) open these pages with no provider or account, check that no verification code can be requested and return to the local shop. The layout references are M37, M20 and their desktop counterparts.
+
+## Validation messages
+
+An invalid price is flagged on the relevant row in **তালিকা পেস্ট করুন**. Use a comma between the item name and price. In **দ্রুত পরিবর্তন**, correct unknown items or amounts in the text and select **যাচাই করুন** again before saving.
+
+[Offline checks](interface-feedback-verification.json) show rejected rows and preserve a product name that contains replacement characters. The screen references are M28, Desktop 14, M16 and Desktop 04.

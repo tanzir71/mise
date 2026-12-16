@@ -37,20 +37,20 @@ export function Catalogue({ setup }: { setup: SetupSnapshot }) {
     if (price === null) { setError(c.catalogue.invalidPrice); return; }
     setSaving(true); setError('');
     try { await db.saveItem({ ...editor.values, price }, editor.item?.id); setEditor(null); setMessage(c.catalogue.saved); }
-    catch (error) { setError(error instanceof Error ? error.message : c.storageHelp); }
+    catch (error) { setError(error instanceof Error ? productLabel(error.message) : c.storageHelp); }
     finally { setSaving(false); }
   }
   async function remove() {
     if (!editor?.item || !confirm(c.catalogue.deleteConfirm.replace('{name}', editor.item.name))) return;
     setSaving(true); setError('');
     try { await db.deleteItem(editor.item.id); setEditor(null); setMessage(c.catalogue.deleted); }
-    catch (error) { setError(error instanceof Error ? error.message : c.storageHelp); }
+    catch (error) { setError(error instanceof Error ? productLabel(error.message) : c.storageHelp); }
     finally { setSaving(false); }
   }
   async function availability(item: Item, available: boolean) {
     setError('');
     try { await db.setItemAvailable(item.id, available); }
-    catch (error) { setError(error instanceof Error ? error.message : c.storageHelp); }
+    catch (error) { setError(error instanceof Error ? productLabel(error.message) : c.storageHelp); }
   }
   const editorContent = editor ? <ItemEditor values={editor.values} categories={categories} currency={setup.outlet.currency} saving={saving} error={error} canDelete={Boolean(editor.item)} onChange={values => setEditor(before => before ? { ...before, values } : null)} onSave={save} onDelete={() => void remove()} /> : <p>{c.catalogue.selectItem}</p>;
   return <div className="catalogue-page" aria-busy={!data}><header className="app-page-heading catalogue-heading"><div><h1>{c.businessData}</h1><p className="desktop-catalogue-lead">{c.catalogue.lead}</p></div><Button onClick={() => edit(null)}><MiseIcon name="plus" size={14} />{c.catalogue.add}</Button></header>
@@ -77,8 +77,8 @@ function PasteImport({ open, currency, onClose, onAdded }: { open: boolean; curr
     if (!rows?.length || invalid) return;
     setSaving(true); setError('');
     try { await db.addItems(rows.map(row => ({ name: row.name, nameLocal: '', price: row.price!, unit: 'pc', category, available: true, oftenBought: false } satisfies ItemInput))); setText(''); setRows(null); onAdded(); }
-    catch (error) { setError(error instanceof Error ? error.message : c.storageHelp); }
+    catch (error) { setError(error instanceof Error ? productLabel(error.message) : c.storageHelp); }
     finally { setSaving(false); }
   }
-  return <Modal open={open} title={c.catalogue.addMany} closeLabel={c.catalogue.close} onClose={onClose}><p>{c.catalogue.pasteHelp}</p><label className="paste-input">{c.catalogue.paste}<textarea rows={7} value={text} onChange={event => { setText(event.target.value); setRows(null); }} placeholder={ui("Tea, 20\nRice, 75")} /></label><label className="paste-category">{c.catalogue.category}<input value={category} maxLength={80} onChange={event => setCategory(event.target.value)} /></label><Button kind="secondary" onClick={() => setRows(parseCataloguePaste(text, currency))} disabled={!text.trim() || saving}>{c.catalogue.preview}</Button>{rows ? <><p>{rows.length} {c.catalogue.items}</p>{invalid ? <p className="form-error" role="alert">{c.catalogue.fixRows}</p> : null}<div className="paste-preview" tabIndex={0} role="region" aria-label={c.catalogue.preview}><table><thead><tr><th>#</th><th>{c.catalogue.name}</th><th>{c.catalogue.price}</th><th>{c.catalogue.check}</th></tr></thead><tbody>{rows.map(row => <tr key={row.line}><td>{row.line}</td><td>{row.name}</td><td>{row.price === null ? '—' : formatMoney(row.price, currency)}</td><td>{row.error || c.catalogue.ready}</td></tr>)}</tbody></table></div><Button onClick={() => void add()} disabled={saving || !rows.length || Boolean(invalid)}>{saving ? c.saving : `${c.catalogue.add} ${rows.length} ${c.catalogue.items}`}</Button></> : null}{error ? <p className="form-error" role="alert">{error}</p> : null}</Modal>;
+  return <Modal open={open} title={c.catalogue.addMany} closeLabel={c.catalogue.close} onClose={onClose}><p>{c.catalogue.pasteHelp}</p><label className="paste-input">{c.catalogue.paste}<textarea rows={7} value={text} onChange={event => { setText(event.target.value); setRows(null); }} placeholder={ui("Tea, 20\nRice, 75")} /></label><label className="paste-category">{c.catalogue.category}<input value={category} maxLength={80} onChange={event => setCategory(event.target.value)} /></label><Button kind="secondary" onClick={() => setRows(parseCataloguePaste(text, currency))} disabled={!text.trim() || saving}>{c.catalogue.preview}</Button>{rows ? <><p>{rows.length} {c.catalogue.items}</p>{invalid ? <p className="form-error" role="alert">{c.catalogue.fixRows}</p> : null}<div className="paste-preview" tabIndex={0} role="region" aria-label={c.catalogue.preview}><table><thead><tr><th>#</th><th>{c.catalogue.name}</th><th>{c.catalogue.price}</th><th>{c.catalogue.check}</th></tr></thead><tbody>{rows.map(row => <tr key={row.line}><td>{row.line}</td><td>{row.name}</td><td>{row.price === null ? '—' : formatMoney(row.price, currency)}</td><td>{row.error ? productLabel(row.error) : c.catalogue.ready}</td></tr>)}</tbody></table></div><Button onClick={() => void add()} disabled={saving || !rows.length || Boolean(invalid)}>{saving ? c.saving : `${c.catalogue.add} ${rows.length} ${c.catalogue.items}`}</Button></> : null}{error ? <p className="form-error" role="alert">{error}</p> : null}</Modal>;
 }

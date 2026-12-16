@@ -283,7 +283,7 @@ export function MoneyActionReview({
                 </> : null}
               </> : <p>{proposal.reason === 'currency' ? ui("The saved currency differs from the current shop or khata. Withdraw this action and record the correct amount manually.") : ui("This action cannot be applied to the current records. The original undo deadline and financial records are kept. You can withdraw it or make a manual correction.")}</p>}
             </div> : null}
-            {unconfirmed ? <p role="status">{ui("Your choice to")} {record?.choice?.outcome === 'withdrawn' ? ui("withdraw this money action") : ui("apply this reviewed replacement")}{record?.choice?.confirmCredit ? ' with the checked credit override' : ''} {ui("is saved, but its server outcome is unconfirmed. Check the saved outcome before making another correction.")}</p> : null}
+            {unconfirmed ? <p role="status">{ui("Your choice to")} {record?.choice?.outcome === 'withdrawn' ? ui("withdraw this money action") : ui("apply this reviewed replacement")}{record?.choice?.confirmCredit ? ' '+ui('with the checked credit override') : ''} {ui("is saved, but its server outcome is unconfirmed. Check the saved outcome before making another correction.")}</p> : null}
             <div className="order-review-actions">
               <Button kind="secondary" disabled={!canCheck} onClick={() => void run('check')}>{unconfirmed || acknowledged ? ui("Check saved money outcome") : quote ? ui("Check money values again") : ui("Check money values")}</Button>
               {unconfirmed && !acknowledged ? <Button disabled={!ready} onClick={() => void run('retry', record!.choice!)}>{ui("Retry saved money decision")}</Button> : !acknowledged && quote && record?.phase === 'review' ? <>

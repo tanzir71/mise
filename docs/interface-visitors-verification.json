@@ -1,0 +1,351 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Independent Bangla labels on staff, tracking and customer khata links",
+  "base": "83117f02ef079210d2fe8b325fe91e4f04021267",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "ae1085da0adf69f22b7de85377b1cf6213e116806c9f0fdedaa8b9d4bfe1bd4c"
+    },
+    {
+      "path": "apps/web/src/Catalogue.tsx",
+      "sha256": "82da9fb9241ced383c6470d6fb1e22b16e81628a03ecc01b50a7adb76851212a"
+    },
+    {
+      "path": "apps/web/src/Counter.tsx",
+      "sha256": "861a90db436c4c276108efb70423df1eaa1f90081b27589f03b4ca5501fc16a7"
+    },
+    {
+      "path": "apps/web/src/CustomerKhataView.tsx",
+      "sha256": "f02e72047f8594d61e8ee0e0f5ec9589251483a47ede94954e8619d228e20e05"
+    },
+    {
+      "path": "apps/web/src/CustomerLinkArea.tsx",
+      "sha256": "8bce6fe65e4357c46da68a6d1496f030e2a25a840682d63149b1f7752e6ef0d3"
+    },
+    {
+      "path": "apps/web/src/CustomerLinkView.tsx",
+      "sha256": "d29d7d3a5c19d389bc1bfe2c79aa75babe67b64a461c9d65745cabbef3fd438f"
+    },
+    {
+      "path": "apps/web/src/Gallery.tsx",
+      "sha256": "5a0faf6cc70e27f904c113267568122bb3d60696d575424cc0c2be4660843f8d"
+    },
+    {
+      "path": "apps/web/src/MoneyActionReview.tsx",
+      "sha256": "1b1505f3533f69f8ff16d3e06a719d604730ae8f865b7ab374903990af0a02ca"
+    },
+    {
+      "path": "apps/web/src/StaffShift.tsx",
+      "sha256": "e4e709c33890599f99dc6253cca70a80d53be18b81fb4f10e4688286655fc126"
+    },
+    {
+      "path": "apps/web/src/StaffStockScreen.tsx",
+      "sha256": "866bbddbfbda3e7c0a780e42dbd987214623e01977ed3e9c446a66ed1c015838"
+    },
+    {
+      "path": "apps/web/src/Stock.tsx",
+      "sha256": "611aa3be5a1fc1a1a974231dc00dea94787b661a9b1e95eaaaeb9ef9c83176a8"
+    },
+    {
+      "path": "apps/web/src/StockCount.tsx",
+      "sha256": "3320c5dc09092438788f3d4c4a60af1bb9b717fb28630566c33d083dffb9eab3"
+    },
+    {
+      "path": "apps/web/src/StockHistory.tsx",
+      "sha256": "e803c7cf8731c92a3987d0be1c0a1bebe11064b8e2fd6d7ca8866860e33ea774"
+    },
+    {
+      "path": "apps/web/src/StockItemForm.tsx",
+      "sha256": "0b401451a293389706d6ee3bfdf96f256f8261c9c20e9d97f1963659ebef471c"
+    },
+    {
+      "path": "apps/web/src/StockQuickUpdate.tsx",
+      "sha256": "04626fdc28985530a97b2d2d08d0ae7812deeda54ba773d53d360695529a09eb"
+    },
+    {
+      "path": "apps/web/src/StockReviewFacts.tsx",
+      "sha256": "50910e15d080deb97e400a464192886e3c24fed688ec5b9b2abb6828f6c9b754"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "6fd9e0e75065e0bdc569221964e7afed07dbdf2fb5a905823b1b2ebc0b895ff5"
+    },
+    {
+      "path": "apps/web/src/interface-language.ts",
+      "sha256": "924e98b8d8f5956c1cce338e14c489a4c5a63cec5632af6a04adb6cad7a2f521"
+    },
+    {
+      "path": "apps/web/src/khata-data.tsx",
+      "sha256": "77d6e91de4f803a9b5c32ef55aec7c30a0194e29591291d21c2b7bf1a346cd2e"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "61b7dd2ed13a79e82851a2267f194892f995a6bfd8855110e189d4a70a967a96"
+    },
+    {
+      "path": "apps/web/src/use-checkout-policy-owner.ts",
+      "sha256": "271cc89854aaf0a92f33d11b3a49ddf14369cbabe98ba8a2960943e9e0ee5a2f"
+    },
+    {
+      "path": "apps/web/src/use-customer-link-owner.ts",
+      "sha256": "9d14a4fec9512bed2ab716f64b29cdd4849e17f26fb3f82089c85b5730ddc7e5"
+    },
+    {
+      "path": "apps/web/src/use-live-owner.ts",
+      "sha256": "78b60b4ad321f36848d2fadb6242b1475b33cf4013a6684b71852c91d3fb9d06"
+    },
+    {
+      "path": "apps/web/src/use-order-estimate-owner.ts",
+      "sha256": "6a7595e8f18079564cbf204993b45b21605a7aa577b2b7f4fd54a28ecbb25220"
+    },
+    {
+      "path": "apps/web/src/use-owner-tasks.ts",
+      "sha256": "6d3f6c85055f3ddef5ef4c6bc97f46f8bfae417566933eb4a1e413b424b5a1cb"
+    },
+    {
+      "path": "apps/web/src/use-payment-sources.ts",
+      "sha256": "3e392b910b4964be40ee4d425f4d96421bd7e96b899133a0b6db7628ff11ccc4"
+    },
+    {
+      "path": "apps/web/src/use-public-shop-owner.ts",
+      "sha256": "8bd9a3d99faa867b40eae8c909cb753d72f6f30732aa8a24fe4aa42fc79bb8ec"
+    },
+    {
+      "path": "apps/web/src/use-staff-owner.ts",
+      "sha256": "7b11352417362cd875be8ab551c217f596c8142e60d45f99ad371d3552c5d5e6"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "5592e13c03df99a5700a31a66b2beb5982a3b9328f349df382940c8870c9ccd0"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "e0d096248dbed6a83972d4f5337bf73baa6b0bb6216e53c59b233e56df7f3637"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "2605b31ea08e1c82b739d8f9cc905d5b7f71d14dea706f8f97cad037f34d328f"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "67efc939afa576d690fbf9b9fd249091d06b786553dd50a18034b3f3cb0efdf9"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 328,
+      "files": [
+        "tests/catalogue.test.ts",
+        "tests/checkout-policy-session.test.ts",
+        "tests/closing-db.test.ts",
+        "tests/customer-khata-session.test.ts",
+        "tests/customer-khata.test.ts",
+        "tests/customer-link-page.test.ts",
+        "tests/customer-link-read.test.ts",
+        "tests/customer-link-session.test.ts",
+        "tests/flags.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/khata.test.ts",
+        "tests/live-store-session.test.ts",
+        "tests/money-review.test.ts",
+        "tests/orders.test.ts",
+        "tests/owner-task-session.test.ts",
+        "tests/payment-source-session.test.ts",
+        "tests/public-shop-owner.test.ts",
+        "tests/quick-update.test.ts",
+        "tests/sales.test.ts",
+        "tests/staff-attendance.test.ts",
+        "tests/staff-link-admin-session.test.ts",
+        "tests/staff-link-url.test.ts",
+        "tests/staff-public-session.test.ts",
+        "tests/stock-db.test.ts",
+        "tests/stock-review-display.test.ts",
+        "tests/stock-review-view.test.ts",
+        "tests/stock.test.ts"
+      ],
+      "reportSha256": "9d0c73bad67fa6d54cf15be27ffe32131e81c06187ba577dcc1e2655aa781dac",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 161,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "catalogue.spec.ts",
+          "counter.spec.ts",
+          "customer-khata.spec.ts",
+          "customer-links.spec.ts",
+          "interface-language.spec.ts",
+          "live-store.spec.ts",
+          "owner-tasks.spec.ts",
+          "staff-device.spec.ts",
+          "staff-links.spec.ts",
+          "stock.spec.ts",
+          "sync-money-review-ui.spec.ts",
+          "sync-stock-review-ui.spec.ts"
+        ],
+        "languageCases": 22,
+        "screenshots": [
+          {
+            "mode": "bn-shift",
+            "width": 360,
+            "sha256": "b16a6aa674714d591efd15236a9aae7f4f19281c0f59bad01f71f81ceed494ab"
+          },
+          {
+            "mode": "bn-shift",
+            "width": 390,
+            "sha256": "a9a7cb104490f65447f728d84c645e48653ba8e0aaa67061436136f059bedfe5"
+          },
+          {
+            "mode": "bn-shift",
+            "width": 768,
+            "sha256": "9eb31c78c503edc9d64ad7ca2ce47668c23a8a8882431bf37f1d186a7e4241a5"
+          },
+          {
+            "mode": "bn-shift",
+            "width": 1024,
+            "sha256": "e099ba0019d334aad3bd860ebd194635443805f54d649d5b7c9a73a02d94c978"
+          },
+          {
+            "mode": "bn-shift",
+            "width": 1440,
+            "sha256": "6447160e9036fefe1098fa909cd4942f23ac1c09a91886aacdfb7fd6bab47b30"
+          },
+          {
+            "mode": "bn-customer-khata",
+            "width": 360,
+            "sha256": "71d25238e6f81e02a02b23dd8e6716773db856c65e17c34ffe299ef4402858a9"
+          },
+          {
+            "mode": "bn-customer-khata",
+            "width": 390,
+            "sha256": "59674d5367ef61d7edcbea48222562ac5fcca0956cb3e086d2f8f5473c9e797d"
+          },
+          {
+            "mode": "bn-customer-khata",
+            "width": 768,
+            "sha256": "488342d271eb886f4a7a053235ef025c3954780e9c711fb01875217365f2d73b"
+          },
+          {
+            "mode": "bn-customer-khata",
+            "width": 1024,
+            "sha256": "c18af4e44972bb7e710bbc35bc7a39f32ea760170a107c1f0c15ed3725810add"
+          },
+          {
+            "mode": "bn-customer-khata",
+            "width": 1440,
+            "sha256": "05657602b3dcc000b3c9e7c8daeff0ad1d710e0633aeb490a7c947b170c67ab6"
+          }
+        ],
+        "reportSha256": "fcc09a8fe3bc2170b5c5ba721b8099c1feb1c477c464a7226e79b471f0b838e7"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 161,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "catalogue.spec.ts",
+          "counter.spec.ts",
+          "customer-khata.spec.ts",
+          "customer-links.spec.ts",
+          "interface-language.spec.ts",
+          "live-store.spec.ts",
+          "owner-tasks.spec.ts",
+          "staff-device.spec.ts",
+          "staff-links.spec.ts",
+          "stock.spec.ts",
+          "sync-money-review-ui.spec.ts",
+          "sync-stock-review-ui.spec.ts"
+        ],
+        "languageCases": 22,
+        "screenshots": [
+          {
+            "mode": "bn-shift",
+            "width": 360,
+            "sha256": "60177aaed475fcc2ba38fcfb5e791e5f2634b64af4760d1e7b88fee248396b3a"
+          },
+          {
+            "mode": "bn-shift",
+            "width": 390,
+            "sha256": "482db0c272743a457f9abb26d01e8f6b4340f39beda0c2f595e780b9158c674e"
+          },
+          {
+            "mode": "bn-shift",
+            "width": 768,
+            "sha256": "3db337386620c5b41c190ee705d949467d1257747c58eeac894600ac56036c22"
+          },
+          {
+            "mode": "bn-shift",
+            "width": 1024,
+            "sha256": "ec950c2fcfb6ebb34bb4fdfe9912cc6f6f5c5267d65e95f7b9fac4b06d8ebcef"
+          },
+          {
+            "mode": "bn-shift",
+            "width": 1440,
+            "sha256": "fdba072d9e1a758d9e8990453a6be1f2a80ef8fc4bf96e530d95118205ae085e"
+          },
+          {
+            "mode": "bn-customer-khata",
+            "width": 360,
+            "sha256": "49a6539c672d8f2a5eb4d88a8bec03e02b89dd1d5363ffbbfe01e1e2a99a9654"
+          },
+          {
+            "mode": "bn-customer-khata",
+            "width": 390,
+            "sha256": "8fcc8c95d8252ae51e496a9a7d88a93a08da6a30958de96689ad1ece00d3bef5"
+          },
+          {
+            "mode": "bn-customer-khata",
+            "width": 768,
+            "sha256": "5886a8b6173a0446a7f5b5d0671b3466f4583804b56c02b9283fede9ec023845"
+          },
+          {
+            "mode": "bn-customer-khata",
+            "width": 1024,
+            "sha256": "d7979336b7cc4723bec4d2b164cdc2e15e01e42a96b1b5bc31608eceb0f12f2c"
+          },
+          {
+            "mode": "bn-customer-khata",
+            "width": 1440,
+            "sha256": "a65947592f3d45ec66b98abcfc70fc4622bc6537fb0fe002e32e642c4da5a73d"
+          }
+        ],
+        "reportSha256": "93548ab29b753d9c31f6cc0f4620a9ce2bde3a41e68581833e246a274944f464"
+      }
+    ],
+    "visualReportSha256": "2901a871fe400de9a765d095ce8645f53815056aaca33dc2b2fa433102c7467b",
+    "references": [
+      "screens/mobile/M07 · Staff — My shift (link, Bangla mode).png",
+      "screens/corner-shop/C10 · Customer — My khata at this shop (pay, ask for time, check every entry).png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Check in once and change the language of the displayed role and check-in history. The attendance totals must not change.",
+      "Open an English customer account with Bangla selected for the owner. Change the visitor language without changing its balance or the owner preference."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}

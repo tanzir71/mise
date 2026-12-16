@@ -277,6 +277,10 @@ Spec: `phases/phase-6-advanced.md`
   - [Operator permissions and setup](../../docs/interface-language.md#operator-permissions-and-setup) and [local checks](../../docs/interface-operator-verification.json) cover a paused operator, a saved spending limit and a blank installation connector.
   - [Tasks and saved requests](../../docs/interface-language.md#tasks-and-saved-requests) and [local checks](../../docs/interface-tasks-verification.json) cover creating, deciding and reopening a task without changing sales or customer accounts.
   - [Notification choices](../../docs/interface-language.md#notification-choices) and [local checks](../../docs/interface-alerts-verification.json) cover separate browser and urgent alert choices and the saved removal after an offline reload.
+  - [App navigation and supplier history](../../docs/interface-language.md#app-navigation-and-supplier-history) and [local checks](../../docs/interface-shell-verification.json) cover the archived supplier label and editor, review controls and release navigation.
+  - [Staff and customer links](../../docs/interface-language.md#staff-and-customer-links) and [local checks](../../docs/interface-visitors-verification.json) cover role and check-in labels, the customer balance and the separate owner preference.
+  - [Connection guidance](../../docs/interface-language.md#connection-guidance) and [local checks](../../docs/interface-guidance-verification.json) cover provider-free startup and empty connection fields in a new shop.
+  - [Validation messages](../../docs/interface-language.md#validation-messages) and [local checks](../../docs/interface-feedback-verification.json) check invalid pasted prices and unknown items without applying their changes.
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 
 ## Rollout cadence

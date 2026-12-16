@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import {useEffect,useState} from 'react';
 import {useLiveQuery} from 'dexie-react-hooks';
 import {readCloudConnection,cloudConnectionTarget} from '@mise/core/cloud-connection';
@@ -28,9 +29,9 @@ export function useOrderEstimateOwner(setup:SetupSnapshot,order:Order){
    const account:CommandAccount={scope:authScope,accountHash,targetHash,getAuth:async()=>{await assertLocal();const auth=await manager.commandAuthorization();assertCurrent(auth);return auth;},assertCurrent};
    session=createOrderEstimateSession(config,account,{businessId:setup.business.id,outletId:setup.outlet.id,orderId:order.id,actorId:setup.owner.id,actorRole:setup.owner.role as 'owner'|'manager'},{storage:localStorage,assertScope:assertLocal,assertDraftAccount:()=>assertCurrent(original)});session.saved();
    const owner:Owner={session,signal:controller.signal,active:()=>active,ticket};if(!active)return;setReady(owner);
-   unsubscribe=manager.subscribe(()=>{const state=manager.getSnapshot();if(active&&(['signed-out','closed','code'].includes(state.phase)||state.userId&&state.userId!==original.userId)){stop();setReady(null);setChecking(false);setError('Phone sign-in changed. Refresh access with the original account.');}});
+   unsubscribe=manager.subscribe(()=>{const state=manager.getSnapshot();if(active&&(['signed-out','closed','code'].includes(state.phase)||state.userId&&state.userId!==original.userId)){stop();setReady(null);setChecking(false);setError(ui('Phone sign-in changed. Refresh access with the original account.'));}});
    const next=await session.read(controller.signal);if(active)setContext(next);
-  })().catch(e=>{const authFailure=e!==null&&typeof e==='object'&&'kind' in e&&e.kind==='auth';if(active)setError(authFailure?'Configure this installation and sign in with its owner or assigned manager in Sync setup.':'Connect and refresh access to read the current estimate. Saved original changes are retained.');}).finally(()=>{if(active)setChecking(false);});
+  })().catch(e=>{const authFailure=e!==null&&typeof e==='object'&&'kind' in e&&e.kind==='auth';if(active)setError(authFailure?ui('Configure this installation and sign in with its owner or assigned manager in Sync setup.'):ui('Connect and refresh access to read the current estimate. Saved original changes are retained.'));}).finally(()=>{if(active)setChecking(false);});
   return stop;
  },[ticket]);
  const current=ready?.ticket===ticket&&ready.active()?ready:null;

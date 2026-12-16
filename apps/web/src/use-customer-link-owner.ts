@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
@@ -62,7 +63,7 @@ export function useCustomerLinkOwner(
         setConfig(readCloudConnection(localStorage));
       } catch {
         setConfig(null);
-        setError('Review this browser’s connection in Sync setup.');
+        setError(ui('Review this browser’s connection in Sync setup.'));
       }
     };
     read();
@@ -230,7 +231,7 @@ export function useCustomerLinkOwner(
           }
           setReady(null);
           setError(
-            'Phone sign-in changed. Refresh access with the original account.',
+            ui('Phone sign-in changed. Refresh access with the original account.'),
           );
         }
       });
@@ -239,8 +240,8 @@ export function useCustomerLinkOwner(
         if (current)
           setError(
             e instanceof CommandRequestError && e.kind === 'auth'
-              ? 'Sign in with the original phone account in Sync setup.'
-              : 'Sync this record first, then refresh access with its owner or assigned manager.',
+              ? ui('Sign in with the original phone account in Sync setup.')
+              : ui('Sync this record first, then refresh access with its owner or assigned manager.'),
           );
       })
       .finally(() => {
