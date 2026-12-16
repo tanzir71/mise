@@ -264,6 +264,7 @@ Spec: `phases/phase-6-advanced.md`
   - [Bangla Khata and day closing](../../docs/interface-language.md#khata-and-day-closing) and [local checks](../../docs/interface-ledger-verification.json) cover recording credit, sending a reviewed receipt, collecting cash and checking the closing balance after a language change.
   - [Bangla order screens](../../docs/interface-language.md#orders-and-prices) and [local checks](../../docs/interface-orders-verification.json) cover offline entry, line pricing, the queue and switching back to English without changing the order. Other workspaces remain open.
   - [Bangla stock and supplier controls](../../docs/interface-language.md#stock-and-suppliers) and [local checks](../../docs/interface-stock-verification.json) cover reviewed Bangla stock commands, quantity conversions and offline reload. Full interface coverage is still in progress.
+  - [Bangla connection and sync](../../docs/interface-language.md#connection-and-sync) and [local checks](../../docs/interface-sync-verification.json) cover empty installation settings and the same offline shop review in two languages. No hosted connection or SMS provider is required to review local data.
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 
 ## Rollout cadence

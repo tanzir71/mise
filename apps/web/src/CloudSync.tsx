@@ -1,3 +1,4 @@
+import {ui,productLabel,bangla} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link,useNavigate } from 'react-router-dom';
@@ -153,7 +154,7 @@ export function CloudSyncStatus({
   }, [sessionId, generation, forThisOutlet, scope]);
   const label =
     failed || (state && !forThisOutlet)
-      ? 'Needs review'
+      ? ui("Needs review")
       : syncSessionLabel(
           forThisOutlet ? (state ?? null) : null,
           online,
@@ -164,9 +165,9 @@ export function CloudSyncStatus({
     <Link
       className="sync-chip"
       to="/settings/sync"
-      aria-label={`Sync: ${label}${view?.unsent ? `, ${view.unsent} unsent` : ''}`}
+      aria-label={bangla ? `সিঙ্ক · ${productLabel(label)}${view?.unsent ? `, পাঠানো হয়নি ${view.unsent}টি` : ''}` : `Sync: ${label}${view?.unsent ? `, ${view.unsent} unsent` : ''}`}
     >
-      <span role="status">{label}{view?.unsent ? ', ' : ''}</span>
+      <span role="status">{productLabel(label)}{view?.unsent ? ', ' : ''}</span>
       {view?.unsent ? (
         <span className="sync-unsent" aria-hidden="true">
           {view.unsent}
@@ -230,8 +231,8 @@ export function CloudSyncControls({
       if (mounted.current)
         setError(
           controller.signal.aborted
-            ? 'Transfer stopped. Your local records and saved review are kept.'
-            : 'Sync could not finish. Keep your local records, check your account and saved review, then try again.',
+            ? ui("Transfer stopped. Your local records and saved review are kept.")
+            : ui("Sync could not finish. Keep your local records, check your account and saved review, then try again."),
         );
     } finally {
       journal.close();
@@ -245,7 +246,7 @@ export function CloudSyncControls({
       await run();
     } catch {
       setError(
-        'This step could not finish. Keep your local records and try again.',
+        ui("This step could not finish. Keep your local records and try again."),
       );
     }
   }
@@ -253,37 +254,34 @@ export function CloudSyncControls({
     <Card className="app-panel cloud-sync-controls">
       <header>
         <MiseIcon name="link" size={20} />
-        <h2>Sync this outlet</h2>
+        <h2>{ui("Sync this outlet")}</h2>
       </header>
       <p className="sync-state" role="status">
-        {busy ? 'Starting sync…' : label}
+        {busy ? ui("Starting sync…") : productLabel(label)}
         {view?.unsent
-          ? ` · ${view.unsent} saved ${view.unsent === 1 ? 'action' : 'actions'} waiting`
+          ? bangla ? ` · ${view.unsent}টি সংরক্ষিত কাজ অপেক্ষায়` : ` · ${view.unsent} saved ${view.unsent === 1 ? 'action' : 'actions'} waiting`
           : ''}
       </p>
       <p>
-        Your local shop stays available offline. Keep a separate JSON backup
-        too.
+        {ui("Your local shop stays available offline. Keep a separate JSON backup too.")}
       </p>
       {!state ? (
         <p>
           {view?.binding?.phase === 'uploading'
-            ? 'Resume the original upload after checking your phone sign-in.'
-            : 'Prepare the record review above, then verify your phone to turn on sync.'}
+            ? ui("Resume the original upload after checking your phone sign-in.")
+            : ui("Prepare the record review above, then verify your phone to turn on sync.")}
         </p>
       ) : state.problem === 'auth' ? (
         <p>
-          Sign in with the original account, review your operator and choose
-          Resume sync.
+          {ui("Sign in with the original account, review your operator and choose Resume sync.")}
         </p>
       ) : state.problem === 'review' ? (
         <p>
-          Some saved work needs review. Your local records and downloaded pages
-          are kept.
+          {ui("Some saved work needs review. Your local records and downloaded pages are kept.")}
         </p>
       ) : state.problem === 'retry' ? (
         <p>
-          Sync will retry when the connection is ready. You can keep working.
+          {ui("Sync will retry when the connection is ready. You can keep working.")}
         </p>
       ) : null}
       <footer>
@@ -294,18 +292,18 @@ export function CloudSyncControls({
         {state&&view?.hasStockReview?<StockActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
         {state&&view?.hasCustomerReview?<CustomerActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
         {state&&view?.hasClosingReview?<ClosingActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
-        {view?.binding&&view.canRecover&&state?.problem==='review'?<Button kind="secondary" disabled={busy} onClick={()=>navigate('/settings/recovery')}>Review outlet access</Button>:null}
-        {view?.binding?.version===1&&view.binding.phase==='ready'&&!view.canRecover&&(state?.problem==='review'||state?.problem==='auth'||needsRebind)?<Button kind="secondary" disabled={busy} onClick={()=>navigate('/settings/owner-recovery')}>Review original connection</Button>:null}
+        {view?.binding&&view.canRecover&&state?.problem==='review'?<Button kind="secondary" disabled={busy} onClick={()=>navigate('/settings/recovery')}>{ui("Review outlet access")}</Button>:null}
+        {view?.binding?.version===1&&view.binding.phase==='ready'&&!view.canRecover&&(state?.problem==='review'||state?.problem==='auth'||needsRebind)?<Button kind="secondary" disabled={busy} onClick={()=>navigate('/settings/owner-recovery')}>{ui("Review original connection")}</Button>:null}
         {!state || state.problem === 'auth' || needsRebind ? (
           <Button
             disabled={busy || !online || !verified || !config}
             onClick={() => void start()}
           >
             {view?.binding?.phase === 'uploading'
-              ? 'Resume upload'
+              ? ui("Resume upload")
               : state
-                ? 'Resume sync'
-                : 'Turn on sync'}
+                ? ui("Resume sync")
+                : ui("Turn on sync")}
           </Button>
         ) : (
           <>
@@ -315,14 +313,14 @@ export function CloudSyncControls({
               }
               onClick={() => void action(() => requestSync(db, true))}
             >
-              {state.paused ? 'Resume sync' : 'Sync now'}
+              {state.paused ? ui("Resume sync") : ui("Sync now")}
             </Button>
             {!state.paused ? (
               <Button
                 kind="secondary"
                 onClick={() => void action(() => pauseSyncSession(db))}
               >
-                Pause sync
+                {ui("Pause sync")}
               </Button>
             ) : null}
             {state.problem === 'review' ? (
@@ -333,18 +331,18 @@ export function CloudSyncControls({
                   void action(() => freshSyncDownload(db, newInboxId()))
                 }
               >
-                Start a fresh check
+                {ui("Start a fresh check")}
               </Button>
             ) : null}
           </>
         )}
         {busy ? (
           <Button kind="secondary" onClick={() => active.current?.abort()}>
-            Stop transfer
+            {ui("Stop transfer")}
           </Button>
         ) : null}
         <Link className="button button-secondary" to="/settings/exports">
-          Download a JSON backup
+          {ui("Download a JSON backup")}
         </Link>
       </footer>
       {error ? (

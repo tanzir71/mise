@@ -1,3 +1,4 @@
+import {ui,bangla,productLabel} from './interface-language';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@mise/ui/primitives.tsx';
 import { normalisePhone } from '@mise/core/phone';
@@ -11,8 +12,8 @@ const servicesGuide = sitePath(
 );
 function errorText(error: unknown) {
   return error instanceof Error
-    ? error.message
-    : 'This step could not finish. Keep your local copy and try again.';
+    ? productLabel(error.message)
+    : ui("This step could not finish. Keep your local copy and try again.");
 }
 
 export function ConnectionForm({
@@ -36,17 +37,16 @@ export function ConnectionForm({
       }}
     >
       <p>
-        Use the cloud connection configured for your shop. Your shop controls its
-        services and accounts.
+        {ui("Use the cloud connection configured for your shop. Your shop controls its services and accounts.")}
       </p>
       <p>
         <a href={servicesGuide} target="_blank" rel="noreferrer">
-          Cloud and service setup guide
+          {ui("Cloud and service setup guide")}
         </a>
       </p>
       <fieldset className="form-fields" disabled={saving}>
         <label>
-          Project URL
+          {ui("Project URL")}
           <input
             type="url"
             value={apiUrl}
@@ -59,7 +59,7 @@ export function ConnectionForm({
           />
         </label>
         <label>
-          Publishable key
+          {ui("Publishable key")}
           <input
             type="password"
             value={publishableKey}
@@ -73,7 +73,7 @@ export function ConnectionForm({
       </fieldset>
       <footer>
         <Button type="submit" disabled={saving}>
-          {saving ? 'Saving…' : 'Save connection'}
+          {saving ? ui("Saving…") : ui("Save connection")}
         </Button>
         {onCancel ? (
           <Button
@@ -82,7 +82,7 @@ export function ConnectionForm({
             disabled={saving}
             onClick={onCancel}
           >
-            Cancel
+            {ui("Cancel")}
           </Button>
         ) : null}
       </footer>
@@ -127,7 +127,7 @@ export function PhoneSignIn({
       market,
     );
     if (!number) {
-      setError('Enter a valid phone number.');
+      setError(ui("Enter a valid phone number."));
       return;
     }
     try {
@@ -148,39 +148,38 @@ export function PhoneSignIn({
   return (
     <div className="cloud-phone-form" aria-busy={busy}>
       {state.phase === 'checking' ? (
-        <p role="status">Checking sign-in…</p>
+        <p role="status">{ui("Checking sign-in…")}</p>
       ) : state.phase === 'signed-in' ? (
         <>
           <p className="cloud-verified">
-            Phone verified <strong>{state.phone}</strong>
+            {ui("Phone verified")} <strong>{state.phone}</strong>
           </p>
-          <p>Your connection is ready for the next setup step.</p>
+          <p>{ui("Your connection is ready for the next setup step.")}</p>
           <footer>
             <Button
               kind="secondary"
               disabled={busy}
               onClick={() => void onSignOut()}
             >
-              Sign out on this device
+              {ui("Sign out on this device")}
             </Button>
           </footer>
         </>
       ) : state.phase === 'closed' ? (
         <>
-          <p role="status">Sign-in closed.</p>
+          <p role="status">{ui("Sign-in closed.")}</p>
           <Button
             kind="secondary"
             disabled={busy}
             onClick={() => void onSignOut()}
           >
-            Try sign-out again
+            {ui("Try sign-out again")}
           </Button>
         </>
       ) : state.phase === 'offline' ? (
         <>
           <p>
-            Connect to the internet to check your sign-in. The local shop
-            remains available.
+            {ui("Connect to the internet to check your sign-in. The local shop remains available.")}
           </p>
           <footer>
             <Button
@@ -188,21 +187,21 @@ export function PhoneSignIn({
               disabled={busy || !online}
               onClick={() => void manager.check()}
             >
-              Check sign-in
+              {ui("Check sign-in")}
             </Button>
             <Button
               kind="ghost"
               disabled={busy}
               onClick={() => void onSignOut()}
             >
-              Sign out on this device
+              {ui("Sign out on this device")}
             </Button>
           </footer>
         </>
       ) : state.phase === 'code' ? (
         <>
           <p>
-            Enter the code sent to <strong>{state.phone}</strong>.
+            {ui("Enter the code sent to")} <strong>{state.phone}</strong>.
           </p>
           <form
             onSubmit={(event) => {
@@ -212,7 +211,7 @@ export function PhoneSignIn({
           >
             <fieldset className="form-fields" disabled={busy || !online}>
               <label>
-                Verification code
+                {ui("Verification code")}
                 <input
                   value={code}
                   onChange={(event) => setCode(event.target.value)}
@@ -225,7 +224,7 @@ export function PhoneSignIn({
             </fieldset>
             <footer>
               <Button type="submit" disabled={busy || !online}>
-                {busy ? 'Verifying…' : 'Verify phone'}
+                {busy ? ui("Verifying…") : ui("Verify phone")}
               </Button>
               <Button
                 kind="secondary"
@@ -233,7 +232,7 @@ export function PhoneSignIn({
                 disabled={busy || !online || wait > 0}
                 onClick={() => void send()}
               >
-                {wait > 0 ? `Send again in ${wait}s` : 'Send a new code'}
+                {wait > 0 ? bangla ? `${wait} সেকেন্ড পর আবার পাঠান` : `Send again in ${wait}s` : ui("Send a new code")}
               </Button>
             </footer>
           </form>
@@ -246,7 +245,7 @@ export function PhoneSignIn({
               setError('');
             }}
           >
-            Use a different number
+            {ui("Use a different number")}
           </Button>
         </>
       ) : (
@@ -257,17 +256,16 @@ export function PhoneSignIn({
           }}
         >
           <p>
-            Use your own phone number to sign in. Your shop’s installer configures
-            the SMS service.
+            {ui("Use your own phone number to sign in. Your shop’s installer configures the SMS service.")}
           </p>
           <p>
             <a href={servicesGuide} target="_blank" rel="noreferrer">
-              Set up phone sign-in and services
+              {ui("Set up phone sign-in and services")}
             </a>
           </p>
           <fieldset className="form-fields" disabled={busy || !online}>
             <label>
-              Phone number
+              {ui("Phone number")}
               <input
                 type="tel"
                 value={phone}
@@ -281,25 +279,24 @@ export function PhoneSignIn({
           <footer>
             <Button type="submit" disabled={busy || !online || wait > 0}>
               {busy
-                ? 'Requesting…'
+                ? ui("Requesting…")
                 : wait > 0
-                  ? `Try again in ${wait}s`
-                  : 'Send verification code'}
+                  ? bangla ? `${wait} সেকেন্ড পর আবার চেষ্টা করুন` : `Try again in ${wait}s`
+                  : ui("Send verification code")}
             </Button>
           </footer>
         </form>
       )}
       {!online ? (
-        <p role="status">You’re offline. Keep using your local shop.</p>
+        <p role="status">{ui("You’re offline. Keep using your local shop.")}</p>
       ) : null}
       {state.message &&
       !(state.phase === 'signed-in' && state.message === 'Phone verified.') ? (
-        <p role="status">{state.message}</p>
+        <p role="status">{productLabel(state.message)}</p>
       ) : null}
       {!state.persistent ? (
         <p role="status">
-          This browser could not save your sign-in. Keep this page open and try
-          again later.
+          {ui("This browser could not save your sign-in. Keep this page open and try again later.")}
         </p>
       ) : null}
       {error ? (

@@ -39,3 +39,11 @@ Choose **মজুত** and enter a phrase under **দ্রুত পরিব�
 - Stock counts, supplier drafts, report options and backup controls follow the interface language. Supplier messages and backup data keep their original content. CSV and Excel downloads keep English headers for calculations. The phone number option starts unchecked. Some validation messages still use English.
 
 [Stock verification](interface-stock-verification.json) checks the proposed and saved quantities, offline reload, a switch back to English and the recorded movement types against the original stock entries. Layout references are M16 and Desktop 04.
+
+## Connection and sync
+
+Enable `?flags=banglaUi,cloudSetup` in your own installation. Under **সেটিংস › সিঙ্ক সেটআপ**, choose **স্থানীয় যাচাইয়ের প্রস্তুতি নিন** to prepare a local review. You can do this offline with the connection fields empty. Preparing the review does not start an upload.
+
+Your installer supplies a project URL and publishable key for your service when you choose to connect. Keep provider secrets in your private backend. Follow the [service setup guide](configure-services.md) for phone verification. Changing the display language leaves your account, review counts and pending work intact.
+
+[Sync language verification](interface-sync-verification.json) compares the same offline shop in English and Bangla at five widths. The handover has no specific sync setup frame. Live provider and multi-device acceptance remain separate.

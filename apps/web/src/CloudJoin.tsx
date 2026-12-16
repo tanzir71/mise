@@ -1,3 +1,4 @@
+import {ui,productLabel} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {SavedShareNotice} from './SavedShareNotice';
@@ -94,7 +95,7 @@ export function CloudJoin({
       try {
         setConfig(readCloudConnection(localStorage));
       } catch {
-        setError('Review this device’s saved connection.');
+        setError(ui("Review this device’s saved connection."));
       }
       setLoaded(true);
     };
@@ -146,7 +147,7 @@ export function CloudJoin({
         .catch(() => {
           if (current)
             setError(
-              'Phone sign-in could not open. Review the connection and try again.',
+              ui("Phone sign-in could not open. Review the connection and try again."),
             );
         });
     return () => {
@@ -253,10 +254,10 @@ export function CloudJoin({
     task.current?.abort();
     try {
       if (session) await pauseCloudJoin(db, session.readId);
-      setNotice('Download stopped. Your saved pages and images are kept.');
+      setNotice(ui("Download stopped. Your saved pages and images are kept."));
     } catch {
       setError(
-        'The download stopped, but this browser could not save the pause. Keep your records and reload to resume.',
+        ui("The download stopped, but this browser could not save the pause. Keep your records and reload to resume."),
       );
     }
   }
@@ -277,7 +278,7 @@ export function CloudJoin({
   const backup = () =>
     run('backup', async () => {
       downloadFile(backupFile((await db.readCompleteBackup()).portable));
-      setNotice('Backup downloaded. Keep it somewhere safe.');
+      setNotice(ui("Backup downloaded. Keep it somewhere safe."));
     });
   const selectedChoice = choices.find(
       (c) => c.businessId + '/' + c.outletId === selected,
@@ -294,21 +295,20 @@ export function CloudJoin({
         mise
       </a>
       <header>
-        <h1>Join an existing outlet</h1>
+        <h1>{ui("Join an existing outlet")}</h1>
         <p>
-          Use your verified phone to bring this outlet’s records onto this
-          device.
+          {ui("Use your verified phone to bring this outlet’s records onto this device.")}
         </p>
       </header>
       <SavedShareNotice purpose="join"/>
       {!online ? (
         <p className="cloud-preview-note" role="status">
-          You’re offline. Connect to resume the saved download.
+          {ui("You’re offline. Connect to resume the saved download.")}
         </p>
       ) : null}
       <div className="cloud-setup-cards">
         <Card className="onboarding-card app-panel">
-          <h2>Connection</h2>
+          <h2>{ui("Connection")}</h2>
           {!config || editing ? (
             <ConnectionForm
               key={JSON.stringify(config)}
@@ -319,22 +319,22 @@ export function CloudJoin({
             />
           ) : (
             <>
-              <p>Connection saved on this device.</p>
-              <p>The server’s private keys never belong here.</p>
+              <p>{ui("Connection saved on this device.")}</p>
+              <p>{ui("The server’s private keys never belong here.")}</p>
               <footer>
                 <Button
                   kind="secondary"
                   disabled={busy}
                   onClick={() => setEditing(true)}
                 >
-                  Edit connection
+                  {ui("Edit connection")}
                 </Button>
               </footer>
             </>
           )}
         </Card>
         <Card className="onboarding-card app-panel">
-          <h2>Verify your phone</h2>
+          <h2>{ui("Verify your phone")}</h2>
           {manager ? (
             <PhoneSignIn
               manager={manager}
@@ -349,16 +349,16 @@ export function CloudJoin({
           ) : (
             <p>
               {config
-                ? 'Opening phone sign-in…'
-                : 'Save the connection, then verify your phone.'}
+                ? ui("Opening phone sign-in…")
+                : ui("Save the connection, then verify your phone.")}
             </p>
           )}
         </Card>
         <Card className="onboarding-card app-panel cloud-review">
           <h2>
             {active
-              ? 'Bring your records onto this device'
-              : 'Choose your outlet'}
+              ? ui("Bring your records onto this device")
+              : ui("Choose your outlet")}
           </h2>
           {active ? (
             <>
@@ -369,52 +369,50 @@ export function CloudJoin({
                       choice.businessId === session.target.businessId &&
                       choice.outletId === session.target.outletId,
                   )?.outletName ??
-                  'Your previously selected outlet'}{' '}
-                · {session.target.role === 'owner' ? 'Owner' : 'Manager'}
+                  ui("Your previously selected outlet")}{' '}
+                · {session.target.role === 'owner' ? ui("Owner") : ui("Manager")}
               </p>
               <p>
-                The original selection and download are saved. You can stop and
-                resume without starting over.
+                {ui("The original selection and download are saved. You can stop and resume without starting over.")}
               </p>
               <dl className="cloud-review-counts">
                 <div>
-                  <dt>Records saved</dt>
+                  <dt>{ui("Records saved")}</dt>
                   <dd>{snapshot?.read?.records ?? 0}</dd>
                 </div>
                 <div>
-                  <dt>Images saved</dt>
+                  <dt>{ui("Images saved")}</dt>
                   <dd>{snapshot?.images ?? 0}</dd>
                 </div>
                 <div>
-                  <dt>Download</dt>
+                  <dt>{ui("Download")}</dt>
                   <dd aria-live="polite" aria-atomic="true">
                     {working === 'join'
-                      ? 'In progress'
+                      ? ui("In progress")
                       : session.phase === 'paused'
-                        ? 'Stopped'
-                        : 'Ready to resume'}
+                        ? ui("Stopped")
+                        : ui("Ready to resume")}
                   </dd>
                 </div>
               </dl>
               {session.problem ? (
                 <p role="status">
-                  {new JoinSessionError(session.problem).message}
+                  {productLabel(new JoinSessionError(session.problem).message)}
                 </p>
               ) : null}
               {snapshot?.binding ? (
                 <p>
-                  Your shop is downloaded. Finish this connection to open it.
-                  Your records are kept if sign-in needs another check.
+                  {ui("Your shop is downloaded. Finish this connection to open it. Your records are kept if sign-in needs another check.")}
                 </p>
               ) : null}
               <footer>
                 {working === 'join' ? (
                   <Button kind="secondary" onClick={() => void stop()}>
-                    Stop download
+                    {ui("Stop download")}
                   </Button>
                 ) : (
                   <Button disabled={!canRead} onClick={() => void join()}>
-                    Resume join
+                    {ui("Resume join")}
                   </Button>
                 )}
                 {!snapshot?.binding ? (
@@ -423,7 +421,7 @@ export function CloudJoin({
                     disabled={!canRead}
                     onClick={() => void chooseAgain()}
                   >
-                    Check outlets again
+                    {ui("Check outlets again")}
                   </Button>
                 ) : null}
                 <Button
@@ -431,19 +429,18 @@ export function CloudJoin({
                   disabled={busy}
                   onClick={() => void backup()}
                 >
-                  Download a backup
+                  {ui("Download a backup")}
                 </Button>
               </footer>
             </>
           ) : (
             <>
               <p>
-                Only outlets allowed for this phone appear here. Choose where
-                you’ll work.
+                {ui("Only outlets allowed for this phone appear here. Choose where you’ll work.")}
               </p>
               {choices.length ? (
                 <fieldset className="business-choices">
-                  <legend>Available outlets</legend>
+                  <legend>{ui("Available outlets")}</legend>
                   {choices.map((choice) => {
                     const value = choice.businessId + '/' + choice.outletId;
                     return (
@@ -461,12 +458,12 @@ export function CloudJoin({
                         />
                         <span>
                           <strong>
-                            {choice.outletName ?? 'Unnamed outlet'}
+                            {choice.outletName ?? ui("Unnamed outlet")}
                           </strong>
                           <small>
-                            {choice.businessName ?? 'Business'} ·{' '}
-                            {choice.actorName ?? 'Member'} ·{' '}
-                            {choice.role === 'owner' ? 'Owner' : 'Manager'}
+                            {choice.businessName ?? ui("Business")} ·{' '}
+                            {choice.actorName ?? ui("Member")} ·{' '}
+                            {choice.role === 'owner' ? ui("Owner") : ui("Manager")}
                           </small>
                         </span>
                       </label>
@@ -475,8 +472,7 @@ export function CloudJoin({
                 </fieldset>
               ) : searched ? (
                 <p>
-                  No outlets are available for this phone. Ask the owner to
-                  check your access, then check again.
+                  {ui("No outlets are available for this phone. Ask the owner to check your access, then check again.")}
                 </p>
               ) : null}
               <footer>
@@ -485,7 +481,7 @@ export function CloudJoin({
                   disabled={!canRead}
                   onClick={() => void find(false)}
                 >
-                  Find my outlets
+                  {ui("Find my outlets")}
                 </Button>
                 {next ? (
                   <Button
@@ -493,12 +489,12 @@ export function CloudJoin({
                     disabled={!canRead}
                     onClick={() => void find(true)}
                   >
-                    More outlets
+                    {ui("More outlets")}
                   </Button>
                 ) : null}
                 {selectedChoice ? (
                   <Button disabled={!canRead} onClick={() => void join()}>
-                    Join selected outlet
+                    {ui("Join selected outlet")}
                   </Button>
                 ) : null}
               </footer>
@@ -511,7 +507,7 @@ export function CloudJoin({
         !session.problem ||
         error !== new JoinSessionError(session.problem).message) ? (
         <p className="form-error" role="alert">
-          {error}
+          {productLabel(error)}
         </p>
       ) : null}
       {notice ? (
@@ -522,7 +518,7 @@ export function CloudJoin({
       {!snapshot?.binding ? (
         <div className="onboarding-actions">
           <Button kind="ghost" disabled={busy} onClick={() => void leave()}>
-            Back to local setup
+            {ui("Back to local setup")}
           </Button>
         </div>
       ) : null}

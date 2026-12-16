@@ -1,3 +1,4 @@
+import {ui,productLabel} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -37,32 +38,32 @@ const emptyAuth: PhoneAuthState = {
   persistent: true,
 };
 const labels: Record<string, string> = {
-  businesses: 'Business',
-  outlets: 'Outlet',
-  members: 'Members',
-  categories: 'Categories',
-  items: 'Catalogue items',
-  customers: 'Customers',
-  creditAccounts: 'Khata accounts',
-  creditEntries: 'Khata entries',
-  orders: 'Orders',
-  sales: 'Sales and payments',
-  orderNotes: 'Order notes',
-  orderCommunications: 'Order messages',
-  orderRefunds: 'Refunds',
-  suppliers: 'Suppliers',
-  stockItems: 'Stock items',
-  stockMoves: 'Stock movements',
-  supplierMessages: 'Supplier messages',
-  dayClosings: 'Day closings',
-  purchases: 'Invoices',
-  inboxItems: 'Shared sources',
-  events: 'Audit records',
+  businesses: ui("Business"),
+  outlets: ui("Outlet"),
+  members: ui("Members"),
+  categories: ui("Categories"),
+  items: ui("Catalogue items"),
+  customers: ui("Customers"),
+  creditAccounts: ui("Khata accounts"),
+  creditEntries: ui("Khata entries"),
+  orders: ui("Orders"),
+  sales: ui("Sales and payments"),
+  orderNotes: ui("Order notes"),
+  orderCommunications: ui("Order messages"),
+  orderRefunds: ui("Refunds"),
+  suppliers: ui("Suppliers"),
+  stockItems: ui("Stock items"),
+  stockMoves: ui("Stock movements"),
+  supplierMessages: ui("Supplier messages"),
+  dayClosings: ui("Day closings"),
+  purchases: ui("Invoices"),
+  inboxItems: ui("Shared sources"),
+  events: ui("Audit records"),
 };
 function errorText(error: unknown) {
   return error instanceof Error
-    ? error.message
-    : 'This step could not finish. Keep your local copy and try again.';
+    ? productLabel(error.message)
+    : ui("This step could not finish. Keep your local copy and try again.");
 }
 export function CloudSetup({
   setup,
@@ -101,7 +102,7 @@ export function CloudSetup({
     read();
     const changed = (event: StorageEvent) => {
       if (event.key === cloudConnectionStorageKey || event.key === null) {
-        setNotice('Connection settings changed in another tab.');
+        setNotice(ui("Connection settings changed in another tab."));
         read();
       }
     };
@@ -134,7 +135,7 @@ export function CloudSetup({
         .catch(() => {
           if (current)
             setError(
-              'The saved connection could not be opened. Review its settings.',
+              ui("The saved connection could not be opened. Review its settings."),
             );
         });
     return () => {
@@ -160,7 +161,7 @@ export function CloudSetup({
       setConfig(next);
       setEditing(false);
       setVersion((v) => v + 1);
-      setNotice('Connection saved on this device.');
+      setNotice(ui("Connection saved on this device."));
     } catch (error) {
       setError(errorText(error));
     } finally {
@@ -178,11 +179,11 @@ export function CloudSetup({
       setConfig(null);
       await forgetPhoneAuth();
       setNotice(
-        'Connection forgotten on this device. Your shop records are kept.',
+        ui("Connection forgotten on this device. Your shop records are kept."),
       );
     } catch {
       setError(
-        'This browser could not forget the saved connection. Try again.',
+        ui("This browser could not forget the saved connection. Try again."),
       );
     } finally {
       busy.current = false;
@@ -197,9 +198,9 @@ export function CloudSetup({
     try {
       await forgetPhoneAuth();
       setVersion((v) => v + 1);
-      setNotice('Signed out on this device. Your local records are kept.');
+      setNotice(ui("Signed out on this device. Your local records are kept."));
     } catch {
-      setError('Sign-out could not finish. Try again.');
+      setError(ui("Sign-out could not finish. Try again."));
     } finally {
       busy.current = false;
       setSaving(false);
@@ -208,21 +209,21 @@ export function CloudSetup({
   return (
     <div className="cloud-setup" aria-busy={!loaded}>
       <header className="app-page-heading">
-        <h1>Settings › Sync setup</h1>
+        <h1>{ui("Settings › Sync setup")}</h1>
         <p>
-          Connect this device, verify your phone and review your local shop.
+          {ui("Connect this device, verify your phone and review your local shop.")}
         </p>
       </header>
       <p className="cloud-preview-note">
         {syncEnabled
-          ? 'Sync is opt-in. Review your records and keep a backup before starting.'
-          : 'Setup is still in progress. Your records stay on this device until an upload is available.'}
+          ? ui("Sync is opt-in. Review your records and keep a backup before starting.")
+          : ui("Setup is still in progress. Your records stay on this device until an upload is available.")}
       </p>
       <div className="cloud-setup-cards">
         <Card className="app-panel cloud-connection">
           <header>
             <MiseIcon name="link" size={20} />
-            <h2>Connection</h2>
+            <h2>{ui("Connection")}</h2>
           </header>
           {!config || editing ? (
             <ConnectionForm
@@ -234,22 +235,22 @@ export function CloudSetup({
             />
           ) : (
             <>
-              <p>Connection saved on this device.</p>
-              <p>These settings stay separate from your shop’s JSON backup.</p>
+              <p>{ui("Connection saved on this device.")}</p>
+              <p>{ui("These settings stay separate from your shop’s JSON backup.")}</p>
               <footer>
                 <Button
                   kind="secondary"
                   disabled={saving || auth.busy}
                   onClick={() => setEditing(true)}
                 >
-                  Edit connection
+                  {ui("Edit connection")}
                 </Button>
                 <Button
                   kind="ghost"
                   disabled={saving || auth.busy}
                   onClick={() => void forget()}
                 >
-                  Forget connection
+                  {ui("Forget connection")}
                 </Button>
               </footer>
             </>
@@ -258,7 +259,7 @@ export function CloudSetup({
         <Card className="app-panel cloud-phone">
           <header>
             <MiseIcon name="phone" size={20} />
-            <h2>Phone sign-in</h2>
+            <h2>{ui("Phone sign-in")}</h2>
           </header>
           {config && manager ? (
             <PhoneSignIn
@@ -273,17 +274,16 @@ export function CloudSetup({
           ) : (
             <p>
               {config
-                ? 'Opening your saved sign-in…'
-                : 'Save a connection to verify your phone.'}
+                ? ui("Opening your saved sign-in…")
+                : ui("Save a connection to verify your phone.")}
             </p>
           )}
         </Card>
         {binding?.version === 2 ? (
           <Card className="app-panel cloud-review">
-            <h2>This device has joined the outlet</h2>
+            <h2>{ui("This device has joined the outlet")}</h2>
             <p>
-              The verified local copy and original images are ready. Turn on
-              sync below to keep this device up to date.
+              {ui("The verified local copy and original images are ready. Turn on sync below to keep this device up to date.")}
             </p>
           </Card>
         ) : (
@@ -309,8 +309,8 @@ export function CloudSetup({
         </p>
       ) : null}
       <p className="cloud-backup-link">
-        <Link to="/settings/exports">Open exports and JSON backup</Link>
-        <Link to="/">Back to the local shop</Link>
+        <Link to="/settings/exports">{ui("Open exports and JSON backup")}</Link>
+        <Link to="/">{ui("Back to the local shop")}</Link>
       </p>
     </div>
   );
@@ -370,7 +370,7 @@ function UploadReview({ setup }: { setup: SetupSnapshot }) {
     } catch {
       if (journal.current === cache)
         setError(
-          'The local review could not be saved or read. Keep your local copy and JSON backup, then try again.',
+          ui("The local review could not be saved or read. Keep your local copy and JSON backup, then try again."),
         );
     } finally {
       if (journal.current === cache) {
@@ -383,27 +383,27 @@ function UploadReview({ setup }: { setup: SetupSnapshot }) {
     bound = value?.phase === 'uploading' || value?.phase === 'ready';
   const status =
     value?.phase === 'ready'
-      ? 'Upload receipt saved. Later local changes remain in the change queue.'
+      ? ui("Upload receipt saved. Later local changes remain in the change queue.")
       : value?.phase === 'uploading'
-        ? 'Original upload review retained. Later local changes remain in the change queue.'
-        : 'Review saved on this device. No upload has started.';
+        ? ui("Original upload review retained. Later local changes remain in the change queue.")
+        : ui("Review saved on this device. No upload has started.");
   return (
     <Card className="app-panel cloud-review" aria-busy={busy || loading}>
       <header>
         <MiseIcon name="database" size={20} />
-        <h2>Review the local shop</h2>
+        <h2>{ui("Review the local shop")}</h2>
       </header>
       <p>
         {setup.business.name} · {setup.outlet.name}
       </p>
-      <p>Prepare a saved review of your records before setting up an upload.</p>
+      <p>{ui("Prepare a saved review of your records before setting up an upload.")}</p>
       {review ? (
         <>
           <div className="cloud-review-totals">
             <strong>
-              {review.manifest.records.toLocaleString('en')} records
+              {review.manifest.records.toLocaleString('en')} {ui("records")}
             </strong>
-            <span>{review.manifest.images} original images</span>
+            <span>{review.manifest.images} {ui("original images")}</span>
           </div>
           <dl className="cloud-review-counts">
             {cloudBackupTableNames.map((name) => (
@@ -423,22 +423,21 @@ function UploadReview({ setup }: { setup: SetupSnapshot }) {
           onClick={() => void prepare()}
         >
           {busy
-            ? 'Preparing review…'
+            ? ui("Preparing review…")
             : loading
-              ? 'Reading saved review…'
+              ? ui("Reading saved review…")
               : readError
-                ? 'Read saved review again'
+                ? ui("Read saved review again")
                 : bound
-                  ? 'Original review retained'
+                  ? ui("Original review retained")
                   : review
-                    ? 'Review the latest records'
-                    : 'Prepare local review'}
+                    ? ui("Review the latest records")
+                    : ui("Prepare local review")}
         </Button>
       </footer>
       {readError ? (
         <p role="alert" className="form-error">
-          The original upload review needs recovery. Keep your local copy and
-          JSON backup. Reading it again will not replace it.
+          {ui("The original upload review needs recovery. Keep your local copy and JSON backup. Reading it again will not replace it.")}
         </p>
       ) : null}
       {error ? (

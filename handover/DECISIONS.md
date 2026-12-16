@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (connection language). Translate sign-in, review and recovery controls at display time. Keep installation credentials, phone verification, actor identity, retry choices, server receipts and saved action data independent of the interface language. Compare the same local review in both languages because M30 and M31 have no dedicated design frame.
+
 - 2026-12-16 (Bangla stock input). Recognize Bangla quantity units and trailing action words in the existing local stock parser. Normalize units for conversion only. Keep the original unit on each item. Show proposed quantities and require the same review step as English before any stock changes. Do not translate supplier messages or change the backup format when switching the interface.
 
 - 2026-12-16 (order interface). Keep the pricing keypad command, workflow codes, saved item names, customer notes and fulfilment values independent from the language used to show controls. Translate the order status and source labels only when displaying them. This lets staff on the same device switch languages without rewriting an order.

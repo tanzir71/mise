@@ -1,3 +1,4 @@
+import {ui,productLabel} from './interface-language';
 import {
   useCallback,
   useEffect,
@@ -109,7 +110,7 @@ export function NativePaymentQueueReview({
         value ? { row: value.row, result: null } : value,
       );
       setError(
-        'Offline. Keep the original and compare its outcome again when connected.',
+        ui("Offline. Keep the original and compare its outcome again when connected."),
       );
     }
   }, [online, stop]);
@@ -129,14 +130,14 @@ export function NativePaymentQueueReview({
         current?.apiUrl !== config.apiUrl ||
         current.publishableKey !== config.publishableKey
       )
-        throw Error('Review the current backend connection first.');
+        throw Error(ui("Review the current backend connection first."));
       if (
         fresh.rows.find((r) => r.id === row.id)?.originalHash !==
         row.originalHash
       )
-        throw Error('Review the current original approval again.');
+        throw Error(ui("Review the current original approval again."));
       const state = await db.syncSessions.get('active');
-      if (!state) throw Error('Review sync for this outlet first.');
+      if (!state) throw Error(ui("Review sync for this outlet first."));
       const authScope = await resolveCloudAuthScope(
         config,
         import.meta.env.BASE_URL,
@@ -173,7 +174,7 @@ export function NativePaymentQueueReview({
       if (alive.current && active.current === controller)
         setError(
           controller.signal.aborted
-            ? 'Review stopped. An in-flight withdrawal may have finished; inspect the original again.'
+            ? ui("Review stopped. An in-flight withdrawal may have finished; inspect the original again.")
             : errorText(error),
         );
     } finally {
@@ -229,7 +230,7 @@ export function NativePaymentQueueReview({
         setBusy(false);
         setError(
           aborted
-            ? 'Review stopped. Keep the original and inspect its outcome again.'
+            ? ui("Review stopped. Keep the original and inspect its outcome again.")
             : errorText(error),
         );
       }
@@ -251,9 +252,9 @@ export function NativePaymentQueueReview({
         current?.apiUrl !== config.apiUrl ||
         current.publishableKey !== config.publishableKey
       )
-        throw Error('Review the current backend connection first.');
+        throw Error(ui("Review the current backend connection first."));
       const state = await db.syncSessions.get('active');
-      if (!state) throw Error('Review sync for this outlet first.');
+      if (!state) throw Error(ui("Review sync for this outlet first."));
       const authScope = await resolveCloudAuthScope(
         config,
         import.meta.env.BASE_URL,
@@ -278,14 +279,14 @@ export function NativePaymentQueueReview({
       if (alive.current && active.current === controller)
         setNotice(
           result.result.blockedEntryId
-            ? 'An earlier saved action still needs review. Original requests and results are kept.'
-            : 'Original connected results are kept. Sync stays paused until the original records can be reconciled.',
+            ? ui("An earlier saved action still needs review. Original requests and results are kept.")
+            : ui("Original connected results are kept. Sync stays paused until the original records can be reconciled."),
         );
     } catch (error) {
       if (alive.current && active.current === controller)
         setError(
           controller.signal.aborted
-            ? 'Stopped. An in-flight request may have finished; keep its original and check again.'
+            ? ui("Stopped. An in-flight request may have finished; keep its original and check again.")
             : errorText(error),
         );
     } finally {
@@ -299,35 +300,34 @@ export function NativePaymentQueueReview({
     return (
       <section
         className="native-payment-queue"
-        aria-label="Original payment queue"
+        aria-label={ui("Original payment queue")}
       >
-        <h3>Keep original payment actions</h3>
+        <h3>{ui("Keep original payment actions")}</h3>
         <p role="alert">{view.error}</p>
-        <Link to="/settings/exports">Download a complete backup</Link>
+        <Link to="/settings/exports">{ui("Download a complete backup")}</Link>
       </section>
     );
   if (!queue?.rows.length) return null;
   return (
     <section
       className="native-payment-queue"
-      aria-label="Original payment queue"
+      aria-label={ui("Original payment queue")}
       aria-busy={busy}
     >
-      <h3>Original payment actions</h3>
+      <h3>{ui("Original payment actions")}</h3>
       <p>
-        These are your saved approvals. An unconfirmed result does not mean the
-        money was not recorded.
+        {ui("These are your saved approvals. An unconfirmed result does not mean the money was not recorded.")}
       </p>
       <ol>
         {queue.rows.slice(0, limit).map((row) => (
           <li key={row.id}>
-            <strong>{row.label}</strong>
-            <span>{row.status}</span>
+            <strong>{productLabel(row.label)}</strong>
+            <span>{productLabel(row.status)}</span>
             <span dir="auto">
-              {row.reference || `Payment ${row.paymentId.slice(-8)}`}
+              {row.reference || `${ui("Payment")} ${row.paymentId.slice(-8)}`}
             </span>
             <span>
-              {formatMoney(row.amount, row.currency)} · Action{' '}
+              {formatMoney(row.amount, row.currency)} {ui("· Action")}{' '}
               {row.id.slice(-8)}
             </span>
             <Button
@@ -342,9 +342,9 @@ export function NativePaymentQueueReview({
                 authentication?.phase !== 'signed-in'
               }
               onClick={() => void inspect(row)}
-              aria-label={`Review original approval ${row.id.slice(-8)}`}
+              aria-label={`${ui("Review original approval")} ${row.id.slice(-8)}`}
             >
-              Review original approval
+              {ui("Review original approval")}
             </Button>
           </li>
         ))}
@@ -355,19 +355,16 @@ export function NativePaymentQueueReview({
           disabled={busy}
           onClick={() => setLimit((n) => n + 10)}
         >
-          Show more original actions
+          {ui("Show more original actions")}
         </Button>
       ) : null}
       {!queue.canContinue ? (
         <p>
-          Keep these originals for source registration and review. They cannot
-          create a new outgoing approval.
+          {ui("Keep these originals for source registration and review. They cannot create a new outgoing approval.")}
         </p>
       ) : (
         <p>
-          Continue the already approved payment and shop actions in their
-          original order. Normal sync will pause; a saved result does not
-          confirm a new sync cursor.
+          {ui("Continue the already approved payment and shop actions in their original order. Normal sync will pause; a saved result does not confirm a new sync cursor.")}
         </p>
       )}
       {error ? <p role="alert">{error}</p> : null}
@@ -385,15 +382,15 @@ export function NativePaymentQueueReview({
           }
           onClick={() => void proceed()}
         >
-          Pause sync and continue saved queue
+          {ui("Pause sync and continue saved queue")}
         </Button>
         {busy ? (
           <Button kind="secondary" onClick={() => active.current?.abort()}>
-            Stop
+            {ui("Stop")}
           </Button>
         ) : null}
-        <Link to="/inbox">Open original sources</Link>
-        <Link to="/settings/exports">Complete backup</Link>
+        <Link to="/inbox">{ui("Open original sources")}</Link>
+        <Link to="/settings/exports">{ui("Complete backup")}</Link>
       </div>
       {conflict ? (
         <NativePaymentConflictReview

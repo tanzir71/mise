@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Modal } from '@mise/ui/Modal.tsx';
@@ -40,61 +41,59 @@ export function NativePaymentConflictReview({
   async function copy() {
     try {
       await navigator.clipboard.writeText(details);
-      setCopyNotice('Approval details copied.');
+      setCopyNotice(ui("Approval details copied."));
     } catch {
-      setCopyNotice('Select and copy the approval details below.');
+      setCopyNotice(ui("Select and copy the approval details below."));
     }
   }
   return (
     <Modal
       open
-      title="Review original approval"
-      closeLabel="Close original approval review"
+      title={ui("Review original approval")}
+      closeLabel={ui("Close original approval review")}
       onClose={onClose}
       variant="sheet"
       focusTitle
       className="native-payment-conflict"
     >
       <div className="khata-form" aria-busy={busy}>
-        <section aria-label="Original approval">
+        <section aria-label={ui("Original approval")}>
           <h3>{row.label}</h3>
           <p>
             {formatMoney(row.amount, row.currency)}
             {row.reference ? ` · ${row.reference}` : ''}
           </p>
-          <p>Action {row.id.slice(-8)} · Original source and history kept</p>
+          <p>{ui("Action")} {row.id.slice(-8)} {ui("· Original source and history kept")}</p>
         </section>
         {result?.state === 'review' ? (
           <>
-            <section aria-label="Current server record">
-              <h3>Current server record</h3>
+            <section aria-label={ui("Current server record")}>
+              <h3>{ui("Current server record")}</h3>
               {result.current.payment ? (
                 <p>
                   {formatMoney(
                     result.current.payment.amount,
                     result.current.payment.currency,
                   )}{' '}
-                  · Revision {result.current.payment.revision}
-                  {result.current.payment.voided ? ' · Voided' : ''}
+                  {ui("· Revision")} {result.current.payment.revision}
+                  {result.current.payment.voided ? (" "+ui("· Voided")) : ''}
                 </p>
               ) : (
-                <p>This approval has no current payment record.</p>
+                <p>{ui("This approval has no current payment record.")}</p>
               )}
               <p>
                 {result.sourceMatches
-                  ? 'The current source matches the original.'
-                  : 'The current source differs from the saved approval.'}
+                  ? ui("The current source matches the original.")
+                  : ui("The current source differs from the saved approval.")}
               </p>
               <p>
                 {result.canRetryOriginal
-                  ? 'The original approval can still be processed.'
-                  : 'This approval needs review against the current records.'}
+                  ? ui("The original approval can still be processed.")
+                  : ui("This approval needs review against the current records.")}
               </p>
             </section>
             <p>
-              Withdrawal closes this saved approval. Any recorded money stays
-              for a separate receipt review. Local records stay until sync
-              verifies the original outcome.
+              {ui("Withdrawal closes this saved approval. Any recorded money stays for a separate receipt review. Local records stay until sync verifies the original outcome.")}
             </p>
             <label className="payment-checked">
               <input
@@ -103,38 +102,35 @@ export function NativePaymentConflictReview({
                 disabled={busy || !canAct}
                 onChange={(e) => setConfirmed(e.target.checked)}
               />
-              I checked this original approval and want to withdraw it
+              {ui("I checked this original approval and want to withdraw it")}
             </label>
           </>
         ) : result?.state === 'withdrawn' ? (
           <p role="status">
-            Original approval withdrawn. Its source and history are kept. Resume
-            sync to verify the original outcome before local records are
-            reconciled.
+            {ui("Original approval withdrawn. Its source and history are kept. Resume sync to verify the original outcome before local records are reconciled.")}
           </p>
         ) : result?.state === 'applied' ? (
           <p role="status">
-            The original result is already recorded. Open the source to review
-            its original receipt.
+            {ui("The original result is already recorded. Open the source to review its original receipt.")}
           </p>
         ) : (
           <p role="status">
             {busy
-              ? 'Checking the original approval and current records…'
-              : 'Compare this original approval against the current records.'}
+              ? ui("Checking the original approval and current records…")
+              : ui("Compare this original approval against the current records.")}
           </p>
         )}
         {error ? <p role="alert">{error}</p> : null}
         <details>
-          <summary>Copy approval details</summary>
+          <summary>{ui("Copy approval details")}</summary>
           <textarea
             readOnly
             rows={5}
-            aria-label="Original approval details"
+            aria-label={ui("Original approval details")}
             value={details}
           />
           <Button type="button" kind="secondary" onClick={() => void copy()}>
-            Copy details
+            {ui("Copy details")}
           </Button>
           {copyNotice ? <p role="status">{copyNotice}</p> : null}
         </details>
@@ -148,7 +144,7 @@ export function NativePaymentConflictReview({
                 onWithdraw();
               }}
             >
-              Withdraw this approval
+              {ui("Withdraw this approval")}
             </Button>
           ) : null}
           {!result || result.state === 'review' ? (
@@ -161,18 +157,18 @@ export function NativePaymentConflictReview({
                 onPrepare();
               }}
             >
-              Compare again
+              {ui("Compare again")}
             </Button>
           ) : null}
           <Button type="button" kind="secondary" onClick={onClose}>
-            {busy ? 'Stop review' : 'Back to saved queue'}
+            {busy ? ui("Stop review") : ui("Back to saved queue")}
           </Button>
           <div className="native-payment-conflict-links">
             <Link to={`/inbox/${row.itemId}`} onClick={onClose}>
-              Open original source
+              {ui("Open original source")}
             </Link>
             <Link to="/settings/exports" onClick={onClose}>
-              Complete backup
+              {ui("Complete backup")}
             </Link>
           </div>
         </footer>

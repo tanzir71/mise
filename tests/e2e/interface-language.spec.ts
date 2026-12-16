@@ -374,3 +374,80 @@ test('previews Bangla stock commands and saves only reviewed quantities offline'
   await expect(button(page, 'Undo used Chicken')).toBeVisible();
   await expect(button(page, 'Undo received Oil')).toBeVisible();
 });
+
+test('keeps sync setup empty and reviews the local copy without contacting a provider in Bangla', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(120000);
+  page.setDefaultTimeout(12000);
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  const remote: string[] = [];
+  const origin = new URL(page.url()).origin;
+  page.on('request', (request) => {
+    if (
+      request.url().startsWith('https:') &&
+      new URL(request.url()).origin !== origin
+    )
+      remote.push(request.method());
+  });
+  const sync = 'app/settings/sync?flags=cloudSetup,banglaUi';
+  await page.goto(sync);
+  await expect(page.locator('.cloud-setup')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  );
+  await expect(
+    page.getByRole('heading', { name: 'সেটিংস › সিঙ্ক সেটআপ' }),
+  ).toBeVisible();
+  await expect(page.getByLabel('প্রকল্পের ঠিকানা', { exact: true })).toHaveValue(
+    '',
+  );
+  await expect(page.getByLabel('প্রকাশযোগ্য কী', { exact: true })).toHaveValue(
+    '',
+  );
+  await expect(
+    page.getByLabel('প্রকাশযোগ্য কী', { exact: true }),
+  ).toHaveAttribute('type', 'password');
+  await expect(button(page, 'যাচাই কোড পাঠান')).toHaveCount(0);
+  await page
+    .getByLabel('প্রকল্পের ঠিকানা', { exact: true })
+    .fill('https://shop.invalid');
+  await page.getByLabel('প্রকাশযোগ্য কী', { exact: true }).fill('invalid');
+  await button(page, 'সংযোগ রাখুন').click();
+  await expect(page.getByRole('alert')).toContainText(
+    'এই ডিভাইসে প্রকল্পের প্রকাশযোগ্য কী ব্যবহার করুন।',
+  );
+  await page.reload();
+  await expect(page.getByLabel('প্রকল্পের ঠিকানা', { exact: true })).toHaveValue(
+    '',
+  );
+  await expect(page.getByLabel('প্রকাশযোগ্য কী', { exact: true })).toHaveValue(
+    '',
+  );
+  await button(page, 'স্থানীয় যাচাইয়ের প্রস্তুতি নিন').click();
+  const counts = page.locator('.cloud-review-counts');
+  await expect(counts).toBeVisible();
+  await expect(page.locator('.cloud-review')).toContainText('আপলোড শুরু হয়নি');
+  const snapshot = await counts.locator('dd').allTextContents();
+  expect(snapshot.length).toBeGreaterThan(3);
+  await capture(page, info, 'bn-sync');
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto(sync);
+  await expect(
+    page.getByRole('heading', { name: 'Settings › Sync setup' }),
+  ).toBeVisible();
+  await expect(page.getByLabel('Project URL', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Publishable key', { exact: true })).toHaveValue(
+    '',
+  );
+  await expect(counts.locator('dd')).toHaveText(snapshot);
+  await expect(page.locator('.cloud-review')).toContainText(
+    'No upload has started.',
+  );
+  await capture(page, info, 'en-sync');
+  expect(remote).toEqual([]);
+});

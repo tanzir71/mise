@@ -1,0 +1,231 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Bangla connection setup, recovery and saved action review screens",
+  "base": "5dfd2609f419fe17a993276222bba68229215f2f",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "58b7b9471e221674f01e6fab3b5187c5049316194f22d99294cab388866a9acb"
+    },
+    {
+      "path": "apps/web/src/ClosingActionReview.tsx",
+      "sha256": "d3abfde398a95f863fd57a940379510a5c7f2ac20366c4a006729b35df452072"
+    },
+    {
+      "path": "apps/web/src/ClosingReviewFacts.tsx",
+      "sha256": "8b03f0fe6154e81e2c3cb20a2d06d3831b4928ed2ebfbf08875f3ac5e4a7d61f"
+    },
+    {
+      "path": "apps/web/src/CloudAuthForms.tsx",
+      "sha256": "45b90bb47c13bae418f4209a7a0d191864697a78f1dd1a9b3592c52583ac533c"
+    },
+    {
+      "path": "apps/web/src/CloudJoin.tsx",
+      "sha256": "b6c1d262ecff826a9c662998c32f4590f88f8f0848bf3b00f40f6bf9d17ebca8"
+    },
+    {
+      "path": "apps/web/src/CloudRecovery.tsx",
+      "sha256": "c3b042839fed93bf199194b21954a27b37885f366bef3005930fa1543cf9cf9e"
+    },
+    {
+      "path": "apps/web/src/CloudSetup.tsx",
+      "sha256": "dd3f00faefb48e6707f8f898ed571a22305021a6bae0e79209e22ea739bbf64f"
+    },
+    {
+      "path": "apps/web/src/CloudSync.tsx",
+      "sha256": "131410d4f690e79968a529e4b3a6eda0118ddae8380df32cf4ce813c7e608517"
+    },
+    {
+      "path": "apps/web/src/CustomerActionReview.tsx",
+      "sha256": "db9f31339ca9bd7eb7b265ef0c0c1ed2dd79e97bd44db329f798142b81788e71"
+    },
+    {
+      "path": "apps/web/src/CustomerReviewFacts.tsx",
+      "sha256": "e93b1e283d85e668a81e8502eb8500653590582aee0dc75a7e3f964de1ceb813"
+    },
+    {
+      "path": "apps/web/src/MoneyActionReview.tsx",
+      "sha256": "e0d8ba7a315063c3f6edb296ced3c7c9be80b03285e2254f9d6b69978df8f9b9"
+    },
+    {
+      "path": "apps/web/src/NativePaymentConflictReview.tsx",
+      "sha256": "32b8ef5cd767a481120c8165400210703e374dc7022beefebc2d58f2ffeb621b"
+    },
+    {
+      "path": "apps/web/src/NativePaymentQueueReview.tsx",
+      "sha256": "67d03bebee6c34108ae8d54a2d08091cdecf88a07494d4060d784e647c5aad8e"
+    },
+    {
+      "path": "apps/web/src/OwnerResume.tsx",
+      "sha256": "1c658eb9c731fc1e5e4622771b3effe60f8faa6a20f0c233266d79e06f00afb3"
+    },
+    {
+      "path": "apps/web/src/SavedShareNotice.tsx",
+      "sha256": "c70fed2022857b7c4fb0d74262881b77915583058450e87dd92e7c64a2fafcad"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "c37561a9177957a07a6bd23c121714060aa1574ff5f7c8ad4420c0f6323a6ec7"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "a30dacd1334cd1d89b7005f7a1c279c9a4061f6723f60aa2df7fd9d8c60de72e"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "e8fab99f99b02e8f13fede29a9ac28e9951538693a3f63d5131b00a550da7fd0"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "ab7b6228cc76727a38c234d9ac9656081ba7c556c1268f6062a184f77a7d4bae"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "d9037d8a3ff0c9e1e65cac088a0884cb29a82e10f322f8182fb7980b65964de2"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 217,
+      "files": [
+        "tests/closing-review-view.test.ts",
+        "tests/cloud-join.test.ts",
+        "tests/cloud-upload-db.test.ts",
+        "tests/cloud-upload-review.test.ts",
+        "tests/customer-review-view.test.ts",
+        "tests/flags.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/money-review.test.ts",
+        "tests/native-payment-conflict.test.ts",
+        "tests/native-payment-withdrawal.test.ts",
+        "tests/phone-auth.test.ts",
+        "tests/sync-session.test.ts"
+      ],
+      "reportSha256": "c6082f5f66a2f36f53b7a135c9e20ee86356dd75d1736e42f076b8cf2cf9e7ce",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 64,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "cloud-auth.spec.ts",
+          "cloud-join.spec.ts",
+          "cloud-upload-review.spec.ts",
+          "interface-language.spec.ts",
+          "native-payment-queue.spec.ts",
+          "native-payment-withdrawal.spec.ts",
+          "sync-closing-review-ui.spec.ts",
+          "sync-customer-review-ui.spec.ts",
+          "sync-money-review-ui.spec.ts",
+          "sync-runtime.spec.ts"
+        ],
+        "languageCases": 6,
+        "screenshots": [
+          {
+            "mode": "bn-sync",
+            "width": 360,
+            "sha256": "0afe042b68c90389e26ddbf95d190a65430e77787ae51061d4a6605f6f5df683"
+          },
+          {
+            "mode": "bn-sync",
+            "width": 390,
+            "sha256": "ad37f5828e219c2d318b38807efc05c5c5255bf50d4c49a82d899cf9ad7c08c4"
+          },
+          {
+            "mode": "bn-sync",
+            "width": 768,
+            "sha256": "acbb08f95cc261895ab760bc475de41a2c42e2f918fa81b24337c06dc97b9af2"
+          },
+          {
+            "mode": "bn-sync",
+            "width": 1024,
+            "sha256": "9be2cc7f8a7c5ca4ce111aaa30617b8cf625e9d5efcf77975e37a8721df79b12"
+          },
+          {
+            "mode": "bn-sync",
+            "width": 1440,
+            "sha256": "2031fea2a01fd77b2ec58c01963235e6957d6832a465d8a8abc1492a859ff35b"
+          }
+        ],
+        "reportSha256": "a945c2eaaeb0ab880d4f2353dc08040f9111b67cfc5e282be48bf0a3c4f03d9f"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 64,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "cloud-auth.spec.ts",
+          "cloud-join.spec.ts",
+          "cloud-upload-review.spec.ts",
+          "interface-language.spec.ts",
+          "native-payment-queue.spec.ts",
+          "native-payment-withdrawal.spec.ts",
+          "sync-closing-review-ui.spec.ts",
+          "sync-customer-review-ui.spec.ts",
+          "sync-money-review-ui.spec.ts",
+          "sync-runtime.spec.ts"
+        ],
+        "languageCases": 6,
+        "screenshots": [
+          {
+            "mode": "bn-sync",
+            "width": 360,
+            "sha256": "0afe042b68c90389e26ddbf95d190a65430e77787ae51061d4a6605f6f5df683"
+          },
+          {
+            "mode": "bn-sync",
+            "width": 390,
+            "sha256": "ad37f5828e219c2d318b38807efc05c5c5255bf50d4c49a82d899cf9ad7c08c4"
+          },
+          {
+            "mode": "bn-sync",
+            "width": 768,
+            "sha256": "acbb08f95cc261895ab760bc475de41a2c42e2f918fa81b24337c06dc97b9af2"
+          },
+          {
+            "mode": "bn-sync",
+            "width": 1024,
+            "sha256": "9be2cc7f8a7c5ca4ce111aaa30617b8cf625e9d5efcf77975e37a8721df79b12"
+          },
+          {
+            "mode": "bn-sync",
+            "width": 1440,
+            "sha256": "2031fea2a01fd77b2ec58c01963235e6957d6832a465d8a8abc1492a859ff35b"
+          }
+        ],
+        "reportSha256": "01f350c7de5d81ed03fdb8c7089482737eb8aaa49f6c157895e9725eb15cb512"
+      }
+    ],
+    "visualReportSha256": "182406f6ab31f07b5054e17d7bb257f9d93e5d7731b0ae01aef5308e356eed15",
+    "references": [
+      "English sync setup with the same local shop and review counts at each width"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Verify blank installation settings offline. Reject an invalid key before saving or connecting. Review local records, switch to English and compare the counts without any provider request.",
+      "Check both languages at five widths and exercise authentication, sync, recovery and conflict handling in isolated fixtures."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}
