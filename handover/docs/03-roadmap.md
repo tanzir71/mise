@@ -260,6 +260,7 @@ Spec: `phases/phase-6-advanced.md`
   - [Teach a website](../../docs/website-reader.md) and [local checks](../../docs/website-reader-verification.json) cover three reviewed sample pages, a saved PC layout and reading each card on the visible page. The extension starts with automatic reads off. Hand-enter orders on unsupported sites.
 - [ ] **M65** More market packs + full Bangla UI option · M · T1
   - [Market setup](../../docs/market-guide.md) and [local checks](../../docs/market-guide-verification.json) cover Bangladesh, Indonesia, India, Kenya and Other, including offline script fonts and regional number input. Full Bangla interface coverage remains open.
+  - [Bangla interface preview](../../docs/interface-language.md) and [local checks](../../docs/interface-language-verification.json) cover a per-device switch, setup, shop navigation, Today, a cash sale and the catalogue. Other workspaces still need translation.
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 
 ## Rollout cadence

@@ -1,0 +1,44 @@
+.language-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.language-switch button {
+  cursor: pointer;
+  min-height: 36px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--ink);
+  font: 500 14px/22px var(--font-sans);
+}
+.language-switch button[lang='bn'] {
+  font-size: 16px;
+}
+.language-switch button:disabled {
+  cursor: default;
+  color: var(--text-secondary);
+}
+.onboarding > .language-switch {
+  justify-self: end;
+  margin-top: -44px;
+}
+html[lang='bn'] .app-shell,
+html[lang='bn'] .onboarding,
+html[lang='bn'] .app-dialog {
+  --font-sans: 'Hind Siliguri', 'Geist', 'Hind', system-ui, sans-serif;
+  letter-spacing: normal;
+}
+html[lang='bn'] :is(h1, h2, h3, .button) {
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+html[lang='bn'] .choice-card small {
+  font-size: 13px;
+  line-height: 20px;
+}
+html[lang='bn'] .phone-navigation {
+  font-size: 12px;
+}

@@ -1,3 +1,4 @@
+import {interfaceLanguage} from './interface-language';
 import { CustomerLinksContext,PublicOrdersContext,CustomerCheckoutContext,CustomerKhataContext } from './customer-links-context';
 import React, { lazy, Suspense } from 'react';
 import {StaffTeamContext,StaffGroupContext} from './staff-context';
@@ -17,7 +18,7 @@ import '@mise/ui/primitives.css';
 import { flagEnabled } from '@mise/core/flags';
 import { GuestsContext,HandoffContext,PerformanceContext,PlanningContext,ShopDispatchContext } from './handoff-context';
 import changelog from '../../../CHANGELOG.md?raw';
-import appCopy from '../../../handover/copy/app.en.json';
+import appCopy from './interface-language';
 
 const StaffLinkView=lazy(()=>import('./StaffLinkView').then(module=>({default:module.StaffLinkView})));
 const CustomerLinkView=lazy(()=>import('./CustomerLinkView').then(module=>({default:module.CustomerLinkView})));
@@ -36,6 +37,7 @@ if((location.pathname===import.meta.env.BASE_URL+'screen'||location.pathname.sta
 
 const base = import.meta.env.DEV ? (import.meta.env.VITE_LANDING_ORIGIN || `http://127.0.0.1:4321${import.meta.env.BASE_URL.replace(/app\/$/, '')}`) : import.meta.env.BASE_URL.replace(/app\/$/, '');
 const markUrl = `${import.meta.env.BASE_URL}mise-mark.svg`;
+if(!customerPath)document.documentElement.lang=interfaceLanguage;
 let storedFlags = '';
 try { if(!customerPath)storedFlags = localStorage.getItem('mise.flags') || ''; } catch { /* The gallery remains opt-in without storage. */ }
 const showGallery = flagEnabled('uiGallery', location.search, storedFlags);

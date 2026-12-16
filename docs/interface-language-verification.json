@@ -1,0 +1,290 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Opt-in Bangla shop interface and local language selection",
+  "base": "7707cfa8617e767b77239ab611d4ca70d34de8c1",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "33a26e0c31c79c36d4d6467347daa0dc33576d3329306abe7af65cc4c562ca10"
+    },
+    {
+      "path": "README.md",
+      "sha256": "22b4dfe485ccbef271f445ca1e722f34e6244dbd1843c4a3591730ab96e3d78c"
+    },
+    {
+      "path": "apps/web/src/Catalogue.tsx",
+      "sha256": "8f88dcd791373d0287c93171f09aa21f147a12a7239f24a939f6daacee184bd7"
+    },
+    {
+      "path": "apps/web/src/Counter.tsx",
+      "sha256": "bb750e13bb07d44ea529b1aa91d7c53565fa599e15c1cbf5c1bbd9f30888eebd"
+    },
+    {
+      "path": "apps/web/src/InstallHint.tsx",
+      "sha256": "da61213133cf66da0feb9734b0e094f940854c23404e09245e79db399fde2ee8"
+    },
+    {
+      "path": "apps/web/src/InterfaceLanguageButton.tsx",
+      "sha256": "34b7344fffb77e883b0ac8c3ade8341e89f561f57c176ea354a4b955b835fbe7"
+    },
+    {
+      "path": "apps/web/src/LocalApp.tsx",
+      "sha256": "8e274133e1af14eab5b0afefddf5c66c60acf3c91b3a3e2dcaf1e77e8b2a51fa"
+    },
+    {
+      "path": "apps/web/src/MarketGuide.tsx",
+      "sha256": "2814e3552d87b098b604cf6a394d55497e6929501786268b3850be8519378a19"
+    },
+    {
+      "path": "apps/web/src/Onboarding.tsx",
+      "sha256": "4e0c274d2a79088c904588fb3c265e3e3d313b36259dbcbdfb5dad309cb52639"
+    },
+    {
+      "path": "apps/web/src/Receipt.tsx",
+      "sha256": "dce205ddb5f8c0a16651eaf8e644920576875d988dde87231bc2be5a62e7142c"
+    },
+    {
+      "path": "apps/web/src/Settings.tsx",
+      "sha256": "6f4dd5c6226b98d82bd3a633ee419c665c2fb8558cb8c2e5138b0a4df98a3c4e"
+    },
+    {
+      "path": "apps/web/src/Today.tsx",
+      "sha256": "de0637dfc43cbc3401121dddbfa6ea5a010443f471c596f0b4f756eafb17f8d4"
+    },
+    {
+      "path": "apps/web/src/i18n/app.bn.json",
+      "sha256": "9c053e539de6ef568e0f3895331309024fbfb6b33819eb701dd5b2f9b8d91d37"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "21663ea5f291503ea2fc5e3f99cf8c0b0b6e757f64618d8b728b2b845405186f"
+    },
+    {
+      "path": "apps/web/src/interface-language.css",
+      "sha256": "63e2bb9a0cac7c98da47aceba08120cd606ebd15d7acee0251fcdfd921ed9739"
+    },
+    {
+      "path": "apps/web/src/interface-language.ts",
+      "sha256": "58d03fb8649bf0e3dd602016a4d3451e5d05ee0df2df814a1635c1118283f8b6"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "a2f7ba69fc21c5029e4a62e2cafb9b0a8d835ca668b4748e9bd0235157c8fe67"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "8837ab85e6c5b84870da33b1ce57f2307722d40f1deaa4b6d8cef9646bda1591"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "e664466b7fa23bf2488ce0cee908ca245e6782094c99098aa1592e8697a85382"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "75603c3945d3ac2c17d8a43af506b6e441f7dadd6d03a000217808211a1916ad"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "2586a7d3b9ba7b65972a143a3ec3ca031e5dfcd2462ab021357063e59678ebc8"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "f639e0c10356b1883e55c8fe1118b36760dc74bea37c5a9f0466b38c14abc1d0"
+    },
+    {
+      "path": "tests/interface-language.test.ts",
+      "sha256": "5d5af06041db961646bf03fc217833a40f5f67facdcdfccd6dc232297f2f8678"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 181,
+      "files": [
+        "tests/catalogue.test.ts",
+        "tests/customer-khata.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/market-guide.test.ts",
+        "tests/order-db.test.ts",
+        "tests/orders.test.ts",
+        "tests/portal-recipe.test.ts",
+        "tests/public-phone.test.ts",
+        "tests/pwa-control.test.ts",
+        "tests/sales.test.ts",
+        "tests/setup-core.test.ts",
+        "tests/site-recipe.test.ts",
+        "tests/today.test.ts"
+      ],
+      "reportSha256": "5e341e4eabb1540a83e3086b297162497856632ade944ece37bb111e9e623e4d",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "catalogue.spec.ts",
+          "counter.spec.ts",
+          "interface-language.spec.ts",
+          "markets.spec.ts",
+          "today.spec.ts"
+        ],
+        "languageCases": 2,
+        "screenshots": [
+          {
+            "mode": "bn-today",
+            "width": 360,
+            "sha256": "125ef512815307f629286a5e15acb740291483e417b2629e60e3c0740ce0cf48"
+          },
+          {
+            "mode": "bn-today",
+            "width": 390,
+            "sha256": "1a7f95922b8b3a87935a64e2802c3006cd653b443181cf812b80ea5c695debe1"
+          },
+          {
+            "mode": "bn-today",
+            "width": 768,
+            "sha256": "03c7f0fea752c710ed498633a0b025a49f5ca965047dc42d4c9da666c302b9ab"
+          },
+          {
+            "mode": "bn-today",
+            "width": 1024,
+            "sha256": "44b976b0e56c1d897f8fe3b96ec1171f508982f69ec669e6b27f8bd31997301e"
+          },
+          {
+            "mode": "bn-today",
+            "width": 1440,
+            "sha256": "c557a9dd425b9abe942552ce4526d7b644e8cc489fcc5bc5543b02803a7bc4e5"
+          },
+          {
+            "mode": "bn-counter",
+            "width": 360,
+            "sha256": "7bd9d823636fd0b4b790b0fb5db1caea990c8611e681c89b5d5ad4b8ce1f3272"
+          },
+          {
+            "mode": "bn-counter",
+            "width": 390,
+            "sha256": "b3fccdafb232de08bbf8754968503adc578678a24e17a9e5a70c358a971b8114"
+          },
+          {
+            "mode": "bn-counter",
+            "width": 768,
+            "sha256": "cc0ca8e1e43ca622641596e0b351767885ffb90ca14da34a827c88229131d9c6"
+          },
+          {
+            "mode": "bn-counter",
+            "width": 1024,
+            "sha256": "3177eba6f7a9d41269351e5cd9886b686b69595af167d33a697ea41c40c4bcb4"
+          },
+          {
+            "mode": "bn-counter",
+            "width": 1440,
+            "sha256": "5bff9816c880fa1b7005f54b3ff91fee5bf2868b92428cc6884e52e2f4e44503"
+          }
+        ],
+        "reportSha256": "89c9c34987542586f428af6661b050081c8763bac7c519b1d80dfbda99fd9b6d"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "catalogue.spec.ts",
+          "counter.spec.ts",
+          "interface-language.spec.ts",
+          "markets.spec.ts",
+          "today.spec.ts"
+        ],
+        "languageCases": 2,
+        "screenshots": [
+          {
+            "mode": "bn-today",
+            "width": 360,
+            "sha256": "125ef512815307f629286a5e15acb740291483e417b2629e60e3c0740ce0cf48"
+          },
+          {
+            "mode": "bn-today",
+            "width": 390,
+            "sha256": "1a7f95922b8b3a87935a64e2802c3006cd653b443181cf812b80ea5c695debe1"
+          },
+          {
+            "mode": "bn-today",
+            "width": 768,
+            "sha256": "03c7f0fea752c710ed498633a0b025a49f5ca965047dc42d4c9da666c302b9ab"
+          },
+          {
+            "mode": "bn-today",
+            "width": 1024,
+            "sha256": "44b976b0e56c1d897f8fe3b96ec1171f508982f69ec669e6b27f8bd31997301e"
+          },
+          {
+            "mode": "bn-today",
+            "width": 1440,
+            "sha256": "c557a9dd425b9abe942552ce4526d7b644e8cc489fcc5bc5543b02803a7bc4e5"
+          },
+          {
+            "mode": "bn-counter",
+            "width": 360,
+            "sha256": "7bd9d823636fd0b4b790b0fb5db1caea990c8611e681c89b5d5ad4b8ce1f3272"
+          },
+          {
+            "mode": "bn-counter",
+            "width": 390,
+            "sha256": "b3fccdafb232de08bbf8754968503adc578678a24e17a9e5a70c358a971b8114"
+          },
+          {
+            "mode": "bn-counter",
+            "width": 768,
+            "sha256": "cc0ca8e1e43ca622641596e0b351767885ffb90ca14da34a827c88229131d9c6"
+          },
+          {
+            "mode": "bn-counter",
+            "width": 1024,
+            "sha256": "3177eba6f7a9d41269351e5cd9886b686b69595af167d33a697ea41c40c4bcb4"
+          },
+          {
+            "mode": "bn-counter",
+            "width": 1440,
+            "sha256": "5bff9816c880fa1b7005f54b3ff91fee5bf2868b92428cc6884e52e2f4e44503"
+          }
+        ],
+        "reportSha256": "c5877dc9aeaf345c5a675d00bfd393f3accc2b0d2d3b084e12e59524ddc15624"
+      }
+    ],
+    "visualReportSha256": "3de67aaa656850617b1286397f0074297c590d475f8368e384d09c11efffd948",
+    "references": [
+      "screens/corner-shop/C00 · Owner — Today at the corner shop.png",
+      "screens/corner-shop/C01 · Owner — Counter · tap the amount, cash is one tap (with change).png",
+      "screens/desktop/Desktop 03 · Mise — Today.png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Set up a shop using Bangla numerals, review the separate customer message preference and save a cash sale offline. Reopen in English and verify the shop name and sale.",
+      "Check Today and Counter at five widths, plus English regressions across the shell, markets, catalogue and sales."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}

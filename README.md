@@ -20,6 +20,8 @@ Use the [Android setup guide](docs/order-phone-preview.md) with a dedicated test
 
 [Choose a market](docs/market-guide.md) to preview the local currency, see common services and check phone and address formats.
 
+[Switch the shop interface to Bangla](docs/interface-language.md) for setup and everyday counter work. The preview leaves customer message preferences alone.
+
 ## A whole shift, together
 
 A customer sends a list on WhatsApp. Paste it into Mise, check the items and prices, and create the order. Record a walk-in sale at the counter, or put an agreed amount on a neighbour’s khata. Count what is running low, draft the supplier request and close the day against the cash actually in the box.
