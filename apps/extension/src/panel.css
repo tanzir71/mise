@@ -327,3 +327,115 @@ footer {
   border-top: 1px solid var(--border);
   background: var(--subtle);
 }
+
+#teach summary {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+}
+.website-panel,
+.website-panel fieldset,
+.website-panel div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.website-panel fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.website-panel input:not([type='checkbox']),
+.website-panel select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+.website-panel label.site-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+}
+.site-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+#site-first,
+#site-settings,
+#site-saved,
+.website-panel article {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+#site-first {
+  background: var(--bg);
+}
+#site-status:not(:empty) {
+  border-left: 2px solid var(--ink);
+  padding: 4px 10px;
+}
+#site-progress {
+  color: var(--positive-text);
+}
+#site-cards {
+  max-height: 360px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.website-panel article {
+  display: grid;
+  gap: 8px;
+}
+.website-panel article div {
+  display: grid;
+  grid-template-columns: minmax(85px, 0.75fr) minmax(0, 1fr);
+  font: 400 13px/20px var(--font-sans);
+}
+.website-panel article span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-700);
+}
+.website-panel article i {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
+  font: 500 11px var(--font-sans);
+}
+.website-panel article:first-child {
+  border-left: 2px solid var(--ember, #c2410c);
+}
+.website-panel input[type='checkbox'] {
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+}
+.website-panel article strong {
+  font-weight: 500;
+}
+.website-panel article button {
+  min-height: 36px;
+}
+.website-panel textarea {
+  font: inherit;
+  width: 100%;
+  min-height: 92px;
+}

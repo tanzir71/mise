@@ -256,7 +256,8 @@ Spec: `phases/phase-6-advanced.md`
   - [Team performance](../../docs/performance.md) and [local checks](../../docs/performance-verification.json) cover recorded times, attendance, rush-hour context, manager summaries and permission-checked staff reads. The preview needs the installation’s own matching service and migration.
 - [x] **M63** Guests: identity merge, segments, win-back sender · M · T2
   - [Guests and win-back](../../docs/guests.md) and [local checks](../../docs/guests-verification.json) cover exact-number grouping, regulars, first visits, drifting guests and missing contacts. Staff review a single recipient and confirm each handoff. The saved queue is device-local.
-- [ ] **M64** Teach-a-website (extension point-and-click recipes) · L · T3
+- [x] **M64** Teach-a-website (extension point-and-click recipes) · L · T3
+  - [Teach a website](../../docs/website-reader.md) and [local checks](../../docs/website-reader-verification.json) cover three reviewed sample pages, a saved PC layout and reading each card on the visible page. The extension starts with automatic reads off. Hand-enter orders on unsupported sites.
 - [ ] **M65** More market packs + full Bangla UI option · M · T1
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 

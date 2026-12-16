@@ -40,6 +40,7 @@ export interface Assigned extends Identity {
   imports?: boolean;
   expiresAt: number;
   sources: OrderPortal[];
+  site?: import('../../../packages/core/site-recipe').SiteRecipe;
   paused: boolean;
   targets: Partial<Record<OrderPortal, PortalTarget>>;
   recipes: Partial<Record<OrderPortal, PortalRecipe>>;

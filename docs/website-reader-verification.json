@@ -1,0 +1,240 @@
+{
+  "milestone": "M64",
+  "complete": true,
+  "scope": "Point at three visible fields, confirm three different pages, save a reusable local layout and read each rendered card.",
+  "base": "b5448f393fe9bc9c51826bcf3c4836b282811746",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "4a4f7eb4dc0d35e210e37b96f9d814542562bb7da7e6c531b93ce284e39c4ee1"
+    },
+    {
+      "path": "README.md",
+      "sha256": "74aea9233fa1a46434e6b01740012d2ba46421efea7ec8340d09bce2b5a90ab7"
+    },
+    {
+      "path": "apps/extension/manifest.json",
+      "sha256": "391b515d9e7ae5ef22df5c78b069f468f51e885366ada1caee9b71e4a7b02004"
+    },
+    {
+      "path": "apps/extension/package.json",
+      "sha256": "c45e13a588218ece48be65a0e03b76ef621e52df3f4837074a4a825a69a861a0"
+    },
+    {
+      "path": "apps/extension/panel.html",
+      "sha256": "5de25cd6f06351473b6b7f55293d5f0c5b0de6afe39e7e8d5d2b442f763ca14d"
+    },
+    {
+      "path": "apps/extension/src/companion.ts",
+      "sha256": "8b0875eab689dae11461bd69b8b928ca2bb1d8109f0b624e4d5ad586b892d0c3"
+    },
+    {
+      "path": "apps/extension/src/panel.css",
+      "sha256": "4a3ce7a2ac5043553470b60e643058aa297879db19132748e7e14243541259ca"
+    },
+    {
+      "path": "apps/extension/src/panel.ts",
+      "sha256": "9b37556e0bf38f6a9485836c26a083f2f405ae6c0e54674bb103752633fe98e5"
+    },
+    {
+      "path": "apps/extension/src/protocol.ts",
+      "sha256": "200cf9257779ab8c292f1fe2da2e2e02c4dbda3b0560c36bc85b91706b34a9a9"
+    },
+    {
+      "path": "apps/extension/src/site-page.ts",
+      "sha256": "e9b65f6b948b1421fd8579c300669e18bd6da1317eceebde04c352ce1f9bec2f"
+    },
+    {
+      "path": "apps/extension/src/site-panel.ts",
+      "sha256": "acaa6e25328559f3199169d2e7216462daf4dc8aeb46f9c1587ca262fc383075"
+    },
+    {
+      "path": "apps/extension/src/worker.ts",
+      "sha256": "5e367f652a82feab33471ad1c5e8c5d10280a2861d148172a9190cedf957ffd5"
+    },
+    {
+      "path": "docs/extension-preview.md",
+      "sha256": "300985d556b0856c2f6def934e73d7b4e31293ce74b6ed02fbe6c79f96c085a9"
+    },
+    {
+      "path": "docs/website-reader.md",
+      "sha256": "d6659b8818d837f0dd168c551d22c49c6e4adaa004ce206a8272e4f09cce1f74"
+    },
+    {
+      "path": "downloads/0.7.1-preview.1/SHA256SUMS.txt",
+      "sha256": "5e0e0528f474d80e07b178b351997b54bbfa82d25c69d0c46741d23ccd3bcc98"
+    },
+    {
+      "path": "downloads/0.7.1-preview.1/mise-extension-0.7.1-preview.1.zip",
+      "sha256": "605e8339a99d7938f258bea99418804e2cb3fd2653242afe8cd22bff43560f0e"
+    },
+    {
+      "path": "downloads/README.md",
+      "sha256": "bd1f66e6e5278346330bfb798dac09b631b37e52cafea893fcf2b70298c814b9"
+    },
+    {
+      "path": "downloads/latest/mise-extension.zip",
+      "sha256": "605e8339a99d7938f258bea99418804e2cb3fd2653242afe8cd22bff43560f0e"
+    },
+    {
+      "path": "downloads/manifest.json",
+      "sha256": "083eaafde7c7d757e1bc4d0eb274cb895c20fdeb1ab3ec8db039b0697b4bd9a2"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "f6dde7202f0f57c14e18f7beb7b5fa487e0e6de3b098f7b2199c2b45f1d783eb"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "af54a8656d8d14139416388c3da937704ffcc676721d969e5db79ba7a49cc57f"
+    },
+    {
+      "path": "packages/core/site-recipe.ts",
+      "sha256": "e270112c558b526d09f1fb349b87487ae1ac28e706ae812b39b32e123fd57552"
+    },
+    {
+      "path": "tests/e2e/extension-client.spec.ts",
+      "sha256": "63ebdd9d88bcc585d1523d0ee8d1ea1ecda0f5a7980131d7e86f4f95dd2bcd91"
+    },
+    {
+      "path": "tests/site-recipe.test.ts",
+      "sha256": "e85f0edd0636dddd14d2c7680fb461ee416b79ead0deb15387dca4817b509941"
+    }
+  ],
+  "verification": {
+    "device": {
+      "id": "extension",
+      "name": "Chrome extension",
+      "version": "0.7.1-preview.1",
+      "file": "0.7.1-preview.1/mise-extension-0.7.1-preview.1.zip",
+      "latest": "latest/mise-extension.zip",
+      "bytes": 83430,
+      "sha256": "605e8339a99d7938f258bea99418804e2cb3fd2653242afe8cd22bff43560f0e",
+      "minApp": "0.7.1-preview.1"
+    },
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 98,
+      "files": [
+        "tests/courier-forms.test.ts",
+        "tests/downloads.test.ts",
+        "tests/extension-companion.test.ts",
+        "tests/extension-updates.test.ts",
+        "tests/portal-coverage.test.ts",
+        "tests/portal-delivery.test.ts",
+        "tests/portal-recipe-access.test.ts",
+        "tests/portal-recipe.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/site-recipe.test.ts"
+      ],
+      "reportSha256": "d7fd8b33c1e998ef9f7efca14ddee628e10e04c45ea1131c769f89f962f7b524",
+      "teaching": [
+        "restricts teaching to exact order boards with optional page numbers",
+        "stores structural steps without merchant HTML, text or executable selectors",
+        "parses every card in minor units and rejects partial or duplicate boards",
+        "requires three different reviewed documents with new order numbers"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "extension-client.spec.ts"
+        ],
+        "extensionCases": 2,
+        "screenshots": [
+          {
+            "mode": "site-panel",
+            "width": 360,
+            "sha256": "9a769891dab709d5011fde6ddcce87f9575f075385eb8baac3d26a6448fb2e59"
+          },
+          {
+            "mode": "site-panel",
+            "width": 390,
+            "sha256": "3a01cf05a829a8e853841662faba8aa2f9ff3bdd093f09d0c6235c0c2fa1af76"
+          },
+          {
+            "mode": "site-panel",
+            "width": 768,
+            "sha256": "817056060e130cfa6730dab79b144a6d40a28280fa63199d29da7c6ee12c33e7"
+          },
+          {
+            "mode": "site-panel",
+            "width": 1024,
+            "sha256": "a1c401def6add8b4fd7f90f429d94aba2d26ed72008cc075cfba9afc00e6b198"
+          },
+          {
+            "mode": "site-panel",
+            "width": 1440,
+            "sha256": "7aa739ca0fd2493e6863b90348636c3023ba5765b4a646c8f6c3d81864d3c5ba"
+          }
+        ],
+        "reportSha256": "d928292db8977a95ab89f5fffb69c660cf0996dc8af4d14324fa7b8d74acf18e"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "extension-client.spec.ts"
+        ],
+        "extensionCases": 2,
+        "screenshots": [
+          {
+            "mode": "site-panel",
+            "width": 360,
+            "sha256": "9a769891dab709d5011fde6ddcce87f9575f075385eb8baac3d26a6448fb2e59"
+          },
+          {
+            "mode": "site-panel",
+            "width": 390,
+            "sha256": "3a01cf05a829a8e853841662faba8aa2f9ff3bdd093f09d0c6235c0c2fa1af76"
+          },
+          {
+            "mode": "site-panel",
+            "width": 768,
+            "sha256": "817056060e130cfa6730dab79b144a6d40a28280fa63199d29da7c6ee12c33e7"
+          },
+          {
+            "mode": "site-panel",
+            "width": 1024,
+            "sha256": "a1c401def6add8b4fd7f90f429d94aba2d26ed72008cc075cfba9afc00e6b198"
+          },
+          {
+            "mode": "site-panel",
+            "width": 1440,
+            "sha256": "7aa739ca0fd2493e6863b90348636c3023ba5765b4a646c8f6c3d81864d3c5ba"
+          }
+        ],
+        "reportSha256": "16fcb1e4370ce2c1b5ddbc7802380793819fbdf8d8e08471373e0cf3c54bb7db"
+      }
+    ],
+    "visualReportSha256": "eec3930650dd36ce2c5eaad4579fe5920105b37d8e5ef2763935aa631c99c217",
+    "references": [
+      "screens/desktop/Desktop 07 · Capture — teach a new website.png"
+    ],
+    "checks": [
+      "Build and open the unpacked extension without preset hosts, pair the shop PC and exercise the authorized board in a temporary profile.",
+      "Point at order ID, customer name and total. Reject mixed cards and a repeated page. Confirm three different six-order pages, reload, read the fourth, then reject malformed totals and a password page.",
+      "Check saved recipe data, remove the source, verify paired portal and courier controls, check accessibility at five widths and compare with D07."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "A temporary profile grants synthetic sites for headless testing. One exact order board per paired PC. No live account, automatic imports or customer submissions."
+  }
+}

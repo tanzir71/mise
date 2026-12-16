@@ -7,7 +7,11 @@ import type { CloudConnection } from '../../../packages/core/cloud-connection';
 import type { PortalDelivery } from '../../../packages/core/portal-delivery';
 import type { UpdateCheck } from './updates';
 
+import type { SiteRecipe } from '../../../packages/core/site-recipe';
 export type Action =
+  | { action: 'site-access'; board: string }
+  | { action: 'site-save'; board: string; recipe: SiteRecipe }
+  | { action: 'site-clear' }
   | { action: 'view' | 'disconnect' | 'refresh' | 'approval' | 'toggle' }
   | { action: 'courier-access' }
   | { action: 'pair'; connection: CloudConnection; code: string }
@@ -27,6 +31,8 @@ export interface PanelState {
   comparison?: string;
   sources?: OrderPortal[];
   targets?: Partial<Record<OrderPortal, PortalTarget>>;
+  site?: SiteRecipe;
+  siteAllowed?: boolean;
   courierAllowed?: boolean;
   paused?: boolean;
   imports?: boolean;

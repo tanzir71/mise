@@ -15,7 +15,7 @@ import { startDeviceUiService } from '../fixtures/install-device-ui.mjs';
 import foodpanda from '../fixtures/portals/foodpanda.json';
 import pathao from '../fixtures/portals/pathao.json';
 
-test.describe.configure({ timeout: 90000 });
+test.describe.configure({ timeout: 150000 });
 const folder = resolve('apps/extension');
 import type { TestInfo } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
@@ -169,6 +169,149 @@ async function testCourierTables(
     await page.locator('#courier summary').click();
   }
 }
+const teachOrigin = 'https://orders.example.test';
+async function testWebsite(
+  context: BrowserContext,
+  page: Page,
+  info: TestInfo,
+) {
+  const board = teachOrigin + '/live-orders';
+  await context.route(teachOrigin + '/**', (route) => {
+    const index = Number(
+      new URL(route.request().url()).searchParams.get('page') ?? 1,
+    );
+    const rows = [0, 1, 2, 3, 4, 5]
+      .map(
+        (n) =>
+          '<article><strong>#KH-' +
+          (index * 100 + n) +
+          '</strong><span>' +
+          (n === 0 ? 'Rima' : 'Guest ' + n) +
+          '</span><b>৳' +
+          (index === 5 && n === 4 ? '?' : 780 + n) +
+          '</b></article>',
+      )
+      .join('');
+    return route.fulfill({
+      contentType: 'text/html; charset=utf-8',
+      body:
+        '<!doctype html><html lang="en"><title>Example orders</title><style>article{display:grid;gap:8px;min-width:180px;padding:16px}section{display:grid;grid-template-columns:repeat(3,1fr)}</style><body><main><h1>Live orders</h1><section>' +
+        rows +
+        '</section></main>' +
+        (index === 6 ? '<input type=password>' : '') +
+        '</body></html>',
+    });
+  });
+  const tab = await context.newPage(),
+    status = page.locator('#site-status');
+  try {
+    await tab.goto(board);
+    await tab.bringToFront();
+    await page.locator('#teach summary').click();
+    await page.locator('#site-page').fill(board);
+    await exact(page, 'Point to fields').click();
+    await expect(tab.getByText(/Mise · Click the order number/)).toBeVisible();
+    await tab.locator('article strong').first().click();
+    await tab.locator('article span').nth(1).click();
+    await tab.locator('article b').first().click();
+    await expect(status).toContainText('Couldn’t read');
+    await expect(page.locator('#site-cards article')).toHaveCount(0);
+    await expect(exact(page, 'Confirm sample')).toBeHidden();
+    await exact(page, 'Point to fields').click();
+    await expect(tab.getByText(/Mise · Click the order number/)).toBeVisible();
+    for (const tag of ['strong', 'span', 'b'])
+      await tab.locator('article').first().locator(tag).click();
+    await expect(page.locator('#site-count')).toHaveText('6 orders found');
+    await expect(page.locator('#site-cards article')).toHaveCount(6);
+    await expect(page.locator('#site-cards article').first()).toContainText(
+      'KH-100',
+    );
+    await expect(exact(page, 'Save source')).toBeHidden();
+    await exact(page, 'Confirm sample').click();
+    await exact(page, 'Test next page').click();
+    await expect(status).toContainText('at least one different order');
+    for (const sample of [2, 3]) {
+      await tab.goto(board + '?page=' + sample);
+      await exact(page, 'Test next page').click();
+      await expect(page.locator('#site-cards article').last()).toContainText(
+        'KH-' + sample + '05',
+      );
+      if (sample === 3) {
+        for (const width of [360, 390, 768, 1024, 1440]) {
+          await page.setViewportSize({ width, height: 1000 });
+          await page.evaluate(async () => {
+            await document.fonts.ready;
+            document
+              .querySelector('#teach')
+              ?.scrollIntoView({ block: 'start' });
+          });
+          expect(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          ).toBe(true);
+          const audit = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+            .analyze();
+          expect(
+            audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+          ).toEqual([]);
+          await info.attach('site-panel-' + width, {
+            body: await page.screenshot({ animations: 'disabled' }),
+            contentType: 'image/png',
+          });
+        }
+      }
+      await exact(page, 'Confirm sample').click();
+    }
+    await expect(page.locator('#site-progress')).toHaveText(
+      '3 of 3 sample pages confirmed',
+    );
+    await page.locator('#site-label').fill('Partner orders');
+    await page.locator('#site-auto').check();
+    await exact(page, 'Save source').click();
+    await expect(page.locator('#site-title')).toHaveText('Partner orders');
+    await tab.goto(board + '?page=4');
+    await page.reload();
+    await page.locator('#teach summary').click();
+    await expect(page.locator('#site-cards article')).toHaveCount(6);
+    await expect(page.locator('#site-cards article').last()).toContainText(
+      'KH-405',
+    );
+    await expect(page.locator('#site-cards button')).toHaveCount(6);
+    const json = await page.evaluate(async () =>
+      JSON.stringify(
+        (
+          await (
+            globalThis as unknown as {
+              chrome: {
+                storage: {
+                  local: {
+                    get(key: string): Promise<{ account: { site: unknown } }>;
+                  };
+                };
+              };
+            }
+          ).chrome.storage.local.get('account')
+        ).account.site,
+      ),
+    );
+    expect(json).not.toMatch(/Rima|KH-\d+|Guest |৳/);
+    for (const sample of [5, 6]) {
+      await tab.goto(board + '?page=' + sample);
+      await exact(page, 'Read orders').click();
+      await expect(status).toContainText('Couldn’t read');
+      await expect(page.locator('#site-cards article')).toHaveCount(0);
+    }
+    await exact(page, 'Remove website').click();
+    await expect(page.locator('#site-page')).toBeVisible();
+    await expect(page.locator('#site-title')).toBeEmpty();
+    await page.locator('#teach summary').click();
+  } finally {
+    await tab.close();
+  }
+}
+
 const names = ['foodpanda', 'pathao'];
 const exact = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
@@ -312,6 +455,7 @@ test('a shop authorizes its own PC, opens grouped portal tabs, compares orders a
   const manifest = JSON.parse(readFileSync(file, 'utf8'));
   manifest.host_permissions = [
     'http://127.0.0.1/*',
+    teachOrigin + '/*',
     ...courierExamples.map(([, host]) => 'https://' + host + '/*'),
     ...[foodpanda, pathao].map((r) => new URL(r.url).origin + '/*'),
   ];
@@ -376,6 +520,7 @@ test('a shop authorizes its own PC, opens grouped portal tabs, compares orders a
       verification: claim.verification,
     });
     await exact(page, 'Check approval').click();
+    await testWebsite(context, page, info);
     await testCourierTables(context, page, info);
     for (const [name, recipe] of [
       ['Foodpanda', foodpanda],

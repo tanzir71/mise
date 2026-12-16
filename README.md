@@ -16,6 +16,8 @@ Start on the phone or computer you already have. The app works offline after its
 
 Use the [Android setup guide](docs/order-phone-preview.md) with a dedicated test phone. Both previews use your own backend and start with listening or imports off. The repository includes newer features than the public Pages site.
 
+[Teach Mise Capture a website](docs/website-reader.md) by pointing to the order number, name and total, then checking three sample pages.
+
 ## A whole shift, together
 
 A customer sends a list on WhatsApp. Paste it into Mise, check the items and prices, and create the order. Record a walk-in sale at the counter, or put an agreed amount on a neighbour’s khata. Count what is running low, draft the supplier request and close the day against the cash actually in the box.

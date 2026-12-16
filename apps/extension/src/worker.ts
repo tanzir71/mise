@@ -25,6 +25,7 @@ import { checkInterval, checkUpdate, setupAddress } from './updates';
 import type { PortalRead, readPortal } from './read-portal';
 import type { Action, PanelState, PortalStatus } from './protocol';
 
+import { siteBoard, siteRecipe } from '../../../packages/core/site-recipe';
 const alarm = 'check-service';
 const init = chrome.storage.local.setAccessLevel({
   accessLevel: 'TRUSTED_CONTEXTS',
@@ -63,6 +64,7 @@ function describe(pc: Assigned, current: Live, message = ''): PanelState {
     expiresAt: pc.expiresAt,
     sources: pc.sources,
     targets: pc.targets,
+    site: pc.site,
     paused: pc.paused,
     imports: !!pc.imports,
     updates: pc.updates,
@@ -90,6 +92,7 @@ async function forget(pc?: Enrollment) {
   if (pc) {
     const urls = [
       pc.connection.apiUrl,
+      ...(pc.state === 'paired' && pc.site ? [pc.site.board] : []),
       ...(pc.state === 'paired' && pc.updates ? [pc.updates.setup] : []),
       ...(pc.state === 'paired'
         ? Object.values(pc.targets).map((t) => t.url)
@@ -329,6 +332,51 @@ async function dispatch(
     }
     const current = await live(pc);
     switch (message.action) {
+      case 'site-clear': {
+        const old = pc.site;
+        if (old) {
+          delete pc.site;
+          await persist(pc);
+          if (
+            !Object.values(pc.targets).some(
+              (t) => origin(t.url) === origin(old.board),
+            ) &&
+            (!pc.updates || origin(pc.updates.setup) !== origin(old.board)) &&
+            origin(pc.connection.apiUrl) !== origin(old.board)
+          )
+            await chrome.permissions
+              .remove({ origins: [origin(old.board)] })
+              .catch(() => false);
+        }
+        return describe(pc, current, 'Website removed.');
+      }
+      case 'site-access':
+      case 'site-save': {
+        const board = siteBoard(message.board);
+        const blocked =
+          origin(board) === origin(pc.connection.apiUrl) ||
+          Object.values(pc.targets).some(
+            (t) => origin(t.url) === origin(board),
+          ) ||
+          (pc.updates && origin(pc.updates.setup) === origin(board));
+        if (
+          pc.paused ||
+          blocked ||
+          (pc.site && pc.site.board !== board) ||
+          !(await allowed(pc.connection.apiUrl)) ||
+          !(await allowed(board))
+        )
+          return describe(pc, current);
+        await visitDesk(pc, null);
+        if (pc.expiresAt <= Date.now()) throw new AccessEnded();
+        if (message.action === 'site-save') {
+          const next = siteRecipe(message.recipe);
+          if (pc.site || next.board !== board) throw Error('Check website.');
+          pc.site = next;
+          await persist(pc);
+        }
+        return { ...describe(pc, current), siteAllowed: true };
+      }
       case 'courier-access': {
         if (pc.paused || !(await allowed(pc.connection.apiUrl)))
           return describe(pc, current);
@@ -340,6 +388,7 @@ async function dispatch(
         if (
           !pc.sources.includes(target.source) ||
           pc.targets[target.source] ||
+          (pc.site && origin(pc.site.board) === origin(target.url)) ||
           origin(target.url) === origin(pc.connection.apiUrl) ||
           !(await allowed(target.url))
         )
@@ -382,6 +431,8 @@ async function dispatch(
         const before = pc.updates?.setup;
         const setup =
           message.setup === null ? null : setupAddress(message.setup);
+        if (setup && pc.site && origin(pc.site.board) === origin(setup))
+          throw Error('Use a separate setup host.');
         if (setup && !(await allowed(setup)))
           throw Error('Allow this installation.');
         if (setup)

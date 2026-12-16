@@ -9,6 +9,7 @@ import {
 import type { Action, PanelState, PortalStatus } from './protocol';
 import './panel.css';
 import { setupCouriers } from './courier-panel';
+import { setupSites } from './site-panel';
 import { setupAddress } from './updates';
 
 const node = (id: string) => document.getElementById(id)!;
@@ -194,8 +195,14 @@ function clearPreview() {
   node('orders').replaceChildren();
   node('summary').textContent = '';
 }
+const setSiteAccess = setupSites();
+function stopPreviews() {
+  setSiteAccess({ state: 'setup', message: '' });
+  setCourierAccess(false);
+}
 const setCourierAccess = setupCouriers();
 function render(view: PanelState, background = false) {
+  setSiteAccess(view);
   setCourierAccess(
     view.state === 'paired' && !view.paused && view.courierAllowed !== false,
     view.expiresAt,
@@ -312,7 +319,7 @@ async function run(action: Action) {
     render(view, action.action === 'view');
   } catch {
     clearPreview();
-    setCourierAccess(false);
+    stopPreviews();
     feedback(
       'Couldn’t check this PC. Reopen the panel and check orders by hand.',
     );
@@ -403,7 +410,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
       prior.id !== current.id ||
       ('paused' in current && current.paused)
     )
-      setCourierAccess(false);
+      stopPreviews();
     refreshVisible();
   } else if (area === 'session' && changes.live) {
     const record = changes.live.newValue;

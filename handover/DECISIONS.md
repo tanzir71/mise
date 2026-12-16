@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (website teaching). Limit the paired PC to one locally taught HTTPS board. Save structural paths after three distinct documents with new orders and a manual review of each page. Only the owner-selected fields are read. Keep the original site in view, check access on each read, and use Copy for manual entry. A three-field reading cannot safely invent item lines or supplier-specific status rules.
+
 - 2026-12-16 (guests). Follow the M21 definitions where the desktop and mobile illustrations differ. Join exact phones or saved profiles in the outlet view without changing orders or account balances. Keep affirmative outreach choices local and record stops in customer tags. Use the existing WhatsApp and Copy handoff. Confirm one recipient at a time and keep skips and pending work on the same device.
 
 - 2026-12-16 (recorded performance). Use the outlet clock and the four-week desktop view. Suppress rates and timings below 20 applicable records or three scheduled arrivals. Count acknowledgements once by matching their transition IDs. The scheduled time is a usable deadline for pickup and dine-in. No prep deadline or delivery promise is inferred for other orders. Mark hours with at least three orders and twice the mean volume of active hours. Keep query access tied to the existing owner, personal staff link or paired PIN and check the Team permission on each personal read. No hosted installation was changed.

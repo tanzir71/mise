@@ -1,5 +1,7 @@
 # Mise Capture for a shop PC
 
+For a different order board, [teach the extension its layout](website-reader.md) after pairing. This local reader uses a separate site permission and a manual review before copying.
+
 This Chrome preview opens the shop’s selected order boards and reports sign-in or layout problems to the manager. **It starts in manual mode.** Check the original on the vendor site, choose **Copy** beside the order and paste it into the Mise Inbox. Check for an existing order with the same reference before saving. Shops with verified layouts can also enable [order imports](portal-delivery.md).
 
 ## Install the local preview

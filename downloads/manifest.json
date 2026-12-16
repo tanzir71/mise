@@ -1,15 +1,15 @@
 {
-  "updatedAt": "2026-12-16T02:32:13.779Z",
+  "updatedAt": "2026-12-16T05:01:51.735Z",
   "items": [
     {
       "id": "extension",
       "name": "Chrome extension",
-      "version": "0.7.0-preview.1",
-      "file": "0.7.0-preview.1/mise-extension-0.7.0-preview.1.zip",
+      "version": "0.7.1-preview.1",
+      "file": "0.7.1-preview.1/mise-extension-0.7.1-preview.1.zip",
       "latest": "latest/mise-extension.zip",
-      "bytes": 77412,
-      "sha256": "44e8825c4c71f2db04ca751248664b00405a3e09b4f77ee68c7c58f7fb585b9c",
-      "minApp": "0.7.0-preview.1"
+      "bytes": 83430,
+      "sha256": "605e8339a99d7938f258bea99418804e2cb3fd2653242afe8cd22bff43560f0e",
+      "minApp": "0.7.1-preview.1"
     },
     {
       "id": "order-phone",

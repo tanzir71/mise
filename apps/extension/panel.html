@@ -79,6 +79,87 @@
         <p id="summary"></p>
         <div id="orders"></div>
       </section>
+      <details id="teach" hidden>
+        <summary>Teach a website</summary>
+        <div class="website-panel">
+          <div id="site-first">
+            <h2>First time on this website</h2>
+            <p>
+              Open one orders tab. Point to three fields on one card, then check
+              three different pages. Only use a website you’re allowed to read.
+            </p>
+          </div>
+          <fieldset id="site-inputs">
+            <label
+              >Orders page<input
+                type="url"
+                id="site-page"
+                placeholder="https://…/orders"
+                autocomplete="off"
+                spellcheck="false"
+            /></label>
+            <label
+              >Currency<select id="site-currency">
+                <option>BDT</option>
+                <option>INR</option>
+                <option>IDR</option>
+                <option>KES</option>
+                <option>USD</option>
+              </select></label
+            >
+            <p id="site-steps">
+              Click the order number, customer name and total in that order.
+              Press Esc to stop.
+            </p>
+            <button id="site-point" class="primary">Point to fields</button>
+          </fieldset>
+          <p role="status" id="site-status"></p>
+          <div id="site-data" hidden>
+            <h3 id="site-count"></h3>
+            <div
+              id="site-cards"
+              role="region"
+              tabindex="0"
+              aria-label="Order previews"
+            ></div>
+            <button id="site-accept" hidden>Confirm sample</button>
+          </div>
+          <div id="site-draft" hidden>
+            <p id="site-progress"></p>
+            <button id="site-test">Test next page</button>
+            <div id="site-settings" hidden>
+              <h3>Save as a source</h3>
+              <label
+                >Source name<input
+                  id="site-label"
+                  maxlength="50"
+                  type="text"
+                  autocomplete="off"
+              /></label>
+              <label class="site-check"
+                ><input type="checkbox" id="site-auto" />Read
+                automatically</label
+              >
+              <p>
+                Every 60 seconds while this panel and the orders tab are open
+                and visible. Leave off to read by hand.
+              </p>
+              <button id="site-save" class="primary">Save source</button>
+            </div>
+            <button id="site-reset">Start over</button>
+          </div>
+          <div id="site-saved" hidden>
+            <h2 id="site-title"></h2>
+            <p id="site-scope"></p>
+            <button id="site-read" class="primary">Read orders</button>
+            <button id="site-remove">Remove website</button>
+          </div>
+          <p>
+            Only field positions and your settings are saved. Check each order
+            before copying it to Mise. You can always enter orders by hand.
+          </p>
+        </div>
+      </details>
       <details id="courier" hidden>
         <summary>Book courier parcels</summary>
         <div class="parcel-panel">
