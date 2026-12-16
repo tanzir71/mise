@@ -1774,3 +1774,72 @@ test('shows an added walk-in sale and its reversal in a Bangla summary without c
   await page.reload();
   await expect(page.locator('[data-metric=sales] strong')).toHaveText('৳0');
 });
+
+test('reads changelog highlights offline in both languages and keeps the complete English history one step away', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(120000);
+  page.setDefaultTimeout(15000);
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  await page.goto('app/whats-new');
+  const contents = page.locator('main.release-history'),
+    archive = contents.locator('pre.changelog');
+  await expect(contents.getByRole('heading', { level: 1 })).toHaveText(
+    'নতুন কী আছে',
+  );
+  await expect(
+    contents.getByRole('heading', { name: 'পরীক্ষামূলক সুবিধা', exact: true }),
+  ).toBeVisible();
+  await expect(
+    contents.locator('li').filter({ hasText: 'অফলাইনে বিক্রি, অর্ডার আর বাকি' }),
+  ).toHaveCount(1);
+  await expect(
+    contents.locator('time[datetime="2026-11-16"]').first(),
+  ).toContainText('১৬ নভেম্বর');
+  await expect(archive).toBeHidden();
+  await capture(page, info, 'bn-updates');
+  const summary = contents.locator('summary');
+  await expect(summary).toHaveText('পরিবর্তনের পুরো তালিকা (ইংরেজি)');
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await expect(archive).toBeVisible();
+  await expect(archive).toHaveAttribute('lang', 'en');
+  await expect(archive).toContainText('## [0.2.0] - 2026-11-16');
+  await expect(archive).toContainText('M00: pnpm monorepo');
+  await expect(archive.locator('a,script')).toHaveCount(0);
+  await page.keyboard.press('Space');
+  await expect(archive).toBeHidden();
+  await contents
+    .getByRole('link', { name: 'Mise-এ ফিরুন', exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'আজ', exact: true }),
+  ).toBeVisible();
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('app/whats-new');
+  await expect(contents.getByRole('heading', { level: 1 })).toHaveText(
+    'What’s new',
+  );
+  await expect(
+    contents.getByRole('heading', { name: 'In preview', exact: true }),
+  ).toBeVisible();
+  await expect(
+    contents
+      .locator('li')
+      .filter({ hasText: 'Record sales, orders and credit offline.' }),
+  ).toHaveCount(1);
+  await expect(
+    contents.locator('time[datetime="2026-11-16"]').first(),
+  ).toHaveText('16 November 2026');
+  await expect(archive).toBeHidden();
+  await capture(page, info, 'en-updates');
+  await page.reload();
+  await expect(
+    contents.getByRole('link', { name: 'Back to Mise', exact: true }),
+  ).toBeVisible();
+  await expect(archive).toBeHidden();
+});

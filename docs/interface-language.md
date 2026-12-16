@@ -10,7 +10,7 @@ The Bangla interface is an opt-in preview. Open the shop app with `?flags=bangla
 
 Setup, market labels, settings, shop navigation, Today, the counter, receipt controls and the catalogue use the shared Bangla copy and translated labels. The app keeps names, typed notes, item descriptions, payment references and receipt content as recorded. Latin and Bengali numerals can appear together.
 
-Some diagnostics, original activity records, browser controls and the change history can still appear in English. Customers and staff can choose a separate language on their links. The full interface milestone remains open. Mise does not send shop text to a translation service.
+Some diagnostics, original activity records and browser controls can still appear in English. The full technical changelog is available in English alongside the translated highlights. Customers and staff can choose a separate language on their links. The full interface milestone remains open. Mise does not send shop text to a translation service.
 
 [Verification](interface-language-verification.json) checks the shared text keys, preserved substitutions, offline sales, customer preferences, switch back to English and responsive layouts.
 
@@ -157,3 +157,9 @@ An invalid price is flagged on the relevant row in **তালিকা পে�
 Choose **দিনের সারাংশ দেখুন** on Today, then **সারাংশ শেয়ার করুন**. Review the saved totals and original note before sharing. When the clipboard is unavailable, **নিজে কপি করুন** shows the same text for manual selection.
 
 [Offline checks](interface-summaries-verification.json) compare the same closing in both languages, including a cash difference and a note with English and Bangla text. If you add a cash difference as a walk-in sale and then undo the closing, the shared summary identifies the reversal. The nearest reference views are C00, Desktop 03, M29 and Desktop 18.
+
+## Release notes
+
+Open **More → What’s new** to read highlights in the current device language. **পরীক্ষামূলক সুবিধা** identifies changes that depend on shop settings. Open **পরিবর্তনের পুরো তালিকা (ইংরেজি)** for the original English record.
+
+[Offline checks](interface-updates-verification.json) cover the first visit without a connection, the release dates, keyboard controls and the switch back to English. The nearest references are M27 and Desktop 14. There is no separate release notes frame.

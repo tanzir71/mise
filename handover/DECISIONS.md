@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (release notes language). Keep shop highlights in each CHANGELOG section and translate them through the same local labels as the rest of the app. Read version dates in UTC so the date stays fixed. Keep the original English notes under a disclosure and load the page on demand. All assets remain available offline after installation.
+
 - 2026-12-16 (day summaries language). Use the saved summary rows for the owner’s Bangla text handoff, including the original note and shop name. Keep the established English export and all historical handoffs intact. A change of language never adds a sale or marks a message as sent.
 
 - 2026-12-16 (validation messages language). Translate known validation messages at display time. The core returns the same diagnostics and command results for either language. Insert the original item name literally, including quote marks and replacement characters.

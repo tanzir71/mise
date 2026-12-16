@@ -4789,5 +4789,16 @@
   "Wake the agent for urgent events.": "জরুরি ঘটনায় সহকারী চালু করুন।",
   "Test it": "পরীক্ষা করুন",
   "(required)": "(আবশ্যক)",
-  "(optional)": "(ঐচ্ছিক)"
+  "(optional)": "(ঐচ্ছিক)",
+  "Review a day’s sales, cash count and difference in Bangla. Copy the same figures and closing note even when offline.": "বাংলায় দিনের বিক্রি, গোনা নগদ আর পার্থক্য দেখুন। অফলাইনেও একই অঙ্ক আর দিনশেষের নোট কপি করুন।",
+  "Check stock updates and pasted prices in Bangla before saving. Item names stay as you entered them.": "মজুতের পরিবর্তন আর পেস্ট করা দাম রাখার আগে বাংলায় যাচাই করুন। পণ্যের নাম যেমন লিখেছেন তেমনই থাকবে।",
+  "Choose the language for this device separately from the language of customer messages.": "ক্রেতার বার্তার ভাষা না বদলেই এই ডিভাইসের ভাষা বেছে নিন।",
+  "Record sales, orders and credit offline. Check who paid and what is still due.": "অফলাইনে বিক্রি, অর্ডার আর বাকি লিখে রাখুন। কে কত দিলেন আর কত বাকি আছে দেখুন।",
+  "Count stock, prepare supplier orders and save a backup of your shop on this device.": "মজুত গুনুন, সরবরাহকারীর জন্য অর্ডার তৈরি করুন আর এই ডিভাইসে দোকানের ব্যাকআপ রাখুন।",
+  "On a phone, swipe through a day at the shop and expand any step to see how it works.": "ফোনে সোয়াইপ করে দোকানের সারা দিনের কাজ দেখুন। কোনো ধাপ কীভাবে কাজ করে তা জানতে ধাপটি খুলুন।",
+  "Choose the Bangladesh or international site for a tour of Mise and instructions for setting up your devices.": "Mise ঘুরে দেখতে আর ডিভাইস সেটআপের নির্দেশনা পেতে বাংলাদেশ বা আন্তর্জাতিক সাইট বেছে নিন।",
+  "In preview": "পরীক্ষামূলক সুবিধা",
+  "Availability depends on your shop’s settings.": "কোন সুবিধা ব্যবহার করতে পারবেন তা দোকানের সেটিংসের ওপর নির্ভর করে।",
+  "Full change history (English)": "পরিবর্তনের পুরো তালিকা (ইংরেজি)",
+  "Loading updates…": "পরিবর্তনের তালিকা খুলছে…"
 }

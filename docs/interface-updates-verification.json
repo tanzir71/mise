@@ -1,0 +1,224 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Shop highlights in English and Bangla, with the full technical changelog preserved",
+  "base": "6a7f6996ef8ab605de606f516447d31b37d2e6fd",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "1b21e5b974b8394738567666d3494d997f2e954ae0cfd4be918ed654cd809016"
+    },
+    {
+      "path": "apps/web/src/WhatsNew.tsx",
+      "sha256": "8ed88903ef0472be1a2699f942c33df950177e2efe5da1da2536633d14957066"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "f8e099cd82b4d76636225743473d004aeb330c2cebc5bec05c00eee9f990f9f7"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "714470f9f8e6efd6d16738a1c48a796cf080f326995eda3ded968c1b723f82b9"
+    },
+    {
+      "path": "apps/web/src/shop-updates.ts",
+      "sha256": "61c4b3e1799fb7dc755e91d82cf8687d2c0f29d180c63a14b1af5445095fe8fd"
+    },
+    {
+      "path": "apps/web/src/whats-new.css",
+      "sha256": "6ef0a4a8f547b75a6d52b199ef394c22cc27c164c96d5c4b657e46a99e4210b0"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "60dc69e79b2e73025a840eaf9eb4cff0458ac1d03c4e1a66e34e6c1b7d3b16f6"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "98f057a09c985c23a3eb92d08753364244faace31a6c102c2cceac8bd2a25d74"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "2472827eef7729f00355afc8cdb64982289e767143e3828b6b5e0520554a4ba9"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "67d2b4646e6ccb7908d4c78b7f03048ddb5a44a1bf9491e23263a2567329a1f5"
+    },
+    {
+      "path": "tests/shop-updates.test.ts",
+      "sha256": "b9780453e4327c9f86190c30b1d838ebface1a37e6d70d5cebe8791cd294e163"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 20,
+      "files": [
+        "tests/flags.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/pwa-control.test.ts",
+        "tests/shop-updates.test.ts"
+      ],
+      "reportSha256": "b53aee66e0e88b9a0ff4cc35de5ec2c39198071eae36b1a4de3ec97572105092",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "interface-language.spec.ts",
+          "pwa.spec.ts"
+        ],
+        "languageCases": 25,
+        "screenshots": [
+          {
+            "mode": "bn-updates",
+            "width": 360,
+            "sha256": "f632e21be7e463ba5ed3969aa46a651a212c06c30342cec87bdf9b1f185cc4d3"
+          },
+          {
+            "mode": "bn-updates",
+            "width": 390,
+            "sha256": "96b360b384c0af353d2efc1d3cbcf486819b12e1099f09ab850eac3fc1043ef3"
+          },
+          {
+            "mode": "bn-updates",
+            "width": 768,
+            "sha256": "da33254180657b5811e34a968bff55b73a013647978d5bb0db068836e0deba43"
+          },
+          {
+            "mode": "bn-updates",
+            "width": 1024,
+            "sha256": "538c069fc7f044c53fef3aedb11c6c837c4a576537ed6874120425ad87002265"
+          },
+          {
+            "mode": "bn-updates",
+            "width": 1440,
+            "sha256": "78398cf598c652f6723f0a516e07f6ca15c929f26273458c6ff304907e7c238e"
+          },
+          {
+            "mode": "en-updates",
+            "width": 360,
+            "sha256": "b7c26e72f74bccdfda74264c60f56c6bf41cf923f6bb86a4ea121678c8e43d3e"
+          },
+          {
+            "mode": "en-updates",
+            "width": 390,
+            "sha256": "76b97779387262d0af85b1b5deaa9fc188089066ed69de911b9a1e002f5d7fdf"
+          },
+          {
+            "mode": "en-updates",
+            "width": 768,
+            "sha256": "f9dd6e4de6c6267a0a0452311b5f0ee9ada73c4b314343c1c1c59711bb05dd3e"
+          },
+          {
+            "mode": "en-updates",
+            "width": 1024,
+            "sha256": "383711bb8eaa00a7a346a6cbfeb80be1e144e217a9e471b7f428b58bb53162a0"
+          },
+          {
+            "mode": "en-updates",
+            "width": 1440,
+            "sha256": "616aecd1fe27b6ce48b13125986c8272c2f02fab251918a50b419c1b6fa78164"
+          }
+        ],
+        "reportSha256": "4df9bf3d1ddf7d3e9e296b1a7f1ebfdbe9722a5d2c793436fe77815c69f554ca"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "interface-language.spec.ts",
+          "pwa.spec.ts"
+        ],
+        "languageCases": 25,
+        "screenshots": [
+          {
+            "mode": "bn-updates",
+            "width": 360,
+            "sha256": "f632e21be7e463ba5ed3969aa46a651a212c06c30342cec87bdf9b1f185cc4d3"
+          },
+          {
+            "mode": "bn-updates",
+            "width": 390,
+            "sha256": "96b360b384c0af353d2efc1d3cbcf486819b12e1099f09ab850eac3fc1043ef3"
+          },
+          {
+            "mode": "bn-updates",
+            "width": 768,
+            "sha256": "da33254180657b5811e34a968bff55b73a013647978d5bb0db068836e0deba43"
+          },
+          {
+            "mode": "bn-updates",
+            "width": 1024,
+            "sha256": "538c069fc7f044c53fef3aedb11c6c837c4a576537ed6874120425ad87002265"
+          },
+          {
+            "mode": "bn-updates",
+            "width": 1440,
+            "sha256": "78398cf598c652f6723f0a516e07f6ca15c929f26273458c6ff304907e7c238e"
+          },
+          {
+            "mode": "en-updates",
+            "width": 360,
+            "sha256": "b7c26e72f74bccdfda74264c60f56c6bf41cf923f6bb86a4ea121678c8e43d3e"
+          },
+          {
+            "mode": "en-updates",
+            "width": 390,
+            "sha256": "76b97779387262d0af85b1b5deaa9fc188089066ed69de911b9a1e002f5d7fdf"
+          },
+          {
+            "mode": "en-updates",
+            "width": 768,
+            "sha256": "f9dd6e4de6c6267a0a0452311b5f0ee9ada73c4b314343c1c1c59711bb05dd3e"
+          },
+          {
+            "mode": "en-updates",
+            "width": 1024,
+            "sha256": "383711bb8eaa00a7a346a6cbfeb80be1e144e217a9e471b7f428b58bb53162a0"
+          },
+          {
+            "mode": "en-updates",
+            "width": 1440,
+            "sha256": "616aecd1fe27b6ce48b13125986c8272c2f02fab251918a50b419c1b6fa78164"
+          }
+        ],
+        "reportSha256": "cc60859995e3302411cc65c8b4b5fc0635b7a1ddb9f00e8a3bd7bee669787215"
+      }
+    ],
+    "visualReportSha256": "9169aaac1d23a4d7e59cf8607e6c9aa4db7c6314fcc6c511a9f66ccb729bb435",
+    "references": [
+      "screens/mobile/M27 · Manager — More (everything else, one tap away).png",
+      "screens/desktop/Desktop 14 · Mise — Settings › Business data (menu, ingredients, suppliers, devices…).png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Check every dated release and preview highlight against the source changelog, including its Bangla label.",
+      "Read offline on first navigation, check the release date, open the English record using the keyboard, return to Today, switch to English and reload offline."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}

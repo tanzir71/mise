@@ -1,0 +1,77 @@
+.release-history {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: 16px 16px 48px;
+  overflow-wrap: anywhere;
+}
+.release-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--control-touch);
+  color: var(--text-700);
+  font-size: 14px;
+  text-decoration: none;
+}
+.release-back:hover,
+.release-history summary:hover {
+  text-decoration: underline;
+}
+.release-history h1 {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  margin: 16px 0 24px;
+}
+.release-history section {
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.release-history section header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.release-history h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.release-history time,
+.release-history p {
+  color: var(--text-700);
+  font-size: 14px;
+  margin: 0;
+}
+.release-history ul {
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+}
+.release-history li + li {
+  margin-top: 8px;
+}
+.release-history summary {
+  padding: 10px 0;
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.release-history:lang(bn) h1 {
+  letter-spacing: normal;
+}
+@media (min-width: 768px) {
+  .release-history {
+    padding: 32px 24px 64px;
+  }
+  .release-history section {
+    padding: 24px;
+  }
+}

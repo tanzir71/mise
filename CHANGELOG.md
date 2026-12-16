@@ -4,8 +4,15 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ## [Unreleased]
 
+### Shop highlights
+
+- Review a day’s sales, cash count and difference in Bangla. Copy the same figures and closing note even when offline.
+- Check stock updates and pasted prices in Bangla before saving. Item names stay as you entered them.
+- Choose the language for this device separately from the language of customer messages.
+
 ### Added
 
+- [Bangla release notes](docs/interface-language.md#release-notes) summarize changes for each shop and keep the full English change history available offline.
 - [Bangla day summaries](docs/interface-language.md#day-summaries) use the saved amounts on screen and in the share preview, including manual copy when the clipboard is unavailable.
 - [Bangla validation messages](docs/interface-language.md#validation-messages) keep catalogue and stock validation readable while preserving the original product name.
 - [Bangla connection guidance](docs/interface-language.md#connection-guidance) explain how to connect a new shop or resume with the correct account.
@@ -362,6 +369,11 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ## [0.2.0] - 2026-11-16
 
+### Shop highlights
+
+- Record sales, orders and credit offline. Check who paid and what is still due.
+- Count stock, prepare supplier orders and save a backup of your shop on this device.
+
 ### Added
 
 - M10: business and market packs, three-question setup, phone navigation, desktop sidebar, local settings and an audited IndexedDB workspace.
@@ -381,6 +393,10 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ## [0.1.1] - 2026-11-15
 
+### Shop highlights
+
+- On a phone, swipe through a day at the shop and expand any step to see how it works.
+
 ### Refinement pass
 
 - R0: supplied Figma exports and updated design requirements, a single `@figma` asset source, required-export checks in CI, and a manual Figma refresh workflow.
@@ -393,6 +409,10 @@ All notable changes are documented here. Milestone completion is recorded after 
 - R7: reusable section capture and Figma comparison reports with informational pixel differences, automatic config discovery for app milestones, CI artifact uploads and PR evidence requirements. Mobile Lighthouse: BD 95 / Intl 98 performance; accessibility, best practices and SEO 100.
 
 ## [0.1.0] - 2026-11-15
+
+### Shop highlights
+
+- Choose the Bangladesh or international site for a tour of Mise and instructions for setting up your devices.
 
 ### Added
 
