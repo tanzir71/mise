@@ -222,3 +222,75 @@ test('keeps credit, cash collection and closing records intact across language c
     'Cash khata collections৳100',
   );
 });
+
+test('prices two offline order lines in Bangla without changing the saved English text', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(120000);
+  page.setDefaultTimeout(12000);
+  await page.setViewportSize({ width: 390, height: 950 });
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  await page.goto('app/orders/new');
+  await expect(page.locator('.order-form')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  );
+  await page.getByLabel('ক্রেতার ফোন', { exact: true }).fill('০১৭১১২২২৪৮২');
+  await page.getByLabel('ক্রেতার নাম', { exact: true }).fill('Today');
+  await page
+    .getByRole('radio', { name: 'দোকান থেকে সংগ্রহ', exact: true })
+    .check();
+  for (const [name, count] of [
+    ['Ready', '2'],
+    ['Cash', '1'],
+  ]) {
+    await button(page, 'পণ্য লিখুন').click();
+    const form = page.getByRole('dialog', { name: 'পণ্য লিখুন' });
+    await form.getByLabel('পণ্যের নাম', { exact: true }).fill(name);
+    await form.getByLabel('পরিমাণ', { exact: true }).fill(count);
+    await form.getByLabel('একক', { exact: true }).fill('pcs');
+    await button(page, 'পণ্য রাখুন').click();
+    await expect(form).toHaveCount(0);
+  }
+  await button(page, 'অর্ডার তৈরি করুন').click();
+  const heading = page.locator('.order-detail-heading');
+  await expect(heading).toContainText('A-0001');
+  const url = page.url();
+  await page
+    .getByRole('link', { name: 'অর্ডারের দাম দিন', exact: true })
+    .click();
+  const price = page.getByLabel('বাছাই করা একক দাম', { exact: true });
+  await price.fill('৭৫');
+  await button(page, 'পরবর্তী').click();
+  await expect(page.locator('.order-price-keypad label')).toContainText('Cash');
+  await expect(price).toHaveValue('');
+  await price.fill('২৫');
+  await expect(page.locator('.order-price-footer')).toContainText('মোট ৳175');
+  await capture(page, info, 'bn-pricing');
+  await button(page, 'দাম রাখুন').click();
+  await expect(page.locator('.order-detail-total')).toHaveText('মোট৳175');
+  await page.getByLabel('নোট যোগ করুন', { exact: true }).fill('Delivery');
+  await button(page, 'নোট রাখুন').click();
+  await expect(page.locator('.order-notes-card')).toContainText('Delivery');
+  await page.goto('app/orders');
+  const order = page.locator('.order-card').first();
+  await expect(order).toContainText('Ready');
+  await expect(order).toContainText('Cash');
+  await expect(order).toContainText('দোকান থেকে সংগ্রহ');
+  await expect(
+    order.getByRole('button', { name: 'দাম দিয়েছি', exact: true }),
+  ).toBeVisible();
+  await capture(page, info, 'bn-orders');
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto(url);
+  await expect(heading).toContainText('A-0001');
+  await expect(page.locator('.order-detail-total')).toHaveText('Total৳175');
+  await expect(page.locator('.order-notes-card')).toContainText('Delivery');
+  await expect(page.locator('.order-detail')).toContainText('Pickup');
+  await expect(page.locator('.order-detail')).toContainText('Ready');
+  await expect(page.locator('.order-detail')).toContainText('Cash');
+});

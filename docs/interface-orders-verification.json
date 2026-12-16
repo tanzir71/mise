@@ -1,0 +1,274 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Bangla order queue, entry, pricing and detail controls",
+  "base": "4addf6bd996ff4d5cbc06f4efe204dce424439a7",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "825de2408f1d9264f4ed5c274231633359a39fd77a28eeb16d3161856ac47c9b"
+    },
+    {
+      "path": "apps/web/src/OrderActionReview.tsx",
+      "sha256": "5b9c999f14b2f0e57cc89494186d77f6c7aca7b2e66564675fd4fd9bb062176d"
+    },
+    {
+      "path": "apps/web/src/OrderCreditArea.tsx",
+      "sha256": "4f591cf1987236a62e064d293a186c3c264d5a3a293679016bd650f075faffd3"
+    },
+    {
+      "path": "apps/web/src/OrderDetail.tsx",
+      "sha256": "4ceda5dd53d629eec78d2b3446fa3de1d6776baf84cad8a54f291414ad1d6b1e"
+    },
+    {
+      "path": "apps/web/src/OrderEstimateArea.tsx",
+      "sha256": "e0c8b7cb86593f8bd57554b7538fd4e2134d43793ac1c37ef6f4f79a1fa3f27c"
+    },
+    {
+      "path": "apps/web/src/OrderEstimateControls.tsx",
+      "sha256": "d341801dc1d30bb30388abfe51e0582bb3ba8625397e295a7b6d332b264e158e"
+    },
+    {
+      "path": "apps/web/src/OrderFinancialProposal.tsx",
+      "sha256": "3fcd66e5bfa3c3f0a121d111d69cf3faecd7bd89308a54e26360194fe468cfa5"
+    },
+    {
+      "path": "apps/web/src/OrderForm.tsx",
+      "sha256": "f1be116294c69e5c0cabf2008304d70be066feb497dd6491225b8565a012e59e"
+    },
+    {
+      "path": "apps/web/src/OrderHandoff.tsx",
+      "sha256": "e8a391ae57f774ac77172634923e095d0719b3b0b664484833933890c3003f8d"
+    },
+    {
+      "path": "apps/web/src/OrderLineForm.tsx",
+      "sha256": "f7f771bf1d77d8ea0e392376142b716e4261637be3d6a6c7cf08831f955fb1d4"
+    },
+    {
+      "path": "apps/web/src/OrderMoneySheet.tsx",
+      "sha256": "a72018993733cccce183dc509f4644b0c24fbf0dc6720a05457b7d03f04e9f26"
+    },
+    {
+      "path": "apps/web/src/OrderPricing.tsx",
+      "sha256": "fa9f3c0b4986b4ac68dd31a68b117a52ab6fb460989d84c415fe991064b83800"
+    },
+    {
+      "path": "apps/web/src/Orders.tsx",
+      "sha256": "711704d6c69b726d6b2fcb22d86ded82e8eab93ccb31cf2002364748518e8074"
+    },
+    {
+      "path": "apps/web/src/PasteOrder.tsx",
+      "sha256": "1ffe6b29ec75ee0045c66c30b16c231921cbe9aea8e3520f25171d8fe8ee4c52"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "8cb37a492bac3642fcebe3201276445a3ff9c43418dada22d901f1f8b1650046"
+    },
+    {
+      "path": "apps/web/src/order-ui.ts",
+      "sha256": "6b9b4a30ae8884a2f2d1803cf243953f8c1034aec4dd2b002108fef907c63d47"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "5b35c45bbdf2b809c62e0de2cdb64244680f63860477844f5d6d198cd4a0d69f"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "f7b399cde517981b5b1d4881ebe8d14e79cc527c673933a90109a07cf361d383"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "c43ff94ac44484bfe8a3b41d2420c953e54c18eaba7a4c68ce75cf037deade09"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "d8396259480b137d99ec7834451bb2c481c71b836b4a0eb0ce20cfe9defb0a67"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 141,
+      "files": [
+        "tests/flags.test.ts",
+        "tests/handoff.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-estimate-client.test.ts",
+        "tests/order-estimates.test.ts",
+        "tests/order-money-db.test.ts",
+        "tests/order-payments.test.ts",
+        "tests/orderMessage.test.ts",
+        "tests/orders.test.ts",
+        "tests/paste-order.test.ts",
+        "tests/sales.test.ts",
+        "tests/today.test.ts"
+      ],
+      "reportSha256": "84efea9e0567d03baed6eaed9fcf1878b8b9a343d54c49ffbd12723270f912b5",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 73,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "interface-language.spec.ts",
+          "order-checkout.spec.ts",
+          "order-estimates.spec.ts",
+          "orders.spec.ts",
+          "paste-order.spec.ts"
+        ],
+        "languageCases": 4,
+        "screenshots": [
+          {
+            "mode": "bn-orders",
+            "width": 360,
+            "sha256": "4efa8a13f243317b4553fadb1fd6d06df1c359ec2dc98cb1f507ceb6ba54d1d9"
+          },
+          {
+            "mode": "bn-orders",
+            "width": 390,
+            "sha256": "565d79457ffc6cbba4283809c421ad6edbd0e12900406116db5d0f8a94fbbeaf"
+          },
+          {
+            "mode": "bn-orders",
+            "width": 768,
+            "sha256": "9764cf72521a10da51e9689f1afe957189acf23cbf31cc1ed19fd77296f575db"
+          },
+          {
+            "mode": "bn-orders",
+            "width": 1024,
+            "sha256": "fb1e32aff72c2d1dfacf564919d53f8f7a0c58c2e0e31b9b1086007d0aab22d6"
+          },
+          {
+            "mode": "bn-orders",
+            "width": 1440,
+            "sha256": "9b675403727b1d12a14f1e389c00451b218d70f3c2da40d83e3c2e2988123143"
+          },
+          {
+            "mode": "bn-pricing",
+            "width": 360,
+            "sha256": "8dcedbb40618b8a96848368611ffc86c0eefe2081ba969db54676169dec57a91"
+          },
+          {
+            "mode": "bn-pricing",
+            "width": 390,
+            "sha256": "b210d3f35917617f23e8042a34f28088b6a6af4b93df0c645d2274750f60381f"
+          },
+          {
+            "mode": "bn-pricing",
+            "width": 768,
+            "sha256": "4d0af5db749d7f9c0fe79339148bf6e51514cf0139775d4b33ece9953938643c"
+          },
+          {
+            "mode": "bn-pricing",
+            "width": 1024,
+            "sha256": "613875034c4908e205ec411adb41149c3eed2ce0611656603f19fd6fed263923"
+          },
+          {
+            "mode": "bn-pricing",
+            "width": 1440,
+            "sha256": "a69a8e2543c345f12ef5f938ac7d650312bf8b2bd57942c316015fb1ff21aa88"
+          }
+        ],
+        "reportSha256": "4c6e71adbf964db7c1f1dd08b4ca4ecae840a5acef473f4fe5070485038ebbfa"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 73,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "interface-language.spec.ts",
+          "order-checkout.spec.ts",
+          "order-estimates.spec.ts",
+          "orders.spec.ts",
+          "paste-order.spec.ts"
+        ],
+        "languageCases": 4,
+        "screenshots": [
+          {
+            "mode": "bn-orders",
+            "width": 360,
+            "sha256": "4efa8a13f243317b4553fadb1fd6d06df1c359ec2dc98cb1f507ceb6ba54d1d9"
+          },
+          {
+            "mode": "bn-orders",
+            "width": 390,
+            "sha256": "565d79457ffc6cbba4283809c421ad6edbd0e12900406116db5d0f8a94fbbeaf"
+          },
+          {
+            "mode": "bn-orders",
+            "width": 768,
+            "sha256": "9764cf72521a10da51e9689f1afe957189acf23cbf31cc1ed19fd77296f575db"
+          },
+          {
+            "mode": "bn-orders",
+            "width": 1024,
+            "sha256": "fb1e32aff72c2d1dfacf564919d53f8f7a0c58c2e0e31b9b1086007d0aab22d6"
+          },
+          {
+            "mode": "bn-orders",
+            "width": 1440,
+            "sha256": "754a20c72aed10530cbb0a25effc8c958cf9c1f9ce8882e45476ee1f344f79db"
+          },
+          {
+            "mode": "bn-pricing",
+            "width": 360,
+            "sha256": "8dcedbb40618b8a96848368611ffc86c0eefe2081ba969db54676169dec57a91"
+          },
+          {
+            "mode": "bn-pricing",
+            "width": 390,
+            "sha256": "b210d3f35917617f23e8042a34f28088b6a6af4b93df0c645d2274750f60381f"
+          },
+          {
+            "mode": "bn-pricing",
+            "width": 768,
+            "sha256": "4d0af5db749d7f9c0fe79339148bf6e51514cf0139775d4b33ece9953938643c"
+          },
+          {
+            "mode": "bn-pricing",
+            "width": 1024,
+            "sha256": "613875034c4908e205ec411adb41149c3eed2ce0611656603f19fd6fed263923"
+          },
+          {
+            "mode": "bn-pricing",
+            "width": 1440,
+            "sha256": "a69a8e2543c345f12ef5f938ac7d650312bf8b2bd57942c316015fb1ff21aa88"
+          }
+        ],
+        "reportSha256": "fcee63993a4e6841520a29dfd071a76f7349f30c5275a9501d2608323e59ff52"
+      }
+    ],
+    "visualReportSha256": "33ca635277ddeb345efaed357a13e4ce976e828e2bab6262b27fbb8c0dfe2870",
+    "references": [
+      "screens/corner-shop/C06 · Owner — Orders from the link, WhatsApp, calls and photos.png",
+      "screens/corner-shop/C07 · Owner — Price a typed or photo order (calculator per line).png",
+      "screens/desktop/Desktop 09 · Mise — Orders · live queue.png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Create an offline pickup order with two typed items, advance through the pricing keypad, save both prices and a note. Check the same total, workflow and original names after switching to English.",
+      "Check the orders queue and pricing keypad at five widths, along with English order entry, checkout, paste and estimate flows."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}

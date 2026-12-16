@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (order interface). Keep the pricing keypad command, workflow codes, saved item names, customer notes and fulfilment values independent from the language used to show controls. Translate the order status and source labels only when displaying them. This lets staff on the same device switch languages without rewriting an order.
+
 - 2026-12-16 (translated payment methods). Keep payment values stable across language changes. Translate the cash and card options in the browser and keep the original method identifiers, wallet names, user notes and customer message templates. Closing totals continue to use the recorded method.
 
 - 2026-12-16 (interface language). Keep the app’s language choice on the device, independent of business and customer message settings. Use typed local copy and predefined labels. Leave customer content and stored transaction data intact. Keep the switch opt-in until the remaining tools are translated.

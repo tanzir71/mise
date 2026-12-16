@@ -1,3 +1,4 @@
+import {ui,productLabel} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
@@ -24,16 +25,16 @@ import {
 } from './data/order-review-session';
 
 const names: Record<string, string> = {
-  'order.create': 'Save order',
-  'order.update': 'Update order',
-  'order.payment': 'Record payment',
-  'order.payment-undo': 'Undo payment',
-  'order.refund': 'Record refund',
-  'order.refund-undo': 'Undo refund',
-  'order.status': 'Change order status',
-  'order.status-undo': 'Undo status change',
-  'order.note': 'Add order note',
-  'order.communication': 'Record sent message',
+  'order.create': ui("Save order"),
+  'order.update': ui("Update order"),
+  'order.payment': ui("Record payment"),
+  'order.payment-undo': ui("Undo payment"),
+  'order.refund': ui("Record refund"),
+  'order.refund-undo': ui("Undo refund"),
+  'order.status': ui("Change order status"),
+  'order.status-undo': ui("Undo status change"),
+  'order.note': ui("Add order note"),
+  'order.communication': ui("Record sent message"),
 };
 export function OrderActionReview({
   setup,
@@ -116,7 +117,7 @@ export function OrderActionReview({
       .catch(() => {
         if (current)
           setError(
-            'Use the original outlet and keep the complete saved action. A JSON backup is available below.',
+            ui("Use the original outlet and keep the complete saved action. A JSON backup is available below."),
           );
       });
     return () => {
@@ -124,7 +125,7 @@ export function OrderActionReview({
     };
   }, [open, change, version]);
   async function options(): Promise<OrderReviewOptions> {
-    if (!config || !auth) throw Error('Verify the original connection.');
+    if (!config || !auth) throw Error(ui("Verify the original connection."));
     const state = parseSyncSession(await db.syncSessions.get('active')),
       original = config;
     if (
@@ -132,7 +133,7 @@ export function OrderActionReview({
       state.target.outletId !== setup.outlet.id ||
       state.target.actorId !== setup.owner.id
     )
-      throw Error('Use the original selected outlet.');
+      throw Error(ui("Use the original selected outlet."));
     return {
       config: original,
       account: cycleAccount(
@@ -179,8 +180,8 @@ export function OrderActionReview({
         if (mounted.current)
           setNotice(
             result.changed
-              ? 'The shop values changed. Review the updated comparison before choosing again.'
-              : 'The server outcome is saved. Your local view updates when sync completes.',
+              ? ui("The shop values changed. Review the updated comparison before choosing again.")
+              : ui("The server outcome is saved. Your local view updates when sync completes."),
           );
       } else {
         const result = await prepareSavedOrderReview(
@@ -193,14 +194,14 @@ export function OrderActionReview({
         if (mounted.current)
           setNotice(
             result.phase === 'confirmed'
-              ? 'The server already recorded this action. Its actual outcome is saved.'
-              : 'Current shop values are ready to review.',
+              ? ui("The server already recorded this action. Its actual outcome is saved.")
+              : ui("Current shop values are ready to review."),
           );
       }
     } catch {
       if (mounted.current)
         setError(
-          'This check or decision is unconfirmed on this device. Your original action and chosen values are kept. Verify the original phone account and check the saved outcome again.',
+          ui("This check or decision is unconfirmed on this device. Your original action and chosen values are kept. Verify the original phone account and check the saved outcome again."),
         );
     } finally {
       if (active.current === controller) active.current = null;
@@ -232,7 +233,7 @@ export function OrderActionReview({
     savedOrder.currency !== quote.proposal.currency;
   const money = (value: number | null | undefined) =>
     value === null || value === undefined
-      ? 'Not priced'
+      ? ui("Not priced")
       : formatMoney(value, currency);
   const ready =
       online &&
@@ -254,28 +255,26 @@ export function OrderActionReview({
     actual.outcome === 'withdrawn' &&
     quote?.current.order === null;
   return (
-    <section className="order-action-review" aria-label="Saved order review">
+    <section className="order-action-review" aria-label={ui("Saved order review")}>
       <Button
         kind="secondary"
         aria-expanded={open}
         disabled={!!working}
         onClick={() => setOpen((v) => !v)}
       >
-        {open ? 'Close review' : 'Review saved order action'}
+        {open ? ui("Close review") : ui("Review saved order action")}
       </Button>
       {open ? (
         <>
           <header>
-            <h3 id="saved-order-review-title">Review saved order action</h3>
+            <h3 id="saved-order-review-title">{ui("Review saved order action")}</h3>
           </header>
           <p>
-            Your original action and complete source stay on this device. Every
-            decision checks the server’s actual outcome first.
+            {ui("Your original action and complete source stay on this device. Every decision checks the server’s actual outcome first.")}
           </p>
           {!workspace && !error ? (
             <p role="status">
-              No rejected order action is ready here. Other saved work stays
-              queued; use the original outlet connection and keep a JSON backup.
+              {ui("No rejected order action is ready here. Other saved work stays queued; use the original outlet connection and keep a JSON backup.")}
             </p>
           ) : null}
           {workspace && command ? (
@@ -285,36 +284,36 @@ export function OrderActionReview({
                 {savedOrder?.number ? ' · ' + savedOrder.number : ''}
               </p>
               <p>
-                Saved{' '}
+                {ui("Saved")}{' '}
                 {new Date(
                   'occurredAt' in command
                     ? command.occurredAt
                     : source!.entry.at,
                 ).toLocaleString('en-GB')}{' '}
-                on this device.
+                {ui("on this device.")}
               </p>
               <div className="order-review-comparison">
                 <div>
-                  <h4>Saved on this device</h4>
+                  <h4>{ui("Saved on this device")}</h4>
                   <dl>
                     <div>
                       <dt>
-                        Order total
+                        {ui("Order total")}
                         {savedOrder ? ' (' + savedOrder.currency + ')' : ''}
                       </dt>
                       <dd className="money">
                         {savedOrder?.total === null ||
                         savedOrder?.total === undefined
-                          ? 'Not priced'
+                          ? ui("Not priced")
                           : formatMoney(savedOrder.total, savedOrder.currency)}
                       </dd>
                     </div>
                     <div>
-                      <dt>Payment</dt>
+                      <dt>{ui("Payment")}</dt>
                       <dd>{savedOrder?.payment.status ?? 'Pending'}</dd>
                     </div>
                     <div>
-                      <dt>Method</dt>
+                      <dt>{ui("Method")}</dt>
                       <dd>
                         {savedOrder?.payment.wallet ??
                           savedOrder?.payment.method ??
@@ -322,9 +321,9 @@ export function OrderActionReview({
                       </dd>
                     </div>
                     <div>
-                      <dt>Customer</dt>
+                      <dt>{ui("Customer")}</dt>
                       <dd>
-                        {savedOrder?.customer.name || 'Not named'}
+                        {savedOrder?.customer.name || ui("Not named")}
                         {savedOrder?.customer.phone ? (
                           <>
                             <br />
@@ -334,23 +333,23 @@ export function OrderActionReview({
                       </dd>
                     </div>
                     <div>
-                      <dt>Order status</dt>
+                      <dt>{ui("Order status")}</dt>
                       <dd>
                         {savedOrder
-                          ? orderStatusLabels[savedOrder.status]
-                          : 'Unconfirmed'}
+                          ? productLabel(orderStatusLabels[savedOrder.status])
+                          : ui("Unconfirmed")}
                       </dd>
                     </div>
                   </dl>
                 </div>
                 <div>
-                  <h4>Last checked online</h4>
+                  <h4>{ui("Last checked online")}</h4>
                   {quote ? (
                     <>
                       <dl>
                         <div>
                           <dt>
-                            Order total
+                            {ui("Order total")}
                             {quote.current.order
                               ? ' (' + quote.current.order.currency + ')'
                               : ''}
@@ -358,18 +357,18 @@ export function OrderActionReview({
                           <dd className="money">
                             {quote.current.order
                               ? money(quote.current.order.total)
-                              : 'No order yet'}
+                              : ui("No order yet")}
                           </dd>
                         </div>
                         <div>
-                          <dt>Payment</dt>
+                          <dt>{ui("Payment")}</dt>
                           <dd>
                             {quote.current.order?.payment.status ??
                               'No order yet'}
                           </dd>
                         </div>
                         <div>
-                          <dt>Method</dt>
+                          <dt>{ui("Method")}</dt>
                           <dd>
                             {quote.current.order?.payment.wallet ??
                               quote.current.order?.payment.method ??
@@ -377,9 +376,9 @@ export function OrderActionReview({
                           </dd>
                         </div>
                         <div>
-                          <dt>Customer</dt>
+                          <dt>{ui("Customer")}</dt>
                           <dd>
-                            {quote.current.order?.customer.name || 'Not named'}
+                            {quote.current.order?.customer.name || ui("Not named")}
                             {quote.current.order?.customer.phone ? (
                               <>
                                 <br />
@@ -389,20 +388,20 @@ export function OrderActionReview({
                           </dd>
                         </div>
                         <div>
-                          <dt>Order status</dt>
+                          <dt>{ui("Order status")}</dt>
                           <dd>
                             {quote.current.order
-                              ? orderStatusLabels[quote.current.order.status]
-                              : 'No order yet'}
+                              ? productLabel(orderStatusLabels[quote.current.order.status])
+                              : ui("No order yet")}
                           </dd>
                         </div>
                         {quote.current.balance !== null ? (
                           <>
                             <div>
                               <dt>
-                                Khata for{' '}
+                                {ui("Khata for")}{' '}
                                 {quote.current.creditCustomer?.name ||
-                                  'selected customer'}{' '}
+                                  ui("selected customer")}{' '}
                                 ({quote.current.creditCurrency})
                               </dt>
                               <dd className="money">
@@ -414,12 +413,12 @@ export function OrderActionReview({
                             </div>
                             {quote.current.creditCustomer?.phone ? (
                               <div>
-                                <dt>Khata contact</dt>
+                                <dt>{ui("Khata contact")}</dt>
                                 <dd>{quote.current.creditCustomer.phone}</dd>
                               </div>
                             ) : null}
                             <div>
-                              <dt>Credit limit</dt>
+                              <dt>{ui("Credit limit")}</dt>
                               <dd className="money">
                                 {formatMoney(
                                   quote.current.limit!,
@@ -431,21 +430,19 @@ export function OrderActionReview({
                         ) : null}
                       </dl>
                       <p>
-                        Checked {new Date(quote.at).toLocaleString('en-GB')}.
-                        Values are checked again before applying.
+                        {ui("Checked")} {new Date(quote.at).toLocaleString('en-GB')}{ui(". Values are checked again before applying.")}
                       </p>
                     </>
                   ) : (
                     <p>
-                      Check the current shop values to compare them with this
-                      saved action.
+                      {ui("Check the current shop values to compare them with this saved action.")}
                     </p>
                   )}
                 </div>
               </div>
               {savedOrder ? (
                 <details>
-                  <summary>Saved order lines</summary>
+                  <summary>{ui("Saved order lines")}</summary>
                   <ul className="order-review-lines">
                     {savedOrder.lines.map((line) => (
                       <li key={line.id}>
@@ -454,7 +451,7 @@ export function OrderActionReview({
                         </span>
                         <span className="money">
                           {line.lineTotal === null
-                            ? 'Not priced'
+                            ? ui("Not priced")
                             : formatMoney(line.lineTotal, savedOrder.currency)}
                         </span>
                       </li>
@@ -465,7 +462,7 @@ export function OrderActionReview({
               {command.type === 'order.note' ||
               command.type === 'order.communication' ? (
                 <details>
-                  <summary>Saved message</summary>
+                  <summary>{ui("Saved message")}</summary>
                   <pre className="order-review-source">
                     {command.type === 'order.note'
                       ? command.text
@@ -475,7 +472,7 @@ export function OrderActionReview({
               ) : null}
               {quote?.current.order ? (
                 <details>
-                  <summary>Current order lines</summary>
+                  <summary>{ui("Current order lines")}</summary>
                   <ul className="order-review-lines">
                     {quote.current.order.lines.map((line) => (
                       <li key={line.id}>
@@ -492,45 +489,39 @@ export function OrderActionReview({
                 <p className="review-outcome" role="status">
                   {actual?.type === 'command.resolved'
                     ? actual.outcome === 'withdrawn'
-                      ? 'The saved action was withdrawn. Current shop money was left unchanged.'
-                      : 'The reviewed action was recorded using the checked shop values.'
-                    : 'The original action was already recorded by the server.'}{' '}
-                  Original details stay in history.
+                      ? ui("The saved action was withdrawn. Current shop money was left unchanged.")
+                      : ui("The reviewed action was recorded using the checked shop values.")
+                    : ui("The original action was already recorded by the server.")}{' '}
+                  {ui("Original details stay in history.")}
                 </p>
               ) : (
                 <>
                   {unconfirmed ? (
                     <p role="status">
-                      Your choice to{' '}
+                      {ui("Your choice to")}{' '}
                       {record.choice === 'withdrawn'
-                        ? 'withdraw this action'
-                        : 'apply the reviewed action'}{' '}
-                      is saved here. Its server outcome is unconfirmed. Check
-                      what happened, or deliberately retry that same decision.
+                        ? ui("withdraw this action")
+                        : ui("apply the reviewed action")}{' '}
+                      {ui("is saved here. Its server outcome is unconfirmed. Check what happened, or deliberately retry that same decision.")}
                     </p>
                   ) : null}
                   {quote?.proposal.enabled ? (
                     <p>
-                      The reviewed order total is{' '}
+                      {ui("The reviewed order total is")}{' '}
                       <span className="money">
                         {money(quote.proposal.total)}
                       </span>
-                      . Applying this action leaves the order{' '}
-                      {orderStatusLabels[quote.proposal.status].toLowerCase()}.
-                      The original saved time and related records are kept.
+                      {ui(". Applying this action leaves the order")}{' '}
+                      {productLabel(orderStatusLabels[quote.proposal.status]).toLowerCase()}{ui(". The original saved time and related records are kept.")}
                     </p>
                   ) : quote ? (
                     <p>
-                      This action cannot be applied to the checked shop values.
-                      You can withdraw it, then open the order to record the
-                      correct action manually.
+                      {ui("This action cannot be applied to the checked shop values. You can withdraw it, then open the order to record the correct action manually.")}
                     </p>
                   ) : null}
                   {currencyChanged ? (
                     <p role="status">
-                      The saved currency is {savedOrder!.currency}; the checked
-                      currency is {currency}. Withdraw this saved action and
-                      record the correct amount manually in {currency}.
+                      {ui("The saved currency is")} {savedOrder!.currency}{ui("; the checked currency is")} {currency}{ui(". Withdraw this saved action and record the correct amount manually in")} {currency}.
                     </p>
                   ) : null}
                   {quote?.proposal.enabled && !currencyChanged ? (
@@ -538,7 +529,7 @@ export function OrderActionReview({
                   ) : null}
                   {command.type === 'order.refund' ? (
                     <p>
-                      Refund amount:{' '}
+                      {ui("Refund amount:")}{' '}
                       <span className="money">
                         {money(command.input.amount)}
                       </span>
@@ -552,7 +543,7 @@ export function OrderActionReview({
                     <p>
                       {command.input.given !== undefined ? (
                         <>
-                          Cash given:{' '}
+                          {ui("Cash given:")}{' '}
                           <span className="money">
                             {money(command.input.given)}
                           </span>
@@ -560,7 +551,7 @@ export function OrderActionReview({
                           {quote.proposal.enabled &&
                           quote.proposal.total !== null ? (
                             <>
-                              Change using checked values:{' '}
+                              {ui("Change using checked values:")}{' '}
                               <span className="money">
                                 {money(
                                   command.input.given - quote.proposal.total,
@@ -572,7 +563,7 @@ export function OrderActionReview({
                         </>
                       ) : (
                         <>
-                          Cash to record:{' '}
+                          {ui("Cash to record:")}{' '}
                           <span className="money">
                             {money(
                               quote.proposal.enabled
@@ -583,7 +574,7 @@ export function OrderActionReview({
                           .
                         </>
                       )}{' '}
-                      Check the actual cash before applying.
+                      {ui("Check the actual cash before applying.")}
                     </p>
                   ) : null}
                   <div className="order-review-actions">
@@ -593,10 +584,10 @@ export function OrderActionReview({
                       onClick={() => void run('check')}
                     >
                       {unconfirmed
-                        ? 'Check saved outcome'
+                        ? ui("Check saved outcome")
                         : quote
-                          ? 'Check current values again'
-                          : 'Check current values'}
+                          ? ui("Check current values again")
+                          : ui("Check current values")}
                     </Button>
                     {unconfirmed ? (
                       <Button
@@ -606,7 +597,7 @@ export function OrderActionReview({
                         }
                         onClick={() => void run('retry', record.choice!)}
                       >
-                        Retry saved decision
+                        {ui("Retry saved decision")}
                       </Button>
                     ) : quote && record?.phase === 'review' ? (
                       <>
@@ -616,33 +607,32 @@ export function OrderActionReview({
                           }
                           onClick={() => void run('apply', 'replaced')}
                         >
-                          Apply reviewed action
+                          {ui("Apply reviewed action")}
                         </Button>
                         <Button
                           kind="secondary"
                           disabled={!ready}
                           onClick={() => void run('withdraw', 'withdrawn')}
                         >
-                          Withdraw saved action
+                          {ui("Withdraw saved action")}
                         </Button>
                       </>
                     ) : null}
                   </div>
                   <p>
-                    Withdrawal leaves the shop’s current money unchanged and
-                    keeps the original action in history.
+                    {ui("Withdrawal leaves the shop’s current money unchanged and keeps the original action in history.")}
                   </p>
                 </>
               )}
               {record?.attempts.length ? (
                 <details>
-                  <summary>Saved review choices</summary>
+                  <summary>{ui("Saved review choices")}</summary>
                   <ol>
                     {record.attempts.map((attempt, index) => (
                       <li key={index}>
                         {attempt.outcome === 'withdrawn'
-                          ? 'Withdraw saved action'
-                          : 'Apply reviewed action'}{' '}
+                          ? ui("Withdraw saved action")
+                          : ui("Apply reviewed action")}{' '}
                         · {new Date(attempt.at).toLocaleString('en-GB')}
                       </li>
                     ))}
@@ -657,8 +647,8 @@ export function OrderActionReview({
                 }
               >
                 {createManually
-                  ? 'Create correct order manually'
-                  : 'Open order for manual changes'}
+                  ? ui("Create correct order manually")
+                  : ui("Open order for manual changes")}
               </Link>
             </>
           ) : null}
@@ -666,11 +656,11 @@ export function OrderActionReview({
             <>
               <p aria-live="polite" role="status">
                 {working === 'check'
-                  ? 'Checking the actual server outcome and current values…'
-                  : 'Confirming your saved decision…'}
+                  ? ui("Checking the actual server outcome and current values…")
+                  : ui("Confirming your saved decision…")}
               </p>
               <Button kind="secondary" onClick={() => active.current?.abort()}>
-                Stop check
+                {ui("Stop check")}
               </Button>
             </>
           ) : null}
@@ -686,11 +676,10 @@ export function OrderActionReview({
           ) : null}
           {!online ? (
             <p>
-              Offline. Your saved source, last checked values and choice stay
-              here. Reconnect before checking or sending a decision.
+              {ui("Offline. Your saved source, last checked values and choice stay here. Reconnect before checking or sending a decision.")}
             </p>
           ) : null}
-          <Link to="/settings/exports">Download a JSON backup</Link>
+          <Link to="/settings/exports">{ui("Download a JSON backup")}</Link>
         </>
       ) : null}
     </section>

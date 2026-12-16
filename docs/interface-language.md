@@ -21,3 +21,11 @@ Open **খাতা** to create a customer, set a limit and review reminders. At
 Use **টাকা পেয়েছি** to record a payment. The cash and card labels are translated while wallet names and payment records stay intact. Under **আজ**, choose **ক্যাশবাক্সের টাকা গুনুন** to reconcile the day. A cash collection contributes to the cash count even after the interface is changed back to English.
 
 [Ledger verification](interface-ledger-verification.json) covers the offline sale, receipt, collection, saved closing and the return to English. It also records responsive checks against C02, C04 and C05.
+
+## Orders and prices
+
+In **অর্ডার**, choose **নতুন অর্ডার**. Add an item from the catalogue or choose **পণ্য লিখুন** to enter one by hand. An item can wait for a price. Open **অর্ডারের দাম দিন**, enter a unit price and choose **পরবর্তী** to move to the next item. Use **দাম রাখুন** to save prices without sending a message.
+
+The order list, progress labels, forms and payment controls use the shop interface preference. A product called `Ready` stays `Ready` even when the corresponding order status is displayed in Bangla. Pasted text and customer notes are kept as entered. Some linked tools, validation errors and imported warnings still use English.
+
+[Order verification](interface-orders-verification.json) covers a two-line pickup order, Bangla price input, moving to the next line, the order queue and a switch back to English while offline. The layout references are C06, C07 and Desktop 09.
