@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link, useNavigate } from 'react-router-dom';
@@ -43,14 +44,14 @@ export function PaymentCaptureReview({
   if (frame?.error)
     return (
       <div className="inbox-manual">
-        <h2>Keep the original source</h2>
+        <h2>{ui("Keep the original source")}</h2>
         <p role="alert">{frame.error}</p>
-        <Link to="/inbox">Open current Inbox</Link>
-        <Link to="/settings/exports">Download a local backup</Link>
+        <Link to="/inbox">{ui("Open current Inbox")}</Link>
+        <Link to="/settings/exports">{ui("Download a local backup")}</Link>
       </div>
     );
   if (!frame?.value)
-    return <p aria-busy="true">Opening the saved payment source…</p>;
+    return <p aria-busy="true">{ui("Opening the saved payment source…")}</p>;
   const f = frame.value;
   return (
     <OpenedPayment
@@ -249,7 +250,7 @@ function OpenedPayment({
     setError('');
     try {
       let value = await recordSavedPayment(db, review, input);
-      receive(value, 'Checked details saved. No new money was recorded.');
+      receive(value, ui("Checked details saved. No new money was recorded."));
       const comparison = await compareSavedPayment(db, review, {
         receivedTimeConfirmed: true,
       });
@@ -262,7 +263,7 @@ function OpenedPayment({
         );
         receive(
           value,
-          'One current match linked automatically. No new money was recorded.',
+          ui("One current match linked automatically. No new money was recorded."),
         );
       }
     } catch (problem) {
@@ -286,11 +287,11 @@ function OpenedPayment({
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      if (alive.current) setMessage('Full original source copied.');
+      if (alive.current) setMessage(ui("Full original source copied."));
     } catch {
       if (alive.current) {
         setCopyFallback(true);
-        setMessage('Select the complete original below and copy it.');
+        setMessage(ui("Select the complete original below and copy it."));
       }
     }
   }
@@ -305,12 +306,12 @@ function OpenedPayment({
               disabled={busy}
               onClick={() => void open({})}
             >
-              Open saved source again
+              {ui("Open saved source again")}
             </Button>
-            <Link to="/inbox">Keep original in Inbox</Link>
+            <Link to="/inbox">{ui("Keep original in Inbox")}</Link>
           </>
         ) : (
-          <p aria-busy="true">Reading the original payment text…</p>
+          <p aria-busy="true">{ui("Reading the original payment text…")}</p>
         )}
       </div>
     );
@@ -330,16 +331,16 @@ function OpenedPayment({
           disabled={busy}
         >
           {manual
-            ? 'Back to saved-source review'
-            : 'Use manual customer payment'}
+            ? ui("Back to saved-source review")
+            : ui("Use manual customer payment")}
         </Button>
         <Button kind="ghost" onClick={() => void copy()}>
-          Copy full original
+          {ui("Copy full original")}
         </Button>
       </div>
       {copyFallback ? (
         <label className="inbox-field">
-          Complete original for copying
+          {ui("Complete original for copying")}
           <textarea
             readOnly
             rows={6}
@@ -352,9 +353,7 @@ function OpenedPayment({
         <>
           {post ? (
             <p role="alert">
-              This source already recorded money. A manual payment creates
-              another financial receipt. Review the original recording before
-              entering any correction.
+              {ui("This source already recorded money. A manual payment creates another financial receipt. Review the original recording before entering any correction.")}
             </p>
           ) : null}
           <InboxPayment
@@ -371,20 +370,19 @@ function OpenedPayment({
             disabled={busy}
             onClick={() => void open({})}
           >
-            Inspect saved source again
+            {ui("Inspect saved source again")}
           </Button>
-          <Link to="/settings/exports">Download a local backup</Link>
+          <Link to="/settings/exports">{ui("Download a local backup")}</Link>
         </>
       ) : live === undefined && !optimistic ? (
-        <p aria-busy="true">Checking saved payment history…</p>
+        <p aria-busy="true">{ui("Checking saved payment history…")}</p>
       ) : saved && busy ? (
-        <p aria-busy="true">Checking the saved details and current matches…</p>
+        <p aria-busy="true">{ui("Checking the saved details and current matches…")}</p>
       ) : saved ? (
         <>
           {withdrawnRecording && !post ? (
             <p>
-              An earlier approval to record this payment was withdrawn. Check
-              the current receipts before approving a new recording.
+              {ui("An earlier approval to record this payment was withdrawn. Check the current receipts before approving a new recording.")}
             </p>
           ) : null}
           <PaymentCaptureActions
@@ -400,22 +398,19 @@ function OpenedPayment({
       ) : withdrawnCapture ? (
         <section
           className="payment-confirm"
-          aria-label="Withdrawn payment details"
+          aria-label={ui("Withdrawn payment details")}
         >
-          <h2>These payment details were withdrawn</h2>
+          <h2>{ui("These payment details were withdrawn")}</h2>
           <p>
-            The original stays here. To check the message again, open a separate
-            Inbox copy and choose Payment. You’ll confirm the details again
-            before saving.
+            {ui("The original stays here. To check the message again, open a separate Inbox copy and choose Payment. You’ll confirm the details again before saving.")}
           </p>
           <p>
-            The copy keeps the message, its time and any images. Opening it
-            again returns to the same copy. This records no money.
+            {ui("The copy keeps the message, its time and any images. Opening it again returns to the same copy. This records no money.")}
           </p>
           {archived ? (
-            <p role="status">Reopen the original in Inbox to continue.</p>
+            <p role="status">{ui("Reopen the original in Inbox to continue.")}</p>
           ) : blocked ? (
-            <Link to="/settings/sync">Review this device’s connection</Link>
+            <Link to="/settings/sync">{ui("Review this device’s connection")}</Link>
           ) : (
             <>
               <label className="payment-check">
@@ -425,29 +420,27 @@ function OpenedPayment({
                   checked={confirmedCopy}
                   onChange={(e) => setConfirmedCopy(e.target.checked)}
                 />
-                I want to review a separate copy
+                {ui("I want to review a separate copy")}
               </label>
               <Button
                 disabled={busy || !confirmedCopy}
                 onClick={() => void startAgain()}
               >
-                Open review copy
+                {ui("Open review copy")}
               </Button>
             </>
           )}
         </section>
       ) : (
         <>
-          <h2>Review payment text</h2>
+          <h2>{ui("Review payment text")}</h2>
           <p>
-            The complete original stays in Inbox. Reading and matching never
-            verify that a transfer arrived.
+            {ui("The complete original stays in Inbox. Reading and matching never verify that a transfer arrived.")}
           </p>
           <details className="payment-source-settings">
-            <summary>Source settings</summary>
+            <summary>{ui("Source settings")}</summary>
             <p>
-              Reading with changed settings replaces unsaved draft edits. Saved
-              originals keep their original settings.
+              {ui("Reading with changed settings replaces unsaved draft edits. Saved originals keep their original settings.")}
             </p>
             <form
               onSubmit={(event) => {
@@ -464,7 +457,7 @@ function OpenedPayment({
             >
               <fieldset disabled={busy}>
                 <label className="inbox-field">
-                  Sender label (optional)
+                  {ui("Sender label (optional)")}
                   <input
                     maxLength={120}
                     value={sender}
@@ -472,7 +465,7 @@ function OpenedPayment({
                   />
                 </label>
                 <label className="inbox-field">
-                  Source timezone
+                  {ui("Source timezone")}
                   <input
                     required
                     value={zone}
@@ -480,49 +473,48 @@ function OpenedPayment({
                   />
                 </label>
                 <label className="inbox-field">
-                  Numeric date order
+                  {ui("Numeric date order")}
                   <select
                     value={dateOrder}
                     onChange={(event) => setDateOrder(event.target.value)}
                   >
-                    <option value="">Ask when ambiguous</option>
-                    <option value="DMY">Day / month / year</option>
-                    <option value="MDY">Month / day / year</option>
+                    <option value="">{ui("Ask when ambiguous")}</option>
+                    <option value="DMY">{ui("Day / month / year")}</option>
+                    <option value="MDY">{ui("Month / day / year")}</option>
                   </select>
                 </label>
                 <label className="inbox-field">
-                  Source type
+                  {ui("Source type")}
                   <select
                     value={sourceKind}
                     onChange={(event) =>
                       setSourceKind(event.target.value as Payment['source'])
                     }
                   >
-                    <option value="sms">SMS text</option>
-                    <option value="notification">Notification text</option>
-                    <option value="manual">Entered by hand</option>
+                    <option value="sms">{ui("SMS text")}</option>
+                    <option value="notification">{ui("Notification text")}</option>
+                    <option value="manual">{ui("Entered by hand")}</option>
                   </select>
                 </label>
                 <Button kind="secondary" type="submit">
-                  Read with these settings
+                  {ui("Read with these settings")}
                 </Button>
               </fieldset>
             </form>
           </details>
           {blocked ? (
             <p role="status">
-              Keep this source and its recorded history. Use the manual payment
-              form for any new payment.{' '}
-              <Link to="/settings/sync">Review this device’s connection</Link>
+              {ui("Keep this source and its recorded history. Use the manual payment form for any new payment.")}{' '}
+              <Link to="/settings/sync">{ui("Review this device’s connection")}</Link>
             </p>
           ) : archived ? (
             <p role="status">
-              Reopen the source in Inbox before saving payment details.
+              {ui("Reopen the source in Inbox before saving payment details.")}
             </p>
           ) : null}
           {settingsDirty ? (
             <p role="status">
-              Read with the changed source settings before saving details.
+              {ui("Read with the changed source settings before saving details.")}
             </p>
           ) : null}
           <PaymentCheckedForm
@@ -542,9 +534,9 @@ function OpenedPayment({
       {message ? <p role="status">{message}</p> : null}
       <footer className="payment-actions">
         <Button kind="ghost" disabled={busy} onClick={onDone}>
-          Keep this review
+          {ui("Keep this review")}
         </Button>
-        <Link to="/settings/exports">Backup and restore</Link>
+        <Link to="/settings/exports">{ui("Backup and restore")}</Link>
       </footer>
     </div>
   );

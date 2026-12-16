@@ -1,0 +1,456 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Bangla order confirmation, products, manual courier booking and payout review",
+  "base": "6f8ca37e21ffe05cb38158b08cd97a6342d3b47a",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "119f2cfc5ea11653b8529ff056f7d5a6af1f9d80ec8b8322e72a47b7bd690cd3"
+    },
+    {
+      "path": "apps/web/src/BookParcels.tsx",
+      "sha256": "a10fd1d2bcf93d6ed8573c51565b11f17e79cf23c58f6359342125e16841620c"
+    },
+    {
+      "path": "apps/web/src/CaptureSource.tsx",
+      "sha256": "6b440a760020807aab7f7094bd7befe399005fb989f3caf09107f03fe8642420"
+    },
+    {
+      "path": "apps/web/src/CheckoutPolicyControls.tsx",
+      "sha256": "c7cbe5784a17c29618b77ef572903d5aeb219731d647786d056b20b02ac1eefd"
+    },
+    {
+      "path": "apps/web/src/CustomerLinkControls.tsx",
+      "sha256": "ec76662b108e7a910a9d97703ea69470c01fe04dd06678e3b6de288452ed206d"
+    },
+    {
+      "path": "apps/web/src/ImageCapture.tsx",
+      "sha256": "2239a6c69be632f3bf2ba3c005cc0ca901fd570f4e607fe81bf314f09c6a365a"
+    },
+    {
+      "path": "apps/web/src/ImageInvoice.tsx",
+      "sha256": "778aa441e36d42a5ece9d64a55a1eefda5476e016833f3a316bcb27ad3830cf9"
+    },
+    {
+      "path": "apps/web/src/Inbox.tsx",
+      "sha256": "a8d0ccb593a74e6cbed862d81111947517f4df0a0fbde876f6ffb88e3fe610c1"
+    },
+    {
+      "path": "apps/web/src/InboxForms.tsx",
+      "sha256": "7c034402ed6f39c1ab1da0289335189ed72453d018d8bdaf50d1c56f7a993237"
+    },
+    {
+      "path": "apps/web/src/PaymentCaptureActions.tsx",
+      "sha256": "9c872546792267f79c4328d084b01cbbc51fb88f71181e8ab3d63c197bcdcc55"
+    },
+    {
+      "path": "apps/web/src/PaymentCaptureReview.tsx",
+      "sha256": "dcdbe1ca1edc25bd0cdb8a510b9de2d016ce69e4350fbdece725ffb5ff2bc787"
+    },
+    {
+      "path": "apps/web/src/PaymentCheckedForm.tsx",
+      "sha256": "3c811cdafa7ac2ad7b9707052c7cc66d3842c6b67155280b241ad6d7639bc501"
+    },
+    {
+      "path": "apps/web/src/PaymentObservationNotice.tsx",
+      "sha256": "a266edbed5b856314cf5b72c67df5e3cfb50087f9908e3cc3103cc55f8e3a5c6"
+    },
+    {
+      "path": "apps/web/src/PaymentOriginalTarget.tsx",
+      "sha256": "ff27c6e4c239ee8482aec0950ccc62d5a440c091e9479c97956b0e5ea7006c99"
+    },
+    {
+      "path": "apps/web/src/PaymentRequestSource.tsx",
+      "sha256": "04a5cc32c26a69eaea37544d4e2ccf2fcb390a53d1923e69cc016fc5adb82570"
+    },
+    {
+      "path": "apps/web/src/PaymentSourceReview.tsx",
+      "sha256": "cf5fc73ead9c28d2b9f99ab22af428ede3eb2fd2436400a30e30ab57f22ac7b3"
+    },
+    {
+      "path": "apps/web/src/PublicShopControls.tsx",
+      "sha256": "ed6bc2cd435d01697d1ca6430e10d21964e6b5eb0cafad3366796d4fab28b70e"
+    },
+    {
+      "path": "apps/web/src/ShopDispatch.tsx",
+      "sha256": "71f7f3a2469219ff3ab36ab05c7b2e8a93d76d1181b78a0412140139e1818944"
+    },
+    {
+      "path": "apps/web/src/ShopLinkSettings.tsx",
+      "sha256": "3beec73750ba087aeab1b258945a290decf324b4d02f4c9371062fed77353dbd"
+    },
+    {
+      "path": "apps/web/src/ShopMoney.tsx",
+      "sha256": "6e17ef5559d579c74dd1f76d24e1c796d4deaba773b227311396d25cd880a6b3"
+    },
+    {
+      "path": "apps/web/src/ShopPoster.tsx",
+      "sha256": "bc6dde32427463ba01b78ddb37f5560665e613ab35ec41e36d05e2d8929245aa"
+    },
+    {
+      "path": "apps/web/src/ShopReturns.tsx",
+      "sha256": "c3e28c724e9a93d12ea12e343f47d902ea5c4ef98cd124970fcd25fd6a09a798"
+    },
+    {
+      "path": "apps/web/src/TrackingImport.tsx",
+      "sha256": "9befa1fbf3febb9fc2234e27e877f997074ca6373a02a7c265314cc762ff5d38"
+    },
+    {
+      "path": "apps/web/src/Variants.tsx",
+      "sha256": "5235ab302a6c4085c76a5b5470b68e9252d2a083eb57ec6d80e53e6063c6b10d"
+    },
+    {
+      "path": "apps/web/src/VisionReview.tsx",
+      "sha256": "52ffb519de9d84ef4a46060836bd15aa245935b48eb4279bc415fb001075ec7c"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "0567d1b5a08a1d833e5e00fe88c3948cb5cebb131451b3b5ea534746a8f46c04"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "2e1441fb3f9b1ddd0ecc76327a4221f0c9128d175e601b283210e2d39a2dbb02"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "d41dd09547212d895980c5a6dde8a0104a20c2583f33c5805d30cafb24821723"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "e5aa35a851ba22dd6da2ae2292cca4d4894dbb250a29ba9bd04f03cc087b0ef4"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "1b65622b172e2fce36e8eac3afe01f85c6c3804d18356507a8d12fa933f6d505"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 439,
+      "files": [
+        "tests/checkout-policy-session.test.ts",
+        "tests/courier-forms.test.ts",
+        "tests/customer-link-page.test.ts",
+        "tests/customer-link-read.test.ts",
+        "tests/customer-link-session.test.ts",
+        "tests/flags.test.ts",
+        "tests/image-capture.test.ts",
+        "tests/inbox-db.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/local-inbox.test.ts",
+        "tests/ocr-invoice.test.ts",
+        "tests/ocr.test.ts",
+        "tests/parcels.test.ts",
+        "tests/payment-capture.test.ts",
+        "tests/payment-finance.test.ts",
+        "tests/payment-inspection.test.ts",
+        "tests/payment-matches.test.ts",
+        "tests/payment-review.test.ts",
+        "tests/payment-source-recovery.test.ts",
+        "tests/payment-source-session.test.ts",
+        "tests/payment-sources.test.ts",
+        "tests/payment-wall-time.test.ts",
+        "tests/payments.test.ts",
+        "tests/payouts.test.ts",
+        "tests/public-shop-owner.test.ts",
+        "tests/public-shop.test.ts",
+        "tests/shop-dispatch.test.ts",
+        "tests/shop-links-db.test.ts",
+        "tests/shop-poster.test.ts",
+        "tests/shop-returns.test.ts",
+        "tests/shop-tracking.test.ts",
+        "tests/variants.test.ts",
+        "tests/vision-read.test.ts"
+      ],
+      "reportSha256": "69c619531f16b419bbf7ff6c004d7d3aef8032732cecf3ab8b4a4e9d1e7bf205",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 172,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "customer-links.spec.ts",
+          "image-capture.spec.ts",
+          "interface-language.spec.ts",
+          "order-checkout.spec.ts",
+          "payment-capture-ui.spec.ts",
+          "payment-sources.spec.ts",
+          "payment-text.spec.ts",
+          "public-shop.spec.ts",
+          "share-target.spec.ts",
+          "shop-dispatch.spec.ts",
+          "shop-link-settings.spec.ts",
+          "shop-poster.spec.ts",
+          "vision-read.spec.ts"
+        ],
+        "languageCases": 14,
+        "screenshots": [
+          {
+            "mode": "bn-dispatch",
+            "width": 360,
+            "sha256": "48df630e228e389347970d6cb8fb5b570202eee699a66aa984a9dcadb8909c01"
+          },
+          {
+            "mode": "bn-dispatch",
+            "width": 390,
+            "sha256": "292f4222b236067d587636e6fe37ff8983545d867579dbfa1f7487a605bc5915"
+          },
+          {
+            "mode": "bn-dispatch",
+            "width": 768,
+            "sha256": "72b9dbc1e7ae64f16348ce7308b8ada745306ecc37101819f5d9961b9a5ad0ad"
+          },
+          {
+            "mode": "bn-dispatch",
+            "width": 1024,
+            "sha256": "754bfa62961a2bfdac75af7d38743b1e1cf90f7f51f3b517b583f4d863835c7b"
+          },
+          {
+            "mode": "bn-dispatch",
+            "width": 1440,
+            "sha256": "03e60673699626ab5b72f15fdf6b4f5057b51725f67372058d89b44de78a35ba"
+          },
+          {
+            "mode": "bn-variants",
+            "width": 360,
+            "sha256": "ba2ed50e16cda8fe9b2c9e0c66beb49c5f0ad99d6b4fffeff5f23bb1218f487f"
+          },
+          {
+            "mode": "bn-variants",
+            "width": 390,
+            "sha256": "aa7af628c65265c71f56cade8b72c5f153893d65e444aff3c2f00ee5e3cebf2a"
+          },
+          {
+            "mode": "bn-variants",
+            "width": 768,
+            "sha256": "66e2774bb46cc6ddc05228c6c65dc9ab36d6fa28ccb13be1a0d1990daddb4368"
+          },
+          {
+            "mode": "bn-variants",
+            "width": 1024,
+            "sha256": "0310ae3e3e91559a3613739fcf1d1db6085a7033e5b389948eadd3ca298b2297"
+          },
+          {
+            "mode": "bn-variants",
+            "width": 1440,
+            "sha256": "c77c5984003330afe49ef8c14b27c10f0b7e2df190b4fb7ae2f84d7f1f092984"
+          },
+          {
+            "mode": "bn-parcels",
+            "width": 360,
+            "sha256": "814924ea2830f01806ceb7c405131716190c3388d109d3844ce3a2fa33b8665c"
+          },
+          {
+            "mode": "bn-parcels",
+            "width": 390,
+            "sha256": "2b4230d313793761ec9bbaaef7899a2ba82c1c0ffa609778c6a4033e83801c70"
+          },
+          {
+            "mode": "bn-parcels",
+            "width": 768,
+            "sha256": "6e2406319d8501abf0bc857909889352ef87d50103c71e4455eea3a6a41c0e7a"
+          },
+          {
+            "mode": "bn-parcels",
+            "width": 1024,
+            "sha256": "d6af3abc0e6589424f59a0babd622b6a8d123c96e1b3ec74d916aba6e63093a3"
+          },
+          {
+            "mode": "bn-parcels",
+            "width": 1440,
+            "sha256": "1b336d5583b950e01c199d4b219899c9fccd5057e6e5b4fa2a155086b67636b8"
+          },
+          {
+            "mode": "bn-payouts",
+            "width": 360,
+            "sha256": "70d30a00e1c748912315536ad72395205a9fe6d2ebac6c226faba90b334cd1c5"
+          },
+          {
+            "mode": "bn-payouts",
+            "width": 390,
+            "sha256": "afb55819bf4c118aae61dc6cb8e58678beedec5c38f96dd080ec6b2026d087ca"
+          },
+          {
+            "mode": "bn-payouts",
+            "width": 768,
+            "sha256": "1fe98c5c741e23f6a4656434b51d78e4f4e8986c9c9fb3b236e14456c48386b9"
+          },
+          {
+            "mode": "bn-payouts",
+            "width": 1024,
+            "sha256": "cdcfb0586cf0c7e6496daf718fc04cb8ed67f9af84a5f6d83698d29fa278ebde"
+          },
+          {
+            "mode": "bn-payouts",
+            "width": 1440,
+            "sha256": "7b021a6078ae6989dc2288ef78b8d6e5523b336209c20416098428f45080c78f"
+          }
+        ],
+        "reportSha256": "cf00bbea7f4db24109b7cdbe6dc9fd16d433b8764444877095430c9f4e27b0e4"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 172,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "customer-links.spec.ts",
+          "image-capture.spec.ts",
+          "interface-language.spec.ts",
+          "order-checkout.spec.ts",
+          "payment-capture-ui.spec.ts",
+          "payment-sources.spec.ts",
+          "payment-text.spec.ts",
+          "public-shop.spec.ts",
+          "share-target.spec.ts",
+          "shop-dispatch.spec.ts",
+          "shop-link-settings.spec.ts",
+          "shop-poster.spec.ts",
+          "vision-read.spec.ts"
+        ],
+        "languageCases": 14,
+        "screenshots": [
+          {
+            "mode": "bn-dispatch",
+            "width": 360,
+            "sha256": "48df630e228e389347970d6cb8fb5b570202eee699a66aa984a9dcadb8909c01"
+          },
+          {
+            "mode": "bn-dispatch",
+            "width": 390,
+            "sha256": "292f4222b236067d587636e6fe37ff8983545d867579dbfa1f7487a605bc5915"
+          },
+          {
+            "mode": "bn-dispatch",
+            "width": 768,
+            "sha256": "72b9dbc1e7ae64f16348ce7308b8ada745306ecc37101819f5d9961b9a5ad0ad"
+          },
+          {
+            "mode": "bn-dispatch",
+            "width": 1024,
+            "sha256": "754bfa62961a2bfdac75af7d38743b1e1cf90f7f51f3b517b583f4d863835c7b"
+          },
+          {
+            "mode": "bn-dispatch",
+            "width": 1440,
+            "sha256": "03e60673699626ab5b72f15fdf6b4f5057b51725f67372058d89b44de78a35ba"
+          },
+          {
+            "mode": "bn-variants",
+            "width": 360,
+            "sha256": "ba2ed50e16cda8fe9b2c9e0c66beb49c5f0ad99d6b4fffeff5f23bb1218f487f"
+          },
+          {
+            "mode": "bn-variants",
+            "width": 390,
+            "sha256": "aa7af628c65265c71f56cade8b72c5f153893d65e444aff3c2f00ee5e3cebf2a"
+          },
+          {
+            "mode": "bn-variants",
+            "width": 768,
+            "sha256": "66e2774bb46cc6ddc05228c6c65dc9ab36d6fa28ccb13be1a0d1990daddb4368"
+          },
+          {
+            "mode": "bn-variants",
+            "width": 1024,
+            "sha256": "0310ae3e3e91559a3613739fcf1d1db6085a7033e5b389948eadd3ca298b2297"
+          },
+          {
+            "mode": "bn-variants",
+            "width": 1440,
+            "sha256": "c77c5984003330afe49ef8c14b27c10f0b7e2df190b4fb7ae2f84d7f1f092984"
+          },
+          {
+            "mode": "bn-parcels",
+            "width": 360,
+            "sha256": "814924ea2830f01806ceb7c405131716190c3388d109d3844ce3a2fa33b8665c"
+          },
+          {
+            "mode": "bn-parcels",
+            "width": 390,
+            "sha256": "2b4230d313793761ec9bbaaef7899a2ba82c1c0ffa609778c6a4033e83801c70"
+          },
+          {
+            "mode": "bn-parcels",
+            "width": 768,
+            "sha256": "6e2406319d8501abf0bc857909889352ef87d50103c71e4455eea3a6a41c0e7a"
+          },
+          {
+            "mode": "bn-parcels",
+            "width": 1024,
+            "sha256": "d6af3abc0e6589424f59a0babd622b6a8d123c96e1b3ec74d916aba6e63093a3"
+          },
+          {
+            "mode": "bn-parcels",
+            "width": 1440,
+            "sha256": "1b336d5583b950e01c199d4b219899c9fccd5057e6e5b4fa2a155086b67636b8"
+          },
+          {
+            "mode": "bn-payouts",
+            "width": 360,
+            "sha256": "70d30a00e1c748912315536ad72395205a9fe6d2ebac6c226faba90b334cd1c5"
+          },
+          {
+            "mode": "bn-payouts",
+            "width": 390,
+            "sha256": "afb55819bf4c118aae61dc6cb8e58678beedec5c38f96dd080ec6b2026d087ca"
+          },
+          {
+            "mode": "bn-payouts",
+            "width": 768,
+            "sha256": "1fe98c5c741e23f6a4656434b51d78e4f4e8986c9c9fb3b236e14456c48386b9"
+          },
+          {
+            "mode": "bn-payouts",
+            "width": 1024,
+            "sha256": "cdcfb0586cf0c7e6496daf718fc04cb8ed67f9af84a5f6d83698d29fa278ebde"
+          },
+          {
+            "mode": "bn-payouts",
+            "width": 1440,
+            "sha256": "7b021a6078ae6989dc2288ef78b8d6e5523b336209c20416098428f45080c78f"
+          }
+        ],
+        "reportSha256": "484691c3b3ed61a0d54a4dc697dd34abda9040eface48c714c22bb8f063faf4b"
+      }
+    ],
+    "visualReportSha256": "cfb7e9259745b10391f59051d4474e43c03fd6eca08f6a969c02ba89a76d235c",
+    "references": [
+      "screens/online-shop/SM01 · Shop phone — Orders · confirm cash on delivery.png",
+      "screens/online-shop/S02 · Shop — Orders · confirm before dispatch.png",
+      "screens/online-shop/SM04 · Shop phone — Products and variants.png",
+      "screens/online-shop/S05 · Shop — Products & variants.png",
+      "screens/online-shop/SM02 · Shop phone — Book couriers for 6 parcels.png",
+      "screens/online-shop/S03 · Shop — Book courier without an API (extension fills the merchant panel).png",
+      "screens/online-shop/SM03 · Shop phone — Money · courier cash, payouts, returns.png",
+      "screens/online-shop/S04 · Shop — Money · courier cash and returns.png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Enter two sizes with Bangla prices and quantities offline. Check four available pieces before confirmation and three after booking.",
+      "Confirm, pack and manually record a courier reference. Read the original customer name, product and reference after switching to English.",
+      "Review the payout screen offline. No courier portal or payment provider is contacted."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}

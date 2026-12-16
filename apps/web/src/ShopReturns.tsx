@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -39,7 +40,7 @@ function ReviewReturn({
     setError('');
     try {
       if (mode === 'restock' && !stock)
-        throw Error('Choose the item to put back into stock.');
+        throw Error(ui("Choose the item to put back into stock."));
       const action: Disposition =
         mode === 'restock'
           ? { kind: mode, stock: stock!, confirmed }
@@ -52,10 +53,10 @@ function ReviewReturn({
           ' · ' +
           line.name +
           (mode === 'restock'
-            ? ' restocked.'
+            ? (bangla ? ' মজুতে ফিরেছে।' : ' restocked.')
             : mode === 'write-off'
-              ? ' written off.'
-              : ' reopened for inspection.'),
+              ? ' ' + ui("written off.")
+              : ' ' + ui("reopened for inspection.")),
       );
     } catch (e) {
       setError(errorText(e));
@@ -70,28 +71,28 @@ function ReviewReturn({
       variant="sheet"
       title={
         mode === 'restock'
-          ? 'Restock return'
+          ? ui("Restock return")
           : mode === 'write-off'
-            ? 'Write off return'
-            : 'Reopen return'
+            ? ui("Write off return")
+            : ui("Reopen return")
       }
       onClose={() => {
         if (!locked.current) close();
       }}
-      closeLabel="Close return"
+      closeLabel={ui("Close return")}
     >
       <div className="payout-import">
         <h3>
           {order.number} · {line.name}
         </h3>
         <p>
-          Returned · {line.qty} {line.unit}
+          {ui("Returned ·")} {line.qty} {line.unit}
         </p>
         {mode === 'restock' ? (
           <>
             {items.length ? (
               <label>
-                Stock item
+                {ui("Stock item")}
                 <select
                   value={stockId}
                   onChange={(e) => {
@@ -99,19 +100,18 @@ function ReviewReturn({
                     setConfirmed(false);
                   }}
                 >
-                  <option value="">Choose matching stock</option>
+                  <option value="">{ui("Choose matching stock")}</option>
                   {items.map((i) => (
                     <option key={i.id} value={i.id}>
-                      {i.name} · {i.onHand} {i.unit} on hand
+                      {i.name} · {i.onHand} {i.unit} {ui("on hand")}
                     </option>
                   ))}
                 </select>
               </label>
             ) : (
               <p>
-                Add or restore a matching stock item in{' '}
-                <Link to="/stock?view=counts">Products</Link> using the same unit, then
-                reopen this return.
+                {ui("Add or restore a matching stock item in")}{' '}
+                <Link to="/stock?view=counts">{ui("Products")}</Link> {ui("using the same unit, then reopen this return.")}
               </p>
             )}
             {stock && (
@@ -121,23 +121,20 @@ function ReviewReturn({
                   checked={confirmed}
                   onChange={(e) => setConfirmed(e.target.checked)}
                 />
-                These units are back at the shop, safe to sell and excluded from
-                the current count.
+                {ui("These units are back at the shop, safe to sell and excluded from the current count.")}
               </label>
             )}
             <p>
-              Restocking increases the physical count once. Review the original
-              order if you need to issue a refund.
+              {ui("Restocking increases the physical count once. Review the original order if you need to issue a refund.")}
             </p>
           </>
         ) : mode === 'write-off' ? (
           <>
             <p>
-              Record damage or loss. The returned units will stay out of
-              saleable stock. The shop’s count and payments stay unchanged.
+              {ui("Record damage or loss. The returned units will stay out of saleable stock. The shop’s count and payments stay unchanged.")}
             </p>
             <label>
-              Reason for write-off
+              {ui("Reason for write-off")}
               <textarea
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
@@ -149,10 +146,10 @@ function ReviewReturn({
         ) : (
           <p>
             {decision?.kind === 'restock'
-              ? 'Reverse the stock receipt for ' +
+              ? ui("Reverse the stock receipt for") + " " +
                 decision.move.name +
-                ' and review the item again. Stock undo is available within 24 hours, before a later physical count.'
-              : 'Reopen this write-off and review the item again. The reason stays in the order history.'}
+                " " + ui("and review the item again. Stock undo is available within 24 hours, before a later physical count.")
+              : ui("Reopen this write-off and review the item again. The reason stays in the order history.")}
           </p>
         )}
         {error && <p role="alert">{error}</p>}
@@ -165,10 +162,10 @@ function ReviewReturn({
           onClick={() => void save()}
         >
           {mode === 'restock'
-            ? 'Confirm restock'
+            ? ui("Confirm restock")
             : mode === 'write-off'
-              ? 'Confirm write-off'
-              : 'Confirm reopen'}
+              ? ui("Confirm write-off")
+              : ui("Confirm reopen")}
         </Button>
       </div>
     </Modal>
@@ -202,16 +199,16 @@ export function ShopReturns({
           <small>
             {line.qty} {line.unit} ·{' '}
             {decision?.kind === 'restock'
-              ? 'Restocked · ' + decision.move.name
+              ? ui("Restocked ·") + " " + decision.move.name
               : decision?.kind === 'write-off'
-                ? 'Written off · ' + decision.reason
-                : 'Back at the shop'}
+                ? ui("Written off ·") + " " + decision.reason
+                : ui("Back at the shop")}
           </small>
         </Link>
         <div>
           {decision ? (
             <Button small kind="ghost" onClick={() => inspect(row, 'reopen')}>
-              Reopen
+              {ui("Reopen")}
             </Button>
           ) : (
             <>
@@ -220,14 +217,14 @@ export function ShopReturns({
                 kind="secondary"
                 onClick={() => inspect(row, 'restock')}
               >
-                Restock
+                {ui("Restock")}
               </Button>
               <Button
                 small
                 kind="ghost"
                 onClick={() => inspect(row, 'write-off')}
               >
-                Write off
+                {ui("Write off")}
               </Button>
             </>
           )}
@@ -238,8 +235,8 @@ export function ShopReturns({
   return (
     <Card className="money-card">
       <header>
-        <h2>Returns</h2>
-        <p>Inspect each item when it arrives at the shop.</p>
+        <h2>{ui("Returns")}</h2>
+        <p>{ui("Inspect each item when it arrives at the shop.")}</p>
       </header>
       {notice && <p role="status">{notice}</p>}
       {needs.map(showRow)}
@@ -248,13 +245,13 @@ export function ShopReturns({
           <span>
             {o.number} · {o.customer.name}
           </span>
-          <span>On the way</span>
+          <span>{ui("On the way")}</span>
         </Link>
       ))}
-      {data && !needs.length && !transit.length && <p>No returns to check.</p>}
+      {data && !needs.length && !transit.length && <p>{ui("No returns to check.")}</p>}
       {!!completed.length && (
         <details className="return-history">
-          <summary>Reviewed items · {completed.length}</summary>
+          <summary>{ui("Reviewed items ·")} {completed.length}</summary>
           {completed.map(showRow)}
         </details>
       )}

@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
 import { Card } from '@mise/ui/primitives.tsx';
@@ -57,37 +58,35 @@ export function PaymentObservationNotice({
     <Card
       className="inbox-local-note"
       role="region"
-      aria-label="Imported payment history"
+      aria-label={ui("Imported payment history")}
     >
-      <h2>Imported payment history</h2>
+      <h2>{ui("Imported payment history")}</h2>
       {view.error ? (
         <p>
-          Keep the original. This imported history needs a complete backup
-          review.
+          {ui("Keep the original. This imported history needs a complete backup review.")}
         </p>
       ) : (
         <ul>
           {view.rows.map((row) => (
             <li key={row.id}>
               <p>
-                Action {row.id.slice(-8)} ·{' '}
+                {ui("Action")} {row.id.slice(-8)} ·{' '}
                 {row.withdrawn
-                  ? 'Backup records an original approval withdrawal.'
+                  ? ui("Backup records an original approval withdrawal.")
                   : row.received
-                    ? 'Backup keeps an observed original result.'
+                    ? ui("Backup keeps an observed original result.")
                     : row.requested
-                      ? 'Backup keeps an unconfirmed withdrawal request.'
-                      : 'Original observation kept.'}
+                      ? ui("Backup keeps an unconfirmed withdrawal request.")
+                      : ui("Original observation kept.")}
               </p>
             </li>
           ))}
         </ul>
       )}
       <p>
-        Current local records are kept for review. Check the original outcome
-        when you configure sync.
+        {ui("Current local records are kept for review. Check the original outcome when you configure sync.")}
       </p>
-      <Link to="/settings/exports">Complete backup</Link>
+      <Link to="/settings/exports">{ui("Complete backup")}</Link>
     </Card>
   );
 }

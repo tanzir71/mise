@@ -1,3 +1,4 @@
+import {ui,productLabel,bangla} from './interface-language';
 import { useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -27,16 +28,21 @@ import './shop-dispatch.css';
 const stages = Object.keys(shopStages) as ShopStage[];
 const icon = (name: string) => <MiseIcon name={name} size={16} />;
 const amount = (o: Order) =>
-  o.total === null ? 'Price pending' : formatMoney(o.total, o.currency);
+  o.total === null ? ui("Price pending") : formatMoney(o.total, o.currency);
 const items = (o: Order) =>
   o.lines
     .filter((l) => !l.unavailable)
     .map((l) => l.qty + '× ' + l.name)
     .join(', ');
 function historyLabel(history: ReturnType<ReturnType<typeof buyerHistory>>) {
+  if (bangla) {
+    if (history.flag) return 'শেষ ' + history.recent + 'টির মধ্যে ' + history.returned + 'টি ফেরত';
+    if (!history.total) return ui("No delivery history");
+    return history.total + 'টি ডেলিভারি · ' + (history.prior ? history.prior + 'টি ফেরত' : 'ফেরত নেই');
+  }
   if (history.flag)
     return 'Returned ' + history.returned + ' of the last ' + history.recent;
-  if (!history.total) return 'No delivery history';
+  if (!history.total) return ui("No delivery history");
   if (!history.prior) return history.total + ' delivered · no returns';
   return history.prior + ' returns in ' + history.total + ' deliveries';
 }
@@ -83,27 +89,27 @@ function Contact({
       variant="sheet"
       title={
         (call
-          ? 'Call customer'
+          ? ui("Call customer")
           : advance
-            ? 'Ask for an advance'
-            : 'Request confirmation') +
+            ? ui("Ask for an advance")
+            : ui("Request confirmation")) +
         ' · ' +
         order.number
       }
-      closeLabel="Close handoff"
+      closeLabel={ui("Close handoff")}
       onClose={close}
     >
       <div className="dispatch-contact">
         <p>
           <strong>{order.customer.name}</strong> · {amount(order)}
           {batch.queue.length > 1
-            ? ' · ' + batch.queue.length + ' to review'
+            ? ' · ' + batch.queue.length + (bangla ? 'টি যাচাই বাকি' : ' to review')
             : ''}
         </p>
         <p>
           {call
-            ? 'Confirm the items, price and delivery address with the buyer.'
-            : 'Sending a request leaves the order unconfirmed and the payment unchanged.'}
+            ? ui("Confirm the items, price and delivery address with the buyer.")
+            : ui("Sending a request leaves the order unconfirmed and the payment unchanged.")}
         </p>
         {advance && (!review || error) && (
           <form
@@ -113,7 +119,7 @@ function Contact({
             }}
           >
             <label>
-              Advance (BDT)
+              {ui("Advance (BDT)")}
               <input
                 required
                 inputMode="decimal"
@@ -126,7 +132,7 @@ function Contact({
               />
             </label>
             <label>
-              Shop’s bKash number
+              {ui("Shop’s bKash number")}
               <input
                 required
                 type="tel"
@@ -139,10 +145,9 @@ function Contact({
               />
             </label>
             <p>
-              This number goes into the customer message. Check it before
-              sharing.
+              {ui("This number goes into the customer message. Check it before sharing.")}
             </p>
-            <Button>Review request</Button>
+            <Button>{ui("Review request")}</Button>
           </form>
         )}
         {error && <p role="alert">{error}</p>}
@@ -162,9 +167,9 @@ function Contact({
               parts: 1,
             }}
             completion={{ kind: 'order', revision: order.revision }}
-            previewLabel={call ? 'Call note' : 'Message preview'}
-            confirmLabel={call ? 'I called / spoke to them' : 'I sent it'}
-            doneLabel={batch.queue.length > 1 ? 'Next order' : 'Done'}
+            previewLabel={call ? ui("Call note") : ui("Message preview")}
+            confirmLabel={call ? ui("I called / spoke to them") : ui("I sent it")}
+            doneLabel={batch.queue.length > 1 ? ui("Next order") : ui("Done")}
             onComplete={done}
           />
         )}
@@ -173,10 +178,10 @@ function Contact({
             kind="secondary"
             onClick={() => {
               setReview(false);
-              setNotice('Check both details again.');
+              setNotice(ui("Check both details again."));
             }}
           >
-            Edit payment details
+            {ui("Edit payment details")}
           </Button>
         )}
         {notice && <p role="status">{notice}</p>}
@@ -216,12 +221,11 @@ function ExportOrders({
     }
   }
   return (
-    <Modal open title="Export orders" closeLabel="Close export" onClose={close}>
+    <Modal open title={ui("Export orders")} closeLabel={ui("Close export")} onClose={close}>
       <div className="dispatch-contact">
         <p>
-          Prepare a private CSV for {orders.length}{' '}
-          {orders.length === 1 ? 'order' : 'orders'}. The activity log records
-          the file details.
+          {ui("Prepare a private CSV for")} {orders.length}{' '}
+          {bangla ? 'অর্ডার' : orders.length === 1 ? 'order' : 'orders'}{ui(". The activity log records the file details.")}
         </p>
         <label>
           <input
@@ -229,11 +233,11 @@ function ExportOrders({
             checked={personal}
             onChange={(e) => setPersonal(e.target.checked)}
           />{' '}
-          Include phone numbers and delivery addresses
+          {ui("Include phone numbers and delivery addresses")}
         </label>
         {error && <p role="alert">{error}</p>}
         <Button disabled={busy} onClick={() => void save()}>
-          Download order CSV
+          {ui("Download order CSV")}
         </Button>
       </div>
     </Modal>
@@ -337,10 +341,10 @@ export default function ShopDispatch({
       setNotice(
         order.number +
           (target === 'to_confirm'
-            ? ' is ready for confirmation.'
+            ? ' ' + ui("is ready for confirmation.")
             : target === 'confirmed'
-              ? ' confirmed. Ready to pack.'
-              : ' packed.'),
+              ? (" "+ui("confirmed. Ready to pack."))
+              : bangla ? ' প্যাক হয়েছে।' : ' packed.'),
       );
     } catch (e) {
       setError(errorText(e));
@@ -356,7 +360,7 @@ export default function ShopDispatch({
       !queue.length ||
       queue.some((o) => kind !== 'call' && o.total === null)
     ) {
-      setError('Price each order before sharing a request.');
+      setError(ui("Price each order before sharing a request."));
       return;
     }
     setBatch({ kind, queue });
@@ -380,14 +384,14 @@ export default function ShopDispatch({
   function actions(o: Order) {
     if (stage === 'new')
       return o.total === null ? (
-        <Link to={'/orders/' + o.id + '/price'}>Set price</Link>
+        <Link to={'/orders/' + o.id + '/price'}>{ui("Set price")}</Link>
       ) : (
         <Button
           small
           disabled={busy}
           onClick={() => void advance(o, 'to_confirm')}
         >
-          Move to confirm
+          {ui("Move to confirm")}
         </Button>
       );
     if (stage === 'confirm')
@@ -399,7 +403,7 @@ export default function ShopDispatch({
             className="dispatch-call"
             onClick={() => contact('call', [o])}
           >
-            {icon('phone')}Call
+            {icon('phone')}{ui("Call")}
           </Button>
           {canAdvance(o) && (
             <Button
@@ -407,7 +411,7 @@ export default function ShopDispatch({
               kind="secondary"
               onClick={() => contact('advance', [o])}
             >
-              {icon('wallet')}Ask for advance
+              {icon('wallet')}{ui("Ask for advance")}
             </Button>
           )}
           {o.total !== null ? (
@@ -418,7 +422,7 @@ export default function ShopDispatch({
                 className="dispatch-request"
                 onClick={() => contact('confirm', [o])}
               >
-                {icon('send')}Send request
+                {icon('send')}{ui("Send request")}
               </Button>
               <Button
                 small
@@ -426,32 +430,32 @@ export default function ShopDispatch({
                 className="dispatch-confirm"
                 onClick={() => void advance(o, 'confirmed')}
               >
-                {icon('check')}Confirm
+                {icon('check')}{ui("Confirm")}
               </Button>
             </>
           ) : (
-            <Link to={'/orders/' + o.id + '/price'}>Set price</Link>
+            <Link to={'/orders/' + o.id + '/price'}>{ui("Set price")}</Link>
           )}
         </>
       );
     if (stage === 'pack')
       return (
         <Button small disabled={busy} onClick={() => void advance(o, 'packed')}>
-          Mark packed
+          {ui("Mark packed")}
         </Button>
       );
     return (
       <>
         {eligible(o) && (
           <Button small onClick={() => setBooking([o])}>
-            {icon('package')}Ship parcel
+            {icon('package')}{ui("Ship parcel")}
           </Button>
         )}
         <Link
           className="button button-secondary button-small"
           to={'/orders/' + o.id}
         >
-          Manage order
+          {ui("Manage order")}
         </Link>
       </>
     );
@@ -467,32 +471,32 @@ export default function ShopDispatch({
     <div className="shop-dispatch">
       <header className="app-page-heading">
         <div>
-          <h1>Orders</h1>
+          <h1>{ui("Orders")}</h1>
           <p>
-            Work one stage at a time. Review each request before it goes out.
+            {ui("Work one stage at a time. Review each request before it goes out.")}
           </p>
         </div>
         <div className="dispatch-tools">
-          <Link to="/orders?view=all">All orders</Link>
+          <Link to="/orders?view=all">{ui("All orders")}</Link>
           {setup.business.marketCode === 'BD' &&
             ['owner', 'manager'].includes(setup.owner.role) &&
             shipments &&
             shipments.size > 0 && (
               <Button small kind="secondary" onClick={() => setTracking(true)}>
-                Update tracking
+                {ui("Update tracking")}
               </Button>
             )}
-          {pasteEnabled && <Link to="/orders/paste">Paste</Link>}
+          {pasteEnabled && <Link to="/orders/paste">{ui("Paste")}</Link>}
           <Button
             small
             kind="secondary"
             disabled={!visible.length}
             onClick={() => setExportRows(marked.length ? marked : visible)}
           >
-            {icon('download')}Export {marked.length || ''}
+            {icon('download')}{ui("Export")} {marked.length || ''}
           </Button>
           <Link className="button button-primary button-small" to="/orders/new">
-            New order
+            {ui("New order")}
           </Link>
         </div>
       </header>
@@ -506,12 +510,12 @@ export default function ShopDispatch({
             setTracking(false);
             setChecked([]);
             setNotice(
-              n === 1 ? 'Updated one parcel.' : 'Updated ' + n + ' parcels.',
+              n === 1 ? ui("Updated one parcel.") : bangla ? n + 'টি পার্সেল হালনাগাদ হয়েছে।' : 'Updated ' + n + ' parcels.',
             );
           }}
         />
       )}
-      <nav className="dispatch-tabs" aria-label="Order stages">
+      <nav className="dispatch-tabs" aria-label={ui("Order stages")}>
         {stages.map((s) => (
           <button
             key={s}
@@ -519,7 +523,7 @@ export default function ShopDispatch({
             aria-pressed={stage === s}
             onClick={() => choose(s)}
           >
-            {shopStages[s]} <span>{grouped.get(s)!.length}</span>
+            {ui(shopStages[s])} <span>{grouped.get(s)!.length}</span>
           </button>
         ))}
       </nav>
@@ -529,7 +533,7 @@ export default function ShopDispatch({
         <div className="dispatch-main">
           <section
             className="dispatch-list"
-            aria-label={shopStages[stage] + ' orders'}
+            aria-label={ui(shopStages[stage]) + (bangla ? ' অর্ডার' : ' orders')}
           >
             <div
               className={
@@ -540,48 +544,48 @@ export default function ShopDispatch({
               <label>
                 <input
                   type="checkbox"
-                  aria-label="Select all visible orders"
+                  aria-label={ui("Select all visible orders")}
                   checked={visible.length === marked.length}
                   onChange={(e) =>
                     setChecked(e.target.checked ? visible.map((o) => o.id) : [])
                   }
                 />
-                {marked.length ? marked.length + ' selected' : 'Select all'}
+                {marked.length ? marked.length + ' ' + ui("selected") : ui("Select all")}
               </label>
               {stage === 'ship' &&
                 marked.length > 0 &&
                 marked.every(eligible) && (
                   <Button small onClick={() => setBooking(marked)}>
-                    Ship selected · {marked.length}
+                    {ui("Ship selected ·")} {marked.length}
                   </Button>
                 )}
               {stage === 'confirm' && marked.length > 0 && (
                 <>
                   <Button small onClick={() => contact('confirm', marked)}>
-                    Send requests · {marked.length}
+                    {ui("Send requests ·")} {marked.length}
                   </Button>
                   <Button
                     small
                     kind="secondary"
                     onClick={() => contact('call', marked)}
                   >
-                    {icon('phone')}Call list
+                    {icon('phone')}{ui("Call list")}
                   </Button>
                 </>
               )}
               {marked.length > 0 && (
                 <button type="button" onClick={() => setChecked([])}>
-                  Clear
+                  {ui("Clear")}
                 </button>
               )}
             </div>
             <div className="dispatch-row dispatch-head" aria-hidden="true">
               <span />
-              <span>Order</span>
-              <span>Customer</span>
-              <span>Items</span>
-              <span>Amount</span>
-              <span>Area</span>
+              <span>{ui("Order")}</span>
+              <span>{ui("Customer")}</span>
+              <span>{ui("Items")}</span>
+              <span>{ui("Amount")}</span>
+              <span>{ui("Area")}</span>
             </div>
             {visible.map((o) => {
               const stats = history(o),
@@ -597,7 +601,7 @@ export default function ShopDispatch({
                   }
                 >
                   <input
-                    aria-label={'Select ' + o.number}
+                    aria-label={ui("Select") + " " + o.number}
                     type="checkbox"
                     checked={checked.includes(o.id)}
                     onChange={(e) =>
@@ -610,7 +614,7 @@ export default function ShopDispatch({
                   />
                   <button
                     className="dispatch-select"
-                    aria-label={'Review ' + o.number}
+                    aria-label={ui("Review") + " " + o.number}
                     type="button"
                     aria-pressed={selected === o}
                     onClick={() => setActive(o.id)}
@@ -621,14 +625,14 @@ export default function ShopDispatch({
                     {o.number}
                   </Link>
                   <small className="dispatch-source">
-                    {orderSourceLabels[o.source]} ·{' '}
-                    {isCod(o) ? 'COD' : o.payment.status}
+                    {productLabel(orderSourceLabels[o.source])} ·{' '}
+                    {isCod(o) ? 'COD' : ui(o.payment.status)}
                   </small>
                   <div className="dispatch-buyer">
                     {o.customer.name}
                     <span className="dispatch-location">
                       {' '}
-                      · {o.address || 'Pickup'}
+                      · {o.address || ui("Pickup")}
                       {shippingLabel(o)}
                     </span>
                     {phone && (
@@ -644,10 +648,10 @@ export default function ShopDispatch({
                   <span className="dispatch-lines">{items(o)}</span>
                   <strong className="dispatch-price">
                     {amount(o)}
-                    <small>{isCod(o) ? 'COD' : o.payment.status}</small>
+                    <small>{isCod(o) ? 'COD' : ui(o.payment.status)}</small>
                   </strong>
                   <span className="dispatch-area">
-                    {o.address || 'Pickup'}
+                    {o.address || ui("Pickup")}
                     {shippingLabel(o)}
                   </span>
                   <span
@@ -660,12 +664,12 @@ export default function ShopDispatch({
                   {stage === 'confirm' && o.total !== null && (
                     <button
                       type="button"
-                      aria-label={'More actions for ' + o.number}
+                      aria-label={ui("More actions for") + " " + o.number}
                       aria-expanded={expanded === o.id}
                       className="dispatch-more"
                       onClick={() => setExpanded(expanded === o.id ? '' : o.id)}
                     >
-                      {expanded === o.id ? 'Less' : 'More'}
+                      {expanded === o.id ? ui("Less") : ui("More")}
                     </button>
                   )}
                   <div
@@ -685,16 +689,14 @@ export default function ShopDispatch({
               );
             })}
             <footer>
-              History uses completed deliveries and returns at this outlet.
-              Export this stage or select specific orders. Choose whether to
-              include contact details before downloading.
+              {ui("History uses completed deliveries and returns at this outlet. Export this stage or select specific orders. Choose whether to include contact details before downloading.")}
             </footer>
           </section>
           <Card className="dispatch-detail">
             <div>
               <small>
-                {orderSourceLabels[selected.source]} ·{' '}
-                {isCod(selected) ? 'Cash on delivery' : selected.payment.status}
+                {productLabel(orderSourceLabels[selected.source])} ·{' '}
+                {isCod(selected) ? ui("Cash on delivery") : ui(selected.payment.status)}
               </small>
               <h2>
                 <Link to={'/orders/' + selected.id}>
@@ -704,27 +706,25 @@ export default function ShopDispatch({
               <p>
                 {items(selected)} · {amount(selected)}
               </p>
-              <p>{selected.address || 'Pickup'}</p>
+              <p>{selected.address || ui("Pickup")}</p>
               {shippingLabel(selected)}
             </div>
             <div>
-              <h3>Delivery history</h3>
+              <h3>{ui("Delivery history")}</h3>
               <p className={history(selected).flag ? 'dispatch-risk' : ''}>
                 {historyLabel(history(selected))}
               </p>
               {canAdvance(selected) && (
                 <p>
-                  Check the address by phone or ask for an advance before
-                  packing.
+                  {ui("Check the address by phone or ask for an advance before packing.")}
                 </p>
               )}
             </div>
             <div>
-              <h3>{shopStages[stage]}</h3>
+              <h3>{ui(shopStages[stage])}</h3>
               {stage === 'confirm' && (
                 <p>
-                  Confirm after the buyer agrees to the items, price and
-                  address.
+                  {ui("Confirm after the buyer agrees to the items, price and address.")}
                 </p>
               )}
               {stage === 'confirm' &&
@@ -732,7 +732,7 @@ export default function ShopDispatch({
                 selected.total >= 0 &&
                 selected.currency === setup.outlet.currency && (
                   <>
-                    <h3>Confirmation message</h3>
+                    <h3>{ui("Confirmation message")}</h3>
                     <p className="dispatch-preview">
                       {orderRequest(selected, setup)}
                     </p>
@@ -740,16 +740,16 @@ export default function ShopDispatch({
                 )}
               <div className="dispatch-actions">{actions(selected)}</div>
               {['new', 'pack', 'confirm'].includes(stage) && (
-                <Link to={'/orders/' + selected.id}>Open order</Link>
+                <Link to={'/orders/' + selected.id}>{ui("Open order")}</Link>
               )}
             </div>
           </Card>
         </div>
       ) : (
         <Card className="dispatch-empty">
-          <h2>{shopStages[stage]}</h2>
-          <p>No orders at this stage.</p>
-          <Link to="/orders?view=all">Search all orders</Link>
+          <h2>{ui(shopStages[stage])}</h2>
+          <p>{ui("No orders at this stage.")}</p>
+          <Link to="/orders?view=all">{ui("Search all orders")}</Link>
         </Card>
       )}
       {booking && !changed(booking) && (
@@ -761,7 +761,7 @@ export default function ShopDispatch({
             setBooking(null);
             setChecked([]);
             setNotice(
-              count === 1 ? 'One parcel booked.' : count + ' parcels booked.',
+              count === 1 ? ui("One parcel booked.") : count + (bangla ? 'টি পার্সেল বুক হয়েছে।' : ' parcels booked.'),
             );
           }}
         />
@@ -777,14 +777,14 @@ export default function ShopDispatch({
         (exportRows && changed(exportRows))) && (
         <Modal
           open
-          title="Selection changed"
-          closeLabel="Close review"
+          title={ui("Selection changed")}
+          closeLabel={ui("Close review")}
           onClose={() => {
             setBooking(null);
             setExportRows(null);
           }}
         >
-          <p>Review the latest orders before continuing.</p>
+          <p>{ui("Review the latest orders before continuing.")}</p>
         </Modal>
       )}
       {batch &&
@@ -792,14 +792,14 @@ export default function ShopDispatch({
         (stale ? (
           <Modal
             open
-            title="Order changed"
-            closeLabel="Close handoff"
+            title={ui("Order changed")}
+            closeLabel={ui("Close handoff")}
             onClose={() => setBatch(null)}
           >
             <p role="alert">
-              Review the updated order before contacting this customer.
+              {ui("Review the updated order before contacting this customer.")}
             </p>
-            <Button onClick={() => setBatch(null)}>Back to orders</Button>
+            <Button onClick={() => setBatch(null)}>{ui("Back to orders")}</Button>
           </Modal>
         ) : (
           <Contact

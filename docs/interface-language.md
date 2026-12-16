@@ -77,3 +77,29 @@ Choose Bangla in the shared browser profile before pairing. On a kitchen screen 
 Open **আমার সংরক্ষিত কাজ** to review your own original actions. If a connection is unavailable, keep the browser’s data and check for confirmation after reconnecting. You can also copy a ticket and speak to the desk.
 
 [Offline kitchen checks](interface-kitchen-verification.json) cover the original actions and a reload with no network. The phone and tablet references are M36 and the Kitchen screen PWA.
+
+## Shop links and posters
+
+With `?flags=banglaUi,qrPosters`, open **দোকানের লিংক**. Check the public phone number, hours and delivery information before selecting **দোকানের লিংক তৈরি করুন**. Choose **কিউআর পোস্টার** and **PNG নামান** for a printable copy. Check the destination before displaying the poster.
+
+Changing the owner’s interface language preserves the published link. It also leaves the guest’s message language and your shop’s original descriptions in place. [Offline checks](interface-shop-verification.json) decode a downloaded PNG and compare the link and shop details after switching back to English. Layout references include M35, the desktop storefront and M09.
+
+## Online shop
+
+Choose Online shop with `?flags=banglaUi,shopDispatch`. Under **পণ্য**, select **যোগ করুন** and enter a price and whole-piece count for each size or colour. The count available to sell falls when you confirm an order. Your product names, categories and sizes stay as entered.
+
+Open **অর্ডার** to confirm the order and mark it packed. In **কুরিয়ার বুক করুন**, select **পার্সেল পাঠান**. Arrange the delivery with your own courier, then save the consignment ID in Mise. Use **টাকার হিসাব** to review payouts and returns. Switching languages keeps the original booking, stock counts, courier column headings and customer details.
+
+[Offline dispatch checks](interface-dispatch-verification.json) use SM01–SM04 and S02–S05 as references. They use a sample consignment ID and make no booking with a courier.
+
+## Inbox and invoice capture
+
+Open `?flags=banglaUi,shareTarget,ocr` and go to **ইনবক্স**. Choose **হাতে যোগ করুন** to keep the original on this device. Select **চালান বা মজুত** and check the details before recording a purchase. Choosing a category alone changes neither money nor stock.
+
+The [local checks](interface-inbox-verification.json) use M25 and M26 as phone references. They cover archiving and reopening an item, payment choices, and the invoice screen before choosing a photo. The browser supplies the file picker in its own language.
+
+## Payment review
+
+Enable `?flags=banglaUi,shareTarget,paymentText` for your installation. Choose **পেমেন্ট** on a saved message. Compare the amount, method and time with the original and check that the money actually reached your account. **যাচাই করা তথ্য রাখুন** saves the review. You still need to link a receipt or explicitly record a new payment. Check existing receipts before recording anything.
+
+[Local payment checks](interface-payments-verification.json) use a synthetic offline message. They compare the review and saved details in Bangla and English. The handover has no dedicated payment review screen. M25, M29 and M20 show the related source, sheet and Inbox layouts.

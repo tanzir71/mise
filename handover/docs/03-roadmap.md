@@ -269,6 +269,10 @@ Spec: `phases/phase-6-advanced.md`
   - [Team language](../../docs/interface-language.md#team-and-performance) with [isolated checks](../../docs/interface-team-verification.json) covers manual attendance and the same recorded results in both languages.
   - [Device setup](../../docs/interface-language.md#device-setup) with [isolated pairing checks](../../docs/interface-device-verification.json) covers installation, the screen request and manual comparison.
   - [Kitchen and staff](../../docs/interface-language.md#kitchen-and-staff) with [offline checks](../../docs/interface-kitchen-verification.json) covers ticket stages and saved work in the shared browser.
+  - [Shop links and posters](../../docs/interface-language.md#shop-links-and-posters) with [local checks](../../docs/interface-shop-verification.json) cover the downloaded QR code and original shop details across a language switch.
+  - [Online shop](../../docs/interface-language.md#online-shop) and [local dispatch checks](../../docs/interface-dispatch-verification.json) cover product counts, order confirmation, packing, a manually recorded courier reference and the payout screen. Live courier acceptance remains open.
+  - [Inbox and invoice capture](../../docs/interface-language.md#inbox-and-invoice-capture) and [local checks](../../docs/interface-inbox-verification.json) cover offline classification, original text and stable payment methods. The optional online reader remains installation-configured.
+  - [Payment review](../../docs/interface-language.md#payment-review) and [local checks](../../docs/interface-payments-verification.json) cover an offline payment message and a saved review without a new receipt. External transfer confirmation stays with the shop.
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 
 ## Rollout cadence

@@ -6,6 +6,10 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Bangla payment review](docs/interface-language.md#payment-review) keeps original messages, bank labels and receipt references intact across a language switch.
+- [Bangla inbox and invoice capture](docs/interface-language.md#inbox-and-invoice-capture) cover shared text, images, manual invoice review and the reader controls.
+- [Bangla online shop controls](docs/interface-language.md#online-shop) cover order confirmation, parcel booking, product options, returns and payouts. Enter stock counts in Bangla numerals.
+- [Bangla shop settings](docs/interface-language.md#shop-links-and-posters) cover ordering links, QR posters, wallet settings and customer links.
 - [Bangla kitchen and staff screens](docs/interface-language.md#kitchen-and-staff) cover preparation stages, saved actions, attendance and staff stock requests.
 - [Bangla device setup](docs/interface-language.md#device-setup) covers installation, device access and shared-screen pairing.
 - [Bangla team controls](docs/interface-language.md#team-and-performance) cover the duty board, member details, group reports and recorded activity.

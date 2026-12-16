@@ -1,5 +1,13 @@
 # Decisions
 
+- 2026-12-16 (payment review language). Translate warnings and built-in method names at display time. Keep customer text, provider and bank labels, original source clocks, reference values and payment identifiers unchanged. Checking a proposed payment never confirms a transfer.
+
+- 2026-12-16 (inbox and invoice capture language). Keep source text, images, filenames, receipt values and payment methods independent of the display language. The optional online reader still requires its own cost check and a separate decision before an upload.
+
+- 2026-12-16 (dispatch language). Translate shop controls and predefined statuses. Keep courier templates, consignment IDs, customer names, product choices and reported tracking labels as entered. Interpret Bangla and Devanagari digits only in numeric product counts. Continue to require whole pieces. Verification uses a local order and a manually entered reference.
+
+- 2026-12-16 (shop settings language). Keep customer message language, generated links, poster content and published shop values independent of the owner’s interface language. Decode the downloaded QR code as part of the local check. The settings and preview use M35, Desktop Storefront and M09 for layout comparison.
+
 - 2026-12-16 (kitchen language). Keep stage names, ticket revisions, staff identities and stock request types stable. Translate only their display values. The shared browser’s language controls the board, and each staff member keeps their own shift language. Compare the mobile kitchen and tablet PWA with M36 and the kitchen screen frame.
 
 - 2026-12-16 (device language). Store the language preference separately in each browser profile. Screen pairing shares only the original setup data. Keep verification groups and PIN digits independent of the interface language. Use the desktop settings and pairing frames as layout references for smaller widths too.

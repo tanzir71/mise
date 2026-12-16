@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useRef, useState } from 'react';
 import type { Order, SetupSnapshot } from '@mise/core/models';
 import { formatMoney, parseMoney } from '@mise/core/money';
@@ -31,13 +32,13 @@ type Props = {
   complete: (n: number) => void;
 };
 const optionalFields: Record<keyof ShippingInput, string> = {
-  advance: 'Advance already received (BDT)',
-  weight: 'Weight (kg)',
-  fee: 'Quoted fee (BDT)',
-  city: 'City',
-  zone: 'Zone',
-  area: 'Area',
-  note: 'Item note for the courier',
+  advance: ui("Advance already received (BDT)"),
+  weight: ui("Weight (kg)"),
+  fee: ui("Quoted fee (BDT)"),
+  city: ui("City"),
+  zone: ui("Zone"),
+  area: ui("Area"),
+  note: ui("Item note for the courier"),
 };
 function prepare(
   row: Entry,
@@ -125,7 +126,7 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
     if (carrier === c) return;
     clear();
     if (recorded.length) {
-      setError('Clear the entered consignment IDs before changing carrier.');
+      setError(ui("Clear the entered consignment IDs before changing carrier."));
       return;
     }
     setColumns([]);
@@ -146,12 +147,12 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
       await navigator.clipboard.writeText(text);
       if (token === revision.current)
         setNotice(
-          'Details copied. Submit on the courier site, then enter the consignment ID.',
+          ui("Details copied. Submit on the courier site, then enter the consignment ID."),
         );
     } catch {
       if (token === revision.current) {
         setManual(text);
-        setNotice('Select and copy these details by hand.');
+        setNotice(ui("Select and copy these details by hand."));
       }
     }
   }
@@ -160,7 +161,7 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
     const token = revision.current;
     try {
       if (file.size > 2_000_000)
-        throw Error('Use a consignment CSV under 2 MB.');
+        throw Error(ui("Use a consignment CSV under 2 MB."));
       const text = new TextDecoder('utf-8', { fatal: true }).decode(
         await file.arrayBuffer(),
       );
@@ -173,17 +174,17 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
       const next = rows.map((row) => {
         const id = matched.get(row.order.number);
         if (id && row.tracking.trim() && row.tracking.trim() !== id)
-          throw Error('Clear any conflicting ID before loading the file.');
+          throw Error(ui("Clear any conflicting ID before loading the file."));
         return id ? { ...row, tracking: id } : row;
       });
       const ids = next
         .filter((row) => row.tracking.trim())
         .map((r) => r.tracking.trim().toUpperCase());
       if (new Set(ids).size !== ids.length)
-        throw Error('Review duplicate IDs before loading the file.');
+        throw Error(ui("Review duplicate IDs before loading the file."));
       setRows(next);
       setNotice(
-        matched.size + ' consignment IDs ready. Check them before saving.',
+        matched.size + (bangla ? 'টি কনসাইনমেন্ট আইডি প্রস্তুত। রাখার আগে মিলিয়ে নিন।' : ' consignment IDs ready. Check them before saving.'),
       );
     } catch (e) {
       if (token === revision.current) setError(errorText(e));
@@ -194,7 +195,7 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
     setColumns([]);
     const token = revision.current;
     try {
-      if (file.size > 2000000) throw Error('Use a CSV up to 2 MB.');
+      if (file.size > 2000000) throw Error(ui("Use a CSV up to 2 MB."));
       const text = new TextDecoder('utf-8', { fatal: true }).decode(
         await file.arrayBuffer(),
       );
@@ -220,7 +221,7 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
   function csv() {
     void run(async () => {
       if (!allReady)
-        throw Error('Fix the highlighted parcels before exporting.');
+        throw Error(ui("Fix the highlighted parcels before exporting."));
       const data = fillMerchantTemplate(columns, prepared);
       await downloadOrderFile(
         data,
@@ -230,7 +231,7 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
         true,
       );
       setNotice(
-        'CSV prepared. Review it on the carrier site before submitting. No orders have been booked.',
+        ui("CSV prepared. Review it on the carrier site before submitting. No orders have been booked."),
       );
     });
   }
@@ -244,8 +245,8 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
     <Modal
       open
       variant="sheet"
-      title={'Ship ' + rows.length + (rows.length === 1 ? ' order' : ' orders')}
-      closeLabel="Close booking"
+      title={bangla ? rows.length + 'টি অর্ডার পাঠান' : 'Ship ' + rows.length + (rows.length === 1 ? ' order' : ' orders')}
+      closeLabel={ui("Close booking")}
       className="parcel-sheet"
       onClose={() => {
         if (!locked.current) close();
@@ -253,11 +254,10 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
     >
       <div className="parcel-body" aria-busy={busy}>
         <p>
-          Copy details or upload a CSV to your courier. Enter the IDs after the
-          courier accepts each parcel.
+          {ui("Copy details or upload a CSV to your courier. Enter the IDs after the courier accepts each parcel.")}
         </p>
         <fieldset disabled={busy}>
-          <legend className="parcel-legend">Courier</legend>
+          <legend className="parcel-legend">{ui("Courier")}</legend>
           <div className="parcel-tabs">
             {couriers.map((c) => (
               <button
@@ -292,7 +292,7 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
                       {quoted ? ' · ' + quoted + ' kg' : ''}
                       {data
                         ? data.cod === '0'
-                          ? ' · No cash due'
+                          ? (" "+ui("· No cash due"))
                           : ' · COD ' +
                             formatMoney(parseMoney(data.cod, 'BDT')!, 'BDT')
                         : ''}
@@ -307,7 +307,7 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
                         : 'parcel-error'
                     }
                   >
-                    {data ? r.tracking || 'To book' : 'Fix'}
+                    {data ? r.tracking || ui("To book") : ui("Fix")}
                   </span>
                 </button>
               );
@@ -322,7 +322,7 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
             </p>
             {current.error && <p role="alert">{current.error}</p>}
             <details key={entry.order.id} className="parcel-options">
-              <summary>Advance, fee and parcel details</summary>
+              <summary>{ui("Advance, fee and parcel details")}</summary>
               <div className="parcel-fields">
                 {(Object.keys(optionalFields) as (keyof ShippingInput)[])
                   .filter(
@@ -354,8 +354,7 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
                   ))}
               </div>
               <p>
-                Only subtract money you have verified. This changes what the
-                courier collects. Record payments separately in Mise.
+                {ui("Only subtract money you have verified. This changes what the courier collects. Record payments separately in Mise.")}
               </p>
             </details>
             <Button
@@ -365,11 +364,11 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
               onClick={() => void copyDetails()}
             >
               <MiseIcon name="copy" size={16} />
-              Copy details for {entry.order.number}
+              {ui("Copy details for")} {entry.order.number}
             </Button>
             {manual && (
               <label>
-                Manual copy
+                {ui("Manual copy")}
                 <textarea
                   rows={7}
                   readOnly
@@ -379,7 +378,7 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
               </label>
             )}
             <label>
-              Consignment ID for {entry.order.number}
+              {ui("Consignment ID for")} {entry.order.number}
               <input
                 type="text"
                 autoComplete="off"
@@ -390,14 +389,12 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
             </label>
           </Card>
           <details className="parcel-file" key={carrier}>
-            <summary>Prepare {carrier} CSV</summary>
+            <summary>{ui("Prepare")} {carrier} CSV</summary>
             <p>
-              Download a sample from your merchant panel. Choose its UTF-8 CSV
-              here. Only the headings are used. Review each mapping, especially
-              weight units and the cash to collect.
+              {ui("Download a sample from your merchant panel. Choose its UTF-8 CSV here. Only the headings are used. Review each mapping, especially weight units and the cash to collect.")}
             </p>
             <label>
-              Merchant template
+              {ui("Merchant template")}
               <input
                 type="file"
                 accept=".csv,text/csv"
@@ -433,21 +430,21 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
                             })
                           }
                         >
-                          <option value="choose">Choose a value</option>
+                          <option value="choose">{ui("Choose a value")}</option>
                           {Object.entries(parcelFields).map(([k, name]) => (
                             <option key={k} value={k}>
-                              {name}
+                              {ui(name)}
                             </option>
                           ))}
                           <option value="constant">
-                            Same for every parcel
+                            {ui("Same for every parcel")}
                           </option>
-                          <option value="empty">Leave blank</option>
+                          <option value="empty">{ui("Leave blank")}</option>
                         </select>
                       </label>
                       {col.field === 'constant' && (
                         <label>
-                          Value for {col.heading}
+                          {ui("Value for")} {col.heading}
                           <input
                             value={col.constant}
                             onChange={(e) =>
@@ -460,8 +457,8 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
                   );
                 })}
                 <p>
-                  This file includes customer details for all {rows.length}{' '}
-                  parcels. Keep it private.
+                  {ui("This file includes customer details for all")} {rows.length}{' '}
+                  {ui("parcels. Keep it private.")}
                 </p>
                 <Button
                   kind="secondary"
@@ -469,19 +466,18 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
                   disabled={!allReady}
                   onClick={csv}
                 >
-                  Download {carrier} CSV
+                  {ui("Download")} {carrier} CSV
                 </Button>
               </>
             )}
           </details>
           <details className="parcel-file">
-            <summary>Import IDs from Mise Capture</summary>
+            <summary>{ui("Import IDs from Mise Capture")}</summary>
             <p>
-              Use the courier CSV in the paired Chrome extension. After you
-              submit there, download the matched IDs and review them here.
+              {ui("Use the courier CSV in the paired Chrome extension. After you submit there, download the matched IDs and review them here.")}
             </p>
             <label>
-              Consignment CSV
+              {ui("Consignment CSV")}
               <input
                 type="file"
                 accept=".csv,text/csv"
@@ -499,16 +495,16 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
         <footer>
           <p>
             {priced
-              ? 'Quoted fees · ' + formatMoney(feeTotal, 'BDT')
-              : 'Enter each quoted fee to see the total.'}{' '}
+              ? ui("Quoted fees ·") + " " + formatMoney(feeTotal, 'BDT')
+              : ui("Enter each quoted fee to see the total.")}{' '}
             {recorded.length > 0 && recorded.length < rows.length
-              ? 'Only orders with an ID will be saved. Other entries will be discarded.'
-              : 'Save the IDs after booking with the courier.'}
+              ? ui("Only orders with an ID will be saved. Other entries will be discarded.")
+              : ui("Save the IDs after booking with the courier.")}
           </p>
           <Button disabled={busy || !recorded.length} onClick={save}>
             {busy
-              ? 'Saving…'
-              : 'Save ' +
+              ? ui("Saving…")
+              : bangla ? recorded.length + 'টি বুকিং রাখুন' : 'Save ' +
                 recorded.length +
                 (recorded.length === 1 ? ' booking' : ' bookings')}
           </Button>

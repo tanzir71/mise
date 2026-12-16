@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -87,7 +88,7 @@ export function CustomerLinkControls({
       setJournal(original.session.saved());
     } catch {
       setError(
-        'Keep the saved link record. It needs review before another link can be created.',
+        ui("Keep the saved link record. It needs review before another link can be created."),
       );
       return;
     }
@@ -102,7 +103,7 @@ export function CustomerLinkControls({
       .catch(() => {
         if (current && original.active && holder.current === original)
           setError(
-            'The saved link could not be checked. Keep it and try again.',
+            ui("The saved link could not be checked. Keep it and try again."),
           );
       });
     return () => {
@@ -121,11 +122,11 @@ export function CustomerLinkControls({
       try {
         setJournal(original.session.saved());
         setNotice(
-          'Saved links changed in another tab. Check now before continuing.',
+          ui("Saved links changed in another tab. Check now before continuing."),
         );
       } catch {
         setError(
-          'The saved link record needs review. Keep it and use the manual message option.',
+          ui("The saved link record needs review. Keep it and use the manual message option."),
         );
       }
     };
@@ -135,7 +136,7 @@ export function CustomerLinkControls({
   const current = (value: CustomerLinkOwner) =>
     value.active && holder.current === value && !value.signal.aborted;
   const date = (at: number) =>
-    new Intl.DateTimeFormat('en-GB', {
+    new Intl.DateTimeFormat(bangla?'bn-BD':'en-GB', {
       timeZone: setup.outlet.timezone,
       day: 'numeric',
       month: 'short',
@@ -169,14 +170,14 @@ export function CustomerLinkControls({
       if (current(original)) {
         setError(
           e instanceof CommandRequestError && e.kind === 'auth'
-            ? 'Sign in again with the original phone account. The saved link action is retained.'
-            : 'This link action is unconfirmed. Check its saved attempt or retry its saved revocation.',
+            ? ui("Sign in again with the original phone account. The saved link action is retained.")
+            : ui("This link action is unconfirmed. Check its saved attempt or retry its saved revocation."),
         );
         try {
           setJournal(original.session.saved());
         } catch {
           setError(
-            'The saved link record needs review. Keep it and use the manual message option.',
+            ui("The saved link record needs review. Keep it and use the manual message option."),
           );
         }
         if (e instanceof CommandRequestError && e.kind === 'auth') {
@@ -211,7 +212,7 @@ export function CustomerLinkControls({
     assertLiveCommandReceipt(receipt);
     setShared({ owner: value, value: receipt, url });
     setJournal(value.session.saved());
-    setNotice('Customer link created.');
+    setNotice(ui("Customer link created."));
     await reload(value);
   }
   async function close(value: CustomerLinkOwner) {
@@ -227,8 +228,8 @@ export function CustomerLinkControls({
       setAttempt(actual);
       setNotice(
         actual.closure?.eventId === event
-          ? 'Link attempt closed. It can be replaced.'
-          : 'This link was already closed by another authorized person. It can be replaced.',
+          ? ui("Link attempt closed. It can be replaced.")
+          : ui("This link was already closed by another authorized person. It can be replaced."),
       );
     }
     await reload(value);
@@ -243,7 +244,7 @@ export function CustomerLinkControls({
     await value.session.revoke(original.link, original.eventId, value.signal);
     if (current(value)) {
       setJournal(value.session.saved());
-      setNotice('Link is revoked.');
+      setNotice(ui("Link is revoked."));
     }
     await reload(value);
   }
@@ -256,7 +257,7 @@ export function CustomerLinkControls({
       setShared(null);
       setFallback('');
       setError(
-        'This link changed. Check its saved attempt before sharing again.',
+        ui("This link changed. Check its saved attempt before sharing again."),
       );
       return false;
     }
@@ -268,15 +269,15 @@ export function CustomerLinkControls({
     try {
       await navigator.clipboard.writeText(value);
       if (validShared(original))
-        setNotice(message ? 'Message copied.' : 'Link copied.');
+        setNotice(message ? ui("Message copied.") : ui("Link copied."));
     } catch {
       if (validShared(original)) {
         setFallback(value);
-        setNotice('Select and copy the complete text below.');
+        setNotice(ui("Select and copy the complete text below."));
       }
     }
   }
-  const title = kind === 'order' ? 'Tracking link' : 'Customer khata link',
+  const title = kind === 'order' ? ui("Tracking link") : ui("Customer khata link"),
     lifecycle = journal.lifecycle;
   const canCreate = Boolean(
     ready &&
@@ -303,28 +304,27 @@ export function CustomerLinkControls({
       </header>
       <p>
         {kind === 'order'
-          ? 'Anyone with the link can view this order.'
-          : 'Share only with this customer. Anyone with the link can view this khata.'}
+          ? ui("Anyone with the link can view this order.")
+          : ui("Share only with this customer. Anyone with the link can view this khata.")}
       </p>
       {!online ? (
         <p role="status">
-          Connect to manage customer links. The manual message option is still
-          available.
+          {ui("Connect to manage customer links. The manual message option is still available.")}
         </p>
       ) : owner.checking ? (
-        <p aria-busy="true">Checking access…</p>
+        <p aria-busy="true">{ui("Checking access…")}</p>
       ) : null}
       {!ready && !owner.checking ? (
         <div className="customer-link-status">
           <p>
             {owner.error ||
               (!owner.configured
-                ? 'Connect this shop and sync the record before creating a customer link.'
-                : 'An owner or assigned manager must sign in to manage this link.')}
+                ? ui("Connect this shop and sync the record before creating a customer link.")
+                : ui("An owner or assigned manager must sign in to manage this link."))}
           </p>
-          <Link to="/settings/sync">Sync setup</Link>
+          <Link to="/settings/sync">{ui("Sync setup")}</Link>
           <Button kind="ghost" disabled={!online} onClick={owner.refresh}>
-            Refresh access
+            {ui("Refresh access")}
           </Button>
         </div>
       ) : null}
@@ -342,20 +342,20 @@ export function CustomerLinkControls({
               disabled={working}
               onClick={() => void copy()}
             >
-              Copy link
+              {ui("Copy link")}
             </Button>
           </div>
-          <small>Expires {date(sharedNow.value.expiresAt)}</small>
+          <small>{ui("Expires")} {date(sharedNow.value.expiresAt)}</small>
           <div className="customer-link-actions">
             <label>
-              Message language
+              {ui("Message language")}
               <select
                 value={language}
                 onChange={(event) =>
                   setLanguage(event.target.value as 'en' | 'bn')
                 }
               >
-                <option value="en">English</option>
+                <option value="en">{ui("English")}</option>
                 <option value="bn">বাংলা</option>
               </select>
             </label>
@@ -373,20 +373,20 @@ export function CustomerLinkControls({
               </a>
             ) : null}
             <Button kind="secondary" onClick={() => void copy(true)}>
-              Copy message
+              {ui("Copy message")}
             </Button>
             <Button
               kind="ghost"
               onClick={() => {
-                if (validShared(sharedNow)) setNotice('Marked done.');
+                if (validShared(sharedNow)) setNotice(ui("Marked done."));
               }}
             >
-              I shared it
+              {ui("I shared it")}
             </Button>
           </div>
           {fallback ? (
             <label>
-              Select and copy
+              {ui("Select and copy")}
               <textarea
                 value={fallback}
                 readOnly
@@ -399,19 +399,19 @@ export function CustomerLinkControls({
       ) : lifecycle && attempt?.state !== 'closed' ? (
         <p>
           {attempt?.state === 'revoked' || attempt?.state === 'expired'
-            ? 'This link is no longer active. Close its saved attempt before replacing it.'
+            ? ui("This link is no longer active. Close its saved attempt before replacing it.")
             : lifecycle.type === 'close'
-              ? 'Closure is unconfirmed. Retry the saved closure.'
+              ? ui("Closure is unconfirmed. Retry the saved closure.")
               : lifecycle.link
-                ? 'The one-time link secret is unavailable here. Close this link before creating a replacement.'
-                : 'Creation is unconfirmed. Check or close the saved attempt before replacing it.'}
+                ? ui('The one-time link secret is unavailable here. Close this link before creating a replacement.')
+                : ui("Creation is unconfirmed. Check or close the saved attempt before replacing it.")}
         </p>
       ) : null}
       {ready ? (
         <>
           {journal.revoke ? (
             <div className="customer-link-status">
-              <p>A saved revocation is unconfirmed.</p>
+              <p>{ui("A saved revocation is unconfirmed.")}</p>
               <Button
                 kind="secondary"
                 disabled={working}
@@ -419,14 +419,14 @@ export function CustomerLinkControls({
                   void action((value) => revoke(value, journal.revoke!.link))
                 }
               >
-                Retry saved revocation
+                {ui("Retry saved revocation")}
               </Button>
             </div>
           ) : null}
           <div className="customer-link-actions">
             {canCreate ? (
               <Button onClick={() => void action(create)}>
-                {lifecycle ? 'Create replacement link' : 'Create customer link'}
+                {lifecycle ? ui("Create replacement link") : ui("Create customer link")}
               </Button>
             ) : null}
             {lifecycle && attempt?.state !== 'closed' ? (
@@ -436,10 +436,10 @@ export function CustomerLinkControls({
                 onClick={() => void action(close)}
               >
                 {sharedNow
-                  ? 'Revoke this link'
+                  ? ui("Revoke this link")
                   : lifecycle.type === 'close'
-                    ? 'Retry saved closure'
-                    : 'Close saved attempt'}
+                    ? ui("Retry saved closure")
+                    : ui("Close saved attempt")}
               </Button>
             ) : null}
             <Button
@@ -447,20 +447,20 @@ export function CustomerLinkControls({
               disabled={working || more}
               onClick={() => void action(reload)}
             >
-              Check now
+              {ui("Check now")}
             </Button>
           </div>
           {page?.entries.length ? (
             <details className="customer-link-existing">
               <summary>
-                Existing links · {page.entries.length}
+                {ui("Existing links ·")} {page.entries.length}
                 {page.next ? ' +' : ''}
               </summary>
               <ul>
                 {page.entries.map((entry) => (
                   <li key={entry.id}>
                     <div>
-                      <span>Created {date(entry.createdAt)}</span>
+                      <span>{ui("Created")} {date(entry.createdAt)}</span>
                       <small>
                         {entry.revokedAt !== null
                           ? 'Revoked ' + date(entry.revokedAt)
@@ -484,7 +484,7 @@ export function CustomerLinkControls({
                           )
                         }
                       >
-                        Revoke
+                        {ui("Revoke")}
                       </Button>
                     ) : null}
                   </li>
@@ -511,7 +511,7 @@ export function CustomerLinkControls({
                       .catch(() => {
                         if (current(original))
                           setError(
-                            'More links could not be checked. Try again.',
+                            ui("More links could not be checked. Try again."),
                           );
                       })
                       .finally(() => {
@@ -519,7 +519,7 @@ export function CustomerLinkControls({
                       });
                   }}
                 >
-                  More links
+                  {ui("More links")}
                 </Button>
               ) : null}
             </details>

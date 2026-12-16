@@ -1,3 +1,4 @@
+import {ui,productLabel,bangla} from './interface-language';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -27,12 +28,12 @@ import { ShopReturns } from './ShopReturns';
 import './shop-money.css';
 
 const money = (amount: number | null) =>
-  amount === null ? 'Unknown' : formatMoney(amount, 'BDT');
+  amount === null ? ui("Unknown") : formatMoney(amount, 'BDT');
 const fields = {
-  id: 'Consignment ID',
-  net: 'Net payout (BDT)',
-  fee: 'Total fees (optional)',
-  gross: 'COD collected (optional)',
+  id: ui("Consignment ID"),
+  net: ui("Net payout (BDT)"),
+  fee: ui("Total fees (optional)"),
+  gross: ui("COD collected (optional)"),
 };
 function ImportPayout({
   ledger,
@@ -70,7 +71,7 @@ function ImportPayout({
     setRaw('');
     setHead([]);
     try {
-      if (file.size > 2000000) throw Error('Choose a UTF-8 CSV up to 2 MB.');
+      if (file.size > 2000000) throw Error(ui("Choose a UTF-8 CSV up to 2 MB."));
       const text = new TextDecoder('utf-8', { fatal: true }).decode(
         await file.arrayBuffer(),
       );
@@ -125,8 +126,8 @@ function ImportPayout({
     <Modal
       open
       variant="sheet"
-      title={review ? 'Review payout' : 'Import payout'}
-      closeLabel="Close payout"
+      title={review ? ui("Review payout") : ui("Import payout")}
+      closeLabel={ui("Close payout")}
       onClose={() => {
         if (!locked.current) close();
       }}
@@ -135,11 +136,10 @@ function ImportPayout({
         {!review ? (
           <>
             <p>
-              Choose a courier’s UTF-8 CSV. Each row needs one consignment ID
-              and the amount actually paid out after fees.
+              {ui("Choose a courier’s UTF-8 CSV. Each row needs one consignment ID and the amount actually paid out after fees.")}
             </p>
             <label>
-              Courier
+              {ui("Courier")}
               <select
                 value={carrier}
                 onChange={(e) => setCarrier(e.target.value as Courier)}
@@ -150,7 +150,7 @@ function ImportPayout({
               </select>
             </label>
             <label>
-              Payout date
+              {ui("Payout date")}
               <input
                 type="date"
                 max={today}
@@ -159,7 +159,7 @@ function ImportPayout({
               />
             </label>
             <label>
-              Payout reference
+              {ui("Payout reference")}
               <input
                 maxLength={64}
                 value={reference}
@@ -168,7 +168,7 @@ function ImportPayout({
               />
             </label>
             <label>
-              Statement CSV
+              {ui("Statement CSV")}
               <input
                 type="file"
                 accept=".csv,text/csv"
@@ -180,7 +180,7 @@ function ImportPayout({
             </label>
             {head.length > 0 && (
               <>
-                <h3>Check the columns</h3>
+                <h3>{ui("Check the columns")}</h3>
                 {(Object.keys(fields) as (keyof Selection)[]).map((k) => (
                   <label key={k}>
                     {fields[k]}
@@ -192,8 +192,8 @@ function ImportPayout({
                     >
                       <option value={-1}>
                         {k === 'fee' || k === 'gross'
-                          ? 'Not supplied'
-                          : 'Choose a column'}
+                          ? ui("Not supplied")
+                          : ui("Choose a column")}
                       </option>
                       {head.map((h, i) => (
                         <option key={i} value={i}>
@@ -206,7 +206,7 @@ function ImportPayout({
               </>
             )}
             <Button disabled={reading || !raw} onClick={preview}>
-              Review parcels
+              {ui("Review parcels")}
             </Button>
           </>
         ) : (
@@ -215,35 +215,32 @@ function ImportPayout({
               {carrier} · {source.reference} · {day}
             </h3>
             <p>
-              {review.filter((r) => !r.issue).length} of {review.length} match.
-              Review every difference. Recording a statement leaves sales and
-              payments unchanged.
+              {review.filter((r) => !r.issue).length} {ui("of")} {review.length} {ui("match. Review every difference. Recording a statement leaves sales and payments unchanged.")}
             </p>
             {review.map((r) => (
               <div key={r.row.tracking} className="payout-check">
                 <strong>
-                  {r.row.tracking} · {r.order?.number ?? 'Unmatched'}
+                  {r.row.tracking} · {r.order?.number ?? ui("Unmatched")}
                 </strong>
                 <p>
-                  Received {money(r.row.net)} · Expected{' '}
+                  {ui("Received")} {money(r.row.net)} {ui("· Expected")}{' '}
                   {money(r.expected ?? null)}
                 </p>
                 <span className={r.issue ? 'payout-alert' : 'payout-ok'}>
-                  {r.issue || 'Matched'}
+                  {productLabel(r.issue || 'Matched')}
                 </span>
               </div>
             ))}
             {review.some((r) => !r.payout) && (
               <p role="alert">
-                Resolve unknown, unfinished or previously recorded orders before
-                saving this statement.
+                {ui("Resolve unknown, unfinished or previously recorded orders before saving this statement.")}
               </p>
             )}
             <Button
               disabled={busy || review.some((r) => !r.payout)}
               onClick={() => void save()}
             >
-              Record payout
+              {ui("Record payout")}
             </Button>
             <Button
               kind="secondary"
@@ -253,7 +250,7 @@ function ImportPayout({
                 setError('');
               }}
             >
-              Edit statement
+              {ui("Edit statement")}
             </Button>
           </>
         )}
@@ -294,31 +291,31 @@ function Summary({
         </small>
       </span>
       <span>
-        <span className="phone-label">Parcels </span>
+        <span className="phone-label">{ui("Parcels")} </span>
         {list.length}
       </span>
       <span>
-        <span className="phone-label">Collected </span>
+        <span className="phone-label">{ui("Collected")} </span>
         {sum(gross)}
       </span>
       <span>
-        <span className="phone-label">Fees </span>
+        <span className="phone-label">{ui("Fees")} </span>
         {sum(fees)}
       </span>
       <span>
-        <span className="phone-label">Expected </span>
+        <span className="phone-label">{ui("Expected")} </span>
         {sum(expected)}
       </span>
       <strong>
-        <span className="phone-label">Received </span>
+        <span className="phone-label">{ui("Received")} </span>
         {money(received)}
       </strong>
       <span className={problems.length ? 'payout-alert' : 'payout-ok'}>
         {problems.length
-          ? problems.length + ' to review'
+          ? problems.length + (bangla ? 'টি যাচাই বাকি' : ' to review')
           : list.some((r) => r.accepted)
-            ? 'Reviewed'
-            : 'Matched'}
+            ? ui("Reviewed")
+            : ui("Matched")}
       </span>
     </button>
   );
@@ -337,16 +334,16 @@ function ClaimCopy({ ledger, p }: { ledger: Ledger; p: Payout }) {
   return (
     <>
       <Button small kind="secondary" onClick={() => void share()}>
-        Copy claim message
+        {ui("Copy claim message")}
       </Button>
       {feedback === 'copied' && (
         <p role="status">
-          Claim for {p.tracking} copied. Send it to the courier after review.
+          {ui("Claim for")} {p.tracking} {ui("copied. Send it to the courier after review.")}
         </p>
       )}
       {feedback === 'manual' && (
         <label>
-          Copy claim by hand
+          {ui("Copy claim by hand")}
           <textarea
             readOnly
             rows={6}
@@ -371,17 +368,16 @@ function LatestClaim({
   return (
     <div className="money-claim">
       <strong className="payout-alert">
-        {p.tracking} paid {money(p.net)}, expected{' '}
+        {p.tracking} {ui("paid")} {money(p.net)}{ui(", expected")}{' '}
         {money(expectedPayout(shipment, p.status))}
       </strong>
       <p>
-        {payoutIssue(shipment, p)}. Check what the courier charged before you
-        accept.
+        {productLabel(payoutIssue(shipment, p))}{ui(". Check what the courier charged before you accept.")}
       </p>
       <div className="payout-actions">
         <ClaimCopy p={p} ledger={ledger} />
         <Button small kind="ghost" onClick={open}>
-          Review
+          {ui("Review")}
         </Button>
       </div>
     </div>
@@ -426,7 +422,7 @@ function PayoutDetails({
       open
       variant="sheet"
       title={list[0].carrier + ' · ' + list[0].reference}
-      closeLabel="Close details"
+      closeLabel={ui("Close details")}
       onClose={close}
     >
       <div className="payout-import">
@@ -440,16 +436,16 @@ function PayoutDetails({
                 {p.tracking} · {o.number}
               </strong>
               <p>
-                Received {money(p.net)} · Expected{' '}
+                {ui("Received")} {money(p.net)} {ui("· Expected")}{' '}
                 {money(expectedPayout(shipment, p.status))}
               </p>
               <p>
-                Stated fee {money(p.fee)} · Quoted fee {money(shipment.fee)}
+                {ui("Stated fee")} {money(p.fee)} {ui("· Quoted fee")} {money(shipment.fee)}
               </p>
               <span
                 className={issue && !p.accepted ? 'payout-alert' : 'payout-ok'}
               >
-                {p.accepted ? 'Difference accepted' : issue || 'Matched'}
+                {p.accepted ? ui("Difference accepted") : productLabel(issue || 'Matched')}
               </span>
               {issue && !p.accepted && (
                 <>
@@ -462,7 +458,7 @@ function PayoutDetails({
                       disabled={busy}
                       onClick={() => void apply(o, p, 'accept')}
                     >
-                      Accept difference
+                      {ui("Accept difference")}
                     </Button>
                   </div>
                 </>
@@ -470,8 +466,7 @@ function PayoutDetails({
               {remove === p.orderId ? (
                 <>
                   <p>
-                    Remove this review from the totals? The order history stays
-                    intact.
+                    {ui("Remove this review from the totals? The order history stays intact.")}
                   </p>
                   <Button
                     disabled={busy}
@@ -479,12 +474,12 @@ function PayoutDetails({
                     kind="secondary"
                     onClick={() => void apply(o, p, 'withdraw')}
                   >
-                    Confirm removal
+                    {ui("Confirm removal")}
                   </Button>
                 </>
               ) : (
                 <Button small kind="ghost" onClick={() => setRemove(p.orderId)}>
-                  Remove from statement
+                  {ui("Remove from statement")}
                 </Button>
               )}
             </div>
@@ -505,7 +500,7 @@ export default function ShopMoney({ setup }: { setup: SetupSnapshot }) {
     [active, setActive] = useState(''),
     [notice, setNotice] = useState('');
   if (!ledger || ledger.outletId !== setup.outlet.id)
-    return <p aria-busy="true">Opening payouts…</p>;
+    return <p aria-busy="true">{ui("Opening payouts…")}</p>;
   const today = dayKey(Date.now(), setup.outlet.timezone),
     month = today.slice(0, 7);
   const entries = [...ledger.payouts.values()].sort((a, b) =>
@@ -544,30 +539,30 @@ export default function ShopMoney({ setup }: { setup: SetupSnapshot }) {
   const statements = new Set(thisMonth.map(keyFor)).size;
   const stats = [
     [
-      'Cash with couriers',
+      ui("Cash with couriers"),
       money(safeTotal(held.map((o) => ledger.shipments.get(o.id)!.cod))),
       held.length +
-        (held.length === 1 ? ' delivered parcel' : ' delivered parcels'),
+        (bangla ? 'টি পার্সেল পৌঁছেছে' : held.length === 1 ? ' delivered parcel' : ' delivered parcels'),
     ],
     [
-      'Paid out this month',
+      ui("Paid out this month"),
       money(safeTotal(thisMonth.map((p) => p.net))),
-      statements + (statements === 1 ? ' statement' : ' statements'),
+      statements + (bangla ? 'টি বিবরণী' : statements === 1 ? ' statement' : ' statements'),
     ],
     [
-      'Reported fees',
+      ui("Reported fees"),
       thisMonth.some((p) => p.fee === null)
         ? '—'
         : money(safeTotal(thisMonth.map((p) => p.fee!))),
       thisMonth.some((p) => p.fee === null)
-        ? 'Some fees missing'
-        : 'This month',
+        ? ui("Some fees missing")
+        : ui("This month"),
     ],
-    ['Short in payouts', money(short), flagged.length + ' to review'],
+    [ui("Short in payouts"), money(short), flagged.length + (bangla ? 'টি যাচাই বাকি' : ' to review')],
     [
-      'Returns in transit',
+      ui("Returns in transit"),
       String(returning.filter((o) => o.status === 'returning').length),
-      'Coming back to the shop',
+      ui("Coming back to the shop"),
     ],
   ];
   const detail = groups.get(active);
@@ -575,8 +570,8 @@ export default function ShopMoney({ setup }: { setup: SetupSnapshot }) {
     <div className="shop-money">
       <header className="app-page-heading">
         <div>
-          <h1>Money</h1>
-          <p>Check what each courier collected and paid out.</p>
+          <h1>{ui("Money")}</h1>
+          <p>{ui("Check what each courier collected and paid out.")}</p>
         </div>
         <Button
           onClick={() => {
@@ -585,7 +580,7 @@ export default function ShopMoney({ setup }: { setup: SetupSnapshot }) {
             setShow(true);
           }}
         >
-          Import payout
+          {ui("Import payout")}
         </Button>
       </header>
       {notice && <p role="status">{notice}</p>}
@@ -600,23 +595,22 @@ export default function ShopMoney({ setup }: { setup: SetupSnapshot }) {
       </Card>
       <Card className="money-card money-payouts">
         <header>
-          <h2>Courier payouts</h2>
+          <h2>{ui("Courier payouts")}</h2>
           <p>
-            Review each statement against the collection amount and quoted fee
-            saved at booking.
+            {ui("Review each statement against the collection amount and quoted fee saved at booking.")}
           </p>
         </header>
         {groups.size ? (
           <>
             <div className="money-row money-heading" aria-hidden="true">
               {[
-                'Payout',
-                'Parcels',
-                'Collected',
-                'Fees',
-                'Expected',
-                'Received',
-                'Status',
+                ui("Payout"),
+                ui("Parcels"),
+                ui("Collected"),
+                ui("Fees"),
+                ui("Expected"),
+                ui("Received"),
+                ui("Status"),
               ].map((k) => (
                 <span key={k}>{k}</span>
               ))}
@@ -641,8 +635,8 @@ export default function ShopMoney({ setup }: { setup: SetupSnapshot }) {
           </>
         ) : (
           <p>
-            Import the first statement from your courier.{' '}
-            <Link to="/orders?stage=booked">View booked parcels</Link>
+            {ui("Import the first statement from your courier.")}{' '}
+            <Link to="/orders?stage=booked">{ui("View booked parcels")}</Link>
           </p>
         )}
       </Card>
@@ -653,8 +647,8 @@ export default function ShopMoney({ setup }: { setup: SetupSnapshot }) {
         />
         <Card className="money-card">
           <header>
-            <h2>Claims to review</h2>
-            <p>Check the fee before accepting a difference.</p>
+            <h2>{ui("Claims to review")}</h2>
+            <p>{ui("Check the fee before accepting a difference.")}</p>
           </header>
           {flagged.length ? (
             flagged.map((p) => (
@@ -668,12 +662,12 @@ export default function ShopMoney({ setup }: { setup: SetupSnapshot }) {
                   {p.tracking} · {money(p.net)}
                 </span>
                 <span className="payout-alert">
-                  {payoutIssue(ledger.shipments.get(p.orderId)!, p)}
+                  {productLabel(payoutIssue(ledger.shipments.get(p.orderId)!, p))}
                 </span>
               </button>
             ))
           ) : (
-            <p>No differences to review.</p>
+            <p>{ui("No differences to review.")}</p>
           )}
         </Card>
       </div>
@@ -685,7 +679,7 @@ export default function ShopMoney({ setup }: { setup: SetupSnapshot }) {
           done={(n) => {
             setShow(false);
             setNotice(
-              'Reviewed ' +
+              bangla ? n + "টি পার্সেল যাচাই হয়েছে। " + ui("No sale or payment was posted.") : 'Reviewed ' +
                 n +
                 (n === 1 ? ' parcel.' : ' parcels.') +
                 ' No sale or payment was posted.',
@@ -704,8 +698,8 @@ export default function ShopMoney({ setup }: { setup: SetupSnapshot }) {
             setActive('');
             setNotice(
               c === 'accept'
-                ? 'Difference accepted.'
-                : 'Parcel removed from payout totals.',
+                ? ui("Difference accepted.")
+                : ui("Parcel removed from payout totals."),
             );
           }}
         />

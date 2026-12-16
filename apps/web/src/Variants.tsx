@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -41,17 +42,17 @@ function VariantForm({
     label: string;
     mode?: 'numeric' | 'decimal';
   }[] = [
-    { key: 'product', label: 'Product name' },
-    { key: 'category', label: 'Category' },
-    { key: 'colour', label: 'Colour' },
-    { key: 'size', label: 'Size' },
+    { key: 'product', label: ui("Product name") },
+    { key: 'category', label: ui("Category") },
+    { key: 'colour', label: ui("Colour") },
+    { key: 'size', label: ui("Size") },
     {
       key: 'price',
-      label: 'Price (' + setup.outlet.currency + ')',
+      label: ui("Price") + ' (' + setup.outlet.currency + ')',
       mode: 'decimal',
     },
-    { key: 'opening', label: 'On hand', mode: 'numeric' },
-    { key: 'low', label: 'Low at', mode: 'numeric' },
+    { key: 'opening', label: ui("On hand"), mode: 'numeric' },
+    { key: 'low', label: ui("Low at"), mode: 'numeric' },
   ];
   async function save() {
     if (lock.current) return;
@@ -59,12 +60,15 @@ function VariantForm({
     setBusy(true);
     setError('');
     try {
-      if (!/^\d+$/.test(data.opening) || !/^\d+$/.test(data.low))
-        throw Error('Use whole pieces for stock and the low threshold.');
+      const pieces = (value: string) => value.trim().replace(/[০-৯०-९]/g, digit =>
+        String(digit.charCodeAt(0) - (digit.charCodeAt(0) >= 0x09e6 ? 0x09e6 : 0x0966)));
+      const opening = pieces(data.opening), lowAt = pieces(data.low);
+      if (!/^\d+$/.test(opening) || !/^\d+$/.test(lowAt))
+        throw Error(ui("Use whole pieces for stock and the low threshold."));
       const result = await addVariant(db, setup.outlet.id, {
         ...data,
-        opening: Number(data.opening),
-        low: Number(data.low),
+        opening: Number(opening),
+        low: Number(lowAt),
       });
       done(result.item.name);
     } catch (e) {
@@ -78,11 +82,11 @@ function VariantForm({
     <Modal
       open
       variant="sheet"
-      title="Add product option"
+      title={ui("Add product option")}
       onClose={() => {
         if (!lock.current) close();
       }}
-      closeLabel="Close product"
+      closeLabel={ui("Close product")}
     >
       <form
         className="variant-form"
@@ -92,8 +96,7 @@ function VariantForm({
         }}
       >
         <p>
-          Use the same product name for each colour or size. Each option gets a
-          catalogue entry and its own count.
+          {ui("Use the same product name for each colour or size. Each option gets a catalogue entry and its own count.")}
         </p>
         {fields.map(({ key, label, mode }) => (
           <label key={key}>
@@ -109,7 +112,7 @@ function VariantForm({
         ))}
         {error && <p role="alert">{error}</p>}
         <Button type="submit" disabled={busy}>
-          Save product option
+          {ui("Save product option")}
         </Button>
       </form>
     </Modal>
@@ -123,14 +126,14 @@ const variantTitle = (v: Variant) =>
     v.size === 'One size' ? '' : v.size,
   ]
     .filter(Boolean)
-    .join(' · ') || 'One size';
+    .join(' · ') || ui("One size");
 function optionSummary(list: Variant[]) {
   if (list.length === 1) return variantTitle(list[0]);
   if (list.every((v) => v.colour === list[0].colour))
-    return list.length + ' sizes';
+    return list.length + (bangla ? 'টি আকার' : ' sizes');
   if (list.every((v) => v.size === list[0].size))
-    return list.length + ' colours';
-  return list.length + ' options';
+    return list.length + (bangla ? 'টি রং' : ' colours');
+  return list.length + (bangla ? 'টি ধরন' : ' options');
 }
 function VariantDetail({
   list,
@@ -152,22 +155,22 @@ function VariantDetail({
         <h2>{list[0].product}</h2>
         <p>
           {list[0].stock.category} · {list.length}{' '}
-          {list.length === 1 ? 'option' : 'options'}
+          {bangla ? 'ধরন' : list.length === 1 ? 'option' : 'options'}
         </p>
       </header>
       <div
         className="variant-matrix"
         role="region"
-        aria-label="Available by colour and size"
+        aria-label={ui("Available by colour and size")}
         tabIndex={0}
       >
         <table>
           <thead>
             <tr>
-              <th scope="col">Colour</th>
+              <th scope="col">{ui("Colour")}</th>
               {sizes.map((size) => (
                 <th scope="col" key={size}>
-                  {size}
+                  {size === 'One size' ? ui("One size") : size}
                 </th>
               ))}
             </tr>
@@ -175,7 +178,7 @@ function VariantDetail({
           <tbody>
             {colours.map((colour) => (
               <tr key={colour}>
-                <th scope="row">{colour}</th>
+                <th scope="row">{colour === 'Any colour' ? ui("Any colour") : colour}</th>
                 {sizes.map((size) => {
                   const v = options.get(JSON.stringify([colour, size]));
                   return (
@@ -184,7 +187,7 @@ function VariantDetail({
                         <>
                           <button
                             type="button"
-                            aria-label={'Update ' + v.stock.name}
+                            aria-label={ui("Update") + " " + v.stock.name}
                             className={
                               out(v)
                                 ? 'variant-out'
@@ -197,7 +200,7 @@ function VariantDetail({
                             {v.available}
                           </button>
                           <small>
-                            {v.stock.onHand} on hand · {v.held} held
+                            {v.stock.onHand} {ui("on hand ·")} {v.held} {ui("held")}
                           </small>
                           <small>{formatMoney(v.item.price, currency)}</small>
                         </>
@@ -213,8 +216,7 @@ function VariantDetail({
         </table>
       </div>
       <p>
-        Available is the physical count minus the pieces held by confirmed,
-        packed and booked orders. Select a number to update stock.
+        {ui("Available is the physical count minus the pieces held by confirmed, packed and booked orders. Select a number to update stock.")}
       </p>
     </div>
   );
@@ -232,7 +234,7 @@ export default function Variants({ setup }: { setup: SetupSnapshot }) {
     [detail, setDetail] = useState(false),
     [edit, setEdit] = useState<Variant>();
   if (!data || data.outletId !== setup.outlet.id)
-    return <p aria-busy="true">Loading products…</p>;
+    return <p aria-busy="true">{ui("Loading products…")}</p>;
   const products = new Map<string, Variant[]>();
   for (const v of data.variants) {
     const id = stockNameKey(v.product),
@@ -245,9 +247,9 @@ export default function Variants({ setup }: { setup: SetupSnapshot }) {
       ...new Set(data.variants.map((v) => v.stock.category).filter(Boolean)),
     ];
   const filters = [
-    ['all', 'All ' + groups.length],
-    ['low', 'Low ' + groups.filter(([, list]) => list.some(low)).length],
-    ['out', 'Sold out ' + groups.filter(([, list]) => list.some(out)).length],
+    ['all', ui("All") + " " + groups.length],
+    ['low', ui("Low") + " " + groups.filter(([, list]) => list.some(low)).length],
+    ['out', ui("Sold out") + " " + groups.filter(([, list]) => list.some(out)).length],
     ...categories.map((c) => ['category/' + c, c]),
   ];
   const visible = groups.filter(([, list]) =>
@@ -278,9 +280,9 @@ export default function Variants({ setup }: { setup: SetupSnapshot }) {
     <div className="shop-products">
       <header className="app-page-heading">
         <div>
-          <h1>Products</h1>
+          <h1>{ui("Products")}</h1>
           <p>
-            {groups.length} products · {data.variants.length} variants
+            {groups.length} {ui("products ·")} {data.variants.length} {ui("variants")}
           </p>
         </div>
         <div>
@@ -288,12 +290,12 @@ export default function Variants({ setup }: { setup: SetupSnapshot }) {
             className="button button-secondary button-small"
             to="/stock?view=counts"
           >
-            Stock
+            {ui("Stock")}
           </Link>
           {owner && (
             <Button small onClick={() => setEditor(true)}>
               <MiseIcon name="plus" size={16} />
-              Add
+              {ui("Add")}
             </Button>
           )}
         </div>
@@ -302,8 +304,8 @@ export default function Variants({ setup }: { setup: SetupSnapshot }) {
       <div className="variant-layout">
         <div className="variant-list">
           <input
-            aria-label="Search products"
-            placeholder="Search products"
+            aria-label={ui("Search products")}
+            placeholder={ui("Search products")}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -345,7 +347,7 @@ export default function Variants({ setup }: { setup: SetupSnapshot }) {
                     <span>
                       <strong>{first.product}</strong>
                       <small>
-                        {prices.some((p) => p !== least) ? 'From ' : ''}
+                        {prices.some((p) => p !== least) ? ui("From") : ''}
                         {formatMoney(least, setup.outlet.currency)} ·{' '}
                         {optionSummary(list)}
                       </small>
@@ -371,13 +373,13 @@ export default function Variants({ setup }: { setup: SetupSnapshot }) {
             <Card>
               <h2>
                 {groups.length
-                  ? 'No matching products'
-                  : 'Add your first product option'}
+                  ? ui("No matching products")
+                  : ui("Add your first product option")}
               </h2>
               <p>
                 {groups.length
-                  ? 'Try a different colour, size or category.'
-                  : 'Set a price and physical count for each colour or size. Existing counts stay in Stock.'}
+                  ? ui("Try a different colour, size or category.")
+                  : ui("Set a price and physical count for each colour or size. Existing counts stay in Stock.")}
               </p>
             </Card>
           )}
@@ -387,9 +389,9 @@ export default function Variants({ setup }: { setup: SetupSnapshot }) {
       {detail && panel && (
         <Modal
           open
-          title="Product options"
+          title={ui("Product options")}
           variant="sheet"
-          closeLabel="Close details"
+          closeLabel={ui("Close details")}
           onClose={() => setDetail(false)}
         >
           {panel}
@@ -404,7 +406,7 @@ export default function Variants({ setup }: { setup: SetupSnapshot }) {
             setQuery('');
             setFilter('all');
             setSelected(stockNameKey(name.split(' · ')[0]));
-            setNotice(name + ' added.');
+            setNotice(name + (bangla ? " যোগ হয়েছে।" : " added."));
           }}
         />
       )}
@@ -413,7 +415,7 @@ export default function Variants({ setup }: { setup: SetupSnapshot }) {
           open
           variant="sheet"
           title={edit.stock.name}
-          closeLabel="Close adjustment"
+          closeLabel={ui("Close adjustment")}
           onClose={() => setEdit(undefined)}
         >
           <div className="stock-page">
@@ -421,7 +423,7 @@ export default function Variants({ setup }: { setup: SetupSnapshot }) {
               item={edit.stock}
               onDone={() => {
                 setEdit(undefined);
-                setNotice('Stock change saved.');
+                setNotice(ui("Stock change saved."));
               }}
             />
           </div>

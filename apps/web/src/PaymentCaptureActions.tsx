@@ -1,3 +1,4 @@
+import {ui,productLabel,bangla} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { PaymentOriginalTarget } from './PaymentOriginalTarget';
@@ -30,15 +31,20 @@ import {
 } from './data/payment-capture';
 import { errorText, khataDate } from './khata-data';
 
+// A shop can name its own wallets. Translate only the built-in payment methods.
+function paymentMethodLabel(name: string) {
+  return name === 'Cash' || name === 'Card' || name === 'Bank transfer' ? ui(name) : name;
+}
+
 const historyLabels: Record<string, string> = {
-  'payment.capture': 'Details saved',
-  'payment.edit': 'Checked details changed',
-  'payment.match': 'Receipt or order linked',
-  'payment.unmatch': 'Link removed',
-  'payment.record': 'Received money recorded',
-  'payment.record-undo': 'Original financial undo saved',
-  'payment.void': 'Observation set aside',
-  'payment.reopen': 'Observation reopened',
+  'payment.capture': ui("Details saved"),
+  'payment.edit': ui("Checked details changed"),
+  'payment.match': ui("Receipt or order linked"),
+  'payment.unmatch': ui("Link removed"),
+  'payment.record': ui("Received money recorded"),
+  'payment.record-undo': ui("Original financial undo saved"),
+  'payment.void': ui("Observation set aside"),
+  'payment.reopen': ui("Observation reopened"),
 };
 
 export function PaymentCaptureActions({
@@ -153,7 +159,7 @@ export function PaymentCaptureActions({
         target = { kind, id: targetId };
       else
         throw Error(
-          'Choose an actual order, customer account or a new counter receipt.',
+          ui("Choose an actual order, customer account or a new counter receipt."),
         );
       const comparison = await compareSavedPaymentMoney(
         db,
@@ -189,7 +195,7 @@ export function PaymentCaptureActions({
         if (original) return original.receipt;
         throw problem;
       }
-    }, 'Received money recorded once. Its original receipt is kept.');
+    }, ui("Received money recorded once. Its original receipt is kept."));
   }
   async function undoMoney() {
     if (!undo) return;
@@ -212,7 +218,7 @@ export function PaymentCaptureActions({
         if (original) return original.receipt;
         throw problem;
       }
-    }, 'Original financial undo saved. The source and history are kept.');
+    }, ui("Original financial undo saved. The source and history are kept."));
   }
   if (editing)
     return (
@@ -231,7 +237,7 @@ export function PaymentCaptureActions({
                   { id: newInboxId(), revision: p.revision },
                   input,
                 ),
-              'Checked details updated; the original proposal is kept.',
+              ui("Checked details updated; the original proposal is kept."),
             )
           }
           onCancel={() => setEditing(false)}
@@ -244,74 +250,70 @@ export function PaymentCaptureActions({
       </>
     );
   return (
-    <section className="payment-saved" aria-label="Saved payment review">
+    <section className="payment-saved" aria-label={ui("Saved payment review")}>
       <header>
         <h2>
           {posting
-            ? 'Money recorded'
+            ? ui("Money recorded")
             : p.association
-              ? 'Payment linked'
+              ? ui("Payment linked")
               : available
-                ? 'Details saved'
-                : 'Set aside'}
+                ? ui("Details saved")
+                : ui("Set aside")}
         </h2>
         <p>
-          {formatMoney(p.amount, p.currency)} · {p.methodName}
+          {formatMoney(p.amount, p.currency)} · {paymentMethodLabel(p.methodName)}
         </p>
       </header>
       <p>
-        Times below use {setup.outlet.timezone}; the original source clock is
-        kept in history.
+        {ui("Times below use")} {setup.outlet.timezone}{ui("; the original source clock is kept in history.")}
       </p>
       <dl className="payment-details">
         <div>
-          <dt>Reference</dt>
+          <dt>{ui("Reference")}</dt>
           <dd dir="auto">
-            {p.reference || 'None entered'}
+            {p.reference || ui("None entered")}
             {p.referenceScope ? ' · ' + p.referenceScope : ''}
           </dd>
         </div>
         <div>
-          <dt>Received</dt>
+          <dt>{ui("Received")}</dt>
           <dd>{khataDate(p.receivedAt, setup, true)}</dd>
         </div>
         <div>
-          <dt>Details saved</dt>
+          <dt>{ui("Details saved")}</dt>
           <dd>{khataDate(p.createdAt, setup, true)}</dd>
         </div>
       </dl>
       {blocked ? (
         <p role="status">
-          Keep this source and its recorded history. Use the manual payment
-          form for any new payment.
+          {ui("Keep this source and its recorded history. Use the manual payment form for any new payment.")}
         </p>
       ) : null}
       {archived ? (
         <p role="status">
-          This source is archived. Reopen it in Inbox before changing this
-          review.
+          {ui("This source is archived. Reopen it in Inbox before changing this review.")}
         </p>
       ) : null}
       {posting ? (
         <section className="payment-financial-original">
-          <h3>Original financial recording</h3>
+          <h3>{ui("Original financial recording")}</h3>
           <p>
             {formatMoney(posting.money.amount, posting.money.currency)} ·{' '}
-            {posting.money.methodName}
+            {paymentMethodLabel(posting.money.methodName)}
           </p>
           <p>
-            Recorded {khataDate(posting.at, setup, true)}. Received{' '}
+            {ui("Recorded")} {khataDate(posting.at, setup, true)}{ui(". Received")}{' '}
             {khataDate(posting.money.receivedAt, setup, true)}.
           </p>
-          <p>Original receipt · {posting.receipt.id}.</p>
+          <p>{ui("Original receipt ·")} {posting.receipt.id}.</p>
           {currentTarget ? (
             <PaymentOriginalTarget target={currentTarget} />
           ) : null}
           {posting.note ? <p dir="auto">{posting.note}</p> : null}
           {saved.associationCurrent === false ? (
             <p>
-              The actual financial receipt changed after this recording. Check
-              its current history before correcting it.
+              {ui("The actual financial receipt changed after this recording. Check its current history before correcting it.")}
             </p>
           ) : null}
           <Button
@@ -331,36 +333,36 @@ export function PaymentCaptureActions({
               })
             }
           >
-            Review original undo
+            {ui("Review original undo")}
           </Button>
         </section>
       ) : p.association ? (
         <section className="payment-association">
           <h3>
             {p.association.kind === 'order'
-              ? 'Linked unpaid order'
-              : 'Linked recorded receipt'}
+              ? ui("Linked unpaid order")
+              : ui("Linked recorded receipt")}
           </h3>
           <p>
             {p.association.kind === 'order'
-              ? 'This link records no money. If the money arrived, review a separate financial payment for this order.'
-              : 'The money was already recorded. Linking it changes no balance or sales total.'}
+              ? ui("This link records no money. If the money arrived, review a separate financial payment for this order.")
+              : ui("The money was already recorded. Linking it changes no balance or sales total.")}
           </p>
           <p>
             {saved.associationCurrent === false
-              ? 'The linked record changed. Check it again.'
-              : 'The original link is kept with this source.'}
+              ? ui("The linked record changed. Check it again.")
+              : ui("The original link is kept with this source.")}
           </p>
           {currentTarget ? (
             <PaymentOriginalTarget target={currentTarget} />
           ) : null}
           {p.association.kind !== 'order' ? (
-            <p>Original linked receipt · {p.association.id}.</p>
+            <p>{ui("Original linked receipt ·")} {p.association.id}.</p>
           ) : null}
           {p.association.kind === 'order' ? (
             <>
               <label className="inbox-field">
-                Recording note (optional)
+                {ui("Recording note (optional)")}
                 <textarea
                   rows={3}
                   maxLength={4000}
@@ -391,7 +393,7 @@ export function PaymentCaptureActions({
                   })
                 }
               >
-                Review payment for linked order
+                {ui("Review payment for linked order")}
               </Button>
             </>
           ) : null}
@@ -405,23 +407,22 @@ export function PaymentCaptureActions({
                     id: newInboxId(),
                     revision: p.revision,
                   }),
-                'Link removed. Recorded money is unchanged.',
+                ui("Link removed. Recorded money is unchanged."),
               )
             }
           >
-            Remove link
+            {ui("Remove link")}
           </Button>
         </section>
       ) : available ? (
         <>
           <section className="payment-matches">
-            <h3>Find an existing match</h3>
+            <h3>{ui("Find an existing match")}</h3>
             <p>
-              Match by the checked amount and received time. A link records no
-              new money.
+              {ui("Match by the checked amount and received time. A link records no new money.")}
             </p>
             <label className="inbox-field">
-              Matching window (minutes)
+              {ui("Matching window (minutes)")}
               <input
                 type="number"
                 min="1"
@@ -446,7 +447,7 @@ export function PaymentCaptureActions({
                     Number(windowMinutes) > 1440
                   )
                     throw Error(
-                      'Choose a matching window from 1 to 1,440 minutes.',
+                      ui("Choose a matching window from 1 to 1,440 minutes."),
                     );
                   const value = await compareSavedPayment(db, review, {
                     windowMs: Number(windowMinutes) * 60000,
@@ -456,16 +457,16 @@ export function PaymentCaptureActions({
                 })
               }
             >
-              Find matches
+              {ui("Find matches")}
             </Button>
             {matches ? (
               <>
                 <p role="status">
                   {matches.result.eligibleCount === 0
-                    ? 'No current match found.'
+                    ? ui("No current match found.")
                     : matches.result.eligibleCount === 1
-                      ? 'One current match found.'
-                      : 'Showing the closest ' +
+                      ? ui("One current match found.")
+                      : bangla ? matches.result.eligibleCount + 'টি মিলের মধ্যে সবচেয়ে কাছাকাছি ' + matches.result.candidates.length + 'টি দেখানো হচ্ছে।' : 'Showing the closest ' +
                         matches.result.candidates.length +
                         ' of ' +
                         matches.result.eligibleCount +
@@ -482,8 +483,8 @@ export function PaymentCaptureActions({
                       <span>
                         {khataDate(candidate.at, setup, true)} ·{' '}
                         {candidate.state === 'recorded'
-                          ? 'Money already recorded'
-                          : 'Unpaid order'}
+                          ? ui("Money already recorded")
+                          : ui("Unpaid order")}
                       </span>
                       <Button
                         kind="secondary"
@@ -498,14 +499,14 @@ export function PaymentCaptureActions({
                                 candidate,
                                 newInboxId(),
                               ),
-                            'Payment linked. No new money was recorded.',
+                            ui("Payment linked. No new money was recorded."),
                           )
                         }
                       >
-                        Link{' '}
+                        {ui("Link")}{' '}
                         {candidate.state === 'recorded'
-                          ? 'existing receipt'
-                          : 'unpaid order'}
+                          ? ui("existing receipt")
+                          : ui("unpaid order")}
                       </Button>
                     </li>
                   ))}
@@ -514,14 +515,13 @@ export function PaymentCaptureActions({
             ) : null}
           </section>
           <section className="payment-new-money">
-            <h3>Record received money</h3>
+            <h3>{ui("Record received money")}</h3>
             <p>
-              Use this only when the money arrived and has no existing financial
-              receipt.
+              {ui("Use this only when the money arrived and has no existing financial receipt.")}
             </p>
             <fieldset disabled={disabled}>
               <label className="inbox-field">
-                Record against
+                {ui("Record against")}
                 <select
                   value={kind}
                   onChange={(event) => {
@@ -530,15 +530,15 @@ export function PaymentCaptureActions({
                     clearPlan();
                   }}
                 >
-                  <option value="">Choose what this pays</option>
-                  <option value="order">An unpaid order</option>
-                  <option value="credit">A customer's khata</option>
-                  <option value="counter">A new counter receipt</option>
+                  <option value="">{ui("Choose what this pays")}</option>
+                  <option value="order">{ui("An unpaid order")}</option>
+                  <option value="credit">{ui("A customer's khata")}</option>
+                  <option value="counter">{ui("A new counter receipt")}</option>
                 </select>
               </label>
               {kind === 'order' ? (
                 <label className="inbox-field">
-                  Unpaid order
+                  {ui("Unpaid order")}
                   <select
                     value={targetId}
                     onChange={(event) => {
@@ -546,10 +546,10 @@ export function PaymentCaptureActions({
                       clearPlan();
                     }}
                   >
-                    <option value="">Choose order</option>
+                    <option value="">{ui("Choose order")}</option>
                     {choices?.data?.orders.map((order) => (
                       <option value={order.id} key={order.id}>
-                        {order.number} · {order.customer.name || 'Customer'} ·{' '}
+                        {order.number} · {order.customer.name || ui("Customer")} ·{' '}
                         {formatMoney(p.amount, p.currency)}
                       </option>
                     ))}
@@ -557,7 +557,7 @@ export function PaymentCaptureActions({
                 </label>
               ) : kind === 'credit' ? (
                 <label className="inbox-field">
-                  Customer account
+                  {ui("Customer account")}
                   <select
                     value={targetId}
                     onChange={(event) => {
@@ -565,10 +565,10 @@ export function PaymentCaptureActions({
                       clearPlan();
                     }}
                   >
-                    <option value="">Choose customer</option>
+                    <option value="">{ui("Choose customer")}</option>
                     {choices?.data?.accounts.map((account) => (
                       <option value={account.id} key={account.id}>
-                        {account.label} · owes{' '}
+                        {account.label} {ui("· owes")}{' '}
                         {formatMoney(account.balance, p.currency)}
                       </option>
                     ))}
@@ -576,7 +576,7 @@ export function PaymentCaptureActions({
                 </label>
               ) : kind === 'counter' ? (
                 <label className="inbox-field">
-                  Who (optional)
+                  {ui("Who (optional)")}
                   <input
                     maxLength={120}
                     value={who}
@@ -588,7 +588,7 @@ export function PaymentCaptureActions({
                 </label>
               ) : null}
               <label className="inbox-field">
-                Recording note (optional)
+                {ui("Recording note (optional)")}
                 <textarea
                   maxLength={4000}
                   rows={3}
@@ -606,38 +606,36 @@ export function PaymentCaptureActions({
               disabled={disabled || !kind || (kind !== 'counter' && !targetId)}
               onClick={() => void compareMoney()}
             >
-              {plan ? 'Review latest money details' : 'Review new payment'}
+              {plan ? ui("Review latest money details") : ui("Review new payment")}
             </Button>
           </section>
         </>
       ) : (
         <p>
-          This observation is set aside. Its full source and history remain
-          saved.
+          {ui("This observation is set aside. Its full source and history remain saved.")}
         </p>
       )}
       {plan ? (
         <section
           className="payment-confirm"
-          aria-label="Confirm new received money"
+          aria-label={ui("Confirm new received money")}
         >
-          <h3>Confirm new received money</h3>
+          <h3>{ui("Confirm new received money")}</h3>
           <p dir="auto">{plan.comparison.preview.label}</p>
           <p>
             {formatMoney(
               plan.comparison.preview.amount,
               plan.comparison.preview.currency,
             )}{' '}
-            · {plan.comparison.preview.methodName}
+            · {paymentMethodLabel(plan.comparison.preview.methodName)}
           </p>
           <p>
-            Received{' '}
-            {khataDate(plan.comparison.preview.receivedAt, setup, true)}. The
-            financial receipt will use the actual recording time.
+            {ui("Received")}{' '}
+            {khataDate(plan.comparison.preview.receivedAt, setup, true)}{ui(". The financial receipt will use the actual recording time.")}
           </p>
           {plan.comparison.preview.balance !== undefined ? (
             <p>
-              Current debt{' '}
+              {ui("Current debt")}{' '}
               {formatMoney(plan.comparison.preview.balance, p.currency)}.
             </p>
           ) : null}
@@ -648,48 +646,44 @@ export function PaymentCaptureActions({
               disabled={disabled}
               onChange={(event) => setConfirmed(event.target.checked)}
             />
-            This money was received and is not already recorded
+            {ui("This money was received and is not already recorded")}
           </label>
           <Button
             disabled={disabled || !confirmed}
             onClick={() => void recordMoney()}
           >
-            Record received money
+            {ui("Record received money")}
           </Button>
           <Button kind="ghost" disabled={busy} onClick={clearPlan}>
-            Cancel new payment
+            {ui("Cancel new payment")}
           </Button>
         </section>
       ) : null}
       {undo ? (
         <section
           className="payment-confirm"
-          aria-label="Confirm original financial undo"
+          aria-label={ui("Confirm original financial undo")}
         >
           <h3>
             {undo.comparison.preview.alreadyUndone
-              ? 'Acknowledge original undo'
-              : 'Undo original financial recording'}
+              ? ui("Acknowledge original undo")
+              : ui("Undo original financial recording")}
           </h3>
           <p>
-            Original receipt · {undo.comparison.preview.receiptId.slice(-8)}.
-            Recorded{' '}
+            {ui("Original receipt ·")} {undo.comparison.preview.receiptId.slice(-8)}{ui(". Recorded")}{' '}
             {khataDate(undo.comparison.preview.recordedAt, setup, true)}.
           </p>
           {undo.comparison.preview.alreadyUndone ? (
             <p>
-              The actual original money was already undone. This acknowledges
-              that result without changing money again.
+              {ui("The actual original money was already undone. This acknowledges that result without changing money again.")}
             </p>
           ) : undo.comparison.preview.expired ? (
             <p>
-              The ten-minute undo window has ended. Open the actual order,
-              account or counter history to make a manual correction.
+              {ui("The ten-minute undo window has ended. Open the actual order, account or counter history to make a manual correction.")}
             </p>
           ) : (
             <p>
-              This undoes only this source's original financial recording. The
-              full source and audit history stay saved.
+              {ui("This undoes only this source's original financial recording. The full source and audit history stay saved.")}
             </p>
           )}
           <label className="payment-check">
@@ -699,18 +693,18 @@ export function PaymentCaptureActions({
               disabled={disabled || undo.comparison.preview.expired}
               onChange={(event) => setConfirmed(event.target.checked)}
             />
-            I checked this original receipt and its undo
+            {ui("I checked this original receipt and its undo")}
           </label>
           <Button
             disabled={disabled || !confirmed || undo.comparison.preview.expired}
             onClick={() => void undoMoney()}
           >
             {undo.comparison.preview.alreadyUndone
-              ? 'Acknowledge original undo'
-              : 'Undo this recording'}
+              ? ui("Acknowledge original undo")
+              : ui("Undo this recording")}
           </Button>
           <Button kind="ghost" disabled={busy} onClick={clearPlan}>
-            Keep original recording
+            {ui("Keep original recording")}
           </Button>
         </section>
       ) : null}
@@ -725,7 +719,7 @@ export function PaymentCaptureActions({
                 setEditing(true);
               }}
             >
-              Edit checked details
+              {ui("Edit checked details")}
             </Button>
           ) : null}
           <Button
@@ -741,35 +735,35 @@ export function PaymentCaptureActions({
                     available,
                   ),
                 available
-                  ? 'Observation set aside. Money is unchanged.'
-                  : 'Observation reopened for review.',
+                  ? ui("Observation set aside. Money is unchanged.")
+                  : ui("Observation reopened for review."),
               )
             }
           >
-            {available ? 'Set observation aside' : 'Reopen observation'}
+            {available ? ui("Set observation aside") : ui("Reopen observation")}
           </Button>
         </div>
       ) : null}
       <details className="payment-history">
-        <summary>Original proposal and saved history</summary>
+        <summary>{ui("Original proposal and saved history")}</summary>
         <p>
-          Original source · {saved.original.source}. Parser version{' '}
-          {saved.original.parsed.parserVersion}. Source clock ·{' '}
+          {ui("Original source ·")} {saved.original.source}{ui(". Parser version")}{' '}
+          {saved.original.parsed.parserVersion}{ui(". Source clock ·")}{' '}
           {saved.original.parsed.sourceContext.timeZone}.
         </p>
         <dl className="payment-details">
           <div>
-            <dt>Original read</dt>
+            <dt>{ui("Original read")}</dt>
             <dd>
-              {saved.original.parsed.status} · {saved.original.parsed.channel}{' '}
-              · {saved.original.parsed.direction}
+              {productLabel(saved.original.parsed.status)} · {productLabel(saved.original.parsed.channel)}{' '}
+              · {productLabel(saved.original.parsed.direction)}
             </dd>
           </div>
           <div>
-            <dt>Proposed amount</dt>
+            <dt>{ui("Proposed amount")}</dt>
             <dd>
               {saved.original.parsed.amount === null
-                ? 'No amount found'
+                ? ui("No amount found")
                 : formatMoney(
                     saved.original.parsed.amount,
                     saved.original.parsed.currency,
@@ -777,50 +771,50 @@ export function PaymentCaptureActions({
             </dd>
           </div>
           <div>
-            <dt>Proposed reference</dt>
+            <dt>{ui("Proposed reference")}</dt>
             <dd dir="auto">
-              {saved.original.parsed.reference || 'No reference found'}
+              {saved.original.parsed.reference || ui("No reference found")}
             </dd>
           </div>
           <div>
-            <dt>Proposed time</dt>
+            <dt>{ui("Proposed time")}</dt>
             <dd>
-              {new Intl.DateTimeFormat('en-GB', {
+              {new Intl.DateTimeFormat(bangla ? 'bn-BD' : 'en-GB', {
                 timeZone: saved.original.parsed.sourceContext.timeZone,
                 dateStyle: 'medium',
                 timeStyle: 'short',
               }).format(saved.original.parsed.receivedAt)}{' '}
               · {saved.original.parsed.sourceContext.timeZone} ·{' '}
               {saved.original.parsed.timeSource === 'message'
-                ? 'from the message'
-                : 'saved-source time'}
+                ? ui("from the message")
+                : ui("saved-source time")}
             </dd>
           </div>
           <div>
-            <dt>Sender label</dt>
+            <dt>{ui("Sender label")}</dt>
             <dd dir="auto">
-              {saved.original.parsed.sourceContext.sender || 'None entered'}
+              {saved.original.parsed.sourceContext.sender || ui("None entered")}
             </dd>
           </div>
           <div>
-            <dt>Date order</dt>
+            <dt>{ui("Date order")}</dt>
             <dd>
               {saved.original.parsed.sourceContext.dateOrder ||
-                'Market default; ambiguous dates require review'}
+                ui("Market default; ambiguous dates require review")}
             </dd>
           </div>
         </dl>
         {saved.original.parsed.warnings.length ? (
           <ul>
             {saved.original.parsed.warnings.map((warning, index) => (
-              <li key={index}>{warning}</li>
+              <li key={index}>{productLabel(warning)}</li>
             ))}
           </ul>
         ) : null}
         <p>
-          First checked amount{' '}
+          {ui("First checked amount")}{' '}
           {formatMoney(saved.original.amount, saved.original.currency)} ·{' '}
-          {saved.original.methodName}. First checked received time{' '}
+          {paymentMethodLabel(saved.original.methodName)}{ui(". First checked received time")}{' '}
           {khataDate(saved.original.receivedAt, setup, true)}.
         </p>
         {p.postings
@@ -829,28 +823,28 @@ export function PaymentCaptureActions({
           .map((post) => (
             <article key={post.eventId}>
               <h3>
-                {post.undo ? 'Original recording undone' : 'Original recording'}
+                {post.undo ? ui("Original recording undone") : ui("Original recording")}
               </h3>
               <p>
                 {formatMoney(post.money.amount, post.money.currency)} ·{' '}
-                {post.money.methodName} · {khataDate(post.at, setup, true)}
+                {paymentMethodLabel(post.money.methodName)} · {khataDate(post.at, setup, true)}
               </p>
               <p>
-                Received {khataDate(post.money.receivedAt, setup, true)} ·{' '}
-                {post.target.kind} · {post.target.id.slice(-8)}.
+                {ui("Received")} {khataDate(post.money.receivedAt, setup, true)} ·{' '}
+                {productLabel(post.target.kind)} · {post.target.id.slice(-8)}.
               </p>
               {postingTargets.has(post.eventId) ? (
                 <PaymentOriginalTarget
                   target={postingTargets.get(post.eventId)!}
                 />
               ) : null}
-              <p>Original receipt · {post.receipt.id}.</p>
+              <p>{ui("Original receipt ·")} {post.receipt.id}.</p>
               {post.note ? <p dir="auto">{post.note}</p> : null}
               {post.undo ? (
                 <p>
                   {post.undo.mode === 'already-undone'
-                    ? 'Original undo acknowledged'
-                    : 'Undone'}{' '}
+                    ? ui("Original undo acknowledged")
+                    : ui("Undone")}{' '}
                   {khataDate(post.undo.at, setup, true)}.
                 </p>
               ) : null}
@@ -861,14 +855,13 @@ export function PaymentCaptureActions({
           .reverse()
           .map((row) => (
             <article key={row.eventId}>
-              <h3>Original metadata link</h3>
+              <h3>{ui("Original metadata link")}</h3>
               <p>
-                Linked {khataDate(row.at, setup, true)}. This link recorded no
-                new money.
+                {ui("Linked")} {khataDate(row.at, setup, true)}{ui(". This link recorded no new money.")}
               </p>
               <PaymentOriginalTarget target={row.target} />
               {row.receipt ? (
-                <p>Original linked receipt · {row.receipt.id}.</p>
+                <p>{ui("Original linked receipt ·")} {row.receipt.id}.</p>
               ) : null}
             </article>
           ))}
@@ -889,7 +882,7 @@ export function PaymentCaptureActions({
           metadataHistory.length,
         ) > historyLimit ? (
           <Button kind="ghost" onClick={() => setHistoryLimit((n) => n + 20)}>
-            Show older history
+            {ui("Show older history")}
           </Button>
         ) : null}
       </details>
@@ -898,7 +891,7 @@ export function PaymentCaptureActions({
           {error}
         </p>
       ) : null}
-      {busy ? <p role="status">Checking the original records…</p> : null}
+      {busy ? <p role="status">{ui("Checking the original records…")}</p> : null}
     </section>
   );
 }

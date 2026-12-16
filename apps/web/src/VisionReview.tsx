@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@mise/ui/primitives.tsx';
 import { formatMoney } from '@mise/core/money';
@@ -49,44 +50,43 @@ export function VisionReview({ review, busy, draft, start }: Props) {
   return (
     <section
       className="vision-review"
-      aria-label="Online image reader"
+      aria-label={ui("Online image reader")}
       aria-busy={checking}
     >
       <div className="vision-intro">
         <div>
-          <h2>Try the online reader</h2>
-          <p>Checking the cost sends no image.</p>
+          <h2>{ui("Try the online reader")}</h2>
+          <p>{ui("Checking the cost sends no image.")}</p>
         </div>
         {offer || checking ? (
           <Button kind="ghost" onClick={close}>
-            Cancel
+            {ui("Cancel")}
           </Button>
         ) : (
           <Button kind="secondary" disabled={busy} onClick={() => void check()}>
-            Check cost
+            {ui("Check cost")}
           </Button>
         )}
       </div>
-      {checking ? <p role="status">Checking this outlet’s allowance…</p> : null}
+      {checking ? <p role="status">{ui("Checking this outlet’s allowance…")}</p> : null}
       {error ? (
         <p role="status">
-          Online reading is unavailable. Check your connection and shop setup,
-          or use the on-device reader.
+          {ui("Online reading is unavailable. Check your connection and shop setup, or use the on-device reader.")}
         </p>
       ) : null}
       {offer && q ? (
         <div className="vision-quote" aria-live="polite">
           <dl>
             <div>
-              <dt>Per attempt</dt>
+              <dt>{ui("Per attempt")}</dt>
               <dd>{formatMoney(q.priceMinor, q.currency)}</dd>
             </div>
             <div>
-              <dt>Monthly limit</dt>
+              <dt>{ui("Monthly limit")}</dt>
               <dd>{formatMoney(q.capMinor, q.currency)}</dd>
             </div>
             <div>
-              <dt>Remaining</dt>
+              <dt>{ui("Remaining")}</dt>
               <dd>{formatMoney(left, q.currency)}</dd>
             </div>
           </dl>
@@ -96,18 +96,16 @@ export function VisionReview({ review, busy, draft, start }: Props) {
               year: 'numeric',
               timeZone: 'UTC',
             })}{' '}
-            · Resets on the first of each month at 00:00 UTC.
+            {ui("· Resets on the first of each month at 00:00 UTC.")}
           </p>
           {available ? (
             <>
               <p>
-                Send the full original image, including any personal details, to{' '}
-                <strong>{q.provider}</strong> through your shop’s server. Only
-                send images you have permission to share.
+                {ui("Send the full original image, including any personal details, to")}{' '}
+                <strong>{q.provider}</strong> {ui("through your shop’s server. Only send images you have permission to share.")}
               </p>
               <p>
-                Each attempt uses the amount shown, even if it fails or you stop
-                it.{draft ? ' A successful read replaces unsaved edits.' : ''}
+                {ui("Each attempt uses the amount shown, even if it fails or you stop it.")}{draft ? (" "+ui("A successful read replaces unsaved edits.")) : ''}
               </p>
               <Button
                 disabled={busy}
@@ -116,13 +114,12 @@ export function VisionReview({ review, busy, draft, start }: Props) {
                   start(offer);
                 }}
               >
-                Send image for {formatMoney(q.priceMinor, q.currency)}
+                {ui("Send image for")} {formatMoney(q.priceMinor, q.currency)}
               </Button>
             </>
           ) : (
             <p role="status">
-              This outlet has too little left for another read. Use the
-              on-device reader or enter the details by hand.
+              {ui("This outlet has too little left for another read. Use the on-device reader or enter the details by hand.")}
             </p>
           )}
         </div>

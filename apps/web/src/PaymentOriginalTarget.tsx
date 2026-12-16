@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { Link } from 'react-router-dom';
 import type { OriginalPaymentTarget } from './data/payment-inspection';
 
@@ -11,9 +12,9 @@ export function PaymentOriginalTarget({
       {target.kind === 'order' ? (
         <>
           <p dir="auto">
-            Order {target.number} · {target.customerName}
+            {ui("Order")} {target.number} · {target.customerName}
           </p>
-          <Link to={'/orders/' + target.id}>Open actual order</Link>
+          <Link to={'/orders/' + target.id}>{ui("Open actual order")}</Link>
         </>
       ) : target.kind === 'credit' ? (
         <>
@@ -31,17 +32,17 @@ export function PaymentOriginalTarget({
               encodeURIComponent(target.currency)
             }
           >
-            Open actual customer account
+            {ui("Open actual customer account")}
           </Link>
         </>
       ) : (
         <>
-          <p dir="auto">{target.who || 'No customer name recorded'}</p>
+          <p dir="auto">{target.who || ui("No customer name recorded")}</p>
           <p dir="auto">
             {target.shopName}
             {target.outletName ? ' · ' + target.outletName : ''}
           </p>
-          <Link to="/counter">Open counter receipts</Link>
+          <Link to="/counter">{ui("Open counter receipts")}</Link>
         </>
       )}
     </div>

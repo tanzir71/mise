@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -19,10 +20,10 @@ import { khataDate } from './khata-data';
 import './owner-tasks.css';
 import './payment-sources.css';
 const statuses = {
-  unmatched: 'Needs a match',
-  matched: 'Matched to a recorded receipt',
-  review: 'Recorded receipt changed — review again',
-  dismissed: 'Source dismissed',
+  unmatched: ui("Needs a match"),
+  matched: ui("Matched to a recorded receipt"),
+  review: ui("Recorded receipt changed — review again"),
+  dismissed: ui("Source dismissed"),
 };
 
 export function PaymentSourceReview({
@@ -43,31 +44,31 @@ export function PaymentSourceReview({
     />
   ) : (
     <div className="owner-tasks">
-      <h1>Payment review</h1>
+      <h1>{ui("Payment review")}</h1>
       <Card className="app-panel">
         <h2>
           {owner.checking
-            ? 'Opening saved requests…'
-            : 'Open this installation’s payment review'}
+            ? ui("Opening saved requests…")
+            : ui("Open this installation’s payment review")}
         </h2>
         <p role="status">
           {owner.error ||
             'Checking the original phone account saved on this device.'}
         </p>
         <Link to="/settings/sync" className="button button-primary">
-          Open Sync setup
+          {ui("Open Sync setup")}
         </Link>
         <Button
           kind="secondary"
           onClick={owner.refresh}
           disabled={owner.checking}
         >
-          Refresh access
+          {ui("Refresh access")}
         </Button>
         <Link to="/settings/payments/recovery">
-          Saved payment requests from any outlet
+          {ui("Saved payment requests from any outlet")}
         </Link>
-        <Link to="/inbox">Back to Inbox</Link>
+        <Link to="/inbox">{ui("Back to Inbox")}</Link>
       </Card>
     </div>
   );
@@ -122,7 +123,7 @@ function PaymentBoard({
         try {
           setSaved(ready.session.saved().actions.at(-1) ?? null);
         } catch {
-          setError('Keep the original data on this device and refresh access.');
+          setError(ui("Keep the original data on this device and refresh access."));
         }
     });
     return () => {
@@ -177,7 +178,7 @@ function PaymentBoard({
             reviewRequired.current = true;
             setNeedsReview(true);
             setMessage(
-              'This source changed. Review the updated details before another choice. Your draft is retained.',
+              ui("This source changed. Review the updated details before another choice. Your draft is retained."),
             );
           }
           sourceFingerprint.current = result.source.fingerprint;
@@ -201,8 +202,8 @@ function PaymentBoard({
           if (isAuth(problem)) setSource(null);
           setError(
             isAuth(problem)
-              ? 'Current outlet access is unavailable. Your saved original requests remain below.'
-              : 'The current source could not be checked. Reconnect or refresh before another review.',
+              ? ui("Current outlet access is unavailable. Your saved original requests remain below.")
+              : ui("The current source could not be checked. Reconnect or refresh before another review."),
           );
         }
       } finally {
@@ -241,8 +242,8 @@ function PaymentBoard({
         if (isAuth(problem)) setSource(null);
         setError(
           isAuth(problem)
-            ? 'Use the original phone account and current outlet access. Your saved requests are retained.'
-            : 'This step is unconfirmed or the source changed. Check the saved original result before another choice; otherwise refresh the source.',
+            ? ui("Use the original phone account and current outlet access. Your saved requests are retained.")
+            : ui("This step is unconfirmed or the source changed. Check the saved original result before another choice; otherwise refresh the source."),
         );
       }
     } finally {
@@ -252,7 +253,7 @@ function PaymentBoard({
           setSaved(ready.session.saved().actions.at(-1) ?? null);
         } catch {
           setError(
-            'Saved originals could not be read. Keep this browser’s data.',
+            ui("Saved originals could not be read. Keep this browser’s data."),
           );
         }
         setBusy(false);
@@ -275,7 +276,7 @@ function PaymentBoard({
         return;
       }
       await check();
-      setMessage('Copied.');
+      setMessage(ui("Copied."));
     } catch {
       /* An older copy cannot reopen private text after scope changes. */
     }
@@ -292,10 +293,10 @@ function PaymentBoard({
       expectedReceipt(receipt);
       setMessage(
         receipt.state === 'pending'
-          ? 'No accepted result yet. Keep this exact original until it is retried or closed.'
+          ? ui("No accepted result yet. Keep this exact original until it is retried or closed.")
           : receipt.state === 'applied'
-            ? 'The original result was recorded once. Current source facts are checked separately.'
-            : 'The original request is closed; a delayed submission cannot apply it.',
+            ? ui("The original result was recorded once. Current source facts are checked separately.")
+            : ui("The original request is closed; a delayed submission cannot apply it."),
       );
       if (receipt.state === 'applied' && saved.intent.type === 'capture')
         navigate('/inbox/payments/' + saved.intent.paymentId);
@@ -336,7 +337,7 @@ function PaymentBoard({
         ready.signal,
       );
       if (!result.eligible || !result.target)
-        throw Error('Receipt unavailable');
+        throw Error(ui("Receipt unavailable"));
       if (ready.active()) {
         setQuote(result);
         setConfirmed(false);
@@ -378,7 +379,7 @@ function PaymentBoard({
           !checked.target ||
           checked.target.fingerprint !== value.target.fingerprint
         )
-          throw Error('Receipt changed during review');
+          throw Error(ui("Receipt changed during review"));
         reviewedSource = checked.source;
         value = { ...value, target: checked.target };
       }
@@ -393,8 +394,8 @@ function PaymentBoard({
         expectedReceipt(receipt);
         setMessage(
           receipt.state === 'applied'
-            ? 'Review recorded. No money was posted or reversed.'
-            : 'The original request is closed.',
+            ? ui("Review recorded. No money was posted or reversed.")
+            : ui("The original request is closed."),
         );
         setReason('');
       }
@@ -414,12 +415,12 @@ function PaymentBoard({
     <div className="owner-tasks payment-review" data-node-id="103:900">
       <header className="owner-task-heading">
         <div>
-          <h1>{paymentId ? 'Review payment source' : 'Add payment by hand'}</h1>
-          <p>Keep the original observation and check its recorded receipt.</p>
+          <h1>{paymentId ? ui("Review payment source") : ui("Add payment by hand")}</h1>
+          <p>{ui("Keep the original observation and check its recorded receipt.")}</p>
         </div>
         <div>
           <Link className="button button-secondary" to="/inbox">
-            Back to Inbox
+            {ui("Back to Inbox")}
           </Link>
           {paymentId ? (
             <Button
@@ -432,17 +433,16 @@ function PaymentBoard({
                 setVersion((v) => v + 1);
               }}
             >
-              {needsReview ? 'Review updated source' : 'Refresh source'}
+              {needsReview ? ui("Review updated source") : ui("Refresh source")}
             </Button>
           ) : null}
           <Button kind="ghost" disabled={busy} onClick={refreshAccess}>
-            Refresh access
+            {ui("Refresh access")}
           </Button>
         </div>
       </header>
       <p className="owner-task-caption">
-        An observation does not record money. Matching links a receipt already
-        recorded by this shop.
+        {ui("An observation does not record money. Matching links a receipt already recorded by this shop.")}
       </p>
       {error ? (
         <p role="alert" className="owner-task-error">
@@ -451,18 +451,17 @@ function PaymentBoard({
       ) : null}
       {message ? <p role="status">{message}</p> : null}
       {saved ? (
-        <section aria-label="Saved payment request">
+        <section aria-label={ui("Saved payment request")}>
           <h2>
             {pending
-              ? 'Original request needs review'
-              : 'Last saved payment request'}
+              ? ui("Original request needs review")
+              : ui("Last saved payment request")}
           </h2>
           <PaymentRequestSource row={saved} />
           {pending ? (
             <>
               <p>
-                A new choice waits until this exact original is confirmed or
-                closed.
+                {ui("A new choice waits until this exact original is confirmed or closed.")}
               </p>
               <div className="owner-task-actions">
                 <Button
@@ -470,19 +469,19 @@ function PaymentBoard({
                   disabled={busy}
                   onClick={() => void recover('inspect')}
                 >
-                  Check original result
+                  {ui("Check original result")}
                 </Button>
                 <Button disabled={busy} onClick={() => void recover('submit')}>
                   {saved.closeRequested
-                    ? 'Retry original closure'
-                    : 'Retry original request'}
+                    ? ui("Retry original closure")
+                    : ui("Retry original request")}
                 </Button>
                 <Button
                   kind="ghost"
                   disabled={busy}
                   onClick={() => void recover('close')}
                 >
-                  Close original request
+                  {ui("Close original request")}
                 </Button>
               </div>
             </>
@@ -498,7 +497,7 @@ function PaymentBoard({
       ) : source ? (
         <>
           <p role="status" className="owner-task-caption">
-            {fresh ? 'Checked source' : 'Last checked source — read-only'}
+            {fresh ? ui("Checked source") : ui("Last checked source — read-only")}
             {checkedAt !== null
               ? ' · ' + khataDate(checkedAt, setup, true)
               : ''}{' '}
@@ -507,34 +506,34 @@ function PaymentBoard({
           <div className="payment-review-grid">
             <Card className="owner-task-card payment-source-facts">
               <header>
-                <h2>Observed payment</h2>
+                <h2>{ui("Observed payment")}</h2>
               </header>
               <p className="payment-amount">
                 {formatMoney(source.amount, source.currency)}
               </p>
               <dl className="owner-task-saved-source">
                 <div>
-                  <dt>Method</dt>
+                  <dt>{ui("Method")}</dt>
                   <dd dir="auto">{ownerTaskText(source.methodNameJson, 80)}</dd>
                 </div>
                 <div>
-                  <dt>Reference</dt>
+                  <dt>{ui("Reference")}</dt>
                   <dd dir="auto">
                     {ownerTaskText(source.referenceJson, 4000) ||
-                      'None recorded'}
+                      ui("None recorded")}
                   </dd>
                 </div>
                 <div>
-                  <dt>Received</dt>
+                  <dt>{ui("Received")}</dt>
                   <dd>{khataDate(source.receivedAt, setup, true)}</dd>
                 </div>
                 <div>
-                  <dt>Recorded by</dt>
+                  <dt>{ui("Recorded by")}</dt>
                   <dd dir="auto">{ownerTaskText(source.authorJson, 200)}</dd>
                 </div>
                 {source.fromPhone ? (
                   <div>
-                    <dt>From</dt>
+                    <dt>{ui("From")}</dt>
                     <dd>{source.fromPhone}</dd>
                   </div>
                 ) : null}
@@ -542,50 +541,48 @@ function PaymentBoard({
               <details
                 open={ownerTaskText(source.sourceJson, 16000).length < 300}
               >
-                <summary>Complete original source</summary>
+                <summary>{ui("Complete original source")}</summary>
                 <p className="owner-task-literal" dir="auto">
                   {ownerTaskText(source.sourceJson, 16000)}
                 </p>
               </details>
               {source.reasonJson ? (
                 <p dir="auto">
-                  Review: {ownerTaskText(source.reasonJson, 4000)}
+                  {ui("Review:")} {ownerTaskText(source.reasonJson, 4000)}
                 </p>
               ) : null}
               {source.match ? (
                 <section>
-                  <h3>Recorded association</h3>
+                  <h3>{ui("Recorded association")}</h3>
                   <Receipt target={source.match.target} setup={setup} />
                   <p>
                     {source.match.valid
-                      ? 'The receipt still matches its recorded financial facts.'
-                      : 'The recorded receipt changed or was reversed. Review it again; the original association remains historical.'}
+                      ? ui("The receipt still matches its recorded financial facts.")
+                      : ui("The recorded receipt changed or was reversed. Review it again; the original association remains historical.")}
                   </p>
                 </section>
               ) : null}
               <footer>
                 <Button kind="secondary" onClick={() => void copy(sourceCopy)}>
-                  Copy source
+                  {ui("Copy source")}
                 </Button>
               </footer>
             </Card>
             <Card className="owner-task-card payment-match-picker">
               <header>
-                <h2>Recorded receipts</h2>
+                <h2>{ui("Recorded receipts")}</h2>
               </header>
               <p>
-                Choose a receipt with the same amount, currency and method. Only
-                records currently available to this outlet are offered.
+                {ui("Choose a receipt with the same amount, currency and method. Only records currently available to this outlet are offered.")}
               </p>
               <Button disabled={disabled} onClick={() => void receipts()}>
-                Check recorded receipts
+                {ui("Check recorded receipts")}
               </Button>
               {page ? (
                 <>
                   <p className="owner-task-caption">
-                    {page.targets.length} receipt
-                    {page.targets.length === 1 ? '' : 's'} on this checked page.
-                    A receipt is checked again when selected.
+                    {page.targets.length} {ui("receipt")}
+                    {bangla || page.targets.length === 1 ? '' : 's'} {ui("on this checked page. A receipt is checked again when selected.")}
                   </p>
                   <div className="payment-candidates">
                     {page.targets.map((target) => (
@@ -596,15 +593,14 @@ function PaymentBoard({
                           disabled={disabled}
                           onClick={() => void choose(target)}
                         >
-                          Review receipt {target.financialId.slice(-6)}
+                          {ui("Review receipt")} {target.financialId.slice(-6)}
                         </Button>
                       </div>
                     ))}
                   </div>
                   {!page.targets.length ? (
                     <p>
-                      No eligible receipt was found on this page. The source
-                      stays open for manual review.
+                      {ui("No eligible receipt was found on this page. The source stays open for manual review.")}
                     </p>
                   ) : null}
                   {page.next ? (
@@ -613,32 +609,31 @@ function PaymentBoard({
                       disabled={disabled}
                       onClick={() => void receipts(true)}
                     >
-                      Older receipts
+                      {ui("Older receipts")}
                     </Button>
                   ) : null}
                 </>
               ) : null}
               <footer>
                 <p>
-                  No receipt yet? Record the actual collection through its
-                  normal flow, then return to match it.
+                  {ui("No receipt yet? Record the actual collection through its normal flow, then return to match it.")}
                 </p>
                 <div className="owner-task-actions">
                   <Link className="button button-secondary" to="/orders">
-                    Open orders
+                    {ui("Open orders")}
                   </Link>
                   <Link className="button button-secondary" to="/khata">
-                    Open customer ledger
+                    {ui("Open customer ledger")}
                   </Link>
                   <Link className="button button-secondary" to="/counter">
-                    Open counter
+                    {ui("Open counter")}
                   </Link>
                 </div>
               </footer>
             </Card>
           </div>
           <Card className="owner-task-card">
-            <h2>Review by hand</h2>
+            <h2>{ui("Review by hand")}</h2>
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -646,7 +641,7 @@ function PaymentBoard({
               }}
             >
               <div className="owner-task-field">
-                <label htmlFor={reasonId}>Reason for dismissal</label>
+                <label htmlFor={reasonId}>{ui("Reason for dismissal")}</label>
                 <textarea
                   id={reasonId}
                   rows={3}
@@ -663,7 +658,7 @@ function PaymentBoard({
                   kind="secondary"
                   disabled={disabled || !reason.trim()}
                 >
-                  Dismiss source
+                  {ui("Dismiss source")}
                 </Button>
                 <Button
                   type="button"
@@ -672,31 +667,29 @@ function PaymentBoard({
                   onClick={() => void change({ type: 'undo' })}
                 >
                   {source.revision === 0
-                    ? 'Withdraw observation'
-                    : 'Undo last review'}
+                    ? ui("Withdraw observation")
+                    : ui("Undo last review")}
                 </Button>
               </div>
             </form>
             <p>
-              Dismissal and undo change the source review only. Recorded money
-              stays unchanged.
+              {ui("Dismissal and undo change the source review only. Recorded money stays unchanged.")}
             </p>
           </Card>
         </>
       ) : (
         <p role="status">
-          Check this outlet’s current source. Your personal original requests
-          remain available above.
+          {ui("Check this outlet’s current source. Your personal original requests remain available above.")}
         </p>
       )}
       <Link to="/settings/payments/recovery">
-        Saved payment requests from any outlet
+        {ui("Saved payment requests from any outlet")}
       </Link>
       <Modal
         open={quote !== null}
-        title="Confirm recorded receipt"
+        title={ui("Confirm recorded receipt")}
         variant="sheet"
-        closeLabel="Close receipt review"
+        closeLabel={ui("Close receipt review")}
         onClose={() => {
           setQuote(null);
           setConfirmed(false);
@@ -705,14 +698,13 @@ function PaymentBoard({
         {quote?.target ? (
           <div className="owner-task-detail">
             <h3>
-              Observed:{' '}
+              {ui("Observed:")}{' '}
               {formatMoney(quote.source.amount, quote.source.currency)}
             </h3>
             <p dir="auto">{ownerTaskText(quote.source.sourceJson, 16000)}</p>
             <Receipt target={quote.target} setup={setup} />
             <p>
-              This links an existing receipt. It does not confirm a provider
-              message or record another collection.
+              {ui("This links an existing receipt. It does not confirm a provider message or record another collection.")}
             </p>
             <label className="payment-confirm">
               <input
@@ -721,7 +713,7 @@ function PaymentBoard({
                 disabled={disabled}
                 onChange={(event) => setConfirmed(event.target.checked)}
               />
-              I checked this source against this recorded receipt
+              {ui("I checked this source against this recorded receipt")}
             </label>
             <Button
               disabled={disabled || !confirmed}
@@ -732,7 +724,7 @@ function PaymentBoard({
                 )
               }
             >
-              Confirm match
+              {ui("Confirm match")}
             </Button>
           </div>
         ) : null}
@@ -740,12 +732,12 @@ function PaymentBoard({
       {copyText !== null ? (
         <Modal
           open
-          title="Copy by hand"
-          closeLabel="Close manual copy"
+          title={ui("Copy by hand")}
+          closeLabel={ui("Close manual copy")}
           onClose={() => setCopyText(null)}
         >
           <div className="owner-task-field">
-            <label htmlFor={copyId}>Select and copy</label>
+            <label htmlFor={copyId}>{ui("Select and copy")}</label>
             <textarea
               id={copyId}
               ref={area}
@@ -775,7 +767,7 @@ function Receipt({
         {ownerTaskText(target.methodNameJson, 80)}
       </p>
       <p>
-        {khataDate(target.at, setup, true)} · Receipt{' '}
+        {khataDate(target.at, setup, true)} {ui("· Receipt")}{' '}
         {target.financialId.slice(-6)}
       </p>
     </div>
@@ -825,7 +817,7 @@ function CapturePayment({
             (phone.trim() && !fromPhone)
           ) {
             setError(
-              'Enter a positive amount, complete source, method and an optional phone with country code.',
+              ui("Enter a positive amount, complete source, method and an optional phone with country code."),
             );
             return;
           }
@@ -844,7 +836,7 @@ function CapturePayment({
       >
         <fieldset disabled={disabled}>
           <label className="owner-task-field">
-            Amount observed ({setup.outlet.currency})
+            {ui("Amount observed (")}{setup.outlet.currency})
             <input
               required
               inputMode="decimal"
@@ -853,21 +845,21 @@ function CapturePayment({
             />
           </label>
           <label className="owner-task-field">
-            Payment method
+            {ui("Payment method")}
             <select
               value={method}
               onChange={(event) =>
                 setMethod(event.target.value as typeof method)
               }
             >
-              <option value="cash">Cash</option>
-              <option value="wallet">Wallet or bank</option>
-              <option value="card">Card</option>
+              <option value="cash">{ui("Cash")}</option>
+              <option value="wallet">{ui("Wallet or bank")}</option>
+              <option value="card">{ui("Card")}</option>
             </select>
           </label>
           {method === 'wallet' ? (
             <label className="owner-task-field">
-              Wallet or bank name
+              {ui("Wallet or bank name")}
               <input
                 required
                 maxLength={80}
@@ -877,7 +869,7 @@ function CapturePayment({
             </label>
           ) : null}
           <label className="owner-task-field">
-            Reference (optional)
+            {ui("Reference (optional)")}
             <textarea
               rows={2}
               maxLength={4000}
@@ -886,7 +878,7 @@ function CapturePayment({
             />
           </label>
           <label className="owner-task-field">
-            Complete original source
+            {ui("Complete original source")}
             <textarea
               required
               rows={6}
@@ -896,16 +888,16 @@ function CapturePayment({
             />
           </label>
           <label className="owner-task-field">
-            Received time (optional, this device’s local time)
+            {ui("Received time (optional, this device’s local time)")}
             <input
               type="datetime-local"
               value={received}
               onChange={(event) => setReceived(event.target.value)}
             />
           </label>
-          <p>Leave the received time empty to use now.</p>
+          <p>{ui("Leave the received time empty to use now.")}</p>
           <label className="owner-task-field">
-            Sender phone (optional)
+            {ui("Sender phone (optional)")}
             <input
               type="tel"
               placeholder="+880…"
@@ -916,11 +908,10 @@ function CapturePayment({
         </fieldset>
         {error ? <p role="alert">{error}</p> : null}
         <p>
-          This records an observation for human review, with manual origin. It
-          does not prove a provider payment or change money.
+          {ui("This records an observation for human review, with manual origin. It does not prove a provider payment or change money.")}
         </p>
         <Button type="submit" disabled={disabled || !amount || !source.trim()}>
-          Save observed payment
+          {ui("Save observed payment")}
         </Button>
       </form>
     </Card>

@@ -1,3 +1,4 @@
+import {ui,productLabel} from './interface-language';
 import { useId, useState } from 'react';
 import { Button } from '@mise/ui/primitives.tsx';
 import type { Payment, SetupSnapshot } from '@mise/core/models';
@@ -81,16 +82,16 @@ export function PaymentCheckedForm({
     try {
       const value = parseMoney(amount, currency);
       if (value === null || value <= 0)
-        throw Error('Enter the positive amount received.');
+        throw Error(ui("Enter the positive amount received."));
       const fromPhone = phone.trim()
         ? normalisePhone(phone, setup.business.marketCode)
         : undefined;
       if (fromPhone === null)
         throw Error(
-          'Enter a complete phone number, or leave it blank. Never expand a masked number.',
+          ui("Enter a complete phone number, or leave it blank. Never expand a masked number."),
         );
       if (!checked)
-        throw Error('Check the details against the original source.');
+        throw Error(ui("Check the details against the original source."));
       await onSave({
         checked: true,
         amount: value,
@@ -122,23 +123,23 @@ export function PaymentCheckedForm({
     >
       <fieldset disabled={disabled}>
         <legend>
-          {payment ? 'Edit checked details' : 'Check the payment details'}
+          {payment ? ui("Edit checked details") : ui("Check the payment details")}
         </legend>
         <p>
           {parsed.status === 'manual'
-            ? 'This format needs manual entry. Any amount found is only a starting point.'
-            : 'Mise found payment details. Check them against the original.'}{' '}
-          Saving these details records no money.
+            ? ui("This format needs manual entry. Any amount found is only a starting point.")
+            : ui("Mise found payment details. Check them against the original.")}{' '}
+          {ui("Saving these details records no money.")}
         </p>
         {parsed.warnings.length ? (
           <ul className="payment-warnings">
             {parsed.warnings.map((warning, i) => (
-              <li key={i}>{warning}</li>
+              <li key={i}>{productLabel(warning)}</li>
             ))}
           </ul>
         ) : null}
         <label className="inbox-field">
-          Amount received ({currency})
+          {ui("Amount received (")}{currency})
           <input
             inputMode="decimal"
             required
@@ -150,7 +151,7 @@ export function PaymentCheckedForm({
           />
         </label>
         <label className="inbox-field">
-          Payment method
+          {ui("Payment method")}
           <select
             value={method}
             onChange={(event) => {
@@ -159,14 +160,14 @@ export function PaymentCheckedForm({
             }}
           >
             {wallets.map((name) => (
-              <option key={name}>{name}</option>
+              <option key={name} value={name}>{['Cash', 'Card', 'Bank transfer'].includes(name) ? productLabel(name) : name}</option>
             ))}
           </select>
         </label>
         {method === 'Bank transfer' ? (
           <>
             <label className="inbox-field">
-              Bank or source label
+              {ui("Bank or source label")}
               <input
                 maxLength={120}
                 aria-describedby={bankHint}
@@ -178,13 +179,12 @@ export function PaymentCheckedForm({
               />
             </label>
             <small id={bankHint}>
-              Your installation's label for this bank. It does not verify a
-              transfer.
+              {ui("Your installation's label for this bank. It does not verify a transfer.")}
             </small>
           </>
         ) : null}
         <label className="inbox-field">
-          Transaction reference (optional)
+          {ui("Transaction reference (optional)")}
           <input
             maxLength={120}
             autoComplete="off"
@@ -196,7 +196,7 @@ export function PaymentCheckedForm({
           />
         </label>
         <label className="inbox-field">
-          Sender phone (optional)
+          {ui("Sender phone (optional)")}
           <input
             type="tel"
             aria-describedby={phoneHint}
@@ -207,9 +207,9 @@ export function PaymentCheckedForm({
             }}
           />
         </label>
-        <small id={phoneHint}>Leave masked numbers blank.</small>
+        <small id={phoneHint}>{ui("Leave masked numbers blank.")}</small>
         <label className="inbox-field">
-          Received time ({zone})
+          {ui("Received time (")}{zone})
           <input
             type="datetime-local"
             step="0.001"
@@ -223,8 +223,7 @@ export function PaymentCheckedForm({
         </label>
         {parsed.timeSource === 'capture' ? (
           <p>
-            The original had no unambiguous received time. The saved-source time
-            is prefilled; check and correct it.
+            {ui("The original had no unambiguous received time. The saved-source time is prefilled; check and correct it.")}
           </p>
         ) : null}
         <label className="payment-check">
@@ -233,8 +232,7 @@ export function PaymentCheckedForm({
             checked={checked}
             onChange={(event) => setChecked(event.target.checked)}
           />
-          I checked the amount, method and received time against the original
-          source
+          {ui("I checked the amount, method and received time against the original source")}
         </label>
       </fieldset>
       {error ? (
@@ -244,7 +242,7 @@ export function PaymentCheckedForm({
       ) : null}
       <div className="payment-actions">
         <Button type="submit" disabled={disabled || !checked}>
-          {payment ? 'Save checked changes' : 'Save checked details'}
+          {payment ? ui("Save checked changes") : ui("Save checked details")}
         </Button>
         {onCancel ? (
           <Button
@@ -253,7 +251,7 @@ export function PaymentCheckedForm({
             disabled={disabled}
             onClick={onCancel}
           >
-            Keep saved details
+            {ui("Keep saved details")}
           </Button>
         ) : null}
       </div>

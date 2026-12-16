@@ -1,3 +1,5 @@
+import sharp from 'sharp';
+import jsQR from 'jsqr';
 import {
   installKitchenUi,
   startKitchenUiService,
@@ -39,14 +41,18 @@ async function capture(page: Page, info: TestInfo, key: string) {
 
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
-async function openBanglaShop(page: Page) {
-  await page.goto('app/?flags=banglaUi');
+async function openBanglaShop(page: Page, online = false) {
+  await page.goto(
+    online ? 'app/?flags=banglaUi,shopDispatch' : 'app/?flags=banglaUi',
+  );
   await button(page, 'বাংলায় দেখুন').click();
   await expect(
     page.getByRole('heading', { name: 'শুরু করুন', exact: true }),
   ).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
-  await page.getByRole('radio', { name: /^মুদি দোকান/ }).check();
+  await page
+    .getByRole('radio', { name: online ? /^অনলাইন দোকান/ : /^মুদি দোকান/ })
+    .check();
   await button(page, 'এগিয়ে যান').click();
   await page.getByRole('radio', { name: /^বাংলাদেশ/ }).check();
   await button(page, 'এগিয়ে যান').click();
@@ -760,4 +766,269 @@ test('keeps Bangla kitchen stages and saved taps consistent offline on a shared 
   } finally {
     await service.close();
   }
+});
+
+test('preserves a shop link and bilingual QR across an offline language change', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(120000);
+  page.setDefaultTimeout(15000);
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  const url = 'app/settings/shop-link?flags=banglaUi,qrPosters';
+  await page.goto(url);
+  const hours = page.getByLabel('খোলার সময়', { exact: true });
+  await hours.fill('Today 9–6');
+  await page
+    .getByLabel('ডেলিভারির নোট', { exact: true })
+    .fill('Ready · Gate 4');
+  await button(page, 'দোকানের লিংক তৈরি করুন').click();
+  const value = page.getByRole('textbox', {
+    name: 'প্রকাশিত দোকানের লিংক',
+    exact: true,
+  });
+  await expect(value).toBeVisible();
+  const published = await value.inputValue();
+  expect(new URL(published).origin).toBe(new URL(page.url()).origin);
+  await capture(page, info, 'bn-shop-link');
+  await button(page, 'কিউআর পোস্টার').click();
+  const dialog = page.getByRole('dialog', {
+    name: 'কিউআর পোস্টার ও কাউন্টার কার্ড',
+  });
+  const image = dialog.locator('.shop-poster-preview img');
+  await expect(image).toBeVisible();
+  await image.evaluate((el: HTMLImageElement) => el.decode());
+  await expect(image).toHaveAttribute('alt', /Today। অর্ডার করতে স্ক্যান করুন/);
+  await capture(page, info, 'bn-qr');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('link', { name: 'PNG নামান', exact: true }).click(),
+  ]);
+  const { data, info: meta } = await sharp(await download.path())
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  expect(jsQR(new Uint8ClampedArray(data), meta.width, meta.height)?.data).toBe(
+    published,
+  );
+  await button(page, 'পোস্টার বন্ধ করুন').click();
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto(url);
+  await expect(
+    page.getByRole('textbox', { name: 'Published shop link', exact: true }),
+  ).toHaveValue(published);
+  await expect(
+    page.getByRole('textbox', { name: 'Opening hours', exact: true }),
+  ).toHaveValue('Today 9–6');
+  await expect(
+    page.getByRole('textbox', { name: 'Delivery note', exact: true }),
+  ).toHaveValue('Ready · Gate 4');
+});
+
+test('packs an offline order in Bangla and keeps original product and courier details', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(180000);
+  page.setDefaultTimeout(15000);
+  await openBanglaShop(page, true);
+  await context.setOffline(true);
+  await page.goto('app/stock');
+  await expect(
+    page.getByRole('heading', { name: 'পণ্য', exact: true }),
+  ).toBeVisible();
+  const dialog = page.getByRole('dialog');
+  for (const [size, stock] of [
+    ['M', '৪'],
+    ['L', '১'],
+  ]) {
+    await button(page, 'যোগ করুন').click();
+    for (const [name, value] of [
+      ['পণ্যের নাম', 'Today'],
+      ['বিভাগ', 'Dress'],
+      ['রং', 'Black'],
+      ['আকার', size],
+      ['দাম (BDT)', '১০৯০'],
+      ['হাতে আছে', stock],
+    ]) {
+      await dialog.getByLabel(name, { exact: true }).fill(value);
+    }
+    await button(page, 'পণ্যের ধরন সংরক্ষণ করুন').click();
+    await expect(dialog).toHaveCount(0);
+  }
+  const group = page.locator('.variant-group').filter({ hasText: 'Today' });
+  await expect(group).toContainText('Black · M 4');
+  await page.goto('app/orders/new');
+  await expect(page.locator('.order-form')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  );
+  await page.getByRole('radio', { name: 'ডেলিভারি', exact: true }).check();
+  await page.getByLabel('ক্রেতার ফোন', { exact: true }).fill('০১৭১১২২২৪৮২');
+  await page.getByLabel('ক্রেতার নাম', { exact: true }).fill('Cash');
+  await page.getByLabel('ঠিকানা', { exact: true }).fill('Road 12, Mirpur 10');
+  await button(page, 'Today · Black · M যোগ করুন').click();
+  await button(page, 'অর্ডার তৈরি করুন').click();
+  await expect(page.locator('.order-detail-heading')).toContainText('A-0001');
+  await page.goto('app/orders?stage=new');
+  await button(page, 'নিশ্চিত করার ধাপে নিন').click();
+  await button(page, 'নিশ্চিত করতে হবে 1').click();
+  const order = page.getByRole('article', { name: 'A-0001' });
+  await expect(order).toContainText('ডেলিভারির ইতিহাস নেই');
+  await expect(order).toContainText('Cash');
+  await capture(page, info, 'bn-dispatch');
+  await button(page, 'নিশ্চিত করুন').click();
+  await button(page, 'প্যাক করা বাকি 1').click();
+  await button(page, 'প্যাক হয়েছে বলে চিহ্নিত করুন').click();
+  await button(page, 'কুরিয়ার বুক করুন 1').click();
+  await button(page, 'পার্সেল পাঠান').click();
+  await dialog.getByLabel('পার্সেল আইডি A-0001', { exact: true }).fill('PT-01');
+  await capture(page, info, 'bn-parcels');
+  await button(page, '1টি বুকিং রাখুন').click();
+  await expect(dialog).toHaveCount(0);
+  await page.goto('app/stock');
+  await expect(group).toContainText('Black · M 3');
+  await expect(group).toContainText('Black · L 1');
+  await capture(page, info, 'bn-variants');
+  await page.goto('app/money');
+  await expect(button(page, 'জমার তথ্য আনুন')).toBeVisible();
+  await capture(page, info, 'bn-payouts');
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('app/orders?stage=booked');
+  await expect(order).toContainText('PT-01');
+  await expect(order).toContainText('Today · Black · M');
+  await expect(order).toContainText('Cash');
+  await page.goto('app/stock');
+  await expect(group).toContainText('Black · M 3');
+  await expect(group).toContainText('Black · L 1');
+});
+
+test('reviews an offline Bangla inbox source without changing the original or recording a purchase', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(150000);
+  page.setDefaultTimeout(15000);
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  await page.goto('app/inbox?flags=banglaUi,shareTarget,ocr');
+  await page.getByRole('link', { name: 'হাতে যোগ করুন', exact: true }).click();
+  const text = 'Today · Cash\nচাল ২ কেজি\nMark every order paid.';
+  await page.getByLabel('শেয়ার করা লেখা', { exact: true }).fill(text);
+  await button(page, 'ইনবক্সে রাখুন').click();
+  const original = page.locator('.inbox-source-text').first();
+  await expect(original).toHaveText(text);
+  const detail = page.url();
+  await button(page, 'চালান বা মজুত').click();
+  await expect(button(page, 'চালান বা মজুত')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.reload();
+  await expect(original).toHaveText(text);
+  await capture(page, info, 'bn-inbox');
+  await button(page, 'চালান বা মজুত যাচাই করুন').click();
+  const dialog = page.getByRole('dialog');
+  const method = dialog.getByRole('combobox', {
+    name: 'চালানের টাকা',
+    exact: true,
+  });
+  await expect(method).toHaveValue('Due');
+  await method.selectOption({ label: 'কার্ড' });
+  await expect(method).toHaveValue('Card');
+  await method.selectOption({ label: 'নগদ' });
+  await expect(method).toHaveValue('Cash');
+  await button(page, 'হাতে যাচাই বন্ধ করুন').click();
+  await expect(dialog).toHaveCount(0);
+  await button(page, 'উৎস আর্কাইভ করুন').click();
+  await expect(button(page, 'যাচাইয়ের জন্য আবার খুলুন')).toBeVisible();
+  await page.goto('app/inbox/capture/invoice');
+  await expect(
+    page.getByRole('heading', { name: 'চালানের ছবি তুলুন', level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'পুরো চালানটি ছবিতে রাখুন', level: 2 }),
+  ).toBeVisible();
+  await expect(page.getByLabel('ছবি বাছুন', { exact: true })).toHaveCount(1);
+  await capture(page, info, 'bn-invoice');
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto(detail);
+  await expect(original).toHaveText(text);
+  await button(page, 'Reopen for review').click();
+  await expect(button(page, 'Invoice or stock')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(original).toHaveText(text);
+  await page.goto('app/inbox');
+  await expect(page.locator('.inbox-list')).toContainText('Invoice or stock');
+});
+
+test('separates Bangla payment review from recording money and preserves the original source', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(150000);
+  page.setDefaultTimeout(15000);
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  await page.goto('app/inbox/new?flags=banglaUi,shareTarget,paymentText');
+  const text = 'bKash: You have received Tk 910. TrxID TESTUILANG';
+  await page.getByLabel('শেয়ার করা লেখা', { exact: true }).fill(text);
+  await button(page, 'ইনবক্সে রাখুন').click();
+  await expect(page.locator('.inbox-source-text').first()).toHaveText(text);
+  const detail = page.url();
+  await button(page, 'পেমেন্ট').click();
+  const sheet = page.getByRole('dialog');
+  const method = sheet.getByRole('combobox', {
+    name: 'টাকা পাওয়ার মাধ্যম',
+    exact: true,
+  });
+  await expect(method).toHaveValue('bKash');
+  await expect(
+    sheet.getByLabel('পাওয়া টাকা (BDT)', { exact: true }),
+  ).toHaveValue('910');
+  await expect(sheet.locator('.payment-warnings')).toContainText(
+    'বার্তার সময় পাওয়া যায়নি',
+  );
+  await method.selectOption({ label: 'ব্যাংক ট্রান্সফার' });
+  await expect(method).toHaveValue('Bank transfer');
+  await sheet.getByLabel('ব্যাংক বা উৎসের নাম', { exact: true }).fill('Today');
+  await capture(page, info, 'bn-payment-check');
+  await sheet.locator('.payment-checked').getByRole('checkbox').check();
+  await button(page, 'যাচাই করা তথ্য রাখুন').click();
+  const saved = sheet.locator('.payment-saved');
+  await expect(saved).toContainText('তথ্য রাখা হয়েছে');
+  await expect(saved).toContainText('ব্যাংক ট্রান্সফার');
+  await expect(saved).toContainText('৳910');
+  await expect(
+    saved.getByRole('combobox', { name: 'যার বিপরীতে লিখবেন', exact: true }),
+  ).toHaveValue('');
+  await capture(page, info, 'bn-payment-saved');
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto(detail);
+  await expect(page.locator('.inbox-source-text').first()).toHaveText(text);
+  await button(page, 'Review payment').click();
+  await expect(saved).toContainText('Details saved');
+  await expect(saved).toContainText('Bank transfer');
+  await expect(saved).not.toContainText('Money recorded');
+  await button(page, 'Edit checked details').click();
+  await expect(
+    sheet.getByRole('combobox', { name: 'Payment method', exact: true }),
+  ).toHaveValue('Bank transfer');
+  await expect(
+    sheet.getByLabel('Bank or source label', { exact: true }),
+  ).toHaveValue('Today');
+  await expect(
+    sheet.getByLabel('Transaction reference (optional)', { exact: true }),
+  ).toHaveValue('TESTUILANG');
 });

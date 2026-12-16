@@ -1,0 +1,350 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Bangla shop link, QR, tracking, online ordering and payment settings",
+  "base": "6f8ca37e21ffe05cb38158b08cd97a6342d3b47a",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "119f2cfc5ea11653b8529ff056f7d5a6af1f9d80ec8b8322e72a47b7bd690cd3"
+    },
+    {
+      "path": "apps/web/src/BookParcels.tsx",
+      "sha256": "a10fd1d2bcf93d6ed8573c51565b11f17e79cf23c58f6359342125e16841620c"
+    },
+    {
+      "path": "apps/web/src/CaptureSource.tsx",
+      "sha256": "6b440a760020807aab7f7094bd7befe399005fb989f3caf09107f03fe8642420"
+    },
+    {
+      "path": "apps/web/src/CheckoutPolicyControls.tsx",
+      "sha256": "c7cbe5784a17c29618b77ef572903d5aeb219731d647786d056b20b02ac1eefd"
+    },
+    {
+      "path": "apps/web/src/CustomerLinkControls.tsx",
+      "sha256": "ec76662b108e7a910a9d97703ea69470c01fe04dd06678e3b6de288452ed206d"
+    },
+    {
+      "path": "apps/web/src/ImageCapture.tsx",
+      "sha256": "2239a6c69be632f3bf2ba3c005cc0ca901fd570f4e607fe81bf314f09c6a365a"
+    },
+    {
+      "path": "apps/web/src/ImageInvoice.tsx",
+      "sha256": "778aa441e36d42a5ece9d64a55a1eefda5476e016833f3a316bcb27ad3830cf9"
+    },
+    {
+      "path": "apps/web/src/Inbox.tsx",
+      "sha256": "a8d0ccb593a74e6cbed862d81111947517f4df0a0fbde876f6ffb88e3fe610c1"
+    },
+    {
+      "path": "apps/web/src/InboxForms.tsx",
+      "sha256": "7c034402ed6f39c1ab1da0289335189ed72453d018d8bdaf50d1c56f7a993237"
+    },
+    {
+      "path": "apps/web/src/PaymentCaptureActions.tsx",
+      "sha256": "9c872546792267f79c4328d084b01cbbc51fb88f71181e8ab3d63c197bcdcc55"
+    },
+    {
+      "path": "apps/web/src/PaymentCaptureReview.tsx",
+      "sha256": "dcdbe1ca1edc25bd0cdb8a510b9de2d016ce69e4350fbdece725ffb5ff2bc787"
+    },
+    {
+      "path": "apps/web/src/PaymentCheckedForm.tsx",
+      "sha256": "3c811cdafa7ac2ad7b9707052c7cc66d3842c6b67155280b241ad6d7639bc501"
+    },
+    {
+      "path": "apps/web/src/PaymentObservationNotice.tsx",
+      "sha256": "a266edbed5b856314cf5b72c67df5e3cfb50087f9908e3cc3103cc55f8e3a5c6"
+    },
+    {
+      "path": "apps/web/src/PaymentOriginalTarget.tsx",
+      "sha256": "ff27c6e4c239ee8482aec0950ccc62d5a440c091e9479c97956b0e5ea7006c99"
+    },
+    {
+      "path": "apps/web/src/PaymentRequestSource.tsx",
+      "sha256": "04a5cc32c26a69eaea37544d4e2ccf2fcb390a53d1923e69cc016fc5adb82570"
+    },
+    {
+      "path": "apps/web/src/PaymentSourceReview.tsx",
+      "sha256": "cf5fc73ead9c28d2b9f99ab22af428ede3eb2fd2436400a30e30ab57f22ac7b3"
+    },
+    {
+      "path": "apps/web/src/PublicShopControls.tsx",
+      "sha256": "ed6bc2cd435d01697d1ca6430e10d21964e6b5eb0cafad3366796d4fab28b70e"
+    },
+    {
+      "path": "apps/web/src/ShopDispatch.tsx",
+      "sha256": "71f7f3a2469219ff3ab36ab05c7b2e8a93d76d1181b78a0412140139e1818944"
+    },
+    {
+      "path": "apps/web/src/ShopLinkSettings.tsx",
+      "sha256": "3beec73750ba087aeab1b258945a290decf324b4d02f4c9371062fed77353dbd"
+    },
+    {
+      "path": "apps/web/src/ShopMoney.tsx",
+      "sha256": "6e17ef5559d579c74dd1f76d24e1c796d4deaba773b227311396d25cd880a6b3"
+    },
+    {
+      "path": "apps/web/src/ShopPoster.tsx",
+      "sha256": "bc6dde32427463ba01b78ddb37f5560665e613ab35ec41e36d05e2d8929245aa"
+    },
+    {
+      "path": "apps/web/src/ShopReturns.tsx",
+      "sha256": "c3e28c724e9a93d12ea12e343f47d902ea5c4ef98cd124970fcd25fd6a09a798"
+    },
+    {
+      "path": "apps/web/src/TrackingImport.tsx",
+      "sha256": "9befa1fbf3febb9fc2234e27e877f997074ca6373a02a7c265314cc762ff5d38"
+    },
+    {
+      "path": "apps/web/src/Variants.tsx",
+      "sha256": "5235ab302a6c4085c76a5b5470b68e9252d2a083eb57ec6d80e53e6063c6b10d"
+    },
+    {
+      "path": "apps/web/src/VisionReview.tsx",
+      "sha256": "52ffb519de9d84ef4a46060836bd15aa245935b48eb4279bc415fb001075ec7c"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "0567d1b5a08a1d833e5e00fe88c3948cb5cebb131451b3b5ea534746a8f46c04"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "2e1441fb3f9b1ddd0ecc76327a4221f0c9128d175e601b283210e2d39a2dbb02"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "d41dd09547212d895980c5a6dde8a0104a20c2583f33c5805d30cafb24821723"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "e5aa35a851ba22dd6da2ae2292cca4d4894dbb250a29ba9bd04f03cc087b0ef4"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "1b65622b172e2fce36e8eac3afe01f85c6c3804d18356507a8d12fa933f6d505"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 439,
+      "files": [
+        "tests/checkout-policy-session.test.ts",
+        "tests/courier-forms.test.ts",
+        "tests/customer-link-page.test.ts",
+        "tests/customer-link-read.test.ts",
+        "tests/customer-link-session.test.ts",
+        "tests/flags.test.ts",
+        "tests/image-capture.test.ts",
+        "tests/inbox-db.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/local-inbox.test.ts",
+        "tests/ocr-invoice.test.ts",
+        "tests/ocr.test.ts",
+        "tests/parcels.test.ts",
+        "tests/payment-capture.test.ts",
+        "tests/payment-finance.test.ts",
+        "tests/payment-inspection.test.ts",
+        "tests/payment-matches.test.ts",
+        "tests/payment-review.test.ts",
+        "tests/payment-source-recovery.test.ts",
+        "tests/payment-source-session.test.ts",
+        "tests/payment-sources.test.ts",
+        "tests/payment-wall-time.test.ts",
+        "tests/payments.test.ts",
+        "tests/payouts.test.ts",
+        "tests/public-shop-owner.test.ts",
+        "tests/public-shop.test.ts",
+        "tests/shop-dispatch.test.ts",
+        "tests/shop-links-db.test.ts",
+        "tests/shop-poster.test.ts",
+        "tests/shop-returns.test.ts",
+        "tests/shop-tracking.test.ts",
+        "tests/variants.test.ts",
+        "tests/vision-read.test.ts"
+      ],
+      "reportSha256": "69c619531f16b419bbf7ff6c004d7d3aef8032732cecf3ab8b4a4e9d1e7bf205",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 172,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "customer-links.spec.ts",
+          "image-capture.spec.ts",
+          "interface-language.spec.ts",
+          "order-checkout.spec.ts",
+          "payment-capture-ui.spec.ts",
+          "payment-sources.spec.ts",
+          "payment-text.spec.ts",
+          "public-shop.spec.ts",
+          "share-target.spec.ts",
+          "shop-dispatch.spec.ts",
+          "shop-link-settings.spec.ts",
+          "shop-poster.spec.ts",
+          "vision-read.spec.ts"
+        ],
+        "languageCases": 14,
+        "screenshots": [
+          {
+            "mode": "bn-shop-link",
+            "width": 360,
+            "sha256": "742b211a0c2dd4d44f536fa8cb20fe0054f922cd577126a11ecf49ca437e7444"
+          },
+          {
+            "mode": "bn-shop-link",
+            "width": 390,
+            "sha256": "7be3f9d499fc984938162ecc3f384287cc94b902051bf6ddb212fb16803d1fb2"
+          },
+          {
+            "mode": "bn-shop-link",
+            "width": 768,
+            "sha256": "36996b05cb7508cc03bba70280f9dfe2f1b97fe00cd898bf29acad46f849bb51"
+          },
+          {
+            "mode": "bn-shop-link",
+            "width": 1024,
+            "sha256": "6f8d9be56c015299a1e9493a40f7c019313e480f594d2f79fc2f57f6488457a6"
+          },
+          {
+            "mode": "bn-shop-link",
+            "width": 1440,
+            "sha256": "7784f3cc8d8e4b1a0302c0c1bdd1545fc5f1bbe2e6976b817e8f0f73cad55d46"
+          },
+          {
+            "mode": "bn-qr",
+            "width": 360,
+            "sha256": "2b6d4f6909a006e036d3573380ca50e4cd505775c98648383aa165e2ccdf9cf3"
+          },
+          {
+            "mode": "bn-qr",
+            "width": 390,
+            "sha256": "f115eb7ea525a26db5b5ffa38123d90c6ee7265e0351406c7ea3859ddbb66ec2"
+          },
+          {
+            "mode": "bn-qr",
+            "width": 768,
+            "sha256": "f5cac2aaced364f1e5b6972607943a7f64e55bd065c50348fd115e853fdabdf2"
+          },
+          {
+            "mode": "bn-qr",
+            "width": 1024,
+            "sha256": "e432a58272ccf5c3cec90888f84108cbc0e2856150bb91b8dcd161a460e08614"
+          },
+          {
+            "mode": "bn-qr",
+            "width": 1440,
+            "sha256": "5edb4bc012a9e34f693fbe6da2b60fdf13e1822d3cd226fe46ad92bb677acfb0"
+          }
+        ],
+        "reportSha256": "cf00bbea7f4db24109b7cdbe6dc9fd16d433b8764444877095430c9f4e27b0e4"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 172,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "customer-links.spec.ts",
+          "image-capture.spec.ts",
+          "interface-language.spec.ts",
+          "order-checkout.spec.ts",
+          "payment-capture-ui.spec.ts",
+          "payment-sources.spec.ts",
+          "payment-text.spec.ts",
+          "public-shop.spec.ts",
+          "share-target.spec.ts",
+          "shop-dispatch.spec.ts",
+          "shop-link-settings.spec.ts",
+          "shop-poster.spec.ts",
+          "vision-read.spec.ts"
+        ],
+        "languageCases": 14,
+        "screenshots": [
+          {
+            "mode": "bn-shop-link",
+            "width": 360,
+            "sha256": "42c9f428247ac7f828de6102103adad2a232189a7296a84e2e942b9b3c835df0"
+          },
+          {
+            "mode": "bn-shop-link",
+            "width": 390,
+            "sha256": "379009de0be3dbf2ca326b5bf426c366b41927fefc0cd0eb8ff7da92ad651229"
+          },
+          {
+            "mode": "bn-shop-link",
+            "width": 768,
+            "sha256": "3dcb81cd5d925e73afd12b6ffe8d29dc0cb2ef45217f11e3d2284da3fcc30cca"
+          },
+          {
+            "mode": "bn-shop-link",
+            "width": 1024,
+            "sha256": "93e762ff2d2d4ba917ccbb5f1003e5b9e6a02e932203674cebdbce474c92bdfc"
+          },
+          {
+            "mode": "bn-shop-link",
+            "width": 1440,
+            "sha256": "54269e6b2bd1a773dd6a9432c64945f105cfbac11c40d3aa24123a5afb7fae32"
+          },
+          {
+            "mode": "bn-qr",
+            "width": 360,
+            "sha256": "21ef30b751173c7b00aeb32515694d59885626c16aa2cca8834b9a1d9d5fae18"
+          },
+          {
+            "mode": "bn-qr",
+            "width": 390,
+            "sha256": "8cb6bd647020b37503f91bd319ec5bd1bb3e6ef85b82aa03ad201be44fc4b9d1"
+          },
+          {
+            "mode": "bn-qr",
+            "width": 768,
+            "sha256": "d8f194020fe48f71d753abd6b6d3f183d20fabf1c52992584f8638481bb79d8b"
+          },
+          {
+            "mode": "bn-qr",
+            "width": 1024,
+            "sha256": "c0f5c94b3a0aac1a79cac3f53d488c2d382c120c54bf682ca86bd8e522aae5dc"
+          },
+          {
+            "mode": "bn-qr",
+            "width": 1440,
+            "sha256": "8212e54f507668f7c55a4b83608afddc4725ed6f353b03f9cdc74528f50cebab"
+          }
+        ],
+        "reportSha256": "484691c3b3ed61a0d54a4dc697dd34abda9040eface48c714c22bb8f063faf4b"
+      }
+    ],
+    "visualReportSha256": "a576fc4889dc041278e27dd9a147253d5ccc5bf2ef3d9a1a05a398fa0f31a470",
+    "references": [
+      "screens/mobile/M35 · Manager — Storefront and QR.png",
+      "screens/desktop/Settings › Storefront (link, look, zones, payments).png",
+      "screens/mobile/M09 · Printable QR poster (A5, bilingual).png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Generate a shop link in the offline interface and inspect its bilingual poster at five widths. Decode the downloaded PNG to verify the destination.",
+      "Switch to English and verify the same link, shop hours and delivery note."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}
