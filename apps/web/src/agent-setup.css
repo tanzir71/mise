@@ -1,0 +1,382 @@
+.agent-setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 1220px;
+  margin-inline: auto;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.agent-setup :is(h1, h2, p, pre) {
+  margin: 0;
+}
+.agent-setup h1 {
+  font: 600 24px/32px var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.agent-setup h2 {
+  font: 600 16px/24px var(--font-sans);
+  letter-spacing: -0.01em;
+}
+.agent-setup header p,
+.agent-setup small,
+.connect-buttons p,
+.connect-copy > span {
+  font: 400 13px/18px var(--font-sans);
+  color: var(--text-700);
+}
+.agent-setup > header p {
+  margin-top: 4px;
+}
+.agent-setup .connect-phone {
+  display: none;
+}
+.agent-setup .connect-step {
+  gap: 12px;
+  padding: 20px;
+  border-radius: var(--r-lg);
+}
+.connect-step > header,
+.connect-buttons,
+.connect-step aside,
+.connect-stats strong,
+.connect-option > span,
+.connect-option > button,
+.connect-step form > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.connect-step > header > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--surface);
+  font-weight: 500;
+  font-size: 13px;
+}
+.connect-grid,
+.connect-stats,
+.connect-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.connect-grid.connect-path {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.connect-option,
+.connect-stats > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  color: var(--text);
+  text-align: left;
+}
+.connect-option:is([aria-pressed='true'], [data-on='true']) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.connect-option > span,
+.connect-option > button,
+.connect-stats strong {
+  font: 500 14px/20px var(--font-sans);
+  text-align: start;
+}
+.connect-option > button {
+  border: 0;
+  min-height: 36px;
+  background: none;
+  color: inherit;
+  padding: 0;
+  margin: -6px 0;
+}
+.agent-setup button,
+.agent-setup summary {
+  cursor: pointer;
+}
+.connect-option > span > .mise-icon:last-child:not(:first-child),
+.connect-option > button small,
+.connect-toggle {
+  margin-left: auto;
+}
+.connect-option .connect-good,
+.agent-setup .connect-good {
+  color: var(--positive-text);
+}
+.agent-setup :is(button, a, input, summary, select, textarea):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.connect-body,
+.connect-copy,
+.connect-step form {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  justify-items: start;
+  min-width: 0;
+}
+.connect-buttons {
+  flex-wrap: wrap;
+}
+.connect-step .button {
+  gap: 8px;
+  padding-inline: 14px;
+  border-radius: var(--r-sm);
+  font-size: 14px;
+  max-width: 100%;
+}
+.agent-setup .button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.connect-step :is(pre, .connect-address input) {
+  display: block;
+  max-width: 100%;
+  background: var(--ink);
+  font: 400 12px/18px var(--font-mono);
+  color: var(--surface);
+  padding: 10px 12px;
+  white-space: pre-wrap;
+  border-radius: var(--r-sm);
+  overflow-wrap: anywhere;
+}
+.connect-address {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+}
+.connect-address span,
+.connect-fields label {
+  font: 500 13px/18px var(--font-sans);
+}
+.connect-address input::placeholder {
+  color: var(--neutral-300);
+}
+.connect-body small {
+  display: block;
+}
+.connect-step aside,
+.connect-stats > div {
+  background: var(--subtle);
+  border: 0;
+  border-radius: var(--r-md);
+  padding: 12px;
+  font-size: 13px;
+}
+.connect-toggle {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  flex: none;
+}
+.connect-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.connect-step summary,
+.connect-step form > label {
+  padding-block: 8px;
+  min-height: 36px;
+}
+.connect-step input:not([type='checkbox']),
+.connect-step select,
+.connect-copy textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+}
+.connect-step :is(input[type='time'], select, textarea) {
+  padding: 8px;
+  background: var(--surface);
+  color: var(--text);
+}
+.connect-step input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--ink);
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.connect-fields {
+  width: 100%;
+  grid-template-columns: 2fr 1fr 1fr;
+}
+.connect-fields label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.connect-wake {
+  align-items: start;
+}
+.connect-copy textarea {
+  min-height: 96px;
+}
+@media (max-width: 1199px) {
+  .connect-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  .agent-setup {
+    padding-top: 12px;
+  }
+}
+@media (max-width: 767px) {
+  .agent-setup {
+    gap: 12px;
+    padding-top: 0;
+  }
+  .agent-setup .connect-phone {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .agent-setup .connect-prompt {
+    max-height: 120px;
+    overflow-y: auto;
+  }
+  .agent-setup .connect-wide {
+    display: none;
+  }
+  .agent-setup > header {
+    padding-inline: 4px;
+  }
+  .agent-setup .connect-step {
+    padding: 16px;
+    border-radius: 20px;
+    gap: 12px;
+  }
+  .agent-setup h2 {
+    font-size: 15px;
+  }
+  .connect-step > header > span {
+    width: 24px;
+    height: 24px;
+  }
+  .connect-grid.connect-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .connect-choices .connect-option {
+    padding: 0 12px;
+    border-radius: var(--r-pill);
+    min-height: 36px;
+    justify-content: center;
+  }
+  .connect-choices .connect-option[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .connect-choices .mise-icon,
+  .connect-wake .mise-icon {
+    display: none !important;
+  }
+  .connect-grid.connect-path,
+  .connect-grid.connect-wake,
+  .connect-stats {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .connect-path .connect-option,
+  .connect-wake .connect-option {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    gap: 8px;
+  }
+  .connect-path .connect-option > button,
+  .connect-wake .connect-option > button {
+    margin: 0;
+    min-height: 36px;
+  }
+  .connect-path .connect-option > button::after {
+    content: '';
+    margin-left: auto;
+    border-radius: 50%;
+    width: 12px;
+    height: 12px;
+    box-shadow: 0 0 0 1px var(--border-strong);
+  }
+  .connect-path [data-on='true'] > button::after {
+    background: var(--ink);
+    border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  .connect-body,
+  .connect-body > pre,
+  .connect-body > .connect-copy,
+  .connect-body > .connect-buttons,
+  .connect-body > .connect-buttons > .connect-copy {
+    width: 100%;
+  }
+  .connect-step .button {
+    min-height: 40px;
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .connect-step .connect-copy .button {
+    width: 100%;
+  }
+  .connect-copy,
+  .connect-buttons > .button {
+    flex: 1 1 auto;
+  }
+  .connect-step .connect-copy .button-ghost {
+    justify-content: flex-start;
+  }
+  .connect-toggle {
+    width: 36px;
+    height: 20px;
+    border-radius: var(--r-pill);
+    background: var(--border-strong);
+    padding: 2px;
+    justify-items: start;
+  }
+  .connect-toggle:before {
+    content: '';
+    display: block;
+    width: 16px;
+    height: 16px;
+    background: var(--surface);
+    border-radius: 50%;
+  }
+  [data-on='true'] .connect-toggle {
+    background: var(--ink);
+    justify-items: end;
+  }
+  .connect-stats > div {
+    padding: 0;
+    background: none;
+    gap: 4px;
+  }
+  .connect-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .connect-fields label:first-child {
+    grid-column: 1/-1;
+  }
+  .connect-wake .connect-option {
+    gap: 0;
+  }
+  .connect-step aside {
+    align-items: flex-start;
+  }
+}

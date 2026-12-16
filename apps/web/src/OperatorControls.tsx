@@ -16,6 +16,7 @@ import { Button, Card } from '@mise/ui/primitives.tsx';
 import { ActivityFeed } from './ActivityFeed';
 import { useLiveOwner, type LiveOwner } from './use-live-owner';
 import { assertCommandReceipt } from './data/command-request';
+import { useAgentSetup } from './activity-context';
 import './operator-controls.css';
 
 const clock = (time: number) =>
@@ -377,6 +378,7 @@ function Connected({
 }
 
 export default function OperatorControls({ setup }: { setup: SetupSnapshot }) {
+  const agentSetup = useAgentSetup();
   const { ready, checking, error, refresh } = useLiveOwner(setup);
   return (
     <div className="operator-activity op-board">
@@ -384,6 +386,7 @@ export default function OperatorControls({ setup }: { setup: SetupSnapshot }) {
         <div>
           <h1>Operator</h1>
           <p>{setup.outlet.name}</p>
+          {agentSetup && <Link to="/settings/operator">Connect an agent</Link>}
         </div>
       </header>
       {ready ? (

@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Connect an agent](docs/agent-setup.md) guides shops through Claude, Codex and browser setup. Owners and managers can test an assigned shift and enable a 15-minute Inbox alert during local opening hours. A separate server job can wake the agent for urgent events.
 - The opt-in [browser agent console](docs/agent-console.md) shows chats, kitchen alerts, receipt candidates and the shop’s current rules. Agents can prepare replies, create pickup orders, notify the desk and mark one task revision done. Approved requests can be recovered after a reload.
 - The [MCP server](docs/mcp-server.md) now exposes all 18 operator tools. Payment matching links an existing receipt and leaves balances unchanged. Supplier drafts and manual courier requests go to Inbox for a person to send.
 - The [remote operator](docs/mcp-server.md) can turn chats into unpaid orders, confirm orders, advance fulfilment and adjust stock. Shops control each permission and can review or reverse changes. Existing installations start with order progress and stock in Watch.

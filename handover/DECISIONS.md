@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (operator check-ins). Test the actual assigned agent with a fresh check-in and queue read on one shift within five minutes. Monitor one explicitly selected key per outlet, using daily local opening hours and one urgent Inbox task per 15-minute gap. A server job runs independently of the agent. Optional wake URLs stay in the installation’s secret manager. Each urgent generation is claimed once to avoid repeated external actions after an ambiguous response. Leave both controls off until configured.
+
 - 2026-12-16 (browser agent console). Keep browser agents on the same signed OAuth identity, per-outlet grant and server commands as MCP. A same-origin sign-in proxy supplies the credential upstream. The browser cannot choose an outlet or inherit an owner login. Keep an optional order phone in the private grant. Mark done records a shift note scoped to this agent and source revision. Reversing that note restores the task. A browser can recover an exact approved action from the server after reload. The console remains opt-in and requires a live session.
 
 - 2026-12-16 (operator payments and handoffs). Give matching its own Watch permission. Require current source and receipt fingerprints, exact method, amount and currency, and a unique link to a recorded payment. Undo removes only the link. Prepare supplier messages and courier requests through the existing Inbox delivery controls. A manual request stays unconfirmed until a person checks with the courier. Reserve carrier form automation and consignment readback for M60.

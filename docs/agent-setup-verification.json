@@ -1,0 +1,308 @@
+{
+  "milestone": "M54",
+  "complete": true,
+  "scope": "Connect Claude, Codex and other clients, check an assigned shift, notify managers after 15 quiet minutes and optionally signal urgent work",
+  "base": "76b8f7b3bc94fff522b082077273cd2d8e4ba418",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "9cdeebf62b6dd9e5b83d3768bcf3d4746651070f8b832bea364ea29c2f5f05bf"
+    },
+    {
+      "path": "README.md",
+      "sha256": "8431a29bef9c27ec58a7748e3d161d3b993260b2bc076d8d14837740347f56f9"
+    },
+    {
+      "path": "apps/web/src/AgentSetup.tsx",
+      "sha256": "ea4df0f13955abfa08537e122192df2a4ccaf181046e62cb04c5164c2252cbcf"
+    },
+    {
+      "path": "apps/web/src/LocalApp.tsx",
+      "sha256": "57d1648a8a7a9794b8f77e319b8d2ba48d88d2501a632d786fa542305943e2b1"
+    },
+    {
+      "path": "apps/web/src/OperatorControls.tsx",
+      "sha256": "51b1dccfa18831e0159d228a789e9fb8753065a855b231304dad617c57089ce6"
+    },
+    {
+      "path": "apps/web/src/activity-context.ts",
+      "sha256": "cd5efe18293a54c749cea10640325aec604dd8bb7df21a7f31ce95202d780294"
+    },
+    {
+      "path": "apps/web/src/agent-setup.css",
+      "sha256": "ad434b5a8788960da0cb03b8f52ffff17f98b246a2bd40d15d821be8068566aa"
+    },
+    {
+      "path": "apps/web/src/data/command-request.ts",
+      "sha256": "62c6935889d74387efc8a5cbf61b44f668760c2705d9a8aa3c06e50ba0cd8d54"
+    },
+    {
+      "path": "apps/web/src/data/live-store-session.ts",
+      "sha256": "4b7bb084abbeab2cd2b8d485320eff5903d0e78b331d038d4560f4a9a861bbf6"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "eab14d89c3f3611bfca87d2f7d946fd57c424c6f3182b4c60d77af08fd1731ea"
+    },
+    {
+      "path": "docs/agent-setup.md",
+      "sha256": "d5a0612b35f94b5fe6cc8527c7200bf119cd59c4211ff24377016e7ff0fd9516"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "14fff47fc4a2e95ca27afa7d1814224bfd7a93ab1e175fc42288c1ac00766951"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "3be951f183a0aeab492c36f2aab8ee6f3d93c2689c84b30e0466372206e59a6b"
+    },
+    {
+      "path": "packages/core/agent-setup.ts",
+      "sha256": "9334e770ae721ac99918475f87333a8e34276087b91b2a8b3c35e0092ce52cfa"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "167afc3fc3fc6b0d5f41ad9c372e5214952b138306003804047f408a13ed7ca9"
+    },
+    {
+      "path": "services/mcp/monitor.env.example",
+      "sha256": "d44f0d408689fea8b7e31d5f957bd0065080334afe479979161fb4d829ae71a5"
+    },
+    {
+      "path": "services/mcp/package.json",
+      "sha256": "408584011a1b6a200c7080e185bad2cdc61b5764be8d44672145e0791621a8f6"
+    },
+    {
+      "path": "services/mcp/src/check-ins.ts",
+      "sha256": "8a8c759d372f7063ed2703cececeb87722c285fe874b01f75472334e5ef477a5"
+    },
+    {
+      "path": "services/mcp/src/monitor.ts",
+      "sha256": "9b712576c95f7a4b84c16a4d456186a8d3a8139b27b154fd112a9bbe89396a0f"
+    },
+    {
+      "path": "supabase/migrations/20261216005504_operator_checkins.sql",
+      "sha256": "18442facdf8d8c0170efc85e8768a4f07812866052c130e96f7a6455ff13fb7a"
+    },
+    {
+      "path": "tests/agent-setup.test.ts",
+      "sha256": "8e40a754a05791a7aada9d33acfd6fb4bbbdfa284b926552b1ee44a5390a95d2"
+    },
+    {
+      "path": "tests/e2e/agent-setup.spec.ts",
+      "sha256": "f0e4f3fed1a8c7572813eeadeb01c4e244436eaf913b041cb1757bfcea3049c7"
+    },
+    {
+      "path": "tests/fixtures/customer-link-service.ts",
+      "sha256": "a10bf901d1298438916886ff6b4192b61657aef99dcc69382b61b8fc52d5bf26"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "serverBuild": true,
+    "artifactScan": true,
+    "sdk": "1.32.2",
+    "inspector": "2.19.0",
+    "tools": [
+      "start_shift",
+      "end_shift",
+      "ping",
+      "next_tasks",
+      "wait_for_work",
+      "read_chat",
+      "reply",
+      "create_order",
+      "confirm_order",
+      "update_order_status",
+      "update_stock",
+      "book_courier",
+      "match_payment",
+      "draft_supplier_order",
+      "ask_human",
+      "hand_over",
+      "note",
+      "undo"
+    ],
+    "unit": {
+      "passed": 524,
+      "files": [
+        "tests/activity.test.ts",
+        "tests/agent-console-gateway.test.ts",
+        "tests/agent-console.test.ts",
+        "tests/agent-setup.test.ts",
+        "tests/cloud-command-remote.test.ts",
+        "tests/cloud-commands.test.ts",
+        "tests/command-account.test.ts",
+        "tests/command-audit.test.ts",
+        "tests/commands-handler.test.ts",
+        "tests/desk-task-pages.test.ts",
+        "tests/flags.test.ts",
+        "tests/inbox-commands.test.ts",
+        "tests/live-store-session.test.ts",
+        "tests/operator-permissions.test.ts",
+        "tests/orders.test.ts",
+        "tests/owner-task-session.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/payment-source-recovery.test.ts",
+        "tests/payment-source-session.test.ts",
+        "tests/payment-sources.test.ts",
+        "tests/remote-dispatch.test.ts",
+        "tests/remote-mcp.test.ts",
+        "tests/remote-operator.test.ts",
+        "tests/remote-shop.test.ts",
+        "tests/shop-records.test.ts",
+        "tests/stock.test.ts",
+        "tests/tenant-foundation.test.ts"
+      ],
+      "reportSha256": "a094bb47c2cfacdeb325b4e9420977874ce31e285d36bb5a233dc7aa14211da7",
+      "permissions": 8,
+      "monitorTests": [
+        "limits setup and test control to this outlet and rejects stale revisions and secret-bearing responses",
+        "requires a fresh ping and list on the same active shift and records pass or timeout without handling any tasks",
+        "records successful tool calls, ignores key checks and failures, and raises one urgent manager task per 15-minute gap",
+        "observes local opening, overnight closing, pause, opt-outs, key expiry and revocation",
+        "sends only an opaque wake-up to the private installation URL after a claim and never follows redirects",
+        "copies two Codex setup commands only for clean installation addresses"
+      ],
+      "remote": [
+        "rejects cross-origin commands, missing identity, ungranted operations and a stale shift",
+        "completes one console revision without closing the shop source and can undo it",
+        "cannot hide a pending human decision or modify a live source",
+        "recovers only the approved original for the same agent until it is consumed",
+        "binds a supplier draft to the quote, stock link and recipient and withdraws an untouched task",
+        "queues one manual booking for a confirmed delivery without claiming dispatch or overwriting status",
+        "links an observation once, never posts money, and reopens the original task on undo",
+        "rejects a voided receipt even after review, and does not offer a wrong amount",
+        "keeps legacy settings, limited keys and paused outlets from performing new work",
+        "rejects a changed supplier link and a stale handover without consuming approval",
+        "uses resource metadata, verifies the access token audience and scopes, and fails closed on key removal",
+        "keeps pending credentials inactive and retries lost enrollment and revocation results without issuing a second key",
+        "returns literal chat data and wakes a bounded poll on changes, timeout or revocation",
+        "MCP Inspector authenticates with PKCE, lists tools, completes the outlet cycle with all 18 tools listed and refuses limit violations",
+        "allows only the verified owner to issue a scoped key and never stores or returns its raw value",
+        "starts, reads only its chats, awaits an exact human decision and queues one manual reply",
+        "withdraws open notes once, preserves handover and rejects key use after revocation",
+        "respects live quiet hours, checks timeout bounds and rolls a failed reply back with the approval",
+        "the server-only command route transmits a hash and hides backend details",
+        "follows restaurant status rules without skipping a step",
+        "follows online_shop status rules without skipping a step",
+        "follows corner_shop status rules without skipping a step",
+        "follows food_stall status rules without skipping a step",
+        "rechecks exact Ask details and rejects changed requests, limits, prices and other outlets",
+        "cancels an untouched operator order without deleting its audit trail",
+        "blocks concurrent edits, negative stock, stale snapshots and revoked keys",
+        "treats a manual edit as a handover and respects a declined stock review",
+        "creates a scoped cash order once and reverses only the newest unchanged status",
+        "records a fractional stock movement, replays it safely and restores the count exactly once"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "agent-console.spec.ts",
+          "agent-setup.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "setupCases": 4,
+        "screenshots": [
+          {
+            "mode": "agent-setup",
+            "width": 360,
+            "sha256": "72e6678e3ec622c62c2ba99d4793f337e19f232150f0a42cc7e33c3fdc2b9d81"
+          },
+          {
+            "mode": "agent-setup",
+            "width": 390,
+            "sha256": "4fa0d37e92e82bf1a42a9fadee6e6a671aaa7a76438612b3d7d057ea31835e91"
+          },
+          {
+            "mode": "agent-setup",
+            "width": 768,
+            "sha256": "dc8e3e1bec2fe65ac47fdaeb11dd31b57dc1aed0cf36f8157baa9aad0a83dee5"
+          },
+          {
+            "mode": "agent-setup",
+            "width": 1024,
+            "sha256": "d5d4bf2af40f8a298184193ee68a8f9bb138cafca33d859acc823577abc85e18"
+          },
+          {
+            "mode": "agent-setup",
+            "width": 1440,
+            "sha256": "998d4b458a480c094755dc00d9078e594c6c688f0eb2a173e70a9e69b55d9a9a"
+          }
+        ],
+        "reportSha256": "6fe683612ce689e3627867231f0e0231659f0fb0956d258446790077f685abef"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "agent-console.spec.ts",
+          "agent-setup.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "setupCases": 4,
+        "screenshots": [
+          {
+            "mode": "agent-setup",
+            "width": 360,
+            "sha256": "72e6678e3ec622c62c2ba99d4793f337e19f232150f0a42cc7e33c3fdc2b9d81"
+          },
+          {
+            "mode": "agent-setup",
+            "width": 390,
+            "sha256": "4fa0d37e92e82bf1a42a9fadee6e6a671aaa7a76438612b3d7d057ea31835e91"
+          },
+          {
+            "mode": "agent-setup",
+            "width": 768,
+            "sha256": "e74a0e94ed8bf66e4b7516f4286f7645d0b8c6517655919fb3105c75d1ac8b90"
+          },
+          {
+            "mode": "agent-setup",
+            "width": 1024,
+            "sha256": "8a5fda6730d9827b9a60510986f165c090c39da398d2071412fcafe2d09f66a2"
+          },
+          {
+            "mode": "agent-setup",
+            "width": 1440,
+            "sha256": "ee107e031007f8d5982814b12128aac426e9062d47c638eb324e57e48f9121a7"
+          }
+        ],
+        "reportSha256": "5c3f6d5112c87a3e6730035516260a94ac885657fd4b2e72298efd7034ed693e"
+      }
+    ],
+    "visualReportSha256": "5002600c69f0824739e03cafe4a873ac1a6437f26fc17c3bd055ca9599e10071",
+    "references": [
+      "screens/mobile/M32 · Manager — Connect an agent (Claude or Codex).png",
+      "screens/operator/Settings › Connect an AI operator (Claude, Codex, other).png"
+    ],
+    "checks": [
+      "Verify the selected outlet, key, current revision, owner and manager permissions. Require a fresh ping and task-list read on one active shift within five minutes.",
+      "Reject stale, paused and revoked access. Clear live state offline. Exercise system share, blocked clipboard, URL validation, overnight hours, opt-out and a timed-out test.",
+      "Exercise one urgent task at 15 quiet minutes, deduplication and rearming. Verify an external signal carries no customer details or database credentials and redirects are refused.",
+      "Run all 18 MCP tools through loopback OAuth and the official Inspector. Exercise both hosting paths, five responsive widths and automated WCAG checks."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Isolated PostgreSQL, local web and connector builds, synthetic identities, Chromium and a mocked trigger. No live Claude, Codex, private scheduler, hosted database or provider was connected."
+  }
+}

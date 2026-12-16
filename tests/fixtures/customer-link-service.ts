@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { randomBytes } from 'node:crypto';
 import { visionFixture } from './vision-service';
 import {staffGroupOn,demoGroup} from '../staff-group-fixture';
 import { once } from 'node:events';
@@ -53,11 +54,12 @@ import {capturePaymentSource,changePaymentSource,parsePaymentSourcePage} from '.
 export async function startCustomerLinkService(options:{ordering?:boolean;estimates?:boolean;checkout?:boolean;staffTeam?:boolean;liveStore?:boolean;ownerTasks?:boolean;startService?:boolean;vision?:boolean}={}) {
   const f = await createPairingDatabase(process.cwd()),
     origin = process.env.MISE_E2E_ORIGIN || 'http://127.0.0.1:4321';
+  const agentHash=randomBytes(32).toString('hex');
   let apiUrl = '',
     lose: string | null = null;
   const rpcs: Record<string, string[]> = {
     ...(options.startService?{portal_coverage:['p_outlet_id'],service_snapshot:['p_outlet_id'],start_service:['p_outlet_id','p_expected','p_id','p_event_id']}:{}),
-    ...(options.ownerTasks?{manage_operator:['p_outlet_id','p_action','p_revision','p_value'],read_owner_task_page:['p_outlet_id','p_filter','p_after_at','p_after_id','p_version','p_limit'],act_owner_task:['p_outlet_id','p_operation','p_intent_json'],read_payment_source:['p_outlet_id','p_payment_id'],read_payment_match:['p_outlet_id','p_payment_id','p_kind','p_target_id'],read_payment_candidates:['p_outlet_id','p_payment_id','p_fingerprint','p_after_at','p_after_kind','p_after_id','p_limit'],act_payment_source:['p_outlet_id','p_operation','p_intent_json']}:{}),
+    ...(options.ownerTasks?{operator_setup:['p_outlet_id','p_action','p_revision','p_value'],manage_operator:['p_outlet_id','p_action','p_revision','p_value'],read_owner_task_page:['p_outlet_id','p_filter','p_after_at','p_after_id','p_version','p_limit'],act_owner_task:['p_outlet_id','p_operation','p_intent_json'],read_payment_source:['p_outlet_id','p_payment_id'],read_payment_match:['p_outlet_id','p_payment_id','p_kind','p_target_id'],read_payment_candidates:['p_outlet_id','p_payment_id','p_fingerprint','p_after_at','p_after_kind','p_after_id','p_limit'],act_payment_source:['p_outlet_id','p_operation','p_intent_json']}:{}),
     ...(options.liveStore?{read_live_store:['p_outlet_id','p_all_outlets','p_period','p_after_outlet','p_view_outlet_id']}:{}),
     ...(options.staffTeam?{manage_staff_group:['p_outlet_id','p_expected','p_choice'],read_staff_context:['p_outlet_id','p_member_id'],read_staff_board:['p_outlet_id','p_after','p_page_size'],change_staff_action:['p_outlet_id','p_action_json','p_operation'],read_staff_links:['p_outlet_id','p_member_id','p_after'],change_staff_link:['p_outlet_id','p_action_json','p_operation']}:{}),
     ...((options.ordering||options.estimates||options.checkout)?{read_checkout_policy:['p_outlet_id','p_order_id'],change_checkout_policy:['p_outlet_id','p_action','p_operation']}:{}),
@@ -413,12 +415,12 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
                 who(headers.get('Authorization')?.slice(7) ?? ''),
                 'authenticated',
                 `select public.${rpc}(${keys.map((k, i) => k + '=>' + ('$' + (i + 1))).join(',')}) data`,
-                keys.map((k) => rpc==='manage_operator'?(k==='p_value'&&body[k]!==null?JSON.stringify(body[k]):body[k]):(['p_change','p_action','p_expected'].includes(k)||k==='p_choice'&&body[k]!==null)?JSON.stringify(body[k]):body[k]),
+                keys.map((k) => ['manage_operator','operator_setup'].includes(rpc)?(k==='p_value'&&body[k]!==null?JSON.stringify(body[k]):body[k]):(['p_change','p_action','p_expected'].includes(k)||k==='p_choice'&&body[k]!==null)?JSON.stringify(body[k]):body[k]),
               ),
             );
           } catch (error) {
             const code=error&&typeof error==='object'&&'code' in error?String(error.code):'';
-            const staffRpc=['manage_operator','manage_staff_group','read_staff_context','read_staff_board','change_staff_action','read_staff_links','change_staff_link','read_owner_task_page','act_owner_task','read_payment_source','read_payment_match','read_payment_candidates','act_payment_source'].includes(rpc);
+            const staffRpc=['operator_setup','manage_operator','manage_staff_group','read_staff_context','read_staff_board','change_staff_action','read_staff_links','change_staff_link','read_owner_task_page','act_owner_task','read_payment_source','read_payment_match','read_payment_candidates','act_payment_source'].includes(rpc);
             const status=(staffRpc||['read_order_estimate','change_order_estimate','read_checkout_policy','change_checkout_policy'].includes(rpc))?code==='42501'?403:code==='PT409'||code==='23505'||staffRpc&&code==='40001'?409:code.startsWith('22')?400:503:403;
             response = json({ error: status===403?'Access denied':'Review the original action' },status);
           }
@@ -466,6 +468,20 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
       const action={kind:'courier',target:order.id,revision:order.revision,amount:1000,currency:'BDT',carrier:'Local rider'};
       return f.asRole(null,'service_role','select public.propose_operator_action($1,$2,$3,$4) data',[deviceId(11),deviceId(106),newInboxId(),JSON.stringify(action)]);
     },
+    async enrollTestAgent(){
+      if(!options.ownerTasks)throw Error('Operator fixture is not enabled');
+      return f.asRole(1,'authenticated','select public.operator_key($1,null,$2,$3,$4,$5) data',
+       [deviceId(11),'Shop operator',agentHash,['start_shift','end_shift','ping','next_tasks','wait_for_work','read_chat'],Date.now()+3600000]);
+    },
+    async checkTestAgent(){
+      if(!options.ownerTasks)throw Error('Operator fixture is not enabled');
+      const call=(op:string,args:unknown={})=>f.asRole(null,'service_role','select public.operator_command($1,$2,$3) data',[agentHash,op,JSON.stringify(args)]);
+      await call('start_shift',{requestId:newInboxId()});await call('ping');await call('next_tasks');
+    },
+    async expireAgentTest(){
+      if(!options.ownerTasks)throw Error('Operator fixture is not enabled');
+      await f.db.query("update private.operator_monitors set tested=clock_timestamp()-interval '6 minutes' where outlet_id=$1",[deviceId(11)]);
+    },
     async operatorChat(){
       if(!options.ownerTasks)throw Error('Operator fixture is not enabled');
       const target=newInboxId();
@@ -474,7 +490,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
       const action={kind:'reply',target,revision:1,message:'Your order is ready for collection.'};
       return f.asRole(null,'service_role','select public.propose_operator_action($1,$2,$3,$4) data',[deviceId(11),deviceId(106),newInboxId(),JSON.stringify(action)]);
     },
-    async liveRevoke(){if(!options.liveStore)throw Error('Live fixture is not enabled');await f.db.query('update public.members set active=false where id=$1',[setup.owner.id]);},
+    async liveRevoke(role:1|2=1){if(!options.liveStore)throw Error('Live fixture is not enabled');await f.db.query('update public.members set active=false where id=$1',[role===1?setup.owner.id:records.members[1].id]);},
     async liveOtherBusiness(){if(!options.liveStore)throw Error('Live fixture is not enabled');await f.db.query("insert into public.businesses(id,name,business_type,market_code,created_at,updated_at) values($1,'\"Second owned shop\"','online_shop','BD',1,1)",[deviceId(3)]);await f.db.query("insert into public.outlets(id,business_id,name,timezone,currency,created_at,updated_at) values($1,$2,'\"Gulshan shop\"','Asia/Dhaka','USD',1,1)",[deviceId(31),deviceId(3)]);await f.db.query("insert into public.members(id,business_id,auth_user_id,name,role,created_at,updated_at) values($1,$2,$3,'\"Same owner\"','owner',1,1)",[deviceId(301),deviceId(3),deviceUid(1)]);},
     async liveScene(outlet=11){
       if(!options.liveStore)throw Error('Live fixture is not enabled');const branch={...setup,outlet:{...setup.outlet,id:deviceId(outlet)}};

@@ -240,7 +240,8 @@ Spec: `phases/phase-5-ai-operator.md`
   - [All 18 tools](../../docs/mcp-server.md#match-a-payment-or-prepare-a-handoff) include recorded payment matching, supplier drafts and the manual courier booking path. [The local Inspector run](../../docs/mcp-verification.json) signs in, calls every tool and rejects excess spending. Automated carrier forms and consignment readback follow in M60. No hosted installation, provider or workflow changed.
 - [x] **M53** Agent console page (`/app/agent`) for browser-only agents · S · T2
   - The [browser console](../../docs/agent-console.md) uses scoped commands and a separate agent identity. [Local verification](../../docs/agent-console-verification.json) exercises chat, kitchen and payment tasks, approval after reload, Watch, offline clearing and key revocation. The installation configures sign-in and its optional order phone. GitHub workflows and Pages remain unchanged.
-- [ ] **M54** Connect-an-agent settings (Claude/Codex instructions, start prompt, test cycle, heartbeat + 15-minute alert) · M · T4
+- [x] **M54** Connect-an-agent settings (Claude/Codex instructions, start prompt, test cycle, heartbeat + 15-minute alert) · M · T4
+  - [Agent setup](../../docs/agent-setup.md) includes Claude, Codex, other MCP clients and browser control. [Local verification](../../docs/agent-setup-verification.json) covers successful and timed-out tests, two hosting paths, a simulated 15-minute gap and private urgent triggers. Each installation configures its own scheduler and agent. No hosted job or GitHub workflow was enabled.
 - [ ] **M55** Built-in checks engine (the 12 "When → Mise" rules) feeding the task queue · M · T2
 
 ## Phase 6 — Advanced → tags `v0.7+`
