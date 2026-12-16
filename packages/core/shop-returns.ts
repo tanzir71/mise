@@ -6,6 +6,7 @@ import type {
   StockItem,
 } from './models';
 import { activeStockMoves } from './stock';
+import { variantId } from './variants';
 import { stockUnit, stockAtoms } from './stock-quantity';
 
 export type ReturnDecision =
@@ -110,7 +111,13 @@ export function returnLines(
   return rows;
 }
 export function returnTargets(row: ReturnLine, items: StockItem[]) {
-  return items.filter(
+  const bound = row.line.itemId
+    ? items.filter(
+        (i) =>
+          i.outletId === row.order.outletId && variantId(i) === row.line.itemId,
+      )
+    : [];
+  return (bound.length ? bound : items).filter(
     (i) =>
       i.outletId === row.order.outletId &&
       i.archivedAt === undefined &&

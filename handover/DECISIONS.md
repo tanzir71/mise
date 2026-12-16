@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (product variants). Create the catalogue option and its physical stock record together. Keep the item ID in a reserved stock alias preserved by the current backup and sync formats. Derive holds from confirmed, packed and booked order lines by that ID. Recheck available pieces in the local transaction and record one stock movement on dispatch or pickup. Keep unlinked lines manual. Disconnected devices cannot promise a global stock reservation.
+
 - 2026-12-16 (return inspection). Review each available line of a returned order once. Require a same-unit stock item and explicit confirmation that goods arrived and are excluded from the count. Use an ordinary stock receipt and order note in the same transaction. A write-off records the reason without charging inventory twice. Reopening a receipt follows the normal physical stock undo rules. Keep refunds separate.
 
 - 2026-12-16 (courier payouts). Compare each shop-provided statement with the courier, consignment, collection and quote saved at booking. Tie review notes to the specific booking and delivery or return event. Recheck every order revision in one local transaction. Keep the original file out of the database and keep payout review separate from sales, payment and inventory commands. Use the existing backup and sync path for order notes.

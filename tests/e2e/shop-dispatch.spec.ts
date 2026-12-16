@@ -424,7 +424,7 @@ test('reviews returned goods at five widths, restocks offline and reopens a writ
   context,
 }, info) => {
   await open(page);
-  await page.goto('app/stock');
+  await page.goto('app/stock?view=counts');
   await page
     .locator('.stock-heading')
     .getByRole('button', { name: 'Add stock item', exact: true })
@@ -507,4 +507,106 @@ test('reviews returned goods at five widths, restocks offline and reopens a writ
   await expect(
     dialog.getByRole('combobox', { name: 'Stock item' }),
   ).toContainText('3 pcs on hand');
+});
+test('reserves variants on confirmation and shows each available size offline at five widths', async ({
+  page,
+  context,
+}, info) => {
+  await open(page);
+  await page.goto('app/stock');
+  await expect(
+    page.getByRole('heading', { name: 'Products', exact: true }),
+  ).toBeVisible();
+  const option = async (
+    product: string,
+    colour: string,
+    size: string,
+    opening: string,
+  ) => {
+    await btn(page, 'Add').click();
+    const sheet = page.getByRole('dialog');
+    for (const [name, value] of [
+      ['Product name', product],
+      ['Category', product.includes('kurti') ? 'Kurtis' : 'Sarees'],
+      ['Colour', colour],
+      ['Size', size],
+      ['Price (BDT)', product.includes('kurti') ? '1090' : '3450'],
+      ['On hand', opening],
+    ]) {
+      await sheet.getByLabel(name, { exact: true }).fill(value);
+    }
+    await btn(page, 'Save product option').click();
+    await expect(sheet).toHaveCount(0);
+  };
+  await option('Cotton kurti', 'Black', 'S', '4');
+  await option('Cotton kurti', 'Black', 'M', '1');
+  await option('Cotton kurti', 'Black', 'L', '7');
+  await option('Jamdani saree', 'Red', '', '2');
+  await option('Jamdani saree', 'Green', '', '5');
+  await field(page, 'Search products').fill('Green');
+  await expect(page.locator('.variant-group')).toHaveCount(1);
+  await field(page, 'Search products').fill('');
+  await page.goto('app/orders/new');
+  await expect(page.locator('.order-form')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  );
+  await page.getByRole('radio', { name: 'Delivery', exact: true }).check();
+  await field(page, 'Customer name').fill('Rumana');
+  await field(page, 'Customer phone').fill('01712345482');
+  await field(page, 'Address').fill('Mirpur 10');
+  await btn(page, 'Add Cotton kurti · Black · M').click();
+  await btn(page, 'Create order').click();
+  await btn(page, 'Mark to confirm').click();
+  await btn(page, 'Mark confirmed').click();
+  await expect(page.locator('.order-detail-heading')).toContainText(
+    'Confirmed',
+  );
+  await page.goto('app/stock');
+  await expect(page.locator('.variant-group')).toHaveCount(2);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await page.reload();
+  const kurti = page
+    .locator('.variant-group')
+    .filter({ hasText: 'Cotton kurti' });
+  await expect(kurti).toContainText('Black · M 0');
+  await expect(kurti).toContainText('Black · L 7');
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const audit = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    ).toEqual([]);
+    await info.attach('shop-variants-' + width, {
+      body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+      contentType: 'image/png',
+    });
+  }
+
+  await expect(page.locator('.variant-desktop')).toContainText(
+    '1 on hand · 1 held',
+  );
+  await page.setViewportSize({ width: 390, height: 900 });
+  await btn(page, 'Sold out 1').click();
+  await expect(page.locator('.variant-group')).toHaveCount(1);
+  await kurti.click();
+  await expect(page.getByRole('dialog')).toContainText('1 on hand · 1 held');
+  await btn(page, 'Update Cotton kurti · Black · M').click();
+  await expect(page.getByRole('dialog')).toContainText(
+    'Cotton kurti · Black · M',
+  );
 });

@@ -7,6 +7,8 @@ import { claimDatabaseInbox } from './inbox';
 import type { HandoffChoice } from '@mise/core/handoff-progress';
 import { LocalStore } from './local-store';
 import { reviewReturns } from './shop-returns';
+import { changeVariantHold, protectVariantItem, checkVariantArchive, movement } from './variants';
+import { variantId } from '@mise/core/variants';
 import {withOutboxIntent,withOutboxIntents} from './outbox-capture';
 import {stockSaveIntent,stockAdjustmentIntent,stockBatchIntent,supplierSaveIntent,closingIntent} from './outbox-intents';
 import {customerSaveIntent,creditTermsIntent} from '@mise/core/customer-intent';
@@ -72,6 +74,7 @@ export class MiseDatabase extends LocalStore {
       const setup = await this.setup(); if (!setup) throw new Error('Set up your shop first.');
       const before = id ? await this.items.get(id) : null;
       if (id && !before) throw new Error('Item not found.');
+      if (id && setup.business.businessType==='online_shop') await protectVariantItem(this,setup.outlet.id,id,input);
       const command = saveItemCommand(input, { outletId: setup.outlet.id, actorId: setup.owner.id, categories: await this.categories.where('outletId').equals(setup.outlet.id).toArray() }, before);
       return withOutboxIntent(this,catalogueSaveIntent(command,input),async()=>{if(command.category)await this.categories.add(command.category);await this.items.put(command.item);await this.events.add(command.event);return command.item;});
     });
@@ -88,6 +91,7 @@ export class MiseDatabase extends LocalStore {
     await this.transaction('rw', this.tables, async () => {
       const [item, setup] = await Promise.all([this.items.get(id), this.setup()]);
       if (!item || !setup || item.outletId !== setup.outlet.id) throw new Error('Item not found.');
+      if (setup.business.businessType==='online_shop') await protectVariantItem(this,setup.outlet.id,id);
       const event = deleteItemCommand(item, setup.owner.id);
       await withOutboxIntent(this,catalogueDeleteIntent(item,event),async()=>{await this.items.delete(id);await this.events.add(event);});
     });
@@ -215,6 +219,7 @@ export class MiseDatabase extends LocalStore {
       if (options.id && !before) throw new Error('Order not found.');
       const last = before || await this.orders.where('[outletId+sequence]').between([setup.outlet.id,Dexie.minKey],[setup.outlet.id,Dexie.maxKey]).last();
       const command = saveOrderCommand(input,{setup,items:await this.items.where('outletId').equals(setup.outlet.id).toArray(),customer:input.customerId ? await this.customers.get(input.customerId) : undefined,sequence:before?.sequence || (last?.sequence || 0)+1},before,options.revision);
+      if(before) await changeVariantHold(this,before,command.order);
       const plan=options.settlement?reserveOrderFinance(command.event.at):null;
       const payment=options.settlement&&plan?await this.prepareOrderPayment(command.order,options.settlement,setup,command.order.revision,command.event.at,plan.newId):null;
       const intent=orderSaveIntent(command,input,before??null,payment&&plan?{id:plan.id,ids:plan.ids,input:payment.input}:null);
@@ -236,6 +241,7 @@ export class MiseDatabase extends LocalStore {
         return withOutboxIntent(this,{...orderIntentBase(order,change.events[0]),type:'order.status',status,sourceSaleId:order.payment.saleId??null,ids:plan.ids},async()=>{await this.writeOrderMoney(change);return change.order;});
       }
       const command = changeOrderStatusCommand(order,status,setup,revision,Date.now(),()=>plan.id);
+      await changeVariantHold(this,order,command.order);
       return withOutboxIntent(this,{...orderIntentBase(order,command.event),type:'order.status',status,sourceSaleId:order.payment.saleId??null,ids:plan.ids},async()=>{await this.orders.put(command.order);await this.events.add(command.event);return command.order;});
     });
   }
@@ -251,9 +257,11 @@ export class MiseDatabase extends LocalStore {
       if (order.status === 'cancelled') {
         const sale = order.payment.saleId ? await this.sales.get(order.payment.saleId) : undefined;
         const change = undoOrderCancellationCommand(order,event,sale,await this.orderMoneyContext(order,setup),revision,Date.now(),plan.newId);
+        await changeVariantHold(this,order,change.order,true);
         return withOutboxIntent(this,{...orderIntentBase(order,change.events[0]),type:'order.status-undo',sourceSaleId:order.payment.saleId??null,ids:plan.ids},async()=>{await this.writeOrderMoney(change);return change.order;});
       }
       const command = undoOrderStatusCommand(order,event,setup,revision,Date.now(),()=>plan.id);
+      await changeVariantHold(this,order,command.order,true);
       return withOutboxIntent(this,{...orderIntentBase(order,command.event),type:'order.status-undo',sourceSaleId:order.payment.saleId??null,ids:plan.ids},async()=>{await this.orders.put(command.order);await this.events.add(command.event);return command.order;});
     });
   }
@@ -337,6 +345,7 @@ export class MiseDatabase extends LocalStore {
     return this.transaction('rw',this.tables,async () => {
       const context = await this.stockContext(), before = options.id ? context.items.find(item => item.id === options.id) : null;
       if (options.id && !before) throw new Error('Stock item not found.');
+      if(before && variantId(before) && (input.name.trim()!==before.name||variantId({aliases:input.aliases??[]})!==variantId(before))) throw Error('Keep the product option name and catalogue link for stock history.');
       const change = saveStockItemCommand(input,context,before,options.revision);return withOutboxIntent(this,stockSaveIntent(change,before??null),async()=>{await this.writeStock(change);return change.items[0];});
     });
   }
@@ -346,15 +355,17 @@ export class MiseDatabase extends LocalStore {
   async applyStockBatch(inputs:StockAdjustment[],count = false):Promise<StockItem[]> {
     return this.transaction('rw',this.tables,async () => {const change = stockBatchCommand(inputs,await this.stockContext(),Date.now(),count);return withOutboxIntent(this,stockBatchIntent(change,count),async()=>{await this.writeStock(change);return change.items;});});
   }
-  async undoStockMove(id:string,revision:number):Promise<StockItem> {
+  async undoStockMove(id:string,revision:number,dispatch?:Order):Promise<StockItem> {
     return this.transaction('rw',this.tables,async () => {
       const context = await this.stockContext(),record = context.moves.find(move => move.id === id);if (!record) throw new Error('Stock movement not found.');
+      if(record.reason==='used'&&record.note.startsWith('Mise dispatch · ')&&(!dispatch||record.note!==movement(dispatch))) throw Error('Undo the dispatch in Orders to release the matching stock movement.');
       const change = undoStockMoveCommand(record,revision,context);return withOutboxIntent(this,{id:change.events[0].id,type:'stock.undo',outletId:record.outletId,occurredAt:change.events[0].at,stockItemId:record.stockItemId,revision,undoMoveId:record.id,moveId:change.moves[0].id},async()=>{await this.writeStock(change);return change.items[0];});
     });
   }
   async archiveStockItem(id:string,archive:boolean,revision:number):Promise<StockItem> {
     return this.transaction('rw',this.tables,async () => {
       const context = await this.stockContext(),before = context.items.find(item => item.id === id);if (!before) throw new Error('Stock item not found.');
+      if (archive) await checkVariantArchive(this,before);
       const change = archiveStockItemCommand(before,archive,revision,context);return withOutboxIntent(this,{id:change.events[0].id,type:archive?'stock.archive':'stock.restore',outletId:before.outletId,occurredAt:change.events[0].at,stockItemId:id,revision},async()=>{await this.writeStock(change);return change.items[0];});
     });
   }

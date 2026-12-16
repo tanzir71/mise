@@ -110,7 +110,7 @@ function ReviewReturn({
             ) : (
               <p>
                 Add or restore a matching stock item in{' '}
-                <Link to="/stock">Products</Link> using the same unit, then
+                <Link to="/stock?view=counts">Products</Link> using the same unit, then
                 reopen this return.
               </p>
             )}

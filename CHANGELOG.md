@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Online shops can [count each product option](docs/shop-variants.md), see the pieces held by confirmed orders and deduct them once at handoff.
 - Bangladesh shops can [inspect returned items](docs/shop-returns.md), restock each line or record a write-off and reopen a decision from Money.
 - Shop owners and managers can [review courier payouts](docs/courier-payouts.md) offline, compare each parcel with the amount due and copy a claim for a discrepancy.
 - [Mise Capture courier tools](docs/courier-extension.md) fill matching bulk tables for Pathao Courier, Steadfast and RedX and return issued IDs for review. The operator submits on the courier site.

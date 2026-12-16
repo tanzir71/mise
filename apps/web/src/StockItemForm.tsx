@@ -1,3 +1,4 @@
+import { marker,variantId,variantAlias } from '@mise/core/variants';
 import { useRef, useState } from 'react';
 import { Button } from '@mise/ui/primitives.tsx';
 import type { StockInput } from '@mise/core/stock';
@@ -7,12 +8,12 @@ import { quantityInput } from './stock-data';
 import { errorText } from './khata-data';
 
 export function StockItemForm({item,suppliers,onDone}: {item?:StockItem;suppliers:Supplier[];onDone:() => void}) {
-  const [draft,setDraft] = useState(() => ({name:item?.name || '',nameLocal:item?.nameLocal || '',unit:item?.unit || 'kg',category:item?.category || '',aliases:item?.aliases.join(', ') || '',onHand:item ? String(item.onHand) : '',target:item ? String(item.target) : '',packSize:String(item?.packSize ?? 1),lowAt:item ? String(item.lowAt) : '',supplierId:item?.supplierId || ''}));
+  const [draft,setDraft] = useState(() => ({name:item?.name || '',nameLocal:item?.nameLocal || '',unit:item?.unit || 'kg',category:item?.category || '',aliases:item?.aliases.filter(alias=>!alias.startsWith(marker)).join(', ') || '',onHand:item ? String(item.onHand) : '',target:item ? String(item.target) : '',packSize:String(item?.packSize ?? 1),lowAt:item ? String(item.lowAt) : '',supplierId:item?.supplierId || ''}));
   const [revision] = useState(item?.revision), [saving,setSaving] = useState(false), [error,setError] = useState(''), busy = useRef(false);
   const field = (name:keyof typeof draft,value:string) => setDraft(before => ({...before,[name]:value}));
   async function save() {
     if (busy.current) return;busy.current = true;setSaving(true);setError('');
-    try {const input:StockInput = {...draft,aliases:draft.aliases.split(',').map(value => value.trim()).filter(Boolean),onHand:quantityInput(draft.onHand),target:quantityInput(draft.target),packSize:quantityInput(draft.packSize),lowAt:draft.lowAt.trim() ? quantityInput(draft.lowAt) : undefined};await db.saveStockItem(input,{id:item?.id,revision});onDone();}catch(error){setError(errorText(error));}finally{busy.current = false;setSaving(false);}
+    try {const input:StockInput = {...draft,aliases:[...(item&&variantId(item)?[variantAlias(variantId(item)!)]:[]),...draft.aliases.split(',').map(value => value.trim()).filter(value=>value&&!value.startsWith(marker))],onHand:quantityInput(draft.onHand),target:quantityInput(draft.target),packSize:quantityInput(draft.packSize),lowAt:draft.lowAt.trim() ? quantityInput(draft.lowAt) : undefined};await db.saveStockItem(input,{id:item?.id,revision});onDone();}catch(error){setError(errorText(error));}finally{busy.current = false;setSaving(false);}
   }
   async function archive() {if (!item || busy.current) return;busy.current = true;setSaving(true);try {await db.archiveStockItem(item.id,true,revision!);onDone();}catch(error){setError(errorText(error));}finally{busy.current = false;setSaving(false);}}
   return <form className="stock-form" onSubmit={event => {event.preventDefault();void save();}}><fieldset disabled={saving}><label>Name<input name="name" required autoFocus maxLength={120} value={draft.name} onChange={event => field('name',event.target.value)} /></label><label>Local name (optional)<input name="nameLocal" maxLength={120} value={draft.nameLocal} onChange={event => field('nameLocal',event.target.value)} /></label><div className="stock-form-pair"><label>Unit<input name="unit" required list="stock-units" disabled={Boolean(item)} maxLength={24} value={draft.unit} onChange={event => field('unit',event.target.value)} /></label><label>Category (optional)<input name="category" maxLength={80} value={draft.category} onChange={event => field('category',event.target.value)} /></label></div><datalist id="stock-units">{['kg','g','L','ml','pcs','hali','dozen','strip','pack'].map(unit => <option key={unit} value={unit} />)}</datalist>{item ? <small>History keeps this unit. Add another item to use a different unit.</small> : null}

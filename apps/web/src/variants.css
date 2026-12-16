@@ -1,0 +1,260 @@
+.shop-products,
+.variant-list,
+.variant-form {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shop-products .app-page-heading,
+.shop-products .app-page-heading > div:last-child {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.shop-products .app-page-heading p,
+.shop-products p,
+.variant-detail p,
+.variant-form p {
+  font: 400 12px/18px var(--font-sans);
+  color: var(--text-secondary);
+  margin: 0;
+}
+.variant-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.variant-list > input,
+.variant-form input {
+  min-width: 0;
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--muted);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 14px/20px var(--font-sans);
+  height: 44px;
+  padding: 8px 12px;
+}
+.variant-form label {
+  display: grid;
+  gap: 4px;
+  font: 500 13px/18px var(--font-sans);
+}
+.variant-form p[role='alert'] {
+  color: var(--negative);
+}
+.variant-filters,
+.variant-options {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.variant-filters button {
+  border-radius: var(--r-pill);
+  padding-inline: 12px;
+}
+.variant-group {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 14px/20px var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.variant-group:hover {
+  border-color: var(--muted);
+}
+.variant-heading {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 44px minmax(0, 1fr) 16px;
+  gap: 12px;
+}
+.variant-heading strong,
+.variant-options strong {
+  font-weight: 500;
+}
+.variant-box {
+  background: var(--fill);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-md);
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+}
+.variant-heading small,
+.variant-detail small {
+  font: 400 12px/18px var(--font-sans);
+  color: var(--text-secondary);
+  display: block;
+}
+.variant-options > span {
+  padding: 4px 10px;
+  line-height: 20px;
+  font-size: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  overflow-wrap: anywhere;
+}
+.variant-options strong {
+  margin-left: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.variant-low strong,
+.variant-matrix .variant-low {
+  color: var(--warning);
+}
+.variant-out strong,
+.variant-matrix .variant-out {
+  color: var(--negative);
+}
+.variant-desktop {
+  display: none;
+}
+.variant-detail,
+.variant-detail > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.variant-detail > header {
+  gap: 4px;
+}
+.variant-matrix {
+  max-width: 100%;
+  overflow: auto;
+}
+.variant-matrix table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+}
+.variant-matrix :is(td, th) {
+  padding: 12px;
+  vertical-align: middle;
+  border-block: 1px solid var(--border);
+  font-weight: 500;
+}
+.variant-matrix th[scope='col'] {
+  color: var(--text-secondary);
+  background: var(--subtle);
+  font-size: 12px;
+  font-weight: 400;
+  padding-block: 8px;
+}
+.variant-matrix th[scope='row'] {
+  min-width: 72px;
+}
+.variant-matrix td {
+  min-width: 100px;
+}
+.variant-matrix td button {
+  cursor: pointer;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  min-height: 36px;
+  min-width: 64px;
+  text-align: left;
+  padding: 4px 12px;
+  margin-bottom: 4px;
+  font: 500 14px/20px var(--font-sans);
+}
+.variant-matrix td button:hover {
+  border-color: var(--ink);
+}
+.variant-matrix td button.variant-out {
+  border-color: var(--negative);
+  color: var(--negative);
+}
+.variant-matrix td button.variant-low {
+  color: var(--warning);
+}
+.variant-matrix td small {
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+@media (max-width: 680px) {
+  .variant-list > input,
+  .variant-form input {
+    font-size: 16px;
+  }
+  .shop-products .app-page-heading p {
+    display: none;
+  }
+  .variant-list {
+    gap: 12px;
+  }
+  .variant-filters button {
+    min-height: 36px;
+  }
+  .variant-filters {
+    gap: 6px;
+  }
+  .variant-matrix td button {
+    min-height: 44px;
+  }
+}
+@media (min-width: 1100px) {
+  .variant-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .shop-products .variant-desktop {
+    display: block;
+    min-width: 0;
+    padding: 0;
+  }
+  .variant-desktop .variant-detail > header,
+  .variant-desktop .variant-detail > p {
+    padding: 16px 20px;
+  }
+  .variant-group[aria-pressed='true'] {
+    border-color: var(--text-secondary);
+  }
+}
+.app-shell .shop-products .variant-filters button.button {
+  border-radius: var(--r-pill);
+  min-height: 36px;
+  height: 36px;
+  font: 500 12px/16px var(--font-sans);
+  padding: 0 11px;
+  white-space: nowrap;
+  flex: none;
+}
+@media (max-width: 680px) {
+  .shop-products .variant-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding: 4px;
+    margin: -4px;
+  }
+  .app-shell .shop-products .variant-filters button.button {
+    padding-inline: 10px;
+  }
+  .shop-products .variant-options > span {
+    padding-inline: 9px;
+  }
+}

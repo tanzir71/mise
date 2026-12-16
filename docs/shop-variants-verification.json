@@ -1,0 +1,284 @@
+{
+  "milestone": "M60",
+  "complete": false,
+  "scope": "Per-option stock, confirmed holds, cancellation and physical dispatch",
+  "base": "81604e06d464b3a41712723a7ba67248d2df80be",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "be31c3a459498280fcffeb5eefa380a68741018caf5fc54395a9c98b6a08eba7"
+    },
+    {
+      "path": "README.md",
+      "sha256": "25506bfc47da7b5c84412e0fd7b8f6a42b4a248c7d8ef3f73f3cb9daa98a753b"
+    },
+    {
+      "path": "apps/web/src/ShopReturns.tsx",
+      "sha256": "c8ad9fa966d84a9487195d744ad1f5617690f9fb6f72dc0eedfe74eaf979b75e"
+    },
+    {
+      "path": "apps/web/src/Stock.tsx",
+      "sha256": "fc269edfcf4d5291b7e4e32bbc27041c38bbe3c68be1cfef797aac9f6c5ec7ab"
+    },
+    {
+      "path": "apps/web/src/StockItemForm.tsx",
+      "sha256": "f2efb7d3d3ea6f39470599e9290f3008dddc9f4f0cac2691bbf0e565dbb625b7"
+    },
+    {
+      "path": "apps/web/src/Variants.tsx",
+      "sha256": "cb451cc6da5fb5f19dd0f5af8162750b31141ddcfea1abd80c0405e25d1ecd73"
+    },
+    {
+      "path": "apps/web/src/data/db.ts",
+      "sha256": "93a8806b5ed35313701dea9fffe81fb9d186e58e71a3aa8822f77a3158e460bf"
+    },
+    {
+      "path": "apps/web/src/data/variants.ts",
+      "sha256": "5ce51a66f12cd93a0b3e61ea9d2bb139f093370f63104cbb3a5abaff1918efdf"
+    },
+    {
+      "path": "apps/web/src/variants.css",
+      "sha256": "c16e36993f9bf2355c16a19d0232a7b9fdd2c877d88cddf09fefa0e024ed5fed"
+    },
+    {
+      "path": "docs/shop-returns.md",
+      "sha256": "6541255e890d30dfb28b95801aca3153b36498b60fd5e75b87846fffbaa3d3a3"
+    },
+    {
+      "path": "docs/shop-variants.md",
+      "sha256": "258fa4198a8d93c6c7b50d91870c2b1ef1b482d1e5fc30818dce0f666d2ce19d"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "cb3ed30a22e78b30b68e116d28585a517e6c48f1137f60e95c6d948e6d8f1da0"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "a96c813419ab362be33ff2ce2a5d22988ead827faa5b3f2917d3d8a9f4ac1fe6"
+    },
+    {
+      "path": "packages/core/shop-returns.ts",
+      "sha256": "f68b0b7553f490fb81b30b70cf2c01cdb7ccf264356b05974f80df363a9b529a"
+    },
+    {
+      "path": "packages/core/variants.ts",
+      "sha256": "a49d6a33530b5a76998e2a40dbc7f9c6f823ddf8574730a49962693341927e89"
+    },
+    {
+      "path": "tests/e2e/shop-dispatch.spec.ts",
+      "sha256": "42e8d150812f87da09c865a7ec410e7556075df113e0cbe1024ad630fb3fd13d"
+    },
+    {
+      "path": "tests/variants.test.ts",
+      "sha256": "7baa0724db49aa43cfa93ad25e0487c1398c4d734dc5edd822865c274b195840"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 682,
+      "files": [
+        "tests/backup-db.test.ts",
+        "tests/export-audit.test.ts",
+        "tests/export-files.test.ts",
+        "tests/export-period.test.ts",
+        "tests/exports.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff-command-bundle.test.ts",
+        "tests/handoff-commands.test.ts",
+        "tests/handoff-db.test.ts",
+        "tests/handoff-outbox-adapters.test.ts",
+        "tests/handoff-parts.test.ts",
+        "tests/handoff-progress.test.ts",
+        "tests/handoff.test.ts",
+        "tests/order-command-bundle.test.ts",
+        "tests/order-commands.test.ts",
+        "tests/order-confirmation.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-identity.test.ts",
+        "tests/order-money-db.test.ts",
+        "tests/order-outbox-adapters.test.ts",
+        "tests/order-payments.test.ts",
+        "tests/orderMessage.test.ts",
+        "tests/orders.test.ts",
+        "tests/parcels.test.ts",
+        "tests/payouts.test.ts",
+        "tests/pwa-control.test.ts",
+        "tests/shop-dispatch.test.ts",
+        "tests/shop-records.test.ts",
+        "tests/shop-returns.test.ts",
+        "tests/stock-command-bundle.test.ts",
+        "tests/stock-command-codec.test.ts",
+        "tests/stock-commands.test.ts",
+        "tests/stock-db.test.ts",
+        "tests/stock-metadata-db.test.ts",
+        "tests/stock.test.ts",
+        "tests/variants.test.ts"
+      ],
+      "reportSha256": "c86ae045192be0a2f9a69d896912bb389c9eda06aca2c631baaf8b6a6c0acab7",
+      "dispatch": [
+        "keeps dispatch opt-in, apart from cancelled and other businesses’ orders",
+        "uses only previous completed delivery outcomes and shows the recent return ratio",
+        "uses saved identity first, with exact phone fallback for guests and no cross-outlet history",
+        "scopes confirmations to the priced order and saved customer languages",
+        "prepares an exact bKash request without assuming payment or the receiving number",
+        "exports a single outlet with explicit quoting and neutralizes spreadsheet formulas"
+      ],
+      "booking": [
+        "prepares a Bangladesh parcel with exact weight and subtracts a verified advance once",
+        "rejects crossed shops, unknown wallet outcomes, pickups and incomplete deliveries",
+        "round-trips strings without treating identifiers as numbers or sample buyers as real orders",
+        "fails closed on malformed and executable CSV cells",
+        "records Pathao Courier IDs in order history, survives reload and removes a reversed booking from tracking",
+        "records Steadfast IDs in order history, survives reload and removes a reversed booking from tracking",
+        "records RedX IDs in order history, survives reload and removes a reversed booking from tracking",
+        "a duplicate or stale final row rolls back the entire group, preserving notes and payment history",
+        "preserves booking history in the backup and captures the booking and note in the original order outbox"
+      ],
+      "payouts": [
+        "reads decimal taka, quoted lakh grouping, signed deductions, leading zeroes and explicitly omitted columns",
+        "rejects unsupported net =1+2",
+        "rejects unsupported net 1e3",
+        "rejects unsupported net 12.345",
+        "rejects unsupported net 0.2.3",
+        "rejects unsupported net -+2",
+        "rejects unsupported net ",
+        "rejects unsupported net NaN",
+        "rejects unsupported net 1000000000000",
+        "rejects ambiguous columns, reused IDs, negative fees and oversized statements",
+        "checks dates and references before saving",
+        "uses the carrier, booking and outlet and never reconciles a parcel that is still travelling",
+        "compares COD and fee separately, preserves an unknown quote and keeps buyer details out of claims",
+        "checks every reviewed revision and rolls back a stale or unmatched final row",
+        "preserves a return deduction and a delivered shortfall, rejects duplicate statements, permits explicit review and withdrawal",
+        "restores only a valid booking review and records an ordinary order note in the sync queue",
+        "a corrected delivery does not silently reinstate an old statement"
+      ],
+      "returns": [
+        "only the correct outlet and actually returned, available lines are eligible",
+        "receives exactly one order line, guards against concurrent double restock and reopens with the original stock undo",
+        "prevents a stale stock write, a stale order and an unconfirmed physical receipt",
+        "writes off damaged goods without deducting stock again, retains a reason and allows a fresh review",
+        "keeps receipt and review in one queued group and restores the disposition from a backup",
+        "later physical counts prevent reopening a stock receipt without leaving a partial order change"
+      ],
+      "variants": [
+        "validates individual options and stores the exact price in minor units",
+        "holds only the chosen option on confirmation, edits by difference and releases on cancellation",
+        "resists concurrent overselling and aggregates repeated lines from one order",
+        "dispatch consumes the hold once and an actual returned unit can be restocked once",
+        "sales picked up at the shop reduce stock once, and the option survives backup and restore",
+        "keeps catalogue and stock creation together during upload and tracks reserved units across reopen",
+        "blocks removal, unsafe relabelling or archiving a held option and leaves the order actionable",
+        "prevents an order from reclaiming stock someone else reserved during cancellation",
+        "shows common clothing sizes in order on the product matrix"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "order-outbox.spec.ts",
+          "orders.spec.ts",
+          "shop-dispatch.spec.ts",
+          "stock.spec.ts"
+        ],
+        "shopCases": 9,
+        "screenshots": [
+          {
+            "mode": "shop-variants",
+            "width": 360,
+            "sha256": "1ca4cba57abe06cdc590f86f279ac386e728bbee8ec4b1898d5bc3c6462878f9"
+          },
+          {
+            "mode": "shop-variants",
+            "width": 390,
+            "sha256": "164df41cc9aec43580a3968a0e54515cc7a04f7b0aee278e0de3ff77c14e0e32"
+          },
+          {
+            "mode": "shop-variants",
+            "width": 768,
+            "sha256": "968d388bca16ce4db452dee54812a93dac81368e4656f8e3b666e42efb55411a"
+          },
+          {
+            "mode": "shop-variants",
+            "width": 1024,
+            "sha256": "184f612ad9d3a95b369852faf35dfb69777e4d53cac44b891fb0262428ad8b1d"
+          },
+          {
+            "mode": "shop-variants",
+            "width": 1440,
+            "sha256": "0ebe6e5cdaa5608840822560afc8beeacfbb2b94c2bf362964334359b2638c71"
+          }
+        ],
+        "reportSha256": "83b0ce841e6d791bc6b1dfcd521ae22b2ac09841a5797cb623b66f6537460a92"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "order-outbox.spec.ts",
+          "orders.spec.ts",
+          "shop-dispatch.spec.ts",
+          "stock.spec.ts"
+        ],
+        "shopCases": 9,
+        "screenshots": [
+          {
+            "mode": "shop-variants",
+            "width": 360,
+            "sha256": "1ca4cba57abe06cdc590f86f279ac386e728bbee8ec4b1898d5bc3c6462878f9"
+          },
+          {
+            "mode": "shop-variants",
+            "width": 390,
+            "sha256": "164df41cc9aec43580a3968a0e54515cc7a04f7b0aee278e0de3ff77c14e0e32"
+          },
+          {
+            "mode": "shop-variants",
+            "width": 768,
+            "sha256": "968d388bca16ce4db452dee54812a93dac81368e4656f8e3b666e42efb55411a"
+          },
+          {
+            "mode": "shop-variants",
+            "width": 1024,
+            "sha256": "184f612ad9d3a95b369852faf35dfb69777e4d53cac44b891fb0262428ad8b1d"
+          },
+          {
+            "mode": "shop-variants",
+            "width": 1440,
+            "sha256": "0ebe6e5cdaa5608840822560afc8beeacfbb2b94c2bf362964334359b2638c71"
+          }
+        ],
+        "reportSha256": "2c55eb2dffae7eafc9d4a5faeac7df2d049e045fc3a2791ad3b1ef7b51105032"
+      }
+    ],
+    "visualReportSha256": "1bafee7fccba07f390c4938d9e501d4790895adbbbc5e7864ff2c5e9405fb2a3",
+    "references": [
+      "screens/online-shop/SM04 · Shop phone — Products and variants.png",
+      "screens/online-shop/S05 · Shop — Products & variants.png"
+    ],
+    "checks": [
+      "Create a catalogue option and physical record together. Verify a backup, upload queue and opening stock.",
+      "Hold each size independently, release on cancellation, refuse concurrent overselling and keep a returned item out of stock until inspected.",
+      "Confirm the final piece, reload offline, filter sold out options and check the stock matrix at five widths with WCAG rules."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Local shop order flow and synthetic records. No hosted sync, live merchant portals, storefront, counter or cross-device stock guarantees. Carrier updates and live layout checks remain open."
+  }
+}
