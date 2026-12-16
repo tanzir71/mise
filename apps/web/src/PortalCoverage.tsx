@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
@@ -20,9 +21,9 @@ function ReviewLink({ id, outlet }: { id: string; outlet: string }) {
   }, [id, outlet]);
   if (ready === undefined) return null;
   return ready ? (
-    <Link to={'/orders/' + id}>Review draft</Link>
+    <Link to={'/orders/' + id}>{ui("Review draft")}</Link>
   ) : (
-    <Link to="/settings/sync">Sync to review</Link>
+    <Link to="/settings/sync">{ui("Sync to review")}</Link>
   );
 }
 
@@ -107,7 +108,7 @@ export function CoverageBanner({
   if (status.state === 'unavailable') return null;
   const time =
     status.state === 'complete'
-      ? new Intl.DateTimeFormat('en-US', {
+      ? new Intl.DateTimeFormat(bangla?'bn-BD':'en-US', {
           hour: 'numeric',
           minute: '2-digit',
           timeZone: zone,
@@ -121,8 +122,8 @@ export function CoverageBanner({
         <>
           <span>
             {status.count === 1
-              ? 'One missing order added as a draft'
-              : status.count + ' missing orders added as drafts'}
+              ? ui("One missing order added as a draft")
+              : status.count + (bangla?'টি বাদ পড়া অর্ডার খসড়ায় যোগ হয়েছে':' missing orders added as drafts')}
           </span>
           <ReviewLink
             key={status.orderId}
@@ -132,13 +133,13 @@ export function CoverageBanner({
         </>
       ) : status.state === 'complete' ? (
         <>
-          <span className="portal-checked">Nothing missed</span>
-          <span>· Checked {time}</span>
+          <span className="portal-checked">{ui("Nothing missed")}</span>
+          <span>{ui("· Checked")} {time}</span>
         </>
       ) : (
         <>
-          <span>Portal check incomplete</span>
-          <Link to="/start">Check service</Link>
+          <span>{ui("Portal check incomplete")}</span>
+          <Link to="/start">{ui("Check service")}</Link>
         </>
       )}
     </div>

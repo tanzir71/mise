@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -58,7 +59,7 @@ function Rules({
       !values.quietEnd
     ) {
       setError(
-        'Use positive amounts or zero, a discount from 0 to 100% and both times.',
+        ui("Use positive amounts or zero, a discount from 0 to 100% and both times."),
       );
       return;
     }
@@ -96,11 +97,11 @@ function Rules({
       }}
     >
       <fieldset disabled={busy}>
-        <legend>What it may do</legend>
+        <legend>{ui("What it may do")}</legend>
         <Card className="op-options">
           {(Object.keys(operatorTasks) as TaskKey[]).map((key) => (
             <div className="op-row" key={key}>
-              <span id={'op-' + key}>{operatorTasks[key]}</span>
+              <span id={'op-' + key}>{ui(operatorTasks[key])}</span>
               <div
                 className="op-toggle"
                 role="group"
@@ -113,7 +114,7 @@ function Rules({
                     aria-pressed={modes[key] === mode}
                     onClick={() => setModes({ ...modes, [key]: mode })}
                   >
-                    {mode[0].toUpperCase() + mode.slice(1)}
+                    {bangla ? ui(mode) : mode[0].toUpperCase() + mode.slice(1)}
                   </button>
                 ))}
               </div>
@@ -121,25 +122,24 @@ function Rules({
           ))}
         </Card>
         <Card className="op-options">
-          {field('cap', 'Per action (' + currency + ')')}
-          {field('refundCap', 'Refund per order (' + currency + ')')}
-          {field('discountBps', 'Discount up to (%)')}
+          {field('cap', ui('Per action (') + currency + ')')}
+          {field('refundCap', ui('Refund per order (') + currency + ')')}
+          {field('discountBps', ui("Discount up to (%)"))}
           <div className="op-row">
-            <span>Never</span>
-            <span>Cancel paid orders or change prices</span>
+            <span>{ui("Never")}</span>
+            <span>{ui("Cancel paid orders or change prices")}</span>
           </div>
         </Card>
         <Card className="op-options">
-          {field('quietStart', 'Quiet from', true)}
-          {field('quietEnd', 'Quiet until', true)}
-          <p>{page.timezone} · Equal times turn quiet hours off.</p>
+          {field('quietStart', ui("Quiet from"), true)}
+          {field('quietEnd', ui("Quiet until"), true)}
+          <p>{page.timezone} {ui("· Equal times turn quiet hours off.")}</p>
         </Card>
         <p>
-          Watch only observes. Ask sends a question to Inbox. Alone permits work
-          within these limits. Saving changes releases current holds.
+          {ui("Watch only observes. Ask sends a question to Inbox. Alone permits work within these limits. Saving changes releases current holds.")}
         </p>
         {error && <p role="alert">{error}</p>}
-        <Button type="submit">Save permissions</Button>
+        <Button type="submit">{ui("Save permissions")}</Button>
       </fieldset>
     </form>
   );
@@ -181,14 +181,14 @@ function Connected({
       if (change)
         setMessage(
           change.action === 'take'
-            ? 'Taken over. The operator stepped back.'
-            : 'Permissions saved.',
+            ? ui("Taken over. The operator stepped back.")
+            : ui("Permissions saved."),
         );
     } catch {
       if (ticket === serial.current && owner.active()) {
         setPage(null);
         setMessage(
-          'Could not verify permissions. Refresh to check the latest state before changing anything.',
+          ui("Could not verify permissions. Refresh to check the latest state before changing anything."),
         );
       }
     } finally {
@@ -206,7 +206,7 @@ function Connected({
     const clear = () => {
       serial.current++;
       setPage(null);
-      setMessage('Offline. Reconnect to check permissions.');
+      setMessage(ui("Offline. Reconnect to check permissions."));
     };
     const refresh = () => {
       if (!document.hidden) {
@@ -232,11 +232,11 @@ function Connected({
     if (!page || !row) return null;
     const held = ['ready', 'waiting'].includes(row.state);
     return (
-      <Card className="op-record" role="region" aria-label="Who’s handling">
+      <Card className="op-record" role="region" aria-label={ui("Who’s handling")}>
         <p>
           <bdi>{ownerTaskText(row.agentJson, 200)}</bdi> ·{' '}
           {workStates[row.state]}
-          {!held && row.state !== 'used' ? ' · Stepped back' : ''}
+          {!held && row.state !== 'used' ? (" "+ui("· Stepped back")) : ''}
         </p>
         {held && (
           <Button
@@ -250,7 +250,7 @@ function Connected({
               })
             }
           >
-            Take over
+            {ui("Take over")}
           </Button>
         )}
       </Card>
@@ -268,7 +268,7 @@ function Connected({
               void run();
             }}
           >
-            Refresh
+            {ui("Refresh")}
           </Button>
         )}
       </Card>
@@ -285,15 +285,15 @@ function Connected({
         <div className="op-summary">
           <strong>
             {paused
-              ? 'Operator paused'
+              ? ui("Operator paused")
               : active.length
-                ? 'Working'
-                : 'Permissions active'}
+                ? ui("Working")
+                : ui("Permissions active")}
           </strong>
           <p>
             {active.length
-              ? active.length + ' in progress'
-              : 'No active requests'}
+              ? active.length + ' ' + ui('in progress')
+              : ui("No active requests")}
           </p>
         </div>
         <div className="op-buttons">
@@ -302,7 +302,7 @@ function Connected({
             disabled={busy || !active.length}
             onClick={() => take(null)}
           >
-            Take over now
+            {ui("Take over now")}
           </Button>
           <Button
             kind="ghost"
@@ -315,7 +315,7 @@ function Connected({
               })
             }
           >
-            {paused ? 'Resume agent' : 'Pause agent'}
+            {paused ? ui("Resume agent") : ui("Pause agent")}
           </Button>
         </div>
         {message && <p role="status">{message}</p>}
@@ -323,15 +323,14 @@ function Connected({
       <Rules key={page.revision} page={page} submit={run} busy={busy} />
       <Card className="op-presence">
         <header>
-          <h2>Who’s handling</h2>
+          <h2>{ui("Who’s handling")}</h2>
           <Button disabled={busy} kind="ghost" onClick={() => void run()}>
-            Refresh
+            {ui("Refresh")}
           </Button>
         </header>
         {page.work.length === 0 && (
           <p>
-            No chats or orders are held. When you update one, the operator steps
-            back.
+            {ui("No chats or orders are held. When you update one, the operator steps back.")}
           </p>
         )}
         {page.work.map((w) => (
@@ -342,12 +341,12 @@ function Connected({
                 <bdi>{ownerTaskText(w.agentJson, 200)}</bdi> ·{' '}
                 {workStates[w.state]}
                 {!['waiting', 'ready', 'used'].includes(w.state)
-                  ? ' · Stepped back'
+                  ? (" "+ui("· Stepped back"))
                   : ''}
               </p>
               <p>
                 {['ready', 'waiting', 'declined'].includes(w.state)
-                  ? 'Expires '
+                  ? ui("Expires")
                   : ''}
                 {new Date(w.at).toLocaleString('en', {
                   timeZone: page.timezone,
@@ -360,14 +359,14 @@ function Connected({
             </div>
             {['waiting', 'ready'].includes(w.state) && (
               <div>
-                {w.state === 'waiting' && <Link to="/inbox">Open Inbox</Link>}
+                {w.state === 'waiting' && <Link to="/inbox">{ui("Open Inbox")}</Link>}
                 <Button
                   small
                   kind="secondary"
                   disabled={busy}
                   onClick={() => take(w.id)}
                 >
-                  Take over
+                  {ui("Take over")}
                 </Button>
               </div>
             )}
@@ -386,9 +385,9 @@ export default function OperatorControls({ setup }: { setup: SetupSnapshot }) {
     <div className="operator-activity op-board">
       <header className="app-page-heading">
         <div>
-          <h1>Operator</h1>
+          <h1>{ui("Operator")}</h1>
           <p>{setup.outlet.name}</p>
-          {agentSetup && <Link to="/settings/operator">Connect an agent</Link>}
+          {agentSetup && <Link to="/settings/operator">{ui("Connect an agent")}</Link>}
         </div>
       </header>
       {ready ? (
@@ -397,12 +396,12 @@ export default function OperatorControls({ setup }: { setup: SetupSnapshot }) {
         <Card className="op-status">
           <p role="status">
             {checking
-              ? 'Checking outlet access…'
+              ? ui("Checking outlet access…")
               : error || 'Sign in through Sync setup to manage permissions.'}
           </p>
           {!checking && (
             <Button kind="secondary" onClick={refresh}>
-              Refresh access
+              {ui("Refresh access")}
             </Button>
           )}
         </Card>
@@ -412,8 +411,8 @@ export default function OperatorControls({ setup }: { setup: SetupSnapshot }) {
       )}
       <Card className="activity-card">
         <header>
-          <h2>Live activity</h2>
-          <span>This device</span>
+          <h2>{ui("Live activity")}</h2>
+          <span>{ui("This device")}</span>
         </header>
         <ActivityFeed setup={setup} />
       </Card>

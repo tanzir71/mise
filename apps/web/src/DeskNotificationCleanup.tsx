@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -28,7 +29,7 @@ interface AuthView {
 const message = (error: unknown) =>
   error instanceof Error
     ? error.message
-    : 'This removal is unconfirmed. Keep its saved original request and retry.';
+    : ui("This removal is unconfirmed. Keep its saved original request and retry.");
 export function DeskNotificationCleanup() {
   const saved = useLiveQuery(async () => {
       try {
@@ -37,7 +38,7 @@ export function DeskNotificationCleanup() {
         return {
           setups: [],
           error:
-            'The saved notification setups could not be read. Keep your shop records and reload to try again.',
+            ui("The saved notification setups could not be read. Keep your shop records and reload to try again."),
         };
       }
     }, []),
@@ -79,7 +80,7 @@ export function DeskNotificationCleanup() {
     }
     if (!config) {
       setError(
-        'Open Sync setup to restore the original connection before confirming removal. Disable here can still be saved offline.',
+        ui("Open Sync setup to restore the original connection before confirming removal. Disable here can still be saved offline."),
       );
       return;
     }
@@ -147,7 +148,7 @@ export function DeskNotificationCleanup() {
       JSON.stringify(profile.binding) !== JSON.stringify(source.binding)
     )
       throw Error(
-        'This setup changed. Review the current saved setup before disabling it.',
+        ui("This setup changed. Review the current saved setup before disabling it."),
       );
     await deskCache.withdrawProfile(profile);
     navigator.serviceWorker?.controller?.postMessage({
@@ -157,7 +158,7 @@ export function DeskNotificationCleanup() {
   async function confirm(source: DeskSavedSetup) {
     const original = auth;
     if (!original || original.id !== source.profileId)
-      throw Error('Sign in with the original phone for this setup.');
+      throw Error(ui("Sign in with the original phone for this setup."));
     const account = await createDeskOwnerAccount(
       original.config,
       original.scope,
@@ -186,27 +187,26 @@ export function DeskNotificationCleanup() {
     <main className="desk-cleanup">
       <header className="app-page-heading">
         <div>
-          <h1>Earlier notifications</h1>
+          <h1>{ui("Earlier notifications")}</h1>
           <p>
-            Disable a saved setup on this browser, then confirm its removal with
-            the original phone.
+            {ui("Disable a saved setup on this browser, then confirm its removal with the original phone.")}
           </p>
         </div>
       </header>
-      <p>Saved shop records and the currently selected outlet stay intact.</p>
+      <p>{ui("Saved shop records and the currently selected outlet stay intact.")}</p>
       {!saved ? (
-        <p aria-busy="true">Reading saved notification setups…</p>
+        <p aria-busy="true">{ui("Reading saved notification setups…")}</p>
       ) : saved.error ? (
         <p role="alert">{saved.error}</p>
       ) : !saved.setups.length ? (
         <Card className="desk-setting-card">
-          <h2>No earlier setups</h2>
-          <p>This browser has no saved desk notification setups.</p>
+          <h2>{ui("No earlier setups")}</h2>
+          <p>{ui("This browser has no saved desk notification setups.")}</p>
         </Card>
       ) : (
         <>
           <label className="desk-field">
-            Saved setup
+            {ui("Saved setup")}
             <select
               disabled={busy}
               value={chosen}
@@ -215,25 +215,24 @@ export function DeskNotificationCleanup() {
                 setStatus('');
               }}
             >
-              <option value="">Choose a setup</option>
+              <option value="">{ui("Choose a setup")}</option>
               {saved.setups.map((row, index) => (
                 <option key={row.profileId} value={row.profileId}>
-                  Setup {index + 1} ·{' '}
+                  {ui("Setup")} {index + 1} ·{' '}
                   {row.pendingWithdrawals
-                    ? `${row.pendingWithdrawals} removal${row.pendingWithdrawals === 1 ? '' : 's'} saved`
+                    ? bangla ? row.pendingWithdrawals+'টি অপসারণের অনুরোধ সংরক্ষিত' : `${row.pendingWithdrawals} removal${row.pendingWithdrawals === 1 ? '' : 's'} saved`
                     : row.openSetups
-                      ? 'not removed'
-                      : 'disabled'}
+                      ? ui('not removed')
+                      : ui('disabled')}
                 </option>
               ))}
             </select>
           </label>
           {selected ? (
             <Card className="desk-setting-card">
-              <h2>Disable this setup</h2>
+              <h2>{ui("Disable this setup")}</h2>
               <p>
-                This works offline and keeps the original removal requests for
-                retry.
+                {ui("This works offline and keeps the original removal requests for retry.")}
               </p>
               <Button
                 kind="secondary"
@@ -241,23 +240,21 @@ export function DeskNotificationCleanup() {
                 onClick={() =>
                   void run(
                     () => mute(selected),
-                    'Disabled here. Original removals are saved for the original account.',
+                    ui("Disabled here. Original removals are saved for the original account."),
                   )
                 }
               >
-                Disable saved setup here
+                {ui("Disable saved setup here")}
               </Button>
               {selected.pendingWithdrawals ? (
                 <p>
-                  {selected.pendingWithdrawals} original removal
-                  {selected.pendingWithdrawals === 1 ? ' is' : 's are'} awaiting
-                  confirmation.
+                  {bangla ? selected.pendingWithdrawals+'টি মূল অপসারণের অনুরোধ নিশ্চিত করা বাকি।' : `${selected.pendingWithdrawals} original removal${selected.pendingWithdrawals === 1 ? ' is' : 's are'} awaiting confirmation.`}
                 </p>
               ) : (
                 <p>
                   {selected.openSetups
-                    ? 'Confirm removal after disabling this setup.'
-                    : 'No removal is awaiting confirmation.'}
+                    ? ui("Confirm removal after disabling this setup.")
+                    : ui("No removal is awaiting confirmation.")}
                 </p>
               )}
               {auth?.id === selected.profileId ? (
@@ -286,15 +283,15 @@ export function DeskNotificationCleanup() {
                     onClick={() =>
                       void run(
                         () => confirm(selected),
-                        'Original removals confirmed.',
+                        ui("Original removals confirmed."),
                       )
                     }
                   >
-                    Confirm original removals
+                    {ui("Confirm original removals")}
                   </Button>
                 </>
               ) : (
-                <p>Opening the original phone sign-in…</p>
+                <p>{ui("Opening the original phone sign-in…")}</p>
               )}
             </Card>
           ) : null}
@@ -307,8 +304,8 @@ export function DeskNotificationCleanup() {
         </p>
       ) : null}
       <div className="desk-setting-links">
-        <Link to="/settings/notifications">Notification settings</Link>
-        <Link to="/">Back to Mise</Link>
+        <Link to="/settings/notifications">{ui("Notification settings")}</Link>
+        <Link to="/">{ui("Back to Mise")}</Link>
       </div>
     </main>
   );

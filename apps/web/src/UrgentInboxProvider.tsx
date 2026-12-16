@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { DeskBinding, DeskCache } from './data/desk-cache';
@@ -20,7 +21,7 @@ export function recheckUrgentNotifications() {
 const problemText = (value: unknown) =>
   value instanceof Error
     ? value.message
-    : 'This alert choice is unconfirmed. Keep its original request and retry.';
+    : ui("This alert choice is unconfirmed. Keep its original request and retry.");
 export function UrgentInboxProvider({
   cache,
   binding,
@@ -78,7 +79,7 @@ export function UrgentInboxProvider({
         pending: 0,
         registerPending: false,
         error:
-          'The saved alert choice could not be read. Keep this browser’s original requests and reload.',
+          ui("The saved alert choice could not be read. Keep this browser’s original requests and reload."),
       };
     }
   }, [journal, token]);

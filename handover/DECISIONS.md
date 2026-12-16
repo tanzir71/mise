@@ -1,5 +1,13 @@
 # Decisions
 
+- 2026-12-16 (notification choices language). Keep browser permission, kitchen rules and urgent Inbox consent separate. Localize controls and counts. Preserve the original task, copied warning and saved removal request when switching languages.
+
+- 2026-12-16 (tasks and saved requests language). Keep a manual task’s original text and the action ID separate from its translated choice. Recovery uses the original account, even if another operator is currently selected. A change of language cannot reapply a task or run its text.
+
+- 2026-12-16 (operator permissions and setup language). Preserve permission values, console operations, caller-provided prompts and task IDs. Leave a fresh connection blank. Translated labels never grant access or change a saved operator mode.
+
+- 2026-12-16 (live store and service checks language). Keep original outlet labels, activity commands, device capabilities, reporting periods and money values stable. The language switch never starts a device or changes the viewer’s permissions.
+
 - 2026-12-16 (payment review language). Translate warnings and built-in method names at display time. Keep customer text, provider and bank labels, original source clocks, reference values and payment identifiers unchanged. Checking a proposed payment never confirms a transfer.
 
 - 2026-12-16 (inbox and invoice capture language). Keep source text, images, filenames, receipt values and payment methods independent of the display language. The optional online reader still requires its own cost check and a separate decision before an upload.

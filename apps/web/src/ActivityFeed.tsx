@@ -1,3 +1,4 @@
+import {ui,productLabel,bangla} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { SetupSnapshot } from '@mise/core/models';
@@ -33,8 +34,8 @@ function remoteRow(r: Remote, verified: ActivityRow | undefined): ActivityRow {
       (r.actorType === 'system'
         ? 'Mise'
         : r.actorType === 'agent'
-          ? 'Agent'
-          : 'Member'),
+          ? ui("Agent")
+          : ui("Member")),
     actorType: r.actorType,
     command: r.command,
     orderId: r.orderId,
@@ -44,13 +45,13 @@ function remoteRow(r: Remote, verified: ActivityRow | undefined): ActivityRow {
   };
 }
 const time = (at: number, zone: string) =>
-  new Intl.DateTimeFormat('en', {
+  new Intl.DateTimeFormat(bangla?'bn-BD':'en', {
     timeZone: zone,
     hour: 'numeric',
     minute: '2-digit',
   }).format(at);
 const day = (at: number, zone: string) =>
-  new Intl.DateTimeFormat('en', {
+  new Intl.DateTimeFormat(bangla?'bn-BD':'en', {
     timeZone: zone,
     day: 'numeric',
     month: 'short',
@@ -127,12 +128,12 @@ export function ActivityFeed({
       await undoActivity(db, setup, row);
       setNotice(
         row.command === 'handoff.sent' || row.command === 'supplier.sent'
-          ? 'Sent mark removed. The original message is unchanged.'
-          : 'Undone. Both actions are saved in history.',
+          ? ui("Sent mark removed. The original message is unchanged.")
+          : ui("Undone. Both actions are saved in history."),
       );
     } catch {
       setNotice(
-        'Nothing changed. Review the latest activity and try again if Undo is available.',
+        ui("Nothing changed. Review the latest activity and try again if Undo is available."),
       );
     } finally {
       pending.current = false;
@@ -161,18 +162,18 @@ export function ActivityFeed({
         {notice}
       </p>
       {!local && !remote ? (
-        <p className="activity-empty">Reading activity…</p>
+        <p className="activity-empty">{ui("Reading activity…")}</p>
       ) : local?.failed && !remote ? (
-        <p className="activity-empty">Reopen this shop to see its activity.</p>
+        <p className="activity-empty">{ui("Reopen this shop to see its activity.")}</p>
       ) : !events.length ? (
-        <p className="activity-empty">No activity recorded yet.</p>
+        <p className="activity-empty">{ui("No activity recorded yet.")}</p>
       ) : null}
       {remote && !allowLocal ? (
         <p className="activity-empty">
-          Open this outlet on its shop device to review changes.
+          {ui("Open this outlet on its shop device to review changes.")}
         </p>
       ) : null}
-      <ol aria-label="Recorded actions">
+      <ol aria-label={ui("Recorded actions")}>
         {events.map((row) => {
           const open = chosen?.id === row.id;
           return (
@@ -189,7 +190,7 @@ export function ActivityFeed({
                   />
                 </span>
                 <div className="activity-copy">
-                  <strong>{row.title}</strong>
+                  <strong>{row.title===activityLabel(row.command)?productLabel(row.title):row.title}</strong>
                   {row.detail ? <span>{row.detail}</span> : null}
                   <small>
                     {row.actor} ·{' '}
@@ -206,24 +207,24 @@ export function ActivityFeed({
                     small
                     kind="ghost"
                     disabled={busy}
-                    aria-label={'Undo ' + row.title}
+                    aria-label={ui('Undo')+' '+(row.title===activityLabel(row.command)?productLabel(row.title):row.title)}
                     onClick={(event) => {
                       last.current = event.currentTarget;
                       setNotice('');
                       choose(row);
                     }}
                   >
-                    Undo
+                    {ui("Undo")}
                   </Button>
                 ) : (
-                  <span className="activity-locked">Not undoable</span>
+                  <span className="activity-locked">{ui("Not undoable")}</span>
                 )}
               </div>
               {open ? (
                 <div
                   className="activity-confirm"
                   role="group"
-                  aria-label="Review undo"
+                  aria-label={ui("Review undo")}
                 >
                   <p>{chosen.confirmation}</p>
                   <div>
@@ -233,14 +234,14 @@ export function ActivityFeed({
                       disabled={busy}
                       onClick={cancel}
                     >
-                      Cancel
+                      {ui("Cancel")}
                     </button>
                     <Button
                       small
                       disabled={busy}
                       onClick={() => void undo(chosen)}
                     >
-                      {busy ? 'Saving…' : 'Confirm undo'}
+                      {busy ? ui("Saving…") : ui("Confirm undo")}
                     </Button>
                   </div>
                 </div>
@@ -251,7 +252,7 @@ export function ActivityFeed({
       </ol>
       {!remote && local?.more ? (
         <Button kind="secondary" small onClick={() => setLimit((n) => n + 30)}>
-          Show earlier activity
+          {ui("Show earlier activity")}
         </Button>
       ) : null}
     </div>
@@ -263,20 +264,19 @@ export default function OperatorActivity({ setup }: { setup: SetupSnapshot }) {
     <div className="operator-activity">
       <header className="app-page-heading">
         <div>
-          <h1>Operator</h1>
-          <p>{setup.outlet.name} · This device</p>
+          <h1>{ui("Operator")}</h1>
+          <p>{setup.outlet.name} {ui("· This device")}</p>
         </div>
       </header>
       <Card className="activity-card">
         <header>
-          <h2>Live activity</h2>
-          <span>Latest first</span>
+          <h2>{ui("Live activity")}</h2>
+          <span>{ui("Latest first")}</span>
         </header>
         <ActivityFeed setup={setup} />
       </Card>
       <p className="activity-help">
-        Undo adds a correction to the history. Availability depends on the
-        action, its time limit and any later changes.
+        {ui("Undo adds a correction to the history. Availability depends on the action, its time limit and any later changes.")}
       </p>
     </div>
   );

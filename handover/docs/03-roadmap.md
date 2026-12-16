@@ -273,6 +273,10 @@ Spec: `phases/phase-6-advanced.md`
   - [Online shop](../../docs/interface-language.md#online-shop) and [local dispatch checks](../../docs/interface-dispatch-verification.json) cover product counts, order confirmation, packing, a manually recorded courier reference and the payout screen. Live courier acceptance remains open.
   - [Inbox and invoice capture](../../docs/interface-language.md#inbox-and-invoice-capture) and [local checks](../../docs/interface-inbox-verification.json) cover offline classification, original text and stable payment methods. The optional online reader remains installation-configured.
   - [Payment review](../../docs/interface-language.md#payment-review) and [local checks](../../docs/interface-payments-verification.json) cover an offline payment message and a saved review without a new receipt. External transfer confirmation stays with the shop.
+  - [Live store and service checks](../../docs/interface-language.md#live-store-and-service-checks) and [local checks](../../docs/interface-live-verification.json) cover split currency totals and a service review without a start request.
+  - [Operator permissions and setup](../../docs/interface-language.md#operator-permissions-and-setup) and [local checks](../../docs/interface-operator-verification.json) cover a paused operator, a saved spending limit and a blank installation connector.
+  - [Tasks and saved requests](../../docs/interface-language.md#tasks-and-saved-requests) and [local checks](../../docs/interface-tasks-verification.json) cover creating, deciding and reopening a task without changing sales or customer accounts.
+  - [Notification choices](../../docs/interface-language.md#notification-choices) and [local checks](../../docs/interface-alerts-verification.json) cover separate browser and urgent alert choices and the saved removal after an offline reload.
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 
 ## Rollout cadence

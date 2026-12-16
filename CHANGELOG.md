@@ -6,6 +6,10 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Bangla notification choices](docs/interface-language.md#notification-choices) keep browser permission separate from urgent Inbox alerts and let you turn off urgent alerts offline.
+- [Bangla tasks and saved requests](docs/interface-language.md#tasks-and-saved-requests) preserve the original request and its decision when switching languages.
+- [Bangla operator permissions and setup](docs/interface-language.md#operator-permissions-and-setup) keep approval choices and limits intact across language changes.
+- [Bangla live store and service checks](docs/interface-language.md#live-store-and-service-checks) show sales by currency, device readiness, and recorded activity.
 - [Bangla payment review](docs/interface-language.md#payment-review) keeps original messages, bank labels and receipt references intact across a language switch.
 - [Bangla inbox and invoice capture](docs/interface-language.md#inbox-and-invoice-capture) cover shared text, images, manual invoice review and the reader controls.
 - [Bangla online shop controls](docs/interface-language.md#online-shop) cover order confirmation, parcel booking, product options, returns and payouts. Enter stock counts in Bangla numerals.

@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -15,38 +16,38 @@ import { blankServiceView, createServiceMonitor } from './data/service-monitor';
 import './start-service.css';
 
 const stateText: Record<ServiceCheckState, string> = {
-  ready: 'Connected',
-  listening: 'Listening',
-  opening: 'Opening…',
-  'signed-out': 'Sign-in needed',
-  'recipe-broken': 'Portal layout changed',
-  permission: 'Permission needed',
-  muted: 'Notifications muted',
-  stopped: 'Stopped',
-  battery: 'Battery saver is on',
-  sound: 'Sound is off',
-  unknown: 'No report yet',
-  waiting: 'Waiting for a reply',
-  expired: 'Pairing expired',
-  stale: 'No recent report',
-  disconnected: 'Offline',
-  unavailable: 'Check the device first',
+  ready: ui("Connected"),
+  listening: ui("Listening"),
+  opening: ui("Opening…"),
+  'signed-out': ui("Sign-in needed"),
+  'recipe-broken': ui("Portal layout changed"),
+  permission: ui("Permission needed"),
+  muted: ui("Notifications muted"),
+  stopped: ui("Stopped"),
+  battery: ui("Battery saver is on"),
+  sound: ui("Sound is off"),
+  unknown: ui("No report yet"),
+  waiting: ui("Waiting for a reply"),
+  expired: ui("Pairing expired"),
+  stale: ui("No recent report"),
+  disconnected: ui("Offline"),
+  unavailable: ui("Check the device first"),
 };
 const fixText: Record<ServiceFix, string> = {
-  pair: 'Pair the device again at this outlet.',
+  pair: ui("Pair the device again at this outlet."),
   'check-device':
-    'Check the connection, open Mise and check that this device is signed in.',
+    ui("Check the connection, open Mise and check that this device is signed in."),
   'sign-in':
-    'Open the portal on the shop PC and sign in there. Keep passwords and codes on that computer.',
-  'check-permission': 'Allow access on the reporting device, then reopen Mise.',
-  'enable-sound': 'Turn on sound on the device and check its volume.',
+    ui("Open the portal on the shop PC and sign in there. Keep passwords and codes on that computer."),
+  'check-permission': ui("Allow access on the reporting device, then reopen Mise."),
+  'enable-sound': ui("Turn on sound on the device and check its volume."),
   'disable-battery-saver':
-    'Allow Mise to run in the background on the order phone.',
-  unmute: 'Unmute the staff group and allow notifications on the order phone.',
+    ui("Allow Mise to run in the background on the order phone."),
+  unmute: ui("Unmute the staff group and allow notifications on the order phone."),
   'check-recipe':
-    'Review new orders in the portal by hand until the portal reader is updated.',
+    ui("Review new orders in the portal by hand until the portal reader is updated."),
   'check-source':
-    'Open the source on its device and check for new orders by hand.',
+    ui("Open the source on its device and check for new orders by hand."),
 };
 const deviceIcons = {
   extension: 'globe',
@@ -57,22 +58,22 @@ const deviceIcons = {
 function detail(check: ServiceCheck, device: string) {
   if (check.source) return device + ' · ' + stateText[check.state];
   if (!check.ready) return stateText[check.state];
-  if (check.kind === 'extension') return 'Mise extension running';
-  if (check.kind === 'order-phone') return 'Phone reporting';
-  if (check.kind === 'counter') return 'Online · staff access checked';
-  return 'Online · sound on';
+  if (check.kind === 'extension') return ui("Mise extension running");
+  if (check.kind === 'order-phone') return ui("Phone reporting");
+  if (check.kind === 'counter') return ui("Online · staff access checked");
+  return ui("Online · sound on");
 }
 
 function Row({ check, device }: { check: ServiceCheck; device: string }) {
   const status = check.ready
     ? check.source
-      ? 'Listening'
-      : 'Ready'
+      ? ui("Listening")
+      : ui("Ready")
     : check.fix
-      ? 'Needs you'
+      ? ui("Needs you")
       : check.state === 'unavailable'
-        ? 'On hold'
-        : 'Checking';
+        ? ui("On hold")
+        : ui("Checking");
   return (
     <li className="service-row">
       <span className="service-mark" aria-hidden="true">
@@ -84,8 +85,8 @@ function Row({ check, device }: { check: ServiceCheck; device: string }) {
       </span>
       <div>
         <h3>
-          {check.name}
-          {check.source && check.kind === 'extension' ? ' tab' : ''}
+          {check.source === 'calls' ? ui("Missed calls") : check.source === 'staff-group' ? ui("Staff group") : check.name}
+          {check.source && check.kind === 'extension' ? ' '+ui('tab') : ''}
         </h3>
         <p>{detail(check, device)}</p>
       </div>
@@ -119,7 +120,7 @@ function FixTask({
   const [sharing, setSharing] = useState(false),
     [feedback, setFeedback] = useState(''),
     [reminder, setReminder] = useState<'off' | 'set' | 'due'>('off');
-  const subject = task.source ? task.name + ' on ' + device : device;
+  const subject = task.source ? (bangla?device+' · '+task.name:task.name + ' on ' + device) : device;
   const message =
     subject + ' — ' + stateText[task.state] + '. ' + fixText[task.fix];
   useEffect(() => {
@@ -130,9 +131,9 @@ function FixTask({
   async function copy() {
     try {
       await navigator.clipboard.writeText(message);
-      setFeedback('Copied. Send it to the desk in your usual app.');
+      setFeedback(ui("Copied. Send it to the desk in your usual app."));
     } catch {
-      setFeedback('Select and copy the message above.');
+      setFeedback(ui("Select and copy the message above."));
     }
   }
   return (
@@ -144,7 +145,7 @@ function FixTask({
       <div className="service-actions">
         {task.fix === 'pair' ? (
           <Link to="/settings/devices" className="button button-secondary">
-            Pair again
+            {ui("Pair again")}
           </Link>
         ) : null}
         <Button
@@ -153,14 +154,14 @@ function FixTask({
           onClick={() => setSharing(!sharing)}
         >
           <MiseIcon name="send" size={16} />
-          Ask the desk
+          {ui("Ask the desk")}
         </Button>
         <Button
           kind="ghost"
           onClick={() => setReminder(reminder === 'set' ? 'off' : 'set')}
         >
           <MiseIcon name="clock" size={16} />
-          {reminder === 'set' ? 'Cancel reminder' : 'Remind me in 10 min'}
+          {reminder === 'set' ? ui("Cancel reminder") : ui("Remind me in 10 min")}
         </Button>
       </div>
       {sharing ? (
@@ -169,18 +170,18 @@ function FixTask({
           <div className="service-actions">
             <Button kind="secondary" onClick={() => void copy()}>
               <MiseIcon name="copy" size={16} />
-              Copy
+              {ui("Copy")}
             </Button>
             <Button
               kind="secondary"
               onClick={() => {
                 setFeedback(
-                  'Marked as sent here. Waiting for the device to report.',
+                  ui("Marked as sent here. Waiting for the device to report."),
                 );
                 setSharing(false);
               }}
             >
-              I sent it
+              {ui("I sent it")}
             </Button>
           </div>
         </div>
@@ -189,13 +190,13 @@ function FixTask({
       {reminder !== 'off' ? (
         <p role="status">
           {reminder === 'set'
-            ? 'Keep this page open for the reminder.'
-            : 'Time to check ' + subject + ' again.'}
+            ? ui("Keep this page open for the reminder.")
+            : bangla?subject+' আবার দেখার সময় হয়েছে।':'Time to check ' + subject + ' again.'}
         </p>
       ) : null}
       {reminder === 'due' || sharing ? (
         <Button kind="ghost" disabled={busy} onClick={refresh}>
-          Check again
+          {ui("Check again")}
         </Button>
       ) : null}
     </Card>
@@ -205,10 +206,9 @@ function PhoneFallback() {
   const [expanded, setExpanded] = useState(false);
   return (
     <Card className="service-fallback">
-      <h2>Shop PC is off?</h2>
+      <h2>{ui("Shop PC is off?")}</h2>
       <p>
-        An Android order phone can read notifications. Portal tabs still need
-        the shop PC.
+        {ui("An Android order phone can read notifications. Portal tabs still need the shop PC.")}
       </p>
       <Button
         kind="secondary"
@@ -216,19 +216,17 @@ function PhoneFallback() {
         onClick={() => setExpanded(!expanded)}
       >
         <MiseIcon name="phone" size={16} />
-        Listen on this phone
+        {ui("Listen on this phone")}
       </Button>
       {expanded ? (
         <div className="service-phone-help">
           <p>
-            Open Mise on your paired Android order phone, allow notification
-            access and tap Start listening. This browser can’t read other apps’
-            notifications.
+            {ui("Open Mise on your paired Android order phone, allow notification access and tap Start listening. This browser can’t read other apps’ notifications.")}
           </p>
-          <p>Until the phone reports here, check each order yourself.</p>
+          <p>{ui("Until the phone reports here, check each order yourself.")}</p>
         </div>
       ) : null}
-      <Link to="/inbox/new">Save an order by hand</Link>
+      <Link to="/inbox/new">{ui("Save an order by hand")}</Link>
     </Card>
   );
 }
@@ -238,10 +236,9 @@ function Intro({ setup }: { setup: SetupSnapshot }) {
       <p className="service-greeting">
         {setup.outlet.name} · {setup.owner.name}
       </p>
-      <h1>Start service</h1>
+      <h1>{ui("Start service")}</h1>
       <p>
-        Open the shop PC’s portal tabs and ask the order phone to check in. Mise
-        checks each device and channel at this outlet.
+        {ui("Open the shop PC’s portal tabs and ask the order phone to check in. Mise checks each device and channel at this outlet.")}
       </p>
     </div>
   );
@@ -263,15 +260,15 @@ function Access({
         <Intro setup={setup} />
       </header>
       <Card className="service-empty">
-        <h2>{checking ? 'Checking access…' : 'Check your connection'}</h2>
+        <h2>{checking ? ui("Checking access…") : ui("Check your connection")}</h2>
         <p role="status">{message}</p>
         {!checking ? (
           <div className="service-actions">
             <Link className="button button-primary" to="/settings/sync">
-              Sync setup
+              {ui("Sync setup")}
             </Link>
             <Button kind="secondary" onClick={refresh}>
-              Check again
+              {ui("Check again")}
             </Button>
           </div>
         ) : null}
@@ -338,13 +335,13 @@ function OutletChecklist({
     <Row key={check.key} check={check} device={names.get(check.deviceId)!} />
   );
   const started = snapshot?.request
-    ? new Intl.DateTimeFormat('en-GB', {
+    ? new Intl.DateTimeFormat(bangla?'bn-BD':'en-GB', {
         hour: '2-digit',
         minute: '2-digit',
         timeZone: setup.outlet.timezone,
       }).format(snapshot.request.at)
     : null;
-  const progress = board ? board.ready + ' of ' + board.total + ' ready' : '';
+  const progress = board ? (bangla?board.total+'টির মধ্যে '+board.ready+'টি প্রস্তুত':board.ready + ' of ' + board.total + ' ready') : '';
   return (
     <div className="service-desk">
       <header className="service-header">
@@ -357,30 +354,30 @@ function OutletChecklist({
             >
               <MiseIcon name="zap" size={18} />
               {busy === 'start'
-                ? 'Sending…'
+                ? ui("Sending…")
                 : waiting
-                  ? 'Opening… ' + progress
+                  ? ui('Opening…')+' '+progress
                   : view.retry
-                    ? 'Retry start'
-                    : 'Start service'}
+                    ? ui("Retry start")
+                    : ui("Start service")}
             </Button>
-            {started ? <p>Requested {started}</p> : null}
+            {started ? <p>{ui("Requested")} {started}</p> : null}
           </div>
         ) : null}
       </header>
       {message ? <p role="status">{message}</p> : null}
       {!board ? (
         <Card className="service-empty">
-          <h2>{busy ? 'Checking devices…' : 'Live status unavailable'}</h2>
+          <h2>{busy ? ui("Checking devices…") : ui("Live status unavailable")}</h2>
           {!busy ? (
             <div className="service-actions">
               <Button kind="secondary" onClick={refresh}>
-                Refresh
+                {ui("Refresh")}
               </Button>
               <Button kind="ghost" onClick={renew}>
-                Refresh access
+                {ui("Refresh access")}
               </Button>
-              <Link to="/settings/sync">Sync setup</Link>
+              <Link to="/settings/sync">{ui("Sync setup")}</Link>
             </div>
           ) : null}
         </Card>
@@ -390,10 +387,10 @@ function OutletChecklist({
           <Card className="service-progress">
             <div>
               <h2>{progress}</h2>
-              {started ? <p>Requested {started}</p> : null}
+              {started ? <p>{ui("Requested")} {started}</p> : null}
             </div>
             <progress
-              aria-label="Ready checks"
+              aria-label={ui("Ready checks")}
               value={board.ready}
               max={board.total}
             />
@@ -401,27 +398,27 @@ function OutletChecklist({
           <div className="service-grid">
             <section
               className="service-channels"
-              aria-label="Chats and portals"
+              aria-label={ui("Chats and portals")}
             >
               <header>
-                <h2>Chats and portals</h2>
-                <p>Only sources paired with this outlet appear here.</p>
+                <h2>{ui("Chats and portals")}</h2>
+                <p>{ui("Only sources paired with this outlet appear here.")}</p>
               </header>
               {sources.length ? (
                 <ul>{sources.map(row)}</ul>
               ) : (
                 <p className="service-empty-channels">
-                  No chats or portals paired yet.
+                  {ui("No chats or portals paired yet.")}
                 </p>
               )}
               <footer>
                 <MiseIcon name="lock" size={14} />
-                Sign in on the device. Keep passwords and codes there.
+                {ui("Sign in on the device. Keep passwords and codes there.")}
               </footer>
             </section>
-            <section className="service-devices" aria-label="Devices">
+            <section className="service-devices" aria-label={ui("Devices")}>
               <header>
-                <h2>Devices</h2>
+                <h2>{ui("Devices")}</h2>
               </header>
               <ul>{devices.map(row)}</ul>
             </section>
@@ -429,19 +426,18 @@ function OutletChecklist({
         </>
       ) : board ? (
         <Card className="service-empty">
-          <h2>No devices paired yet</h2>
+          <h2>{ui("No devices paired yet")}</h2>
           <p>
-            Pair a shop PC, order phone, kitchen screen or counter screen.
-            Each device will show its status here after it checks in.
+            {ui("Pair a shop PC, order phone, kitchen screen or counter screen. Each device will show its status here after it checks in.")}
           </p>
         </Card>
       ) : null}
       {board ? (
         <div className="service-tools">
-          <Link to="/settings/devices">Manage devices</Link>
+          <Link to="/settings/devices">{ui("Manage devices")}</Link>
           <Button kind="ghost" disabled={!!busy} onClick={refresh}>
             <MiseIcon name="refresh" size={16} />
-            Refresh
+            {ui("Refresh")}
           </Button>
         </div>
       ) : null}
@@ -459,27 +455,24 @@ function OutletChecklist({
       </div>
       {board?.total ? (
         <Card className="service-during">
-          <h2>During service</h2>
+          <h2>{ui("During service")}</h2>
           <div>
             <div>
-              <h3>A device goes quiet</h3>
+              <h3>{ui("A device goes quiet")}</h3>
               <p>
-                After 90 seconds without a report, check the device and its
-                connection.
+                {ui("After 90 seconds without a report, check the device and its connection.")}
               </p>
             </div>
             <div>
-              <h3>A portal signs out</h3>
+              <h3>{ui("A portal signs out")}</h3>
               <p>
-                Sign in on the shop PC. Review orders directly in the portal
-                while you wait.
+                {ui("Sign in on the shop PC. Review orders directly in the portal while you wait.")}
               </p>
             </div>
             <div>
-              <h3>Notifications stop</h3>
+              <h3>{ui("Notifications stop")}</h3>
               <p>
-                Check notification access and battery settings on the paired
-                order phone.
+                {ui("Check notification access and battery settings on the paired order phone.")}
               </p>
             </div>
           </div>

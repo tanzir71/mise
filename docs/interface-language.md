@@ -103,3 +103,27 @@ The [local checks](interface-inbox-verification.json) use M25 and M26 as phone r
 Enable `?flags=banglaUi,shareTarget,paymentText` for your installation. Choose **পেমেন্ট** on a saved message. Compare the amount, method and time with the original and check that the money actually reached your account. **যাচাই করা তথ্য রাখুন** saves the review. You still need to link a receipt or explicitly record a new payment. Check existing receipts before recording anything.
 
 [Local payment checks](interface-payments-verification.json) use a synthetic offline message. They compare the review and saved details in Bangla and English. The handover has no dedicated payment review screen. M25, M29 and M20 show the related source, sheet and Inbox layouts.
+
+## Live store and service checks
+
+Use `?flags=banglaUi,liveStore,startService` on an installation with an owner session. In **সরাসরি**, switch to **সব শাখা** to compare branches. Each currency has its own total. **সেবা শুরু করুন** shows how many checks are ready and which devices need attention. Checking the reports leaves the service stopped until you choose to start it.
+
+[Local checks](interface-live-verification.json) use three sample outlets, two currencies and eight device reports. The references are M37, M38, M30, their desktop dashboards and Desktop 16.
+
+## Operator permissions and setup
+
+Open `?flags=banglaUi,agentSetup` and go to **অপারেটর**. For each task, **দেখুন** allows observation, **জিজ্ঞাসা করুন** requires approval and **নিজে করুন** applies the shop’s configured limits. Saving those choices leaves a paused operator paused. To connect your own installation use **সহকারী যুক্ত করুন** and enter your public connector address without sign-in details.
+
+[Local checks](interface-operator-verification.json) use a test shop, a blank connector and an invalid sample URL. They compare M31, M32 and the desktop operator and connection frames.
+
+## Tasks and saved requests
+
+Enable `?flags=banglaUi,ownerTasks` with your own shop service. Open **ইনবক্স** and select **হাতে কাজ যোগ করুন**. A decision applies only to the task. In **সমাধান হয়েছে**, you can review the original decision and choose **শেষ সিদ্ধান্ত ফিরিয়ে নিন** if available. **সংরক্ষিত কাজের অনুরোধ** shows your recovery options.
+
+[Local checks](interface-tasks-verification.json) follow one sample task through a change of language. M20 shows the Inbox and Desktop 14 shows the related settings layout.
+
+## Notification choices
+
+With `?flags=banglaUi,ownerTasks`, open **বিজ্ঞপ্তি**. Choose **এখানে চালু করুন** for this browser. To receive urgent Inbox alerts too, select **জরুরি সতর্কতা চালু করুন** separately.
+
+You can choose **জরুরি সতর্কতা বন্ধ করুন** offline. After reconnecting, open **আগের জরুরি সতর্কতার সেটআপ** to confirm any pending removal with the original account. [Local checks](interface-alerts-verification.json) use a simulated notification service and the M20 and Desktop 14 layouts.

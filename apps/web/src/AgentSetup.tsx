@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -18,26 +19,26 @@ import { useLiveOwner, type LiveOwner } from './use-live-owner';
 import './agent-setup.css';
 
 const clients = {
-  Claude: 'Claude app, browser or Cowork',
-  Codex: 'Codex CLI, IDE or desktop app',
-  Other: 'Any client with remote MCP',
+  Claude: ui("Claude app, browser or Cowork"),
+  Codex: ui("Codex CLI, IDE or desktop app"),
+  Other: ui("Any client with remote MCP"),
 };
 type Client = keyof typeof clients;
 const guides: Record<Client, string> = {
   Claude:
-    'Open Connectors in Claude. Choose + Add, then Add custom connector. Paste the address, continue and sign in to Mise.',
+    ui("Open Connectors in Claude. Choose + Add, then Add custom connector. Paste the address, continue and sign in to Mise."),
   Codex:
-    'Run both lines on the shop computer. Sign in when prompted, then check the server with codex mcp list.',
+    ui("Run both lines on the shop computer. Sign in when prompted, then check the server with codex mcp list."),
   Other:
-    'Add a remote Streamable HTTP connector, paste this address and authorize it with your shop account.',
+    ui("Add a remote Streamable HTTP connector, paste this address and authorize it with your shop account."),
 };
 const schedules: Record<Client, string> = {
   Claude:
-    'In Cowork, use /schedule and paste the one-cycle prompt. If the shortest interval is hourly, keep a live session for 15-minute coverage.',
+    ui("In Cowork, use /schedule and paste the one-cycle prompt. If the shortest interval is hourly, keep a live session for 15-minute coverage."),
   Codex:
-    'Schedule the one-cycle prompt in a Codex chat every 10 minutes during opening hours. Keep the shop computer awake for local tools.',
+    ui("Schedule the one-cycle prompt in a Codex chat every 10 minutes during opening hours. Keep the shop computer awake for local tools."),
   Other:
-    'Use a scheduler supported by your agent. Ask for one check-in every 10 minutes while the shop is open.',
+    ui("Use a scheduler supported by your agent. Ask for one check-in every 10 minutes while the shop is open."),
 };
 const clock = (n: number) =>
   [Math.floor(n / 60), n % 60].map((x) => String(x).padStart(2, '0')).join(':');
@@ -107,19 +108,19 @@ function Copy({
     setNote('');
     try {
       if (share && navigator.share) {
-        await navigator.share({ title: 'Mise connector setup', text });
-        if (id === ticket.current) setNote('Share sheet closed.');
+        await navigator.share({ title: ui("Mise connector setup"), text });
+        if (id === ticket.current) setNote(ui("Share sheet closed."));
         return;
       }
       await navigator.clipboard.writeText(text);
       if (id === ticket.current)
         setNote(
-          share ? 'Copied. Paste these lines on the shop computer.' : 'Copied.',
+          share ? ui("Copied. Paste these lines on the shop computer.") : ui("Copied."),
         );
     } catch (e) {
       if (id === ticket.current && (e as Error)?.name !== 'AbortError') {
         setManual(true);
-        setNote('Select and copy the text below.');
+        setNote(ui("Select and copy the text below."));
       }
     }
   }
@@ -137,7 +138,7 @@ function Copy({
       {note && <span role="status">{note}</span>}
       {manual && (
         <textarea
-          aria-label="Copy manually"
+          aria-label={ui("Copy manually")}
           readOnly
           onFocus={(e) => e.target.select()}
           value={text ?? ''}
@@ -164,8 +165,8 @@ function Instructions({ ready }: { ready: ReturnType<typeof useLiveOwner> }) {
     <>
       <Step
         n={1}
-        title="Choose the agent"
-        sub="Any agent that can use MCP tools works. These two have step-by-step help."
+        title={ui("Choose the agent")}
+        sub={ui("Any agent that can use MCP tools works. These two have step-by-step help.")}
       >
         <div className="connect-grid connect-choices">
           {(Object.keys(clients) as Client[]).map((name) => (
@@ -177,9 +178,9 @@ function Instructions({ ready }: { ready: ReturnType<typeof useLiveOwner> }) {
             >
               <span>
                 {icon('sparkles')}
-                {name}
+                {name === 'Other' ? ui('Other') : name}
                 {name === 'Other' && (
-                  <span className="connect-wide">agent</span>
+                  <span className="connect-wide">{ui("agent")}</span>
                 )}
                 {client === name && icon('check')}
               </span>
@@ -190,21 +191,21 @@ function Instructions({ ready }: { ready: ReturnType<typeof useLiveOwner> }) {
       </Step>
       <Step
         n={2}
-        title="Connect it to Mise"
-        sub="Use the Mise connector, or let your agent work in the browser."
+        title={ui("Connect it to Mise")}
+        sub={ui("Use the Mise connector, or let your agent work in the browser.")}
       >
         <div className="connect-grid connect-path">
           <div className="connect-option" data-on={!browser}>
             <button aria-pressed={!browser} onClick={() => setBrowser(false)}>
-              {icon('link')}Mise connector (MCP)
-              <small className="connect-wide connect-good">Recommended</small>
+              {icon('link')}{ui("Mise connector (MCP)")}
+              <small className="connect-wide connect-good">{ui("Recommended")}</small>
             </button>
             <div
               className={browser ? 'connect-wide connect-body' : 'connect-body'}
             >
               <p>{guides[client]}</p>
               <label className="connect-address">
-                <span>Connector address</span>
+                <span>{ui("Connector address")}</span>
                 <input
                   type="url"
                   autoComplete="off"
@@ -217,44 +218,41 @@ function Instructions({ ready }: { ready: ReturnType<typeof useLiveOwner> }) {
               </label>
               {raw && !address && (
                 <p role="alert">
-                  Use a public HTTPS address ending in /mcp. Leave out sign-in
-                  details and query parameters.
+                  {ui("Use a public HTTPS address ending in /mcp. Leave out sign-in details and query parameters.")}
                 </p>
               )}
-              <Copy text={address}>Copy address</Copy>
+              <Copy text={address}>{ui("Copy address")}</Copy>
               {(client === 'Codex' || !!lines) && (
                 <div className={client === 'Codex' ? '' : 'connect-wide'}>
-                  <p>On the shop computer, add Mise and sign in.</p>
+                  <p>{ui("On the shop computer, add Mise and sign in.")}</p>
                   {lines && <pre>{lines}</pre>}
                 </div>
               )}
               <div className="connect-buttons">
                 {client === 'Codex' && (
-                  <Copy text={lines}>Copy both lines</Copy>
+                  <Copy text={lines}>{ui("Copy both lines")}</Copy>
                 )}
                 <Copy share text={lines}>
-                  Send Codex setup to the PC
+                  {ui("Send Codex setup to the PC")}
                 </Copy>
               </div>
             </div>
           </div>
           <div className="connect-option" data-on={browser}>
             <button aria-pressed={browser} onClick={() => setBrowser(true)}>
-              {icon('globe')}Browser only
-              <small className="connect-wide">Fallback</small>
+              {icon('globe')}{ui("Browser only")}
+              <small className="connect-wide">{ui("Fallback")}</small>
             </button>
             <div
               className={browser ? 'connect-body' : 'connect-wide connect-body'}
             >
               <p>
-                Use the Agent console in a browser with a separate agent
-                sign-in. It shows today’s tasks, the playbook and the actions
-                allowed at this outlet.
+                {ui("Use the Agent console in a browser with a separate agent sign-in. It shows today’s tasks, the playbook and the actions allowed at this outlet.")}
               </p>
               <pre>{consoleUrl}</pre>
-              <Copy text={consoleUrl}>Copy console link</Copy>
+              <Copy text={consoleUrl}>{ui("Copy console link")}</Copy>
               <small>
-                Requires the shop’s sign-in proxy. Keep the computer awake.
+                {ui("Requires the shop’s sign-in proxy. Keep the computer awake.")}
               </small>
             </div>
           </div>
@@ -262,21 +260,21 @@ function Instructions({ ready }: { ready: ReturnType<typeof useLiveOwner> }) {
       </Step>
       <Step
         n={3}
-        title="Start it the first time"
-        short="Start it once"
-        sub="Open the agent and paste this prompt to begin one live shift."
+        title={ui("Start it the first time")}
+        short={ui("Start it once")}
+        sub={ui("Open the agent and paste this prompt to begin one live shift.")}
       >
         <pre
           className="connect-prompt"
           tabIndex={0}
           role="region"
-          aria-label="Start prompt"
+          aria-label={ui("Start prompt")}
         >
           {prompt}
         </pre>
         <div className="connect-buttons">
           <Copy text={prompt} primary>
-            Copy start prompt
+            {ui("Copy start prompt")}
           </Copy>
           {client === 'Claude' && (
             <a
@@ -285,65 +283,62 @@ function Instructions({ ready }: { ready: ReturnType<typeof useLiveOwner> }) {
               target="_blank"
               rel="noreferrer"
             >
-              {icon('external')}Open Claude
+              {icon('external')}{ui("Open Claude")}
             </a>
           )}
           {client === 'Codex' && (
-            <p>Open Codex on the computer where you added Mise.</p>
+            <p>{ui("Open Codex on the computer where you added Mise.")}</p>
           )}
         </div>
       </Step>
       <Step
         n={4}
-        title="Keep it running"
-        sub="Choose how the agent checks in. Open a guide to set it up in your agent or on your server."
+        title={ui("Keep it running")}
+        sub={ui("Choose how the agent checks in. Open a guide to set it up in your agent or on your server.")}
       >
         <div className="connect-grid connect-wake">
           <Wake
-            name="Scheduled check-ins"
+            name={ui("Scheduled check-ins")}
             symbol="clock"
             open={schedule}
             toggle={() => setSchedule(!schedule)}
-            hint="Run one short cycle at a time."
+            hint={ui("Run one short cycle at a time.")}
           >
             <p>{schedules[client]}</p>
             <Copy text={operatorPrompt(browser, true)}>
-              Copy one-cycle prompt
+              {ui("Copy one-cycle prompt")}
             </Copy>
           </Wake>
           <Wake
-            name="One live session per shift"
+            name={ui("One live session per shift")}
             symbol="refresh"
             open={live}
             toggle={() => setLive(!live)}
-            hint="Stay ready between tasks."
+            hint={ui("Stay ready between tasks.")}
           >
             <p>
               {browser
-                ? 'Keep the console open. Ask the agent to refresh during the shift.'
-                : 'Use the start prompt. The agent calls wait_for_work and waits up to five minutes for each update.'}
+                ? ui("Keep the console open. Ask the agent to refresh during the shift.")
+                : ui("Use the start prompt. The agent calls wait_for_work and waits up to five minutes for each update.")}
             </p>
           </Wake>
           <Wake
-            name="Trigger link"
+            name={ui("Trigger link")}
             symbol="zap"
             open={trigger}
             toggle={() => setTrigger(!trigger)}
-            hint="Wake the agent for urgent events."
+            hint={ui("Wake the agent for urgent events.")}
           >
             <p>
-              Save the private trigger URL in the monitor environment. Enable
-              urgent triggers below. Never paste a trigger secret into this
-              page.
+              {ui("Save the private trigger URL in the monitor environment. Enable urgent triggers below. Never paste a trigger secret into this page.")}
             </p>
           </Wake>
         </div>
         <aside>
-          {icon('alert')}Keep urgent Inbox alerts on for people. Opening a guide
-          doesn’t start a schedule.
+          {icon('alert')}{ui("Keep urgent Inbox alerts on for people. Opening a guide doesn’t start a schedule.")}
         </aside>
       </Step>
-      <Step n={5} title="Test and watch" short="Test it">
+      <Step n={5} title={ui("Test and watch")} short={ui("Test it")}>
         {ready.ready ? (
           <Monitor
             key={ready.ready.ticket}
@@ -354,14 +349,14 @@ function Instructions({ ready }: { ready: ReturnType<typeof useLiveOwner> }) {
           <div className="connect-body">
             <p role="status">
               {ready.checking
-                ? 'Checking outlet access…'
+                ? ui("Checking outlet access…")
                 : ready.error || 'Sign in through Sync setup to test an agent.'}
             </p>
             {!ready.checking && (
               <div className="connect-buttons">
-                <Link to="/settings/sync">Sync setup</Link>
+                <Link to="/settings/sync">{ui("Sync setup")}</Link>
                 <Button small kind="secondary" onClick={ready.refresh}>
-                  Refresh access
+                  {ui("Refresh access")}
                 </Button>
               </div>
             )}
@@ -427,20 +422,20 @@ function WatchSettings({
   if (!page.agents.length)
     return (
       <p>
-        Ask the shop owner to{' '}
+        {ui("Ask the shop owner to")}{' '}
         <a
           href="https://github.com/tanzir71/mise/blob/main/docs/mcp-server.md#authorize-one-outlet"
           target="_blank"
           rel="noreferrer"
         >
-          authorize an agent key
+          {ui("authorize an agent key")}
         </a>{' '}
-        for this outlet. Then refresh here.
+        {ui("for this outlet. Then refresh here.")}
       </p>
     );
   return (
     <details open={!page.agentId || !active}>
-      <summary>Agent and opening hours · {page.timezone}</summary>
+      <summary>{ui("Agent and opening hours ·")} {page.timezone}</summary>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -460,13 +455,13 @@ function WatchSettings({
       >
         <div className="connect-fields">
           <label>
-            Agent key
+            {ui("Agent key")}
             <select
               value={agentId}
               onChange={(e) => setAgent(e.target.value)}
               required
             >
-              {!active && <option value="">Choose a current key</option>}
+              {!active && <option value="">{ui("Choose a current key")}</option>}
               {page.agents.map((a) => (
                 <option key={a.id} value={a.id}>
                   {ownerTaskText(a.nameJson, 200)} · {a.id.slice(-6)}
@@ -475,7 +470,7 @@ function WatchSettings({
             </select>
           </label>
           <label>
-            Opens
+            {ui("Opens")}
             <input
               type="time"
               value={opens}
@@ -484,7 +479,7 @@ function WatchSettings({
             />
           </label>
           <label>
-            Closes
+            {ui("Closes")}
             <input
               type="time"
               value={closes}
@@ -494,7 +489,7 @@ function WatchSettings({
           </label>
         </div>
         <small>
-          Daily in the outlet’s time zone. Equal times mean open 24 hours.
+          {ui("Daily in the outlet’s time zone. Equal times mean open 24 hours.")}
         </small>
         <label>
           <input
@@ -502,7 +497,7 @@ function WatchSettings({
             checked={watch}
             onChange={(e) => setWatch(e.target.checked)}
           />
-          Alert managers after 15 minutes without a check-in
+          {ui("Alert managers after 15 minutes without a check-in")}
         </label>
         <label>
           <input
@@ -510,10 +505,10 @@ function WatchSettings({
             checked={wake}
             onChange={(e) => setWake(e.target.checked)}
           />
-          Allow the server to call the private urgent trigger
+          {ui("Allow the server to call the private urgent trigger")}
         </label>
         <Button small disabled={busy || !active || !opens || !closes}>
-          Save monitoring
+          {ui("Save monitoring")}
         </Button>
       </form>
     </details>
@@ -537,12 +532,12 @@ function Monitor({ owner, browser }: { owner: LiveOwner; browser: boolean }) {
       if (!owner.active() || id !== serial.current) return;
       assertCommandReceipt(result);
       setPage(result);
-      setMessage(change?.action === 'save' ? 'Monitoring saved.' : '');
+      setMessage(change?.action === 'save' ? ui("Monitoring saved.") : '');
     } catch {
       if (owner.active() && id === serial.current) {
         setPage(null);
         setMessage(
-          'Could not verify this outlet. Refresh before trying again.',
+          ui("Could not verify this outlet. Refresh before trying again."),
         );
       }
     } finally {
@@ -557,7 +552,7 @@ function Monitor({ owner, browser }: { owner: LiveOwner; browser: boolean }) {
     const offline = () => {
       serial.current++;
       setPage(null);
-      setMessage('Offline. Reconnect to check the agent.');
+      setMessage(ui("Offline. Reconnect to check the agent."));
     };
     const refresh = () => {
       if (!document.hidden && navigator.onLine) void run();
@@ -581,7 +576,7 @@ function Monitor({ owner, browser }: { owner: LiveOwner; browser: boolean }) {
   }, [owner, state]);
   const refresh = (
     <Button small kind="secondary" disabled={busy} onClick={() => void run()}>
-      {icon('refresh')}Refresh status
+      {icon('refresh')}{ui("Refresh status")}
     </Button>
   );
   if (!page)
@@ -593,18 +588,18 @@ function Monitor({ owner, browser }: { owner: LiveOwner; browser: boolean }) {
     );
   const agent = page.agents.find((a) => a.id === page.agentId);
   const testTitle = {
-    idle: 'No test yet',
-    waiting: 'Test in progress',
-    passed: 'Test passed',
-    failed: 'Test failed',
-    unavailable: 'Test unavailable',
+    idle: ui("No test yet"),
+    waiting: ui("Test in progress"),
+    passed: ui("Test passed"),
+    failed: ui("Test failed"),
+    unavailable: ui("Test unavailable"),
   }[state];
   const elapsed = (t: number | null) =>
     t === null
-      ? 'No check-in yet'
+      ? ui("No check-in yet")
       : page.now - t < 60000
-        ? 'Just now'
-        : Math.floor((page.now - t) / 60000) + ' min ago';
+        ? ui("Just now")
+        : Math.floor((page.now - t) / 60000) + ' '+ui('min ago');
   const timing = (v: number) =>
     new Date(v).toLocaleTimeString('en', {
       timeZone: page.timezone,
@@ -621,50 +616,48 @@ function Monitor({ owner, browser }: { owner: LiveOwner; browser: boolean }) {
           </strong>
           <small>
             {state === 'idle'
-              ? 'Check the shift and task list.'
+              ? ui("Check the shift and task list.")
               : state === 'unavailable'
-                ? 'Review access and permissions.'
+                ? ui("Review access and permissions.")
                 : state === 'passed'
-                  ? 'Check-in received · ' +
+                  ? ui('Check-in received ·')+' ' +
                     page.chats +
-                    ' chat' +
-                    (page.chats === 1 ? '' : 's') +
-                    ' listed.'
-                  : (page.pingAt ? 'Check-in received' : 'Missing check-in') +
+                    (bangla ? 'টি চ্যাট তালিকায় আছে।' : ' chat' + (page.chats === 1 ? '' : 's') + ' listed.')
+                  : (page.pingAt ? ui("Check-in received") : ui("Missing check-in")) +
                     ' · ' +
-                    (page.listAt ? 'Task list read' : 'Missing task list') +
-                    (state === 'failed' ? ' after 5 min.' : '')}
+                    (page.listAt ? ui("Task list read") : ui("Missing task list")) +
+                    (state === 'failed' ? (bangla ? ' ৫ মিনিট পরে।' : ' after 5 min.') : '')}
           </small>
         </div>
         <div>
-          <strong>{icon('clock')}Last check-in</strong>
+          <strong>{icon('clock')}{ui("Last check-in")}</strong>
           <small>
             {elapsed(agent?.lastAt ?? null)}
-            {agent?.onShift ? ' · On shift' : ''}
+            {agent?.onShift ? (" "+ui("· On shift")) : ''}
           </small>
         </div>
         <div>
-          <strong>{icon('bell')}15-minute alert</strong>
+          <strong>{icon('bell')}{ui("15-minute alert")}</strong>
           <small>
             {page.paused
-              ? 'Agent paused'
+              ? ui("Agent paused")
               : !agent || !page.watch
-                ? 'Off'
+                ? ui("Off")
                 : !page.scanAt || page.now - page.scanAt > 180000
-                  ? 'Waiting for server checks'
-                  : 'Watching during opening hours'}
-            {page.alertAt ? ' · Last alert at ' + timing(page.alertAt) : ''}
+                  ? ui("Waiting for server checks")
+                  : ui("Watching during opening hours")}
+            {page.alertAt ? ' '+ui('· Last alert at')+' ' + timing(page.alertAt) : ''}
           </small>
         </div>
         <div>
-          <strong>{icon('shield')}Agent key</strong>
+          <strong>{icon('shield')}{ui("Agent key")}</strong>
           <small>
             {agent ? (
               <bdi>{ownerTaskText(agent.nameJson, 200)}</bdi>
             ) : page.agentId ? (
-              'Key no longer available'
+              ui("Key no longer available")
             ) : (
-              'Choose a key'
+              ui("Choose a key")
             )}
           </small>
         </div>
@@ -672,28 +665,26 @@ function Monitor({ owner, browser }: { owner: LiveOwner; browser: boolean }) {
       <WatchSettings key={page.revision} page={page} busy={busy} submit={run} />
       {page.paused && (
         <p>
-          Resume the agent in <Link to="/operator">Operator permissions</Link>{' '}
-          before testing.
+          {ui("Resume the agent in")} <Link to="/operator">{ui("Operator permissions")}</Link>{' '}
+          {ui("before testing.")}
         </p>
       )}
       {agent && !agent.canTest && (
-        <p>This key needs start_shift, ping and next_tasks to run the test.</p>
+        <p>{ui("This key needs start_shift, ping and next_tasks to run the test.")}</p>
       )}
       {state === 'waiting' && (
         <div className="connect-body">
           {browser ? (
             <p>
-              In the signed-in Agent console, start a shift if needed, then
-              choose Refresh tasks within five minutes.
+              {ui("In the signed-in Agent console, start a shift if needed, then choose Refresh tasks within five minutes.")}
             </p>
           ) : (
             <>
               <p>
-                Send this test to the connected agent within five minutes. It
-                will leave the shift open.
+                {ui("Send this test to the connected agent within five minutes. It will leave the shift open.")}
               </p>
               <pre>{testPrompt}</pre>
-              <Copy text={testPrompt}>Copy test prompt</Copy>
+              <Copy text={testPrompt}>{ui("Copy test prompt")}</Copy>
             </>
           )}
         </div>
@@ -710,7 +701,7 @@ function Monitor({ owner, browser }: { owner: LiveOwner; browser: boolean }) {
           }
         >
           {icon('refresh')}
-          {page.testAt ? 'Run another test' : 'Run test cycle'}
+          {page.testAt ? ui("Run another test") : ui("Run test cycle")}
         </Button>
         {refresh}
         {message && <p role="status">{message}</p>}
@@ -725,13 +716,12 @@ export default function AgentSetup({ setup }: { setup: SetupSnapshot }) {
       <header>
         <h1>
           <span className="connect-wide">
-            Settings › Connect an AI operator
+            {ui("Settings › Connect an AI operator")}
           </span>
-          <span className="connect-phone">Connect an agent</span>
+          <span className="connect-phone">{ui("Connect an agent")}</span>
         </h1>
         <p>
-          Mise can’t start an agent on its own. Connect one, start it once, then
-          choose what wakes it up.
+          {ui("Mise can’t start an agent on its own. Connect one, start it once, then choose what wakes it up.")}
         </p>
       </header>
       <Instructions key={setup.outlet.id} ready={ready} />

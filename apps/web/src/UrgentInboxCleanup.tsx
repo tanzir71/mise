@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -21,7 +22,7 @@ const journal = createUrgentInboxCache(deskCache);
 const problemText = (value: unknown) =>
   value instanceof Error
     ? value.message
-    : 'Keep the original alert choice and retry its check.';
+    : ui("Keep the original alert choice and retry its check.");
 export function UrgentInboxCleanup() {
   const saved = useLiveQuery(async () => {
       try {
@@ -30,7 +31,7 @@ export function UrgentInboxCleanup() {
         return {
           setups: [],
           error:
-            'The saved alert setups could not be read. Keep this browser’s original records and reload.',
+            ui("The saved alert setups could not be read. Keep this browser’s original records and reload."),
         };
       }
     }, []),
@@ -138,7 +139,7 @@ export function UrgentInboxCleanup() {
       latest.current.config !== config
     )
       throw Error(
-        'This recovery selection changed. Keep its original requests.',
+        ui("This recovery selection changed. Keep its original requests."),
       );
   }
   async function mute(profile: UrgentInboxProfile) {
@@ -148,7 +149,7 @@ export function UrgentInboxCleanup() {
   async function recover(kind: 'inspect' | 'withdraw') {
     check();
     if (!selected || !config || !auth || auth.id !== chosen)
-      throw Error('Use the original phone account for this setup.');
+      throw Error(ui("Use the original phone account for this setup."));
     const recovery = await openUrgentRecovery(
       config,
       import.meta.env.BASE_URL,
@@ -185,27 +186,26 @@ export function UrgentInboxCleanup() {
     <main className="desk-cleanup">
       <header className="app-page-heading">
         <div>
-          <h1>Earlier urgent alerts</h1>
+          <h1>{ui("Earlier urgent alerts")}</h1>
           <p>
-            Turn off a saved setup here, then confirm its original removals with
-            its own phone account.
+            {ui("Turn off a saved setup here, then confirm its original removals with its own phone account.")}
           </p>
         </div>
       </header>
-      <p>This keeps the current outlet, member and shop records unchanged.</p>
+      <p>{ui("This keeps the current outlet, member and shop records unchanged.")}</p>
       {!saved ? (
-        <p aria-busy="true">Reading saved alert setups…</p>
+        <p aria-busy="true">{ui("Reading saved alert setups…")}</p>
       ) : saved.error ? (
         <p role="alert">{saved.error}</p>
       ) : !saved.setups.length ? (
         <Card className="desk-setting-card">
-          <h2>No earlier urgent alert setups</h2>
-          <p>This browser has no saved general alert choices.</p>
+          <h2>{ui("No earlier urgent alert setups")}</h2>
+          <p>{ui("This browser has no saved general alert choices.")}</p>
         </Card>
       ) : (
         <>
           <label className="desk-field">
-            Saved alert setup
+            {ui("Saved alert setup")}
             <select
               value={chosen}
               disabled={!!busy}
@@ -215,28 +215,28 @@ export function UrgentInboxCleanup() {
                 setMessage('');
               }}
             >
-              <option value="">Choose a setup</option>
+              <option value="">{ui("Choose a setup")}</option>
               {saved.setups.map((row, index) => (
                 <option key={row.profile.id} value={row.profile.id}>
-                  Setup {index + 1} ·{' '}
+                  {ui("Setup")} {index + 1} ·{' '}
                   {row.pendingWithdrawals
-                    ? `${row.pendingWithdrawals} removals saved`
+                    ? bangla ? row.pendingWithdrawals+'টি অপসারণের অনুরোধ সংরক্ষিত' : `${row.pendingWithdrawals} removals saved`
                     : row.openSetups
-                      ? 'not removed'
-                      : 'off'}
+                      ? ui('not removed')
+                      : ui('off')}
                 </option>
               ))}
             </select>
           </label>
           {selected ? (
             <Card className="desk-setting-card">
-              <h2>This saved setup</h2>
+              <h2>{ui("This saved setup")}</h2>
               <p>
                 {selected.pendingWithdrawals
-                  ? `${selected.pendingWithdrawals} original removals await confirmation.`
+                  ? bangla ? selected.pendingWithdrawals+'টি মূল অপসারণের অনুরোধ নিশ্চিত করা বাকি।' : `${selected.pendingWithdrawals} original removals await confirmation.`
                   : selected.openSetups
-                    ? 'Turn off here before confirming removal.'
-                    : 'No removal awaits confirmation.'}
+                    ? ui("Turn off here before confirming removal.")
+                    : ui("No removal awaits confirmation.")}
               </p>
               <Button
                 kind="secondary"
@@ -245,11 +245,11 @@ export function UrgentInboxCleanup() {
                   void work(
                     'off',
                     () => mute(selected.profile),
-                    'Off here. Original removals are retained for confirmation.',
+                    ui("Off here. Original removals are retained for confirmation."),
                   )
                 }
               >
-                Turn off saved urgent alerts
+                {ui("Turn off saved urgent alerts")}
               </Button>
               <Button
                 kind="secondary"
@@ -258,26 +258,25 @@ export function UrgentInboxCleanup() {
                   void work(
                     'copy',
                     () => copy(selected.profile),
-                    'A private copy was offered for download. No original was removed.',
+                    ui("A private copy was offered for download. No original was removed."),
                   )
                 }
               >
-                Save private original copy
+                {ui("Save private original copy")}
               </Button>
               {auth?.id === chosen ? (
                 <>
                   {auth.borrowed ? (
                     <>
                       <p>
-                        Using the matching original phone account already saved
-                        on this device.
+                        {ui("Using the matching original phone account already saved on this device.")}
                       </p>
                       <Button
                         kind="ghost"
                         disabled={!!busy}
                         onClick={() => setSeparate(true)}
                       >
-                        Use a separate recovery sign-in
+                        {ui("Use a separate recovery sign-in")}
                       </Button>
                     </>
                   ) : (
@@ -305,11 +304,11 @@ export function UrgentInboxCleanup() {
                         void work(
                           'inspect',
                           () => recover('inspect'),
-                          'Original registration results checked. This did not enable alerts.',
+                          ui("Original registration results checked. This did not enable alerts."),
                         )
                       }
                     >
-                      Check original registration results
+                      {ui("Check original registration results")}
                     </Button>
                     <Button
                       disabled={
@@ -322,18 +321,17 @@ export function UrgentInboxCleanup() {
                         void work(
                           'withdraw',
                           () => recover('withdraw'),
-                          'Original alert removals confirmed.',
+                          ui("Original alert removals confirmed."),
                         )
                       }
                     >
-                      Confirm original alert removals
+                      {ui("Confirm original alert removals")}
                     </Button>
                   </div>
                 </>
               ) : (
                 <p>
-                  Open the original installation connection and phone account to
-                  confirm removal. Turn off and the private copy work offline.
+                  {ui("Open the original installation connection and phone account to confirm removal. Turn off and the private copy work offline.")}
                 </p>
               )}
             </Card>
@@ -342,7 +340,7 @@ export function UrgentInboxCleanup() {
       )}
       {editing ? (
         <Card className="desk-setting-card">
-          <h2>Original installation connection</h2>
+          <h2>{ui("Original installation connection")}</h2>
           <ConnectionForm
             config={config}
             saving={!!busy}
@@ -361,7 +359,7 @@ export function UrgentInboxCleanup() {
           disabled={!!busy}
           onClick={() => setEditing(true)}
         >
-          Choose recovery connection
+          {ui("Choose recovery connection")}
         </Button>
       )}
       {message ? <p role="status">{message}</p> : null}
@@ -371,9 +369,9 @@ export function UrgentInboxCleanup() {
         </p>
       ) : null}
       <div className="desk-setting-links">
-        <Link to="/settings/notifications">Notification settings</Link>
-        <Link to="/inbox">Open Inbox</Link>
-        <Link to="/">Today on this device</Link>
+        <Link to="/settings/notifications">{ui("Notification settings")}</Link>
+        <Link to="/inbox">{ui("Open Inbox")}</Link>
+        <Link to="/">{ui("Today on this device")}</Link>
       </div>
     </main>
   );

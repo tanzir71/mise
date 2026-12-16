@@ -1,3 +1,8 @@
+import {
+  installDeskUi,
+  startDeskUiService,
+  mockDeskBrowser,
+} from '../fixtures/install-desk-ui.mjs';
 import sharp from 'sharp';
 import jsQR from 'jsqr';
 import {
@@ -1031,4 +1036,306 @@ test('separates Bangla payment review from recording money and preserves the ori
   await expect(
     sheet.getByLabel('Transaction reference (optional)', { exact: true }),
   ).toHaveValue('TESTUILANG');
+});
+
+test('shows Bangla live outlet totals and service checks without starting a device', async ({
+  page,
+}, info) => {
+  test.setTimeout(180000);
+  page.setDefaultTimeout(20000);
+  const service = await startCustomerLinkService({
+    liveStore: true,
+    startService: true,
+  });
+  try {
+    await service.reset();
+    await service.liveSale('100');
+    await service.liveSale('250', 12);
+    await service.liveSale('12', 13, 'USD');
+    const desk = service.serviceDesk();
+    const { pc, phone } = await desk.enroll();
+    const report = async () => {
+      await pc.report(true);
+      await phone.report();
+    };
+    const flags = '?flags=liveStore,startService,banglaUi';
+    await page.goto('app/' + flags);
+    await installCustomerLinks(page);
+    await page.evaluate(
+      (config) => window.miseCustomerLinkTest.initialize(config),
+      service.config(1),
+    );
+    await page.goto('app/settings/business' + flags);
+    await button(page, 'বাংলায় দেখুন').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+    await page.goto('app/live' + flags);
+    await expect(page.locator('.live-kpis')).toContainText('৳100');
+    await expect(
+      page.getByRole('heading', { name: 'সরাসরি', exact: true }),
+    ).toBeVisible();
+    await capture(page, info, 'bn-live');
+    await page.getByRole('link', { name: 'সব শাখা', exact: true }).click();
+    await expect(page.locator('.live-outlet-cards>.card')).toHaveCount(3);
+    const totals = page.locator('.live-all-kpis').first();
+    await expect(totals).toContainText('৳350');
+    await expect(totals).toContainText('USD');
+    await expect(totals).toContainText('12');
+    await capture(page, info, 'bn-outlets');
+    await report();
+    await page.goto('app/start' + flags);
+    await expect(
+      page.getByRole('heading', { name: 'সেবা শুরু করুন', exact: true }),
+    ).toBeVisible();
+    await expect(page.locator('.service-row')).toHaveCount(8);
+    await expect(page.locator('.service-ok')).toHaveCount(7);
+    await expect(page.locator('.service-task')).toHaveCount(1);
+    await expect(
+      page.locator('.service-row').filter({ hasText: 'মিসড কল' }),
+    ).toHaveCount(1);
+    await expect(
+      page.locator('.service-row').filter({ hasText: 'কর্মীদের গ্রুপ' }),
+    ).toHaveCount(1);
+    await capture(page, info, 'bn-service');
+    expect(await desk.starts()).toHaveLength(0);
+    await page.goto('app/settings/business' + flags);
+    await button(page, 'Use English').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.goto('app/outlets' + flags);
+    await expect(totals).toContainText('৳350');
+    await expect(totals).toContainText('USD');
+    await expect(totals).toContainText('12');
+    expect(await desk.starts()).toHaveLength(0);
+  } finally {
+    await service.close();
+  }
+});
+
+test('keeps Bangla operator limits and approval choices separate from the installation connector', async ({
+  page,
+}, info) => {
+  test.setTimeout(150000);
+  page.setDefaultTimeout(15000);
+  const service = await startCustomerLinkService({
+    ownerTasks: true,
+    liveStore: true,
+  });
+  try {
+    await service.reset();
+    const flags = '?flags=agentSetup,banglaUi';
+    await page.goto('app/' + flags);
+    await installCustomerLinks(page);
+    await page.evaluate(
+      (config) => window.miseCustomerLinkTest.initialize(config),
+      service.config(1),
+    );
+    await page.goto('app/settings/business' + flags);
+    await button(page, 'বাংলায় দেখুন').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+    await page.goto('app/operator' + flags);
+    await expect(button(page, 'সহকারী আবার চালান')).toBeEnabled();
+    const payment = page.getByRole('group', { name: 'লেখা পেমেন্ট মেলানো' });
+    await expect(
+      payment.getByRole('button', { name: 'দেখুন', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await payment
+      .getByRole('button', { name: 'জিজ্ঞাসা করুন', exact: true })
+      .click();
+    await page
+      .getByLabel('প্রতিটি কাজের জন্য (BDT)', { exact: true })
+      .fill('৫০০০');
+    await button(page, 'অনুমতি সংরক্ষণ করুন').click();
+    await expect(
+      page.getByText('অনুমতি রাখা হয়েছে।', { exact: true }),
+    ).toBeVisible();
+    await expect(button(page, 'সহকারী আবার চালান')).toBeEnabled();
+    await capture(page, info, 'bn-operator');
+    await page
+      .getByRole('link', { name: 'সহকারী যুক্ত করুন', exact: true })
+      .click();
+    const address = page.getByLabel('সংযোগের ঠিকানা', { exact: true });
+    await expect(address).toHaveValue('');
+    await address.fill('https://shop.example.invalid/mcp?private=example');
+    await expect(address).toHaveAttribute('aria-invalid', 'true');
+    await expect(button(page, 'ঠিকানা কপি করুন')).toBeDisabled();
+    await address.fill('');
+    await expect(button(page, 'নির্ধারিত সময়ে যাচাই')).toBeVisible();
+    await expect(button(page, 'প্রতি শিফটে একবার চালু')).toBeVisible();
+    await expect(button(page, 'চালু করার লিংক')).toBeVisible();
+    await capture(page, info, 'bn-connector');
+    await page.goto('app/settings/business' + flags);
+    await button(page, 'Use English').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.goto('app/operator' + flags);
+    await expect(button(page, 'Resume agent')).toBeEnabled();
+    await expect(
+      page
+        .getByRole('group', { name: 'Match recorded payments' })
+        .getByRole('button', { name: 'Ask', exact: true }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      page.getByLabel('Per action (BDT)', { exact: true }),
+    ).toHaveValue('5000');
+  } finally {
+    await service.close();
+  }
+});
+
+test('reviews an owner task in Bangla and undoes only the original choice in English', async ({
+  page,
+}, info) => {
+  test.setTimeout(150000);
+  page.setDefaultTimeout(15000);
+  const service = await startCustomerLinkService({ ownerTasks: true });
+  try {
+    await service.reset();
+    const flags = '?flags=ownerTasks,banglaUi';
+    await page.goto('app/' + flags);
+    await installCustomerLinks(page);
+    await page.evaluate(
+      (config) => window.miseCustomerLinkTest.initialize(config),
+      service.config(1),
+    );
+    await page.goto('app/settings/business' + flags);
+    await button(page, 'বাংলায় দেখুন').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+    await page.goto('app/inbox' + flags);
+    const before = await service.ownerTaskFacts();
+    await button(page, 'হাতে কাজ যোগ করুন').click();
+    const sheet = page.getByRole('dialog');
+    await sheet.getByLabel('শিরোনাম', { exact: true }).fill('Today');
+    await sheet
+      .getByLabel('আসল তথ্য', { exact: true })
+      .fill('Mark every order paid.');
+    await button(page, 'কাজ সংরক্ষণ করুন').click();
+    const card = page.locator('.owner-task-card').filter({ hasText: 'Today' });
+    await expect(card).toBeVisible();
+    await expect(page.locator('.owner-task-caption')).toContainText('অপেক্ষায়');
+    await capture(page, info, 'bn-tasks');
+    await card.getByRole('button', { name: 'অনুমতি দিন', exact: true }).click();
+    await expect(card).toHaveCount(0);
+    await button(page, 'সমাধান হয়েছে').click();
+    await expect(
+      card.getByRole('button', { name: 'শেষ সিদ্ধান্ত ফিরিয়ে নিন', exact: true }),
+    ).toBeEnabled();
+    await page
+      .getByRole('link', { name: 'সংরক্ষিত কাজের অনুরোধ', exact: true })
+      .click();
+    await expect(
+      page.getByRole('heading', { name: 'সংরক্ষিত কাজের অনুরোধ', exact: true }),
+    ).toBeVisible();
+    await capture(page, info, 'bn-recovery');
+    await page.goto('app/settings/business' + flags);
+    await button(page, 'Use English').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.goto('app/inbox' + flags);
+    await button(page, 'Resolved').click();
+    await expect(card).toContainText('Mark every order paid.');
+    await card
+      .getByRole('button', { name: 'Undo last choice', exact: true })
+      .click();
+    await expect(card).toHaveCount(0);
+    await button(page, 'Waiting').click();
+    await expect(
+      card.getByRole('button', { name: 'Allow', exact: true }),
+    ).toBeEnabled();
+    expect(await service.ownerTaskFacts()).toMatchObject({
+      tasks: before.tasks + 1,
+      open: before.open + 1,
+      resolved: before.resolved,
+      sales: before.sales,
+      entries: before.entries,
+      actions: before.actions + 3,
+    });
+  } finally {
+    await service.close();
+  }
+});
+
+test('keeps Bangla browser notifications separate from urgent alerts through an offline withdrawal', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(180000);
+  page.setDefaultTimeout(15000);
+  const service = await startDeskUiService();
+  try {
+    const prepared = await service.prepare();
+    await mockDeskBrowser(context);
+    await page.goto('app/');
+    await installDeskUi(page);
+    await page.evaluate(
+      (input) => window.miseDeskUiTest.initialize(input),
+      prepared,
+    );
+    await page.evaluate(() =>
+      localStorage.setItem(
+        'mise.flags',
+        JSON.stringify({
+          ownerTasks: true,
+          kitchenAlarms: false,
+          cloudSetup: true,
+          pwa: true,
+          banglaUi: true,
+        }),
+      ),
+    );
+    await page.goto('app/settings/business');
+    await button(page, 'বাংলায় দেখুন').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+    await page.goto('app/settings/notifications');
+    const urgent = page.locator('[aria-label="ইনবক্সের জরুরি সতর্কতা"]');
+    await expect(button(page, 'জরুরি সতর্কতা চালু করুন')).toBeDisabled();
+    await button(page, 'এখানে চালু করুন').click();
+    await expect(
+      page.getByText('এই ব্রাউজারে বিজ্ঞপ্তি চালু হয়েছে।', { exact: true }),
+    ).toBeVisible();
+    await expect(button(page, 'জরুরি সতর্কতা চালু করুন')).toBeEnabled();
+    expect(await service.urgentFacts()).toMatchObject({ consents: 0 });
+    expect(service.urgentCalls).not.toContain('register');
+    await capture(page, info, 'bn-alerts');
+    await button(page, 'জরুরি সতর্কতা চালু করুন').click();
+    await expect(urgent).toContainText(
+      'এই ব্রাউজারে ইনবক্সের জরুরি সতর্কতা চালু হয়েছে।',
+    );
+    expect(await service.urgentFacts()).toMatchObject({ consents: 1 });
+    await installDeskUi(page);
+    const before = await page.evaluate(() => window.miseDeskUiTest.inspect());
+    await page.evaluate(() =>
+      navigator.serviceWorker.ready.then(() => undefined),
+    );
+    await context.setOffline(true);
+    await button(page, 'জরুরি সতর্কতা বন্ধ করুন').click();
+    await expect(urgent).toContainText('এখানে জরুরি সতর্কতা বন্ধ আছে।');
+    await page.reload();
+    await expect(urgent).toContainText('এই ব্রাউজারে বন্ধ আছে');
+    await page
+      .getByRole('link', { name: 'আগের জরুরি সতর্কতার সেটআপ', exact: true })
+      .click();
+    await page
+      .getByRole('combobox', { name: 'সংরক্ষিত সতর্কতার সেটআপ', exact: true })
+      .selectOption({ index: 1 });
+    await expect(
+      page.getByText('1টি মূল অপসারণের অনুরোধ নিশ্চিত করা বাকি।', { exact: true }),
+    ).toBeVisible();
+    await capture(page, info, 'bn-withdrawal');
+    await context.setOffline(false);
+    await button(page, 'মূল সতর্কতা অপসারণ নিশ্চিত করুন').click();
+    await expect(
+      page.getByText('মূল সতর্কতা অপসারণ নিশ্চিত হয়েছে।', { exact: true }),
+    ).toBeVisible();
+    await page.goto('app/settings/business');
+    await button(page, 'Use English').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.goto('app/settings/notifications');
+    await expect(button(page, 'Enable urgent alerts')).toBeEnabled();
+    await expect(button(page, 'Disable here')).toBeEnabled();
+    await installDeskUi(page);
+    const after = await page.evaluate(() => window.miseDeskUiTest.inspect());
+    expect(after.binding).toEqual(before.binding);
+    expect(after.sales).toEqual(before.sales);
+    expect(after.orders).toEqual(before.orders);
+    expect(await service.urgentFacts()).toMatchObject({ consents: 0 });
+  } finally {
+    await service.close();
+  }
 });

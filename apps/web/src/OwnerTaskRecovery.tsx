@@ -1,16 +1,17 @@
+import {ui,productLabel,bangla} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
 import type { CloudConnection } from '@mise/core/cloud-connection';
 import { ownerTaskText } from '@mise/core/owner-tasks';
 const choiceLabels = {
-  allow: 'Allow',
-  no: 'No',
-  'reply-myself': 'Reply myself',
-  sent: 'I sent it',
-  fixed: 'It’s fixed',
-  reopen: 'Reopen',
-  undo: 'Undo last choice',
+  allow: ui("Allow"),
+  no: ui("No"),
+  'reply-myself': ui("Reply myself"),
+  sent: ui("I sent it"),
+  fixed: ui("It’s fixed"),
+  reopen: ui("Reopen"),
+  undo: ui("Undo last choice"),
 };
 import { ConnectionForm, PhoneSignIn } from './CloudAuthForms';
 import {
@@ -63,7 +64,7 @@ import './owner-task-recovery.css';
 
 const base = import.meta.env.BASE_URL;
 const kept =
-  'Keep this browser’s original requests. Check the original phone account and shop connection, then try again.';
+  ui("Keep this browser’s original requests. Check the original phone account and shop connection, then try again.");
 function savedAccount(manager: PhoneAuth): string {
   try {
     return manager.journalIdentity().userId;
@@ -90,7 +91,7 @@ function selection(kind: RecoveryKind): Selection {
       unreadable: 0,
       config: null,
       error:
-        'Saved request groups or the recovery connection could not be read. Their original data is retained.',
+        ui("Saved request groups or the recovery connection could not be read. Their original data is retained."),
     };
   }
 }
@@ -134,7 +135,7 @@ export function OwnerTaskRecovery({
       setConnection(false);
     } catch {
       setError(
-        'The original shop connection could not be saved. Your requests remain on this device.',
+        ui("The original shop connection could not be saved. Your requests remain on this device."),
       );
     } finally {
       setSaving(false);
@@ -144,18 +145,17 @@ export function OwnerTaskRecovery({
     <main className="owner-tasks owner-task-recovery">
       <header className="owner-task-heading">
         <div>
-          <p className="eyebrow">MISE · THIS BROWSER</p>
+          <p className="eyebrow">{ui("MISE · THIS BROWSER")}</p>
           <h1>
-            {kind === 'task' ? 'Saved task requests' : 'Saved payment requests'}
+            {kind === 'task' ? ui("Saved task requests") : ui("Saved payment requests")}
           </h1>
           <p>
-            Review originals from any outlet, including one you can no longer
-            open.
+            {ui("Review originals from any outlet, including one you can no longer open.")}
           </p>
         </div>
         <div>
           <Link to="/inbox" className="button button-secondary">
-            Back to Inbox
+            {ui("Back to Inbox")}
           </Link>
           <Link
             to={
@@ -164,18 +164,17 @@ export function OwnerTaskRecovery({
                 : '/settings/tasks/recovery'
             }
           >
-            {kind === 'task' ? 'Saved payment requests' : 'Saved task requests'}
+            {kind === 'task' ? ui("Saved payment requests") : ui("Saved task requests")}
           </Link>
           <Button kind="secondary" onClick={refresh}>
-            Refresh saved groups
+            {ui("Refresh saved groups")}
           </Button>
         </div>
       </header>
       <Card className="owner-task-original">
-        <h2>Original shop connection</h2>
+        <h2>{ui("Original shop connection")}</h2>
         <p>
-          Use the connection supplied by that shop’s installer. Recovery
-          settings and sign-in are separate from the selected operator.
+          {ui("Use the connection supplied by that shop’s installer. Recovery settings and sign-in are separate from the selected operator.")}
         </p>
         {connection || !config ? (
           <ConnectionForm
@@ -192,7 +191,7 @@ export function OwnerTaskRecovery({
               setConnection(true);
             }}
           >
-            Change recovery connection
+            {ui("Change recovery connection")}
           </Button>
         )}
         {error ? <p role="alert">{error}</p> : null}
@@ -204,13 +203,12 @@ export function OwnerTaskRecovery({
       ) : null}
       {view.unreadable ? (
         <p role="alert">
-          {view.unreadable} saved group{view.unreadable === 1 ? '' : 's'} could
-          not be read. Keep this browser’s data; no originals were removed.
+          {view.unreadable} {ui("saved group")}{bangla || view.unreadable === 1 ? '' : 's'} {ui("could not be read. Keep this browser’s data; no originals were removed.")}
         </p>
       ) : null}
       <div className="owner-task-field">
         <label htmlFor="owner-task-saved-group">
-          Saved group on this device
+          {ui("Saved group on this device")}
         </label>
         <select
           id="owner-task-saved-group"
@@ -218,10 +216,10 @@ export function OwnerTaskRecovery({
           disabled={!config || connection}
           onChange={(event) => setChosen(event.target.value)}
         >
-          <option value="">Choose a saved group</option>
+          <option value="">{ui("Choose a saved group")}</option>
           {view.groups.map((row, n) => (
             <option key={row.key} value={row.key}>
-              Saved group {n + 1}
+              {ui("Saved group")} {n + 1}
             </option>
           ))}
         </select>
@@ -229,8 +227,8 @@ export function OwnerTaskRecovery({
       {!view.error && !view.groups.length ? (
         <p>
           {kind === 'task'
-            ? 'No task requests are saved in this browser.'
-            : 'No payment requests are saved in this browser.'}
+            ? ui("No task requests are saved in this browser.")
+            : ui("No payment requests are saved in this browser.")}
         </p>
       ) : null}
       {group && config && !connection ? (
@@ -242,8 +240,7 @@ export function OwnerTaskRecovery({
         />
       ) : (
         <p>
-          Choose a group, then use its original phone account to open the saved
-          source. This does not switch your operator.
+          {ui("Choose a group, then use its original phone account to open the saved source. This does not switch your operator.")}
         </p>
       )}
     </main>
@@ -321,27 +318,26 @@ function RecoveryGroup({
       setAttempt((v) => v + 1);
     } catch {
       setError(
-        'The recovery sign-in could not be removed. Try sign-out again. Saved requests are retained.',
+        ui("The recovery sign-in could not be removed. Try sign-out again. Saved requests are retained."),
       );
     }
   }
   return (
-    <section aria-label="Original account recovery">
+    <section aria-label={ui("Original account recovery")}>
       <Card className="owner-task-original">
-        <h2>Original phone account</h2>
+        <h2>{ui("Original phone account")}</h2>
         {auth?.borrowed ? (
           <>
             <p>
-              Using the saved original sign-in. Its requests remain available
-              offline; checking a result requires a connection.
+              {ui("Using the saved original sign-in. Its requests remain available offline; checking a result requires a connection.")}
             </p>
             <Button kind="secondary" onClick={() => setSeparate(true)}>
-              Use a separate recovery sign-in
+              {ui("Use a separate recovery sign-in")}
             </Button>
           </>
         ) : auth ? (
           <>
-            <p>Include your country code, such as +880 for Bangladesh.</p>
+            <p>{ui("Include your country code, such as +880 for Bangladesh.")}</p>
             <PhoneSignIn
               manager={auth.manager}
               state={auth.state}
@@ -352,7 +348,7 @@ function RecoveryGroup({
             />
           </>
         ) : (
-          <p role="status">Opening the original sign-in…</p>
+          <p role="status">{ui("Opening the original sign-in…")}</p>
         )}
         {error ? <p role="alert">{error}</p> : null}
       </Card>
@@ -464,7 +460,7 @@ function RecoveryHistory({
     try {
       await run(session);
     } catch {
-      if (active.current) setError('This step is unconfirmed. ' + kept);
+      if (active.current) setError(ui('This step is unconfirmed.')+' '+kept);
     } finally {
       running.current = false;
       if (active.current) {
@@ -509,8 +505,8 @@ function RecoveryHistory({
       {rows ? (
         <>
           <p>
-            {rows.length} saved original{rows.length === 1 ? '' : 's'} ·{' '}
-            {pending ? '1 unconfirmed' : 'All completed'}
+            {rows.length} {ui("saved original")}{bangla || rows.length === 1 ? '' : 's'} ·{' '}
+            {pending ? (bangla?'১টি অনিশ্চিত':'1 unconfirmed') : ui("All completed")}
           </p>
           {session && rows.length ? (
             <div className="owner-task-actions">
@@ -522,12 +518,12 @@ function RecoveryHistory({
                     await download(s, await s.copy());
                     if (active.current)
                       setMessage(
-                        'Copy prepared. Check that your browser saved the file; every original remains here.',
+                        ui("Copy prepared. Check that your browser saved the file; every original remains here."),
                       );
                   })
                 }
               >
-                Save full private copy
+                {ui("Save full private copy")}
               </Button>
               <Button
                 kind="secondary"
@@ -540,30 +536,28 @@ function RecoveryHistory({
                       setPlan(file);
                       setVerified(false);
                       setMessage(
-                        'Archive prepared. Select the saved file below to verify it before removing completed copies.',
+                        ui("Archive prepared. Select the saved file below to verify it before removing completed copies."),
                       );
                     }
                   })
                 }
               >
-                Save completed archive
+                {ui("Save completed archive")}
               </Button>
             </div>
           ) : null}
           {plan ? (
             <Card className="owner-task-original">
-              <h2>Verify your saved archive</h2>
+              <h2>{ui("Verify your saved archive")}</h2>
               <p>
-                The archive contains complete private sources and recorded
-                choices. Keep it somewhere private. Pending requests stay on
-                this device.
+                {ui("The archive contains complete private sources and recorded choices. Keep it somewhere private. Pending requests stay on this device.")}
               </p>
               <p>
-                {plan.count} completed original{plan.count === 1 ? '' : 's'} ·{' '}
+                {plan.count} {ui("completed original")}{bangla || plan.count === 1 ? '' : 's'} ·{' '}
                 {plan.filename}
               </p>
               <label className="owner-task-field">
-                Select the saved archive file
+                {ui("Select the saved archive file")}
                 <input
                   type="file"
                   accept="application/json,.json"
@@ -582,7 +576,7 @@ function RecoveryHistory({
                       if (active.current) {
                         setVerified(true);
                         setMessage(
-                          'The saved file matches every completed original.',
+                          ui("The saved file matches every completed original."),
                         );
                       }
                     });
@@ -599,13 +593,13 @@ function RecoveryHistory({
                         setPlan(null);
                         setVerified(false);
                         setMessage(
-                          `${result.removed} completed copies removed from this device. ${result.retained} original request${result.retained === 1 ? '' : 's'} retained. Shop tasks and server history are unchanged.`,
+                          bangla?`${result.removed}টি সম্পন্ন কপি এই ডিভাইস থেকে সরানো হয়েছে। ${result.retained}টি মূল অনুরোধ রাখা আছে। দোকানের কাজ বা সার্ভারের ইতিহাস বদলায়নি।`:`${result.removed} completed copies removed from this device. ${result.retained} original request${result.retained === 1 ? '' : 's'} retained. Shop tasks and server history are unchanged.`,
                         );
                       }
                     })
                   }
                 >
-                  Remove verified completed copies
+                  {ui("Remove verified completed copies")}
                 </Button>
                 <Button
                   kind="ghost"
@@ -615,18 +609,18 @@ function RecoveryHistory({
                     setVerified(false);
                   }}
                 >
-                  Keep all originals here
+                  {ui("Keep all originals here")}
                 </Button>
               </div>
             </Card>
           ) : null}
           {pending && session ? (
             <Card className="owner-task-original">
-              <h2>Unconfirmed original</h2>
+              <h2>{ui("Unconfirmed original")}</h2>
               <p>
                 {last.closeRequested
-                  ? 'Closure saved on this device. Retry sends only that closure.'
-                  : 'Check whether the original was accepted, or close it. Recovery never submits a new choice.'}
+                  ? ui("Closure saved on this device. Retry sends only that closure.")
+                  : ui("Check whether the original was accepted, or close it. Recovery never submits a new choice.")}
               </p>
               <div className="owner-task-actions">
                 <Button
@@ -638,13 +632,13 @@ function RecoveryHistory({
                       if (active.current)
                         setMessage(
                           receipt.state === 'pending'
-                            ? 'No accepted result yet. The original is retained.'
-                            : 'The original result is confirmed.',
+                            ? ui("No accepted result yet. The original is retained.")
+                            : ui("The original result is confirmed."),
                         );
                     })
                   }
                 >
-                  Check original result
+                  {ui("Check original result")}
                 </Button>
                 <Button
                   disabled={busy}
@@ -654,17 +648,17 @@ function RecoveryHistory({
                       if (active.current)
                         setMessage(
                           receipt.state === 'pending'
-                            ? 'Closure is still unconfirmed.'
+                            ? ui("Closure is still unconfirmed.")
                             : receipt.state === 'applied'
-                              ? 'The original choice was already recorded. Its actual result is retained.'
-                              : 'The original result is confirmed. A closed request cannot apply later.',
+                              ? ui("The original choice was already recorded. Its actual result is retained.")
+                              : ui("The original result is confirmed. A closed request cannot apply later."),
                         );
                     })
                   }
                 >
                   {last.closeRequested
-                    ? 'Retry original closure'
-                    : 'Close original request'}
+                    ? ui("Retry original closure")
+                    : ui("Close original request")}
                 </Button>
               </div>
             </Card>
@@ -685,59 +679,59 @@ function RecoveryHistory({
                 <Card className="owner-task-card" key={intent.id}>
                   <header>
                     <span>
-                      Original {n + 1} · {row.receipt?.state ?? 'unconfirmed'}
+                      {ui("Original")} {n + 1} · {productLabel(row.receipt?.state ?? 'unconfirmed')}
                     </span>
                   </header>
                   <h3 dir="auto">{ownerTaskText(task.titleJson, 200)}</h3>
                   <p>
                     {intent.type === 'create'
-                      ? 'Add task'
+                      ? ui("Add task")
                       : choiceLabels[intent.action]}
-                    {row.closeRequested ? ' · Closure saved' : ''}
+                    {row.closeRequested ? (" "+ui("· Closure saved")) : ''}
                   </p>
                   <details>
-                    <summary>Complete saved source</summary>
+                    <summary>{ui("Complete saved source")}</summary>
                     <dl className="owner-task-saved-source">
                       <div>
-                        <dt>Original details</dt>
+                        <dt>{ui("Original details")}</dt>
                         <dd dir="auto">{ownerTaskText(task.bodyJson)}</dd>
                       </div>
                       {ownerTaskText(task.preparedJson) ? (
                         <div>
-                          <dt>Prepared message</dt>
+                          <dt>{ui("Prepared message")}</dt>
                           <dd dir="auto">{ownerTaskText(task.preparedJson)}</dd>
                         </div>
                       ) : null}
                       {'replyJson' in task && task.replyJson !== null ? (
                         <div>
-                          <dt>Earlier recorded reply</dt>
+                          <dt>{ui("Earlier recorded reply")}</dt>
                           <dd dir="auto">{ownerTaskText(task.replyJson)}</dd>
                         </div>
                       ) : null}
                       {intent.type === 'act' &&
                       ownerTaskText(intent.replyJson) ? (
                         <div>
-                          <dt>Your recorded reply</dt>
+                          <dt>{ui("Your recorded reply")}</dt>
                           <dd dir="auto">{ownerTaskText(intent.replyJson)}</dd>
                         </div>
                       ) : null}
                       {task.recipient ? (
                         <div>
-                          <dt>Recipient</dt>
+                          <dt>{ui("Recipient")}</dt>
                           <dd>{task.recipient}</dd>
                         </div>
                       ) : null}
                       {'authorJson' in task && task.authorJson !== null ? (
                         <div>
-                          <dt>Recorded by</dt>
+                          <dt>{ui("Recorded by")}</dt>
                           <dd dir="auto">
                             {ownerTaskText(task.authorJson, 200)}
                           </dd>
                         </div>
                       ) : null}
                       <div>
-                        <dt>Request saved</dt>
-                        <dd>{new Date(intent.at).toLocaleString()}</dd>
+                        <dt>{ui("Request saved")}</dt>
+                        <dd>{new Date(intent.at).toLocaleString(bangla?'bn-BD':undefined)}</dd>
                       </div>
                     </dl>
                   </details>
@@ -748,8 +742,7 @@ function RecoveryHistory({
         </>
       ) : !error ? (
         <p role="status">
-          Use this group’s original verified phone account to open its saved
-          requests.
+          {ui("Use this group’s original verified phone account to open its saved requests.")}
         </p>
       ) : null}
     </div>

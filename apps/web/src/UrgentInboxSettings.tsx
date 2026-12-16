@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -47,10 +48,10 @@ export function UrgentInboxSettings() {
       )
         setMessage(
           kind === 'off'
-            ? 'Urgent alerts are off here. Any original removals are saved for confirmation.'
+            ? ui("Urgent alerts are off here. Any original removals are saved for confirmation.")
             : kind === 'enable'
-              ? 'Urgent Inbox alerts enabled on this browser.'
-              : 'Original alert choices checked.',
+              ? ui("Urgent Inbox alerts enabled on this browser.")
+              : ui("Original alert choices checked."),
         );
     } catch (value) {
       if (
@@ -61,11 +62,11 @@ export function UrgentInboxSettings() {
         setError(
           value instanceof Error && value.name === 'QuotaExceededError'
             ? kind === 'off'
-              ? 'This browser could not save the off choice. Alerts may still be enabled. Keep this page and retry; Inbox remains available.'
-              : 'This browser could not save the choice or its confirmation. Keep the original request and use Inbox while you retry.'
+              ? ui("This browser could not save the off choice. Alerts may still be enabled. Keep this page and retry; Inbox remains available.")
+              : ui("This browser could not save the choice or its confirmation. Keep the original request and use Inbox while you retry.")
             : value instanceof Error
               ? value.message
-              : 'This choice is unconfirmed. Keep its original request and retry.',
+              : ui("This choice is unconfirmed. Keep its original request and retry."),
         );
     } finally {
       if (kind === 'off') off.current = false;
@@ -77,21 +78,19 @@ export function UrgentInboxSettings() {
   }
   if (!view) return null;
   return (
-    <Card className="desk-setting-card" aria-label="Urgent Inbox alerts">
+    <Card className="desk-setting-card" aria-label={ui("Urgent Inbox alerts")}>
       <header>
-        <h2>Urgent Inbox alerts</h2>
+        <h2>{ui("Urgent Inbox alerts")}</h2>
         <span className="desk-caption">
           {view.effective
-            ? 'Enabled here'
+            ? ui("Enabled here")
             : view.registerPending
-              ? 'Enable awaiting confirmation'
-              : 'Off on this browser'}
+              ? ui("Enable awaiting confirmation")
+              : ui("Off on this browser")}
         </span>
       </header>
       <p>
-        Get a private notification for urgent questions, failures and unmatched
-        payments. Open the actual item in Inbox to review it. Kitchen warnings
-        keep their separate settings.
+        {ui("Get a private notification for urgent questions, failures and unmatched payments. Open the actual item in Inbox to review it. Kitchen warnings keep their separate settings.")}
       </p>
       {!view.effective ? (
         <Button
@@ -99,10 +98,10 @@ export function UrgentInboxSettings() {
           onClick={() => void run('enable', view.enable)}
         >
           {busy === 'enable'
-            ? 'Preparing urgent alerts…'
+            ? ui("Preparing urgent alerts…")
             : view.registerPending
-              ? 'Enable awaiting confirmation'
-              : 'Enable urgent alerts'}
+              ? ui("Enable awaiting confirmation")
+              : ui("Enable urgent alerts")}
         </Button>
       ) : null}
       <Button
@@ -110,24 +109,21 @@ export function UrgentInboxSettings() {
         disabled={!view.snapshot || off.current}
         onClick={() => void run('off', view.disable)}
       >
-        {busy === 'off' ? 'Saving off…' : 'Turn off urgent alerts'}
+        {busy === 'off' ? ui("Saving off…") : ui("Turn off urgent alerts")}
       </Button>
       {!view.snapshot?.desk.profile.enabled ? (
         <p>
-          Enable notifications for this browser first. Urgent alerts need their
-          own choice above.
+          {ui("Enable notifications for this browser first. Urgent alerts need their own choice above.")}
         </p>
       ) : null}
       {!view.online ? (
         <p>
-          You are offline. Turn off remains available; original removals are
-          confirmed after reconnecting.
+          {ui("You are offline. Turn off remains available; original removals are confirmed after reconnecting.")}
         </p>
       ) : null}
       {view.pending ? (
         <p className="desk-caption">
-          {view.pending} original change{view.pending === 1 ? '' : 's'} awaiting
-          confirmation.
+          {bangla ? view.pending+'টি মূল পরিবর্তন নিশ্চিত করা বাকি।' : `${view.pending} original change${view.pending === 1 ? '' : 's'} awaiting confirmation.`}
         </p>
       ) : null}
       <div className="desk-setting-links">
@@ -136,12 +132,12 @@ export function UrgentInboxSettings() {
           disabled={!!busy || !view.online || !view.session}
           onClick={() => void run('retry', view.retry)}
         >
-          Check original alert choices
+          {ui("Check original alert choices")}
         </Button>
         <Link to="/settings/notifications/urgent-cleanup">
-          Earlier urgent alert setups
+          {ui("Earlier urgent alert setups")}
         </Link>
-        <Link to="/inbox">Open Inbox</Link>
+        <Link to="/inbox">{ui("Open Inbox")}</Link>
       </div>
       {message ? <p role="status">{message}</p> : null}
       {error ? <p role="alert">{error}</p> : null}

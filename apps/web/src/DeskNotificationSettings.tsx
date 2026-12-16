@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -44,7 +45,7 @@ export function DeskNotificationSettings() {
         setError(
           problem instanceof Error
             ? problem.message
-            : 'This change is unconfirmed. Keep the saved action and retry.',
+            : ui("This change is unconfirmed. Keep the saved action and retry."),
         );
     } finally {
       if (kind === 'disable') disabling.current = false;
@@ -55,8 +56,8 @@ export function DeskNotificationSettings() {
   if (!view)
     return (
       <Card className="app-panel">
-        <h1>Notifications</h1>
-        <p>Notification setup is unavailable.</p>
+        <h1>{ui("Notifications")}</h1>
+        <p>{ui("Notification setup is unavailable.")}</p>
       </Card>
     );
   const profile = view.snapshot?.profile,
@@ -64,36 +65,36 @@ export function DeskNotificationSettings() {
     effective = !!profile?.enabled && view.permission === 'granted',
     state =
       view.permission === 'denied'
-        ? 'Blocked in browser'
+        ? ui("Blocked in browser")
         : effective
-          ? 'Enabled here'
+          ? ui("Enabled here")
           : view.registerPending
-            ? 'Enable saved · awaiting confirmation'
-            : 'Off on this browser';
+            ? ui("Enable saved · awaiting confirmation")
+            : ui("Off on this browser");
   return (
     <div className="desk-settings">
       <header className="app-page-heading">
         <div>
-          <h1>Notifications</h1>
+          <h1>{ui("Notifications")}</h1>
           <p>
             {general
-              ? 'Notifications for this browser and outlet.'
-              : 'Kitchen warnings for this browser and outlet.'}
+              ? ui("Notifications for this browser and outlet.")
+              : ui("Kitchen warnings for this browser and outlet.")}
           </p>
         </div>
         <Link className="button button-secondary" to="/inbox">
-          Open Inbox
+          {ui("Open Inbox")}
         </Link>
       </header>
       <Card className="desk-setting-card">
         <header>
-          <h2>This browser</h2>
+          <h2>{ui("This browser")}</h2>
           <span className="desk-caption">{state}</span>
         </header>
         <p>
-          Get a notification when the kitchen has not confirmed an order.{' '}
-          {general ? 'Urgent Inbox alerts have their own choice below. ' : ''}
-          You can open the order or copy its warning from Inbox.
+          {ui("Get a notification when the kitchen has not confirmed an order.")}{' '}
+          {general ? ui("Urgent Inbox alerts have their own choice below.")+' ' : ''}
+          {ui("You can open the order or copy its warning from Inbox.")}
         </p>
         {!effective ? (
           <Button
@@ -102,15 +103,15 @@ export function DeskNotificationSettings() {
               void run(
                 'enable',
                 view.enable,
-                'Notifications enabled on this browser.',
+                ui("Notifications enabled on this browser."),
               )
             }
           >
             {busy === 'enable'
-              ? 'Enabling…'
+              ? ui("Enabling…")
               : view.registerPending
-                ? 'Enable awaiting confirmation'
-                : 'Enable here'}
+                ? ui("Enable awaiting confirmation")
+                : ui("Enable here")}
           </Button>
         ) : null}
         {profile &&
@@ -125,39 +126,35 @@ export function DeskNotificationSettings() {
               void run(
                 'disable',
                 view.disable,
-                'Disabled on this browser. Saved warnings stay in Inbox.',
+                ui("Disabled on this browser. Saved warnings stay in Inbox."),
               )
             }
           >
-            {busy === 'disable' ? 'Disabling…' : 'Disable here'}
+            {busy === 'disable' ? ui("Disabling…") : ui("Disable here")}
           </Button>
         ) : null}
         {view.permission === 'unsupported' ? (
           <p>
-            Use a browser that supports notifications, or install Mise on your
-            phone. Inbox remains available.
+            {ui("Use a browser that supports notifications, or install Mise on your phone. Inbox remains available.")}
           </p>
         ) : view.permission === 'denied' ? (
           <p>
-            Notifications are blocked for Mise. Change permission in your
-            browser settings to enable them again.
+            {ui("Notifications are blocked for Mise. Change permission in your browser settings to enable them again.")}
           </p>
         ) : !profile ? (
           <p>
-            Connect this outlet in Sync setup before enabling notifications.
+            {ui("Connect this outlet in Sync setup before enabling notifications.")}
           </p>
         ) : !view.online ? (
-          <p>You are offline. Saved warnings and Disable remain available.</p>
+          <p>{ui("You are offline. Saved warnings and Disable remain available.")}</p>
         ) : !view.canEnable && !effective ? (
           <p>
-            Notification setup is not ready. You can keep using Inbox and retry
-            the connection.
+            {ui("Notification setup is not ready. You can keep using Inbox and retry the connection.")}
           </p>
         ) : null}
         {view.pending ? (
           <p className="desk-caption">
-            {view.pending} saved change{view.pending === 1 ? '' : 's'} awaiting
-            confirmation.
+            {bangla ? view.pending+'টি সংরক্ষিত পরিবর্তন নিশ্চিত করা বাকি।' : `${view.pending} saved change${view.pending === 1 ? '' : 's'} awaiting confirmation.`}
           </p>
         ) : null}
         <div className="desk-setting-links">
@@ -165,31 +162,30 @@ export function DeskNotificationSettings() {
             kind="ghost"
             disabled={!view.canSave || !!busy}
             onClick={() =>
-              void run('retry', view.retry, 'Saved changes checked.')
+              void run('retry', view.retry, ui("Saved changes checked."))
             }
           >
-            Retry saved changes
+            {ui("Retry saved changes")}
           </Button>
           <Link to="/settings/notifications/cleanup">
-            Manage earlier setups
+            {ui("Manage earlier setups")}
           </Link>
         </div>
       </Card>
       {general ? <UrgentInboxSettings /> : null}
       <Card className="desk-setting-card">
         <header>
-          <h2>Kitchen acknowledgement</h2>
+          <h2>{ui("Kitchen acknowledgement")}</h2>
           <span className="desk-caption">
             {settings
               ? settings.enabled
-                ? `After ${settings.minutes} minutes`
-                : 'Warnings disabled'
-              : 'Not loaded'}
+                ? bangla ? settings.minutes+' মিনিট পর' : `After ${settings.minutes} minutes`
+                : ui("Warnings disabled")
+              : ui("Not loaded")}
           </span>
         </header>
         <p>
-          An unacknowledged order creates an Inbox task and a red queue warning.
-          A genuine Got it on the kitchen screen stops it.
+          {ui("An unacknowledged order creates an Inbox task and a red queue warning. A genuine Got it on the kitchen screen stops it.")}
         </p>
         {draft ? (
           <form
@@ -198,7 +194,7 @@ export function DeskNotificationSettings() {
               void run(
                 'settings',
                 () => view.saveSettings({ ...draft }),
-                'Kitchen warning saved.',
+                ui("Kitchen warning saved."),
               );
             }}
           >
@@ -210,10 +206,10 @@ export function DeskNotificationSettings() {
                   setDraft({ ...draft, enabled: event.target.checked })
                 }
               />
-              Raise unacknowledged warnings
+              {ui("Raise unacknowledged warnings")}
             </label>
             <label className="desk-field">
-              Warn after (minutes)
+              {ui("Warn after (minutes)")}
               <input
                 type="number"
                 min="1"
@@ -228,14 +224,14 @@ export function DeskNotificationSettings() {
             </label>
             <div className="desk-actions">
               <Button type="submit" disabled={!!busy || !view.canSave}>
-                Save kitchen warning
+                {ui("Save kitchen warning")}
               </Button>
               <Button
                 kind="secondary"
                 disabled={busy === 'settings'}
                 onClick={() => setDraft(null)}
               >
-                Cancel
+                {ui("Cancel")}
               </Button>
             </div>
           </form>
@@ -245,12 +241,11 @@ export function DeskNotificationSettings() {
             disabled={!settings || !view.canSave}
             onClick={() => setDraft(settings ? { ...settings } : null)}
           >
-            Change kitchen warning
+            {ui("Change kitchen warning")}
           </Button>
         )}
         <p className="desk-caption">
-          This setting applies to the outlet. Disable here above affects this
-          browser’s notifications.
+          {ui("This setting applies to the outlet. Disable here above affects this browser’s notifications.")}
         </p>
       </Card>
       {message ? <p role="status">{message}</p> : null}
@@ -265,9 +260,9 @@ export function DeskNotificationSettings() {
         </p>
       ) : null}
       <div className="desk-setting-links">
-        <Link to="/settings/sync">Sync setup</Link>
+        <Link to="/settings/sync">{ui("Sync setup")}</Link>
         <Link to="/settings/notifications/cleanup">
-          Earlier notifications on this browser
+          {ui("Earlier notifications on this browser")}
         </Link>
       </div>
     </div>

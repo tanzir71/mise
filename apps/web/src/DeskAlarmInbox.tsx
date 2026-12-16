@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -27,24 +28,24 @@ function AlarmCard({ task, saved }: { task: DeskAlarmTask; saved: boolean }) {
       <header className="desk-card-meta">
         <MiseIcon name="bell" size={16} />
         <span>
-          Kitchen · {saved ? 'saved on this device' : 'needs acknowledgement'}
+          {ui("Kitchen ·")} {saved ? ui('saved on this device') : ui('needs acknowledgement')}
         </span>
       </header>
       <h3>{task.title}</h3>
       <p>{task.body}</p>
       <footer>
         <Link className="button button-primary" to={'/orders/' + task.orderId}>
-          Open order
+          {ui("Open order")}
         </Link>
         <Button kind="secondary" onClick={() => void copy()}>
           <MiseIcon name="copy" size={16} />
-          Copy warning
+          {ui("Copy warning")}
         </Button>
       </footer>
-      {copied ? <p role="status">Warning copied.</p> : null}
+      {copied ? <p role="status">{ui("Warning copied.")}</p> : null}
       {manual ? (
         <label className="desk-copy-fallback">
-          Copy this warning by hand
+          {ui("Copy this warning by hand")}
           <textarea
             ref={area}
             readOnly
@@ -68,29 +69,28 @@ export function DeskAlarmTasks() {
     >
       <header className="desk-section-heading">
         <h2 id="desk-kitchen-heading">
-          Kitchen acknowledgement{view.snapshot ? ` · ${tasks.length}` : ''}
+          {ui("Kitchen acknowledgement")}{view.snapshot ? ` · ${tasks.length}` : ''}
         </h2>
-        <Link to="/settings/notifications">Notification settings</Link>
+        <Link to="/settings/notifications">{ui("Notification settings")}</Link>
       </header>
       {view.loading ? (
-        <p aria-busy="true">Checking this outlet’s saved tasks…</p>
+        <p aria-busy="true">{ui("Checking this outlet’s saved tasks…")}</p>
       ) : !view.snapshot ? (
         <Card className="desk-empty">
-          <h3>Connect this outlet</h3>
+          <h3>{ui("Connect this outlet")}</h3>
           <p>
-            Open Sync setup to sign in and load this outlet’s kitchen warnings.
-            Your saved shop records stay on this device.
+            {ui("Open Sync setup to sign in and load this outlet’s kitchen warnings. Your saved shop records stay on this device.")}
           </p>
           <Link className="button button-secondary" to="/settings/sync">
-            Open Sync setup
+            {ui("Open Sync setup")}
           </Link>
         </Card>
       ) : tasks.length ? (
         <>
           <p className="desk-caption">
             {view.fresh
-              ? 'Warnings stop when the kitchen confirms Got it.'
-              : 'Showing the last complete task list saved for this outlet.'}
+              ? ui("Warnings stop when the kitchen confirms Got it.")
+              : ui("Showing the last complete task list saved for this outlet.")}
           </p>
           <div className="desk-alarm-grid">
             {tasks.slice(0, visible).map((task) => (
@@ -106,19 +106,19 @@ export function DeskAlarmTasks() {
               kind="secondary"
               onClick={() => setVisible((value) => value + 20)}
             >
-              Show more kitchen warnings
+              {ui("Show more kitchen warnings")}
             </Button>
           ) : null}
         </>
       ) : (
         <Card className="desk-empty">
           <h3>
-            {view.fresh ? 'Nothing waiting' : 'No warnings in the saved list'}
+            {view.fresh ? ui("Nothing waiting") : ui("No warnings in the saved list")}
           </h3>
           <p>
             {view.fresh
-              ? 'The kitchen has no unacknowledged warnings for this outlet.'
-              : 'Reconnect to check for new kitchen warnings.'}
+              ? ui("The kitchen has no unacknowledged warnings for this outlet.")
+              : ui("Reconnect to check for new kitchen warnings.")}
           </p>
         </Card>
       )}
@@ -141,13 +141,13 @@ export function DeskInboxPage({ setup }: { setup: SetupSnapshot }) {
             {setup.outlet.name}
             <MiseIcon name="chevronDown" size={16} />
           </Link>
-          <Link to="/settings/notifications" aria-label="Notification settings">
+          <Link to="/settings/notifications" aria-label={ui("Notification settings")}>
             <MiseIcon name="bell" size={24} />
           </Link>
         </div>
-        <h1>Inbox</h1>
-        <p>Kitchen warnings waiting for a person.</p>
-        <span className="desk-count">All {count}</span>
+        <h1>{ui("Inbox")}</h1>
+        <p>{ui("Kitchen warnings waiting for a person.")}</p>
+        <span className="desk-count">{ui("All")} {count}</span>
       </header>
       <DeskAlarmTasks />
     </div>

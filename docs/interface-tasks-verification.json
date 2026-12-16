@@ -1,0 +1,321 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Bangla owner task decisions and recovery of original choices",
+  "base": "35bd3b1c889bc8ad1a221a2bb9648b1e8ffb7bf1",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "240e6e7bd82159934907e1ccdd56fe95f44fe41675723a0c204b1233f3878343"
+    },
+    {
+      "path": "apps/web/src/ActivityFeed.tsx",
+      "sha256": "d9f422e6f000f2a2bf0c6a07a4932f878f20acb4a0d2d21538717dd38615db8e"
+    },
+    {
+      "path": "apps/web/src/AgentConsole.tsx",
+      "sha256": "d62ee823067ed69756ba336e2bc78f350cced01cee04d06c8e4b0234fc66133a"
+    },
+    {
+      "path": "apps/web/src/AgentSetup.tsx",
+      "sha256": "df3adfb6500a48e40d3176c04768047fa28e05c3835360d816d204e2578602c1"
+    },
+    {
+      "path": "apps/web/src/BuiltinChecks.tsx",
+      "sha256": "01c2c677204042c219b0fa1ee93c5c407345e73ada2c23f4a238d074877e586d"
+    },
+    {
+      "path": "apps/web/src/DeskAlarmInbox.tsx",
+      "sha256": "a3c3f057b98e67f912e811b2b32f9a2fed1ebb69b36784f3461df165074d03ee"
+    },
+    {
+      "path": "apps/web/src/DeskNotificationCleanup.tsx",
+      "sha256": "f3c8c2c157fe6d76bf6b19c509e9fb09679d240768f5f948926e846ebee91834"
+    },
+    {
+      "path": "apps/web/src/DeskNotificationSettings.tsx",
+      "sha256": "b35ae7d708b43c6a8c9ce33bde2ba6e821049695e4cfde8628afda565c14c2c9"
+    },
+    {
+      "path": "apps/web/src/DeskNotificationsProvider.tsx",
+      "sha256": "3651d1c58ca819bd0456f65cc5edddfd03b28b461ed03a2cc471eb7703ba5be1"
+    },
+    {
+      "path": "apps/web/src/LiveStore.tsx",
+      "sha256": "81a28ed852da01d9520558a6999ce676788ead41281a786d7d739c8dab14b322"
+    },
+    {
+      "path": "apps/web/src/OperatorControls.tsx",
+      "sha256": "3eede92563b9661d138eb82203b3e3003211b03917b3e86f56501e2c01f342ca"
+    },
+    {
+      "path": "apps/web/src/OwnerTaskInbox.tsx",
+      "sha256": "9e1c5c77f0c2c8e875816ff268d1960489b99e044b36fc2de0aed707f36c6252"
+    },
+    {
+      "path": "apps/web/src/OwnerTaskRecovery.tsx",
+      "sha256": "452a8e4e4cd457da01dbef1d2b38e89dc48a9243d60be5617ed2dce6a16fffee"
+    },
+    {
+      "path": "apps/web/src/PortalCoverage.tsx",
+      "sha256": "48e3b7fa381d4c1cea0802b25a4828ba4d1cf300f90ff5cb5753afdebc3d8bb7"
+    },
+    {
+      "path": "apps/web/src/StartService.tsx",
+      "sha256": "478b7839e912cd11398e6a00b5030f258eaca237f7615ad4c7743b1f9c38b054"
+    },
+    {
+      "path": "apps/web/src/UrgentInboxCleanup.tsx",
+      "sha256": "6494ad9b29b5faa3233f1368baae40582d2358c99cb3961d15767a8c3ca26a2a"
+    },
+    {
+      "path": "apps/web/src/UrgentInboxProvider.tsx",
+      "sha256": "eeff0a4373dac094adc478965d70152b0d47dfd39c6c794b37d231c4ad998a36"
+    },
+    {
+      "path": "apps/web/src/UrgentInboxSettings.tsx",
+      "sha256": "53a2bed510b7b9bb8fd262b11b05851f9c5208c4f1e24972a47a5117d984416a"
+    },
+    {
+      "path": "apps/web/src/UrgentInboxTarget.tsx",
+      "sha256": "3fb02d0b9b94a25f122b4e7498826f89d32d18d11f44cb533907d5aa8da044d8"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "36a7fd56014f58d6aafc7aa63dd6aa3104ca47ca8987b05eeb793bdf207d4272"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "9537cd978011b5a7fb3f6c670593a5a17181c82a59d7c967c32592cbc790d0da"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "4d1cbef7d4193f5df9bc081211b820a74fdaa253dd3bd8e6f7bf5a1086bb7844"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "0dfc181aa02bc188f87046595a637ab1a337c8be3c22d5e0c241a3ce40fb528a"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "fcec24c298200f5f64467cc9d9f37c353b5649a300b73b9cf59690a00b71d457"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 354,
+      "files": [
+        "tests/activity.test.ts",
+        "tests/agent-console.test.ts",
+        "tests/agent-setup.test.ts",
+        "tests/builtin-checks.test.ts",
+        "tests/desk-browser-push.test.ts",
+        "tests/desk-cache.test.ts",
+        "tests/desk-notifications.test.ts",
+        "tests/desk-operation.test.ts",
+        "tests/desk-remote.test.ts",
+        "tests/desk-session.test.ts",
+        "tests/desk-task-pages.test.ts",
+        "tests/desk-worker.test.ts",
+        "tests/flags.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/live-store-session.test.ts",
+        "tests/live-store.test.ts",
+        "tests/operator-contexts.test.ts",
+        "tests/operator-permissions.test.ts",
+        "tests/owner-task-recovery.test.ts",
+        "tests/owner-task-session.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/portal-coverage.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-monitor.test.ts",
+        "tests/urgent-inbox-native.test.ts",
+        "tests/urgent-inbox-recovery.test.ts",
+        "tests/urgent-inbox-remote.test.ts",
+        "tests/urgent-inbox-worker.test.ts",
+        "tests/urgent-inbox.test.ts"
+      ],
+      "reportSha256": "130f54ecd9af2303cca943a34ebeb233b8dca6d5eb37d2ceb6cf346e69f6fdc2",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 123,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "agent-console.spec.ts",
+          "agent-setup.spec.ts",
+          "builtin-checks.spec.ts",
+          "desk-notifications-ui.spec.ts",
+          "interface-language.spec.ts",
+          "live-store.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-task-recovery.spec.ts",
+          "owner-tasks.spec.ts",
+          "portal-coverage.spec.ts",
+          "start-service.spec.ts",
+          "urgent-inbox-ui.spec.ts"
+        ],
+        "languageCases": 18,
+        "screenshots": [
+          {
+            "mode": "bn-tasks",
+            "width": 360,
+            "sha256": "6d00f74c1f9af689a60ec4fa1ed80db40ec0ad7b1a245934709195272c2e58fe"
+          },
+          {
+            "mode": "bn-tasks",
+            "width": 390,
+            "sha256": "4bc6e04b8961136dc9b2b5034943c027a751af9136780b9a9756231d41d1c370"
+          },
+          {
+            "mode": "bn-tasks",
+            "width": 768,
+            "sha256": "885ebe9779f7af2925a0b7bc43d0fc8f1ace35925456a61a13a4f17ebd3ba391"
+          },
+          {
+            "mode": "bn-tasks",
+            "width": 1024,
+            "sha256": "53169b3365286f92169f22528711e3b12719e31669999e51f2c279bdb82acdca"
+          },
+          {
+            "mode": "bn-tasks",
+            "width": 1440,
+            "sha256": "16dbf4d1d46d5d4b3d15eed1c5e0403c37a3deedac64f45a0a1c8626dcdf7c04"
+          },
+          {
+            "mode": "bn-recovery",
+            "width": 360,
+            "sha256": "2adb75ac9dd3ae2774b95e72b03d06705cd5d40cf67db7c6433b23f62728d10a"
+          },
+          {
+            "mode": "bn-recovery",
+            "width": 390,
+            "sha256": "1b2e25f26498612dc5ce59bdcbdfc6b9bd5887ee5a8e4ff802e6def9ce0b3501"
+          },
+          {
+            "mode": "bn-recovery",
+            "width": 768,
+            "sha256": "fe5098f7cba1d9b5149cec882668fd6a3b0f7aa8559bcea793c5dfe5fe3f6c56"
+          },
+          {
+            "mode": "bn-recovery",
+            "width": 1024,
+            "sha256": "57a6ae02deb19913edc0a1fdfe6b9f668b3d85ddaa6021c5f1e8a7e53152b6e6"
+          },
+          {
+            "mode": "bn-recovery",
+            "width": 1440,
+            "sha256": "7492ae49754173dd05f37a1dbb8f0d5725764283ceb5df0d5846c85849349d7b"
+          }
+        ],
+        "reportSha256": "a13abac13f7d60635f78e7b3941e30269ccec637dc67f9c4b8ceceb98cecc658"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 123,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "agent-console.spec.ts",
+          "agent-setup.spec.ts",
+          "builtin-checks.spec.ts",
+          "desk-notifications-ui.spec.ts",
+          "interface-language.spec.ts",
+          "live-store.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-task-recovery.spec.ts",
+          "owner-tasks.spec.ts",
+          "portal-coverage.spec.ts",
+          "start-service.spec.ts",
+          "urgent-inbox-ui.spec.ts"
+        ],
+        "languageCases": 18,
+        "screenshots": [
+          {
+            "mode": "bn-tasks",
+            "width": 360,
+            "sha256": "d8b2651650a2d79144bda09a5642da9e3cf7f3ad721e97293292edbc43be6ab8"
+          },
+          {
+            "mode": "bn-tasks",
+            "width": 390,
+            "sha256": "9846e049e8ab93bf8d6c5909038937408cbc5ea2d895656af81a79b66a7c458a"
+          },
+          {
+            "mode": "bn-tasks",
+            "width": 768,
+            "sha256": "cdf47201f27147f29ee856c91a8d40041ccb74ecaf0d51873fc820c73e3108cd"
+          },
+          {
+            "mode": "bn-tasks",
+            "width": 1024,
+            "sha256": "6f49529f198d9e98e8a4c8c7ae7e2cc251f9bd5a5661e80b96a06d1feac79e21"
+          },
+          {
+            "mode": "bn-tasks",
+            "width": 1440,
+            "sha256": "ce55db3c3c7e8fb517d36502bf8229d23a5047e2f0807024f59e57174c580a87"
+          },
+          {
+            "mode": "bn-recovery",
+            "width": 360,
+            "sha256": "2adb75ac9dd3ae2774b95e72b03d06705cd5d40cf67db7c6433b23f62728d10a"
+          },
+          {
+            "mode": "bn-recovery",
+            "width": 390,
+            "sha256": "1b2e25f26498612dc5ce59bdcbdfc6b9bd5887ee5a8e4ff802e6def9ce0b3501"
+          },
+          {
+            "mode": "bn-recovery",
+            "width": 768,
+            "sha256": "fe5098f7cba1d9b5149cec882668fd6a3b0f7aa8559bcea793c5dfe5fe3f6c56"
+          },
+          {
+            "mode": "bn-recovery",
+            "width": 1024,
+            "sha256": "57a6ae02deb19913edc0a1fdfe6b9f668b3d85ddaa6021c5f1e8a7e53152b6e6"
+          },
+          {
+            "mode": "bn-recovery",
+            "width": 1440,
+            "sha256": "7492ae49754173dd05f37a1dbb8f0d5725764283ceb5df0d5846c85849349d7b"
+          }
+        ],
+        "reportSha256": "0252ff0d6d0b41001597cebe0b56cb95fc595926f0a1734bacea989cda3c3b49"
+      }
+    ],
+    "visualReportSha256": "c26fac9956f7c7217d0c920a476a5417905b9e85745541c754393551e622ac7e",
+    "references": [
+      "screens/mobile/M20 · Manager — Inbox (questions, things that didn’t work, chats).png",
+      "screens/desktop/Desktop 14 · Mise — Settings › Business data (menu, ingredients, suppliers, devices…).png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Create a manual task and record an Allow decision in Bangla. Inspect the private saved request controls.",
+      "Switch to English, find the same title and source text and undo only that decision. Verify the task is open, no new sales or ledger entries exist and exactly three task actions were recorded."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}

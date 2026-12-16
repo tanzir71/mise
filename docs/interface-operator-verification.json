@@ -1,0 +1,323 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Bangla operator permissions, setup guides and console controls",
+  "base": "35bd3b1c889bc8ad1a221a2bb9648b1e8ffb7bf1",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "240e6e7bd82159934907e1ccdd56fe95f44fe41675723a0c204b1233f3878343"
+    },
+    {
+      "path": "apps/web/src/ActivityFeed.tsx",
+      "sha256": "d9f422e6f000f2a2bf0c6a07a4932f878f20acb4a0d2d21538717dd38615db8e"
+    },
+    {
+      "path": "apps/web/src/AgentConsole.tsx",
+      "sha256": "d62ee823067ed69756ba336e2bc78f350cced01cee04d06c8e4b0234fc66133a"
+    },
+    {
+      "path": "apps/web/src/AgentSetup.tsx",
+      "sha256": "df3adfb6500a48e40d3176c04768047fa28e05c3835360d816d204e2578602c1"
+    },
+    {
+      "path": "apps/web/src/BuiltinChecks.tsx",
+      "sha256": "01c2c677204042c219b0fa1ee93c5c407345e73ada2c23f4a238d074877e586d"
+    },
+    {
+      "path": "apps/web/src/DeskAlarmInbox.tsx",
+      "sha256": "a3c3f057b98e67f912e811b2b32f9a2fed1ebb69b36784f3461df165074d03ee"
+    },
+    {
+      "path": "apps/web/src/DeskNotificationCleanup.tsx",
+      "sha256": "f3c8c2c157fe6d76bf6b19c509e9fb09679d240768f5f948926e846ebee91834"
+    },
+    {
+      "path": "apps/web/src/DeskNotificationSettings.tsx",
+      "sha256": "b35ae7d708b43c6a8c9ce33bde2ba6e821049695e4cfde8628afda565c14c2c9"
+    },
+    {
+      "path": "apps/web/src/DeskNotificationsProvider.tsx",
+      "sha256": "3651d1c58ca819bd0456f65cc5edddfd03b28b461ed03a2cc471eb7703ba5be1"
+    },
+    {
+      "path": "apps/web/src/LiveStore.tsx",
+      "sha256": "81a28ed852da01d9520558a6999ce676788ead41281a786d7d739c8dab14b322"
+    },
+    {
+      "path": "apps/web/src/OperatorControls.tsx",
+      "sha256": "3eede92563b9661d138eb82203b3e3003211b03917b3e86f56501e2c01f342ca"
+    },
+    {
+      "path": "apps/web/src/OwnerTaskInbox.tsx",
+      "sha256": "9e1c5c77f0c2c8e875816ff268d1960489b99e044b36fc2de0aed707f36c6252"
+    },
+    {
+      "path": "apps/web/src/OwnerTaskRecovery.tsx",
+      "sha256": "452a8e4e4cd457da01dbef1d2b38e89dc48a9243d60be5617ed2dce6a16fffee"
+    },
+    {
+      "path": "apps/web/src/PortalCoverage.tsx",
+      "sha256": "48e3b7fa381d4c1cea0802b25a4828ba4d1cf300f90ff5cb5753afdebc3d8bb7"
+    },
+    {
+      "path": "apps/web/src/StartService.tsx",
+      "sha256": "478b7839e912cd11398e6a00b5030f258eaca237f7615ad4c7743b1f9c38b054"
+    },
+    {
+      "path": "apps/web/src/UrgentInboxCleanup.tsx",
+      "sha256": "6494ad9b29b5faa3233f1368baae40582d2358c99cb3961d15767a8c3ca26a2a"
+    },
+    {
+      "path": "apps/web/src/UrgentInboxProvider.tsx",
+      "sha256": "eeff0a4373dac094adc478965d70152b0d47dfd39c6c794b37d231c4ad998a36"
+    },
+    {
+      "path": "apps/web/src/UrgentInboxSettings.tsx",
+      "sha256": "53a2bed510b7b9bb8fd262b11b05851f9c5208c4f1e24972a47a5117d984416a"
+    },
+    {
+      "path": "apps/web/src/UrgentInboxTarget.tsx",
+      "sha256": "3fb02d0b9b94a25f122b4e7498826f89d32d18d11f44cb533907d5aa8da044d8"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "36a7fd56014f58d6aafc7aa63dd6aa3104ca47ca8987b05eeb793bdf207d4272"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "9537cd978011b5a7fb3f6c670593a5a17181c82a59d7c967c32592cbc790d0da"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "4d1cbef7d4193f5df9bc081211b820a74fdaa253dd3bd8e6f7bf5a1086bb7844"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "0dfc181aa02bc188f87046595a637ab1a337c8be3c22d5e0c241a3ce40fb528a"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "fcec24c298200f5f64467cc9d9f37c353b5649a300b73b9cf59690a00b71d457"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 354,
+      "files": [
+        "tests/activity.test.ts",
+        "tests/agent-console.test.ts",
+        "tests/agent-setup.test.ts",
+        "tests/builtin-checks.test.ts",
+        "tests/desk-browser-push.test.ts",
+        "tests/desk-cache.test.ts",
+        "tests/desk-notifications.test.ts",
+        "tests/desk-operation.test.ts",
+        "tests/desk-remote.test.ts",
+        "tests/desk-session.test.ts",
+        "tests/desk-task-pages.test.ts",
+        "tests/desk-worker.test.ts",
+        "tests/flags.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/live-store-session.test.ts",
+        "tests/live-store.test.ts",
+        "tests/operator-contexts.test.ts",
+        "tests/operator-permissions.test.ts",
+        "tests/owner-task-recovery.test.ts",
+        "tests/owner-task-session.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/portal-coverage.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-monitor.test.ts",
+        "tests/urgent-inbox-native.test.ts",
+        "tests/urgent-inbox-recovery.test.ts",
+        "tests/urgent-inbox-remote.test.ts",
+        "tests/urgent-inbox-worker.test.ts",
+        "tests/urgent-inbox.test.ts"
+      ],
+      "reportSha256": "130f54ecd9af2303cca943a34ebeb233b8dca6d5eb37d2ceb6cf346e69f6fdc2",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 123,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "agent-console.spec.ts",
+          "agent-setup.spec.ts",
+          "builtin-checks.spec.ts",
+          "desk-notifications-ui.spec.ts",
+          "interface-language.spec.ts",
+          "live-store.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-task-recovery.spec.ts",
+          "owner-tasks.spec.ts",
+          "portal-coverage.spec.ts",
+          "start-service.spec.ts",
+          "urgent-inbox-ui.spec.ts"
+        ],
+        "languageCases": 18,
+        "screenshots": [
+          {
+            "mode": "bn-operator",
+            "width": 360,
+            "sha256": "adaba614581406fb382ddf85cac58e23a5e9dd67e313838b10ca631a1e6b6e50"
+          },
+          {
+            "mode": "bn-operator",
+            "width": 390,
+            "sha256": "a45596a26c8e7e2abac98d77ef624a4850d0ba068e698be033954baa3e80caec"
+          },
+          {
+            "mode": "bn-operator",
+            "width": 768,
+            "sha256": "ec3d0d3b8317ef34f08aafc3af9a275559a61ae124654746e394ca52d7d39696"
+          },
+          {
+            "mode": "bn-operator",
+            "width": 1024,
+            "sha256": "3916606a43562710877293fa1236163bcd6c41ac3818885c0aa21145447ec492"
+          },
+          {
+            "mode": "bn-operator",
+            "width": 1440,
+            "sha256": "eec84ca27e639452d635ac7442149d8b1d7facfbfd6bec9f1c06d5405ecaa000"
+          },
+          {
+            "mode": "bn-connector",
+            "width": 360,
+            "sha256": "4b0f155fa7d3bba400c82894fcdc40013bec7d4d051602e73fc9efcc608ba8a3"
+          },
+          {
+            "mode": "bn-connector",
+            "width": 390,
+            "sha256": "10daadeac1ba33a6220dd46cec6546cf8cd5ebd6594564258dac86ef3914be4b"
+          },
+          {
+            "mode": "bn-connector",
+            "width": 768,
+            "sha256": "0fa0ceffbb6cb9508217dd507b77bed345f3c0bede00758490f4aeb2ec630cf4"
+          },
+          {
+            "mode": "bn-connector",
+            "width": 1024,
+            "sha256": "07057be777380f4acf696c61fa81215ed4e3306095d26510e592ed98383a1094"
+          },
+          {
+            "mode": "bn-connector",
+            "width": 1440,
+            "sha256": "4b4b872936a62c100fa4d5391bb5afe96c2420079c8849027df08414777f641f"
+          }
+        ],
+        "reportSha256": "a13abac13f7d60635f78e7b3941e30269ccec637dc67f9c4b8ceceb98cecc658"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 123,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "agent-console.spec.ts",
+          "agent-setup.spec.ts",
+          "builtin-checks.spec.ts",
+          "desk-notifications-ui.spec.ts",
+          "interface-language.spec.ts",
+          "live-store.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-task-recovery.spec.ts",
+          "owner-tasks.spec.ts",
+          "portal-coverage.spec.ts",
+          "start-service.spec.ts",
+          "urgent-inbox-ui.spec.ts"
+        ],
+        "languageCases": 18,
+        "screenshots": [
+          {
+            "mode": "bn-operator",
+            "width": 360,
+            "sha256": "434eef1e385d2e001a9845f9c3681d4b8ab040da5232b19e19aa7b1e2455ec0c"
+          },
+          {
+            "mode": "bn-operator",
+            "width": 390,
+            "sha256": "3e59547e6c4bcb4e27694bb9c8784c9a5065a0d01bf2afa7abb59d4f4b69e5e5"
+          },
+          {
+            "mode": "bn-operator",
+            "width": 768,
+            "sha256": "0803935e708088370cdf584976b35c23eea988a890515d9ecd5834c76f529187"
+          },
+          {
+            "mode": "bn-operator",
+            "width": 1024,
+            "sha256": "84620037e398ff8b1884d54057614c138609263b7e0aed2c569abfe2d756e1c3"
+          },
+          {
+            "mode": "bn-operator",
+            "width": 1440,
+            "sha256": "11afb70de80369c234d668b276ca1a7909f586782a4deb850f30cf81c618dfff"
+          },
+          {
+            "mode": "bn-connector",
+            "width": 360,
+            "sha256": "4b0f155fa7d3bba400c82894fcdc40013bec7d4d051602e73fc9efcc608ba8a3"
+          },
+          {
+            "mode": "bn-connector",
+            "width": 390,
+            "sha256": "05b771167b4090f495e75b6a5fe1836f753bda3ed2e572d26c64f3424a524126"
+          },
+          {
+            "mode": "bn-connector",
+            "width": 768,
+            "sha256": "b6bf6d034bf7599c9b48a0d0c376717691fe8956aba686b5e66c2b575b916cc8"
+          },
+          {
+            "mode": "bn-connector",
+            "width": 1024,
+            "sha256": "424433bc4f853fda581016c8fc47fa5410c852a874116142cad06c069168f363"
+          },
+          {
+            "mode": "bn-connector",
+            "width": 1440,
+            "sha256": "1e0ba41ec872382d9a778c29fdae6a0b00e008c09fc58481a97813cb001f7922"
+          }
+        ],
+        "reportSha256": "0252ff0d6d0b41001597cebe0b56cb95fc595926f0a1734bacea989cda3c3b49"
+      }
+    ],
+    "visualReportSha256": "471182dd78d3a5f2c57eafa4bda4824f691ccae4a491de7c9980051c882031c1",
+    "references": [
+      "screens/mobile/M31 · Manager — Operator mode (Claude or Codex).png",
+      "screens/operator/Operator mode · AI agent runs service, people work alongside.png",
+      "screens/mobile/M32 · Manager — Connect an agent (Claude or Codex).png",
+      "screens/operator/Settings › Connect an AI operator (Claude, Codex, other).png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "With the operator paused, choose Ask for payment matching and store a limit using Bangla digits. Verify Ask, the same amount and the pause in English.",
+      "Check that the connector starts empty, rejects a query string and disables copying an invalid address."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}

@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
@@ -80,7 +81,7 @@ async function refreshDesk(session: DeskSession) {
 const text = (error: unknown) =>
   error instanceof Error
     ? error.message
-    : 'This step is unconfirmed. Keep the saved action and try again.';
+    : ui("This step is unconfirmed. Keep the saved action and try again.");
 function connectionToken() {
   try {
     return JSON.stringify(readCloudConnection(localStorage));
@@ -159,7 +160,7 @@ export function DeskNotificationsProvider({
         binding: bindingToken,
         snapshot: null,
         error:
-          'The saved notification setup could not be read. Keep your shop records and try again.',
+          ui("The saved notification setup could not be read. Keep your shop records and try again."),
       };
     }
   }, [bindingToken]);

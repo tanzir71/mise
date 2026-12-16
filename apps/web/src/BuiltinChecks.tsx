@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useEffect, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { moneyInputValue, parseMoney } from '@mise/core/money';
@@ -13,25 +14,25 @@ import type { LiveOwner } from './use-live-owner';
 import './builtin-checks.css';
 
 const notes: Record<BuiltinRule, string> = {
-  kitchen: 'Follow up on the open kitchen alarm.',
-  portal: 'Review a recovered delivery order.',
-  rider: 'Ask the desk to check the pickup.',
-  payment: 'Check the receipt and its possible matches.',
-  cash: 'Review the difference before posting a sale.',
-  cod: 'Consider an advance before packing.',
-  stock: 'Review the quantity to order in full packs.',
-  short: 'Ask the staff group about cover.',
-  missed: 'Confirm attendance with the team.',
-  regular: 'Review a guest with at least three completed orders.',
-  payday: 'Check the balance before sending a reminder.',
-  channel: 'Review portal sign-outs and existing agent alerts.',
+  kitchen: ui("Follow up on the open kitchen alarm."),
+  portal: ui("Review a recovered delivery order."),
+  rider: ui("Ask the desk to check the pickup."),
+  payment: ui("Check the receipt and its possible matches."),
+  cash: ui("Review the difference before posting a sale."),
+  cod: ui("Consider an advance before packing."),
+  stock: ui("Review the quantity to order in full packs."),
+  short: ui("Ask the staff group about cover."),
+  missed: ui("Confirm attendance with the team."),
+  regular: ui("Review a guest with at least three completed orders."),
+  payday: ui("Check the balance before sending a reminder."),
+  channel: ui("Review portal sign-outs and existing agent alerts."),
 };
 const groups: Partial<Record<BuiltinRule, string>> = {
-  kitchen: 'Orders',
-  payment: 'Money',
-  stock: 'Stock and team',
-  regular: 'Guests and credit',
-  channel: 'Channel health',
+  kitchen: ui("Orders"),
+  payment: ui("Money"),
+  stock: ui("Stock and team"),
+  regular: ui("Guests and credit"),
+  channel: ui("Channel health"),
 };
 function Settings({
   page,
@@ -53,8 +54,7 @@ function Settings({
     >
       <fieldset disabled={busy}>
         <legend className="t-small">
-          Set thresholds for this outlet. Existing alarms and payment reviews
-          keep their own settings.
+          {ui("Set thresholds for this outlet. Existing alarms and payment reviews keep their own settings.")}
         </legend>
         {(Object.keys(builtinRules) as BuiltinRule[]).map((rule) => {
           const [label, measure, initial, max, min] = builtinRules[rule],
@@ -87,7 +87,7 @@ function Settings({
                       <small>{notes[rule]}</small>
                     </span>
                   </label>
-                  {count > 0 && <Link to="/inbox">{count} open in Inbox</Link>}
+                  {count > 0 && <Link to="/inbox">{count} {ui("open in Inbox")}</Link>}
                 </div>
                 {enabled && (
                   <label>
@@ -113,7 +113,7 @@ function Settings({
                             e.target.setCustomValidity(
                               valid
                                 ? ''
-                                : 'Enter a positive amount up to ' +
+                                : ui('Enter a positive amount up to')+' ' +
                                     moneyInputValue(max, page.currency) +
                                     ' ' +
                                     page.currency +
@@ -143,7 +143,7 @@ function Settings({
                 )}
                 {enabled && rule === 'short' && (
                   <label>
-                    Dinner time
+                    {ui("Dinner time")}
                     <input
                       type="time"
                       required
@@ -176,10 +176,10 @@ function Settings({
               new Date(page.scannedAt).toLocaleString('en', {
                 timeZone: page.timezone,
               })
-            : 'No scan recorded'}
+            : ui("No scan recorded")}
         </p>
         <Button small disabled={busy}>
-          Save checks
+          {ui("Save checks")}
         </Button>
       </div>
     </form>
@@ -209,11 +209,11 @@ export default function BuiltinChecks({ owner }: { owner: LiveOwner }) {
         data = fresh;
       }
       setPage(data);
-      if (settings) setNote('Checks saved.');
+      if (settings) setNote(ui("Checks saved."));
     } catch {
       if (owner.active() && request.current === serial) {
         setPage(null);
-        setNote('Refresh to check the latest outlet settings.');
+        setNote(ui("Refresh to check the latest outlet settings."));
       }
     } finally {
       if (owner.active() && request.current === serial) setBusy(false);
@@ -224,7 +224,7 @@ export default function BuiltinChecks({ owner }: { owner: LiveOwner }) {
       request.current++;
       setPage(null);
       setBusy(false);
-      setNote('Offline. Reconnect and refresh checks.');
+      setNote(ui("Offline. Reconnect and refresh checks."));
     };
     if (navigator.onLine) void load();
     else clear();
@@ -236,11 +236,11 @@ export default function BuiltinChecks({ owner }: { owner: LiveOwner }) {
   }, [owner]);
   return (
     <Card className="builtin-checks">
-      <h2>Routines and triggers</h2>
+      <h2>{ui("Routines and triggers")}</h2>
       <div className="check-save">
         <p role="status">
           {note ||
-            (busy ? 'Checking…' : 'Checks run even when the agent is paused.')}
+            (busy ? ui("Checking…") : ui("Checks run even when the agent is paused."))}
         </p>
         <Button
           small
@@ -248,7 +248,7 @@ export default function BuiltinChecks({ owner }: { owner: LiveOwner }) {
           disabled={busy}
           onClick={() => void load()}
         >
-          Refresh checks
+          {ui("Refresh checks")}
         </Button>
       </div>
       {page && (

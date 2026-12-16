@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -62,7 +63,7 @@ export function UrgentInboxTarget({ setup }: { setup: SetupSnapshot }) {
             session,
             target: null,
             error:
-              'This alert could not be checked with the current setup. Its task may have changed, or access may be unavailable.',
+              ui("This alert could not be checked with the current setup. Its task may have changed, or access may be unavailable."),
           });
       });
     return () => {
@@ -78,16 +79,16 @@ export function UrgentInboxTarget({ setup }: { setup: SetupSnapshot }) {
     return (
       <>
         <Card className="desk-setting-card urgent-target-status">
-          <h2>From your notification</h2>
+          <h2>{ui("From your notification")}</h2>
           <p>
             {target.active
-              ? 'The current item is shown below. Review its source before choosing an action.'
+              ? ui("The current item is shown below. Review its source before choosing an action.")
               : target.currentGeneration > target.notice.generation
-                ? 'This alert belongs to an earlier version. The current item is shown below.'
-                : 'This alert is no longer active. The current recorded item is shown below.'}
+                ? ui("This alert belongs to an earlier version. The current item is shown below.")
+                : ui("This alert is no longer active. The current recorded item is shown below.")}
           </p>
           <Link className="button button-secondary" to="/inbox">
-            All Inbox tasks
+            {ui("All Inbox tasks")}
           </Link>
         </Card>
         {target.task.target?.kind === 'payment' ? (
@@ -108,34 +109,34 @@ export function UrgentInboxTarget({ setup }: { setup: SetupSnapshot }) {
     );
   return (
     <Card className="app-panel urgent-target-status">
-      <h1>Open the urgent item</h1>
+      <h1>{ui("Open the urgent item")}</h1>
       <p role="status">
         {!notice
-          ? 'This notification link is incomplete. Open Inbox to review current work.'
+          ? ui("This notification link is incomplete. Open Inbox to review current work.")
           : !sameOutlet
-            ? 'This alert belongs to a different outlet. Choose its outlet and member in More, then check this original link again.'
+            ? ui("This alert belongs to a different outlet. Choose its outlet and member in More, then check this original link again.")
             : !view?.online
-              ? 'Connect to check the current item. Inbox and saved originals remain available.'
+              ? ui("Connect to check the current item. Inbox and saved originals remain available.")
               : !eligible
-                ? 'Use the original phone account and this browser’s active alert setup to check this item.'
+                ? ui("Use the original phone account and this browser’s active alert setup to check this item.")
                 : current?.error ||
-                  'Checking the current item and your access…'}
+                  ui('Checking the current item and your access…')}
       </p>
       <div className="desk-actions">
         <Button
           disabled={!eligible || !current?.error}
           onClick={() => setAttempt((value) => value + 1)}
         >
-          Check original alert again
+          {ui("Check original alert again")}
         </Button>
         <Link className="button button-secondary" to="/inbox">
-          Open Inbox
+          {ui("Open Inbox")}
         </Link>
         <Link className="button button-secondary" to="/more">
-          Choose outlet or member
+          {ui("Choose outlet or member")}
         </Link>
-        <Link to="/settings/notifications">Notification settings</Link>
-        <Link to="/settings/sync">Sync setup</Link>
+        <Link to="/settings/notifications">{ui("Notification settings")}</Link>
+        <Link to="/settings/sync">{ui("Sync setup")}</Link>
       </div>
     </Card>
   );
