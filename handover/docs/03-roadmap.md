@@ -265,6 +265,10 @@ Spec: `phases/phase-6-advanced.md`
   - [Bangla order screens](../../docs/interface-language.md#orders-and-prices) and [local checks](../../docs/interface-orders-verification.json) cover offline entry, line pricing, the queue and switching back to English without changing the order. Other workspaces remain open.
   - [Bangla stock and supplier controls](../../docs/interface-language.md#stock-and-suppliers) and [local checks](../../docs/interface-stock-verification.json) cover reviewed Bangla stock commands, quantity conversions and offline reload. Full interface coverage is still in progress.
   - [Bangla connection and sync](../../docs/interface-language.md#connection-and-sync) and [local checks](../../docs/interface-sync-verification.json) cover empty installation settings and the same offline shop review in two languages. No hosted connection or SMS provider is required to review local data.
+  - [Plan and Guests](../../docs/interface-language.md#planning-and-guests) with [offline checks](../../docs/interface-planning-verification.json) cover a local event and guest contact preferences. The preview remains opt-in.
+  - [Team language](../../docs/interface-language.md#team-and-performance) with [isolated checks](../../docs/interface-team-verification.json) covers manual attendance and the same recorded results in both languages.
+  - [Device setup](../../docs/interface-language.md#device-setup) with [isolated pairing checks](../../docs/interface-device-verification.json) covers installation, the screen request and manual comparison.
+  - [Kitchen and staff](../../docs/interface-language.md#kitchen-and-staff) with [offline checks](../../docs/interface-kitchen-verification.json) covers ticket stages and saved work in the shared browser.
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 
 ## Rollout cadence

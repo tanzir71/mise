@@ -6,6 +6,10 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Bangla kitchen and staff screens](docs/interface-language.md#kitchen-and-staff) cover preparation stages, saved actions, attendance and staff stock requests.
+- [Bangla device setup](docs/interface-language.md#device-setup) covers installation, device access and shared-screen pairing.
+- [Bangla team controls](docs/interface-language.md#team-and-performance) cover the duty board, member details, group reports and recorded activity.
+- [Bangla planning and guests](docs/interface-language.md#planning-and-guests) adds forecasts, prep lists and guest preferences to the interface preview.
 - [Bangla sync setup](docs/interface-language.md#connection-and-sync) covers the installation’s service connection, local review, sync state and recovery controls.
 - [Bangla stock updates](docs/interface-language.md#stock-and-suppliers) accept Bangla quantities and units for reviewed changes and translate stock, supplier, export and backup controls.
 - [Bangla order screens](docs/interface-language.md#orders-and-prices) cover taking a request, pricing each item, following progress and recording payments.

@@ -47,3 +47,33 @@ Enable `?flags=banglaUi,cloudSetup` in your own installation. Under **সেট�
 Your installer supplies a project URL and publishable key for your service when you choose to connect. Keep provider secrets in your private backend. Follow the [service setup guide](configure-services.md) for phone verification. Changing the display language leaves your account, review counts and pending work intact.
 
 [Sync language verification](interface-sync-verification.json) compares the same offline shop in English and Bangla at five widths. The handover has no specific sync setup frame. Live provider and multi-device acceptance remain separate.
+
+## Planning and guests
+
+Open `?flags=banglaUi,planning,guests` and select Bangla. In **পরিকল্পনা**, choose **পূর্বাভাস বদলান** to add an event or change the expected demand. Names you enter stay as written, even when you switch languages.
+
+In **অতিথি**, open a guest to check their number and offer preference. Choose **অফার পাঠাবেন না** to record an opt-out and confirm the choice before saving. Changing the display language leaves this choice in place. Message drafts still follow the shop’s customer language settings. A saved choice never sends a message.
+
+[Offline checks](interface-planning-verification.json) cover the same event and guest in both languages. The layout references are M17, M21, Desktop 05 and Desktop 11.
+
+## Team and performance
+
+Enable `?flags=banglaUi,cloudSetup,staffTeam,staffGroup,performance,handOffs` on an installation with Team configured. In **কর্মী**, choose **কর্মী যোগ করুন** to add someone. Choose **এসেছেন বলে জানিয়েছেন** when a team member tells you they have arrived. The record keeps the member, time and manual check-in method when you change language.
+
+The manager’s display language does not change staff messages, attendance permissions or performance calculations. [Local team checks](interface-team-verification.json) use a test service and compare the duty board, editor, group and results with M18, M19, M23, M34 and Desktop 10, 12, 13 and 15.
+
+## Device setup
+
+For installation and offline help, open **সেটিংস › এই ডিভাইস**. Select Bangla separately in each browser profile. Use a separate profile on the shared screen so the owner’s local shop and phone session stay private.
+
+For shared screens, enable `?flags=banglaUi,deviceAccess` on your installation. Choose **যুক্ত করার কোড বানান** in device settings. Scan the QR or use **সেটআপ লিংক কপি করুন**. Compare all the verification groups on both devices before selecting **এই স্ক্রিন অনুমোদন করুন**. The staff screen then asks for the employee’s name and PIN.
+
+[Local checks](interface-device-verification.json) cover two isolated browser profiles and compare the layouts with Desktop 14 and the Kitchen pairing frame.
+
+## Kitchen and staff
+
+Choose Bangla in the shared browser profile before pairing. On a kitchen screen with `kitchenScreen` enabled, **দেখেছি** acknowledges the ticket. **প্রস্তুত** marks it ready. On a phone, switch between **নতুন**, **রান্না হচ্ছে** and **প্রস্তুত**. Names, quantities and notes stay as entered.
+
+Open **আমার সংরক্ষিত কাজ** to review your own original actions. If a connection is unavailable, keep the browser’s data and check for confirmation after reconnecting. You can also copy a ticket and speak to the desk.
+
+[Offline kitchen checks](interface-kitchen-verification.json) cover the original actions and a reload with no network. The phone and tablet references are M36 and the Kitchen screen PWA.

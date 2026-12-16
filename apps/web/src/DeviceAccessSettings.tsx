@@ -1,3 +1,4 @@
+import {ui,productLabel,bangla} from './interface-language';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -53,13 +54,13 @@ const identity = (setup: SetupSnapshot) =>
 const message = (error: unknown) =>
   error instanceof CommandRequestError
     ? error.kind === 'auth'
-      ? 'Sign in again with the original phone account to manage screens.'
+      ? ui("Sign in again with the original phone account to manage screens.")
       : error.kind === 'retry'
-        ? 'This device change is unconfirmed. Retry its saved action before starting another.'
-        : 'The selected outlet or saved action changed. Refresh access before continuing.'
+        ? ui("This device change is unconfirmed. Retry its saved action before starting another.")
+        : ui("The selected outlet or saved action changed. Refresh access before continuing.")
     : error instanceof Error
       ? error.message
-      : 'This step could not finish. Keep the saved action and try again.';
+      : ui("This step could not finish. Keep the saved action and try again.");
 function ScreenSetupShare({
   pairing,
   config,
@@ -113,21 +114,20 @@ function ScreenSetupShare({
           src={qr}
           width="176"
           height="176"
-          alt="Setup QR for this shared screen"
+          alt={ui("Setup QR for this shared screen")}
         />
       ) : null}
       <div>
         <p>
-          Open a separate blank browser profile on the shared device. Scan this
-          QR, then compare its verification below.
+          {ui("Open a separate blank browser profile on the shared device. Scan this QR, then compare its verification below.")}
         </p>
         <Button kind="secondary" onClick={() => void copy()}>
-          Copy setup link
+          {ui("Copy setup link")}
         </Button>
-        {copied ? <p role="status">Setup link copied.</p> : null}
+        {copied ? <p role="status">{ui("Setup link copied.")}</p> : null}
         {fallback ? (
           <label>
-            Setup link
+            {ui("Setup link")}
             <textarea
               value={url}
               readOnly
@@ -198,7 +198,7 @@ export function DeviceAccessSettings({
       try {
         setConfig(readCloudConnection(localStorage));
       } catch {
-        setError('Review this browser’s saved connection in Sync setup.');
+        setError(ui("Review this browser’s saved connection in Sync setup."));
         setConfig(null);
       }
     };
@@ -366,7 +366,7 @@ export function DeviceAccessSettings({
           setInspection(null);
           setPin('');
           setRepeat('');
-          setError('Phone sign-in changed. Refresh with the original account.');
+          setError(ui("Phone sign-in changed. Refresh with the original account."));
         }
       });
     })()
@@ -436,7 +436,7 @@ export function DeviceAccessSettings({
           setPending(value.session.pending());
         } catch {
           setError(
-            'The saved device action needs review in the original account.',
+            ui("The saved device action needs review in the original account."),
           );
         }
         denyAccess(value, error);
@@ -455,15 +455,15 @@ export function DeviceAccessSettings({
         const pairing = parseDevicePairing(outcome.result);
         setSelectedId(pairing.id);
         setNotice(
-          'Pairing code ready. Compare the verification shown on the new screen.',
+          ui("Pairing code ready. Compare the verification shown on the new screen."),
         );
       } else
         setNotice(
           outcome.kind === 'approve'
-            ? 'Screen approved. Staff can now enter their PIN.'
+            ? ui("Screen approved. Staff can now enter their PIN.")
             : outcome.kind === 'revoke'
-              ? 'Screen access revoked.'
-              : 'Pairing invitation cancelled.',
+              ? ui("Screen access revoked.")
+              : ui("Pairing invitation cancelled."),
         );
       setVersion((previous) => previous + 1);
     });
@@ -485,7 +485,7 @@ export function DeviceAccessSettings({
       if (outcome.kind === 'start')
         setSelectedId(parseDevicePairing(outcome.result).id);
       setPending(null);
-      setNotice('Original device action confirmed.');
+      setNotice(ui("Original device action confirmed."));
       setVersion((previous) => previous + 1);
     });
   }
@@ -512,14 +512,14 @@ export function DeviceAccessSettings({
     setPin('');
     setRepeat('');
     if (digits !== confirmation || !/^\d{4}$/.test(digits)) {
-      setError('Enter the same four-digit PIN twice.');
+      setError(ui("Enter the same four-digit PIN twice."));
       return;
     }
     await action(async (value) => {
       await value.session.pin(memberId, 'set', digits);
       if (value.active) {
         setNotice(
-          'Staff PIN saved. Previous PIN sessions are no longer valid.',
+          ui("Staff PIN saved. Previous PIN sessions are no longer valid."),
         );
         setVersion((previous) => previous + 1);
       }
@@ -544,12 +544,11 @@ export function DeviceAccessSettings({
   return (
     <div className="device-admin">
       <header className="app-page-heading">
-        <h1>Settings › {serviceEnabled ? 'Devices' : 'Shared screens'}</h1>
+        <h1>{ui("Settings ›")} {serviceEnabled ? ui("Devices") : ui("Shared screens")}</h1>
         <p>
-          {serviceEnabled
-            ? 'Pair a shop PC, order phone or shared screen'
-            : 'Pair a kitchen or counter display'}{' '}
-          with {setup.outlet.name}. Keep the owner’s phone sign-in on this device.
+          {bangla
+            ? setup.outlet.name + " শাখায় " + (serviceEnabled ? ui("Pair a shop PC, order phone or shared screen") : ui("Pair a kitchen or counter display")) + ui(". Keep the owner’s phone sign-in on this device.")
+            : (serviceEnabled ? "Pair a shop PC, order phone or shared screen" : "Pair a kitchen or counter display") + " with " + setup.outlet.name + ". Keep the owner’s phone sign-in on this device."}
         </p>
       </header>
       {error ? (
@@ -563,25 +562,24 @@ export function DeviceAccessSettings({
         </p>
       ) : null}
       {checking ? (
-        <p role="status">Checking phone sign-in and outlet access…</p>
+        <p role="status">{ui("Checking phone sign-in and outlet access…")}</p>
       ) : null}
       {!ready ? (
         <Card className="app-panel">
-          <h2>Verify your phone account</h2>
+          <h2>{ui("Verify your phone account")}</h2>
           <p>
-            Use the owner or assigned manager account for this outlet. Configure
-            the connection and sign in from Sync setup.
+            {ui("Use the owner or assigned manager account for this outlet. Configure the connection and sign in from Sync setup.")}
           </p>
           <div className="device-actions">
             <Link className="button button-primary" to="/settings/sync">
-              Open Sync setup
+              {ui("Open Sync setup")}
             </Link>
             <Button
               kind="secondary"
               disabled={checking || !online}
               onClick={() => setVersion((value) => value + 1)}
             >
-              Refresh access
+              {ui("Refresh access")}
             </Button>
           </div>
         </Card>
@@ -590,23 +588,22 @@ export function DeviceAccessSettings({
           <div className="device-admin-summary">
             <Card className="app-panel">
               <MiseIcon name="phone" size={20} />
-              <h2>Paired screens</h2>
+              <h2>{ui("Paired screens")}</h2>
               <p>
                 {
                   devices.filter(
                     (d) => d.revokedAt === null && d.expiresAt > now,
                   ).length
                 }{' '}
-                active in this page ·{' '}
-                {ready.role === 'owner' ? 'Owner' : 'Assigned manager'}
+                {ui("active in this page ·")}{' '}
+                {ready.role === 'owner' ? ui("Owner") : ui("Assigned manager")}
               </p>
             </Card>
             <Card className="app-panel">
               <MiseIcon name="link" size={20} />
-              <h2>Pair by comparison</h2>
+              <h2>{ui("Pair by comparison")}</h2>
               <p>
-                A six-digit code selects a request. Approve only when every
-                verification group matches.
+                {ui("A six-digit code selects a request. Approve only when every verification group matches.")}
               </p>
             </Card>
           </div>
@@ -615,34 +612,32 @@ export function DeviceAccessSettings({
           ) : null}
           {pending ? (
             <Card className="app-panel device-pending">
-              <h2>A device change is unconfirmed</h2>
+              <h2>{ui("A device change is unconfirmed")}</h2>
               <p>
                 {pending.kind === 'start'
-                  ? 'Keep the original screen name and pairing request.'
-                  : 'Keep the original device action and its comparison.'}{' '}
-                Retry it before starting another change.
+                  ? ui("Keep the original screen name and pairing request.")
+                  : ui("Keep the original device action and its comparison.")}{' '}
+                {ui("Retry it before starting another change.")}
               </p>
               <div className="device-actions">
                 <Button
                   disabled={working || !online}
                   onClick={() => void retry()}
                 >
-                  Retry saved device change
+                  {ui("Retry saved device change")}
                 </Button>
                 <Button
                   kind="secondary"
                   disabled={working}
                   onClick={() => setDiscarding((value) => !value)}
                 >
-                  Review local retry
+                  {ui("Review local retry")}
                 </Button>
               </div>
               {discarding ? (
                 <>
                   <p>
-                    Discarding removes only this browser’s retry. It does not
-                    undo an action the server already accepted. Refresh the
-                    screen list afterward.
+                    {ui("Discarding removes only this browser’s retry. It does not undo an action the server already accepted. Refresh the screen list afterward.")}
                   </p>
                   <Button
                     kind="secondary"
@@ -658,7 +653,7 @@ export function DeviceAccessSettings({
                       })
                     }
                   >
-                    Discard local retry
+                    {ui("Discard local retry")}
                   </Button>
                 </>
               ) : null}
@@ -667,11 +662,11 @@ export function DeviceAccessSettings({
           <div className="device-admin-layout">
             <section>
               <Card className="app-panel">
-                <h2>Pair a new screen</h2>
+                <h2>{ui("Pair a new screen")}</h2>
                 <form onSubmit={start}>
                   <fieldset disabled={working || !!pending || !online}>
                     <label>
-                      Screen name
+                      {ui("Screen name")}
                       <input
                         value={name}
                         maxLength={160}
@@ -681,23 +676,23 @@ export function DeviceAccessSettings({
                       />
                     </label>
                     <label>
-                      Screen mode
+                      {ui("Screen mode")}
                       <select
                         value={mode}
                         onChange={(event) =>
                           setMode(event.target.value as DeviceMode)
                         }
                       >
-                        <option value="kitchen">Kitchen</option>
-                        <option value="counter">Counter</option>
+                        <option value="kitchen">{ui("Kitchen")}</option>
+                        <option value="counter">{ui("Counter")}</option>
                       </select>
                     </label>
-                    <Button type="submit">Create pairing code</Button>
+                    <Button type="submit">{ui("Create pairing code")}</Button>
                   </fieldset>
                 </form>
               </Card>
               <Card className="app-panel">
-                <h2>Pairing invitations</h2>
+                <h2>{ui("Pairing invitations")}</h2>
                 {pairings.length ? (
                   <ul className="device-list">
                     {pairings.map((p) => (
@@ -705,14 +700,14 @@ export function DeviceAccessSettings({
                         <div>
                           <strong>{p.name}</strong>
                           <small>
-                            {p.mode === 'kitchen' ? 'Kitchen' : 'Counter'} ·{' '}
+                            {p.mode === 'kitchen' ? ui("Kitchen") : ui("Counter")} ·{' '}
                             {p.deviceId
-                              ? 'Paired'
+                              ? ui("Paired")
                               : p.closedAt
-                                ? 'Cancelled'
+                                ? ui("Cancelled")
                                 : p.expiresAt <= now
-                                  ? 'Expired'
-                                  : 'Waiting for a screen'}
+                                  ? ui("Expired")
+                                  : ui("Waiting for a screen")}
                           </small>
                         </div>
                         <Button
@@ -725,13 +720,13 @@ export function DeviceAccessSettings({
                             setCompared('');
                           }}
                         >
-                          Open pairing
+                          {ui("Open pairing")}
                         </Button>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p>No pairing invitations for this outlet.</p>
+                  <p>{ui("No pairing invitations for this outlet.")}</p>
                 )}
                 {pages.pairings?.next ? (
                   <Button
@@ -739,28 +734,28 @@ export function DeviceAccessSettings({
                     disabled={working || !online}
                     onClick={() => void loadMore('pairings')}
                   >
-                    More invitations
+                    {ui("More invitations")}
                   </Button>
                 ) : null}
               </Card>
             </section>
             <section>
               <Card className="app-panel device-comparison">
-                <h2>{pairing ? pairing.name : 'Compare the new screen'}</h2>
+                <h2>{pairing ? pairing.name : ui("Compare the new screen")}</h2>
                 {pairing ? (
                   <>
                     <p>
                       {pairing.deviceId
-                        ? 'This invitation has already paired a screen.'
+                        ? ui("This invitation has already paired a screen.")
                         : pairing.closedAt
-                          ? 'This invitation was cancelled.'
+                          ? ui("This invitation was cancelled.")
                           : expired
-                            ? 'This code expired. Create a new invitation.'
-                            : 'Enter this code on the new screen, or scan the setup QR.'}
+                            ? ui("This code expired. Create a new invitation.")
+                            : ui("Enter this code on the new screen, or scan the setup QR.")}
                     </p>
                     <output
                       className="device-pair-code"
-                      aria-label="Pairing code"
+                      aria-label={ui("Pairing code")}
                     >
                       {pairing.code.slice(0, 3)} {pairing.code.slice(3)}
                     </output>
@@ -776,12 +771,12 @@ export function DeviceAccessSettings({
                           <li key={claim.id}>
                             <strong>
                               {claim.approvedAt
-                                ? 'Approved screen'
-                                : 'Screen requesting approval'}
+                                ? ui("Approved screen")
+                                : ui("Screen requesting approval")}
                             </strong>
                             <output
                               className="screen-verification"
-                              aria-label="Verification to compare"
+                              aria-label={ui("Verification to compare")}
                             >
                               {claim.verification}
                             </output>
@@ -797,7 +792,7 @@ export function DeviceAccessSettings({
                                       )
                                     }
                                   />
-                                  Every group matches the new screen
+                                  {ui("Every group matches the new screen")}
                                 </label>
                                 <Button
                                   disabled={
@@ -815,7 +810,7 @@ export function DeviceAccessSettings({
                                     })
                                   }
                                 >
-                                  Approve this screen
+                                  {ui("Approve this screen")}
                                 </Button>
                               </>
                             ) : null}
@@ -823,7 +818,7 @@ export function DeviceAccessSettings({
                         ))}
                       </ul>
                     ) : !pairing.closedAt && !expired ? (
-                      <p>Waiting for the new screen to request approval…</p>
+                      <p>{ui("Waiting for the new screen to request approval…")}</p>
                     ) : null}
                     {!pairing.closedAt ? (
                       <Button
@@ -837,14 +832,13 @@ export function DeviceAccessSettings({
                           })
                         }
                       >
-                        Cancel this invitation
+                        {ui("Cancel this invitation")}
                       </Button>
                     ) : null}
                   </>
                 ) : (
                   <p>
-                    Choose an invitation to see its code and compare the
-                    verification. Codes expire after ten minutes.
+                    {ui("Choose an invitation to see its code and compare the verification. Codes expire after ten minutes.")}
                   </p>
                 )}
               </Card>
@@ -853,9 +847,9 @@ export function DeviceAccessSettings({
           <Card className="app-panel">
             <div className="device-panel-heading">
               <div>
-                <h2>Paired screens</h2>
+                <h2>{ui("Paired screens")}</h2>
                 <p>
-                  Revoking a screen stops its PIN sessions and permitted reads.
+                  {ui("Revoking a screen stops its PIN sessions and permitted reads.")}
                 </p>
               </div>
               <Button
@@ -863,7 +857,7 @@ export function DeviceAccessSettings({
                 disabled={working || !online}
                 onClick={() => setVersion((value) => value + 1)}
               >
-                Refresh screens
+                {ui("Refresh screens")}
               </Button>
             </div>
             {devices.length ? (
@@ -873,12 +867,12 @@ export function DeviceAccessSettings({
                     <div>
                       <strong>{d.name}</strong>
                       <small>
-                        {d.mode === 'kitchen' ? 'Kitchen' : 'Counter'} ·{' '}
+                        {d.mode === 'kitchen' ? ui("Kitchen") : ui("Counter")} ·{' '}
                         {d.revokedAt
-                          ? 'Revoked'
+                          ? ui("Revoked")
                           : d.expiresAt <= now
-                            ? 'Expired'
-                            : 'Paired'}
+                            ? ui("Expired")
+                            : ui("Paired")}
                       </small>
                     </div>
                     {d.revokedAt === null ? (
@@ -894,14 +888,14 @@ export function DeviceAccessSettings({
                           })
                         }
                       >
-                        Revoke screen
+                        {ui("Revoke screen")}
                       </Button>
                     ) : null}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p>No paired screens for this outlet.</p>
+              <p>{ui("No paired screens for this outlet.")}</p>
             )}
             {pages.devices?.next ? (
               <Button
@@ -909,21 +903,20 @@ export function DeviceAccessSettings({
                 disabled={working || !online}
                 onClick={() => void loadMore('devices')}
               >
-                More screens
+                {ui("More screens")}
               </Button>
             ) : null}
           </Card>
           {ready.role === 'owner' ? (
             <Card className="app-panel">
-              <h2>Staff PINs</h2>
+              <h2>{ui("Staff PINs")}</h2>
               <p>
-                Only the owner can set or clear PINs. Staff must be active and
-                assigned to this outlet to sign in.
+                {ui("Only the owner can set or clear PINs. Staff must be active and assigned to this outlet to sign in.")}
               </p>
               <form className="device-pin-admin" onSubmit={savePin}>
                 <fieldset disabled={working || !online}>
                   <label>
-                    Staff member
+                    {ui("Staff member")}
                     <select
                       required
                       value={memberId}
@@ -933,14 +926,14 @@ export function DeviceAccessSettings({
                         setRepeat('');
                       }}
                     >
-                      <option value="">Choose staff</option>
+                      <option value="">{ui("Choose staff")}</option>
                       {members.map((m) => (
                         <option key={m.id} value={m.id}>
-                          {JSON.parse(m.nameJson) as string} · {m.role}
+                          {JSON.parse(m.nameJson) as string} · {bangla ? productLabel(m.role[0].toUpperCase()+m.role.slice(1)) : m.role}
                           {!m.active
-                            ? ' · inactive'
+                            ? (bangla ? " · নিষ্ক্রিয়" : " · inactive")
                             : !m.assigned
-                              ? ' · not assigned'
+                              ? " " + ui("· not assigned")
                               : ''}
                         </option>
                       ))}
@@ -949,14 +942,14 @@ export function DeviceAccessSettings({
                   {selectedMember ? (
                     <p>
                       {selectedMember.configured
-                        ? 'PIN configured'
-                        : 'No PIN configured'}
+                        ? ui("PIN configured")
+                        : ui("No PIN configured")}
                     </p>
                   ) : null}
-                  {selectedMember?.role==='rider'?<p>{pinAllowed?'Order-phone attendance is enabled for this rider at this outlet.':'Enable this rider’s order-phone check-in in Team before setting a PIN here. A former PIN can still be cleared.'}</p>:null}
+                  {selectedMember?.role==='rider'?<p>{pinAllowed?ui("Order-phone attendance is enabled for this rider at this outlet."):ui("Enable this rider’s order-phone check-in in Team before setting a PIN here. A former PIN can still be cleared.")}</p>:null}
                   <div className="device-pin-fields">
                     <label>
-                      New four-digit PIN
+                      {ui("New four-digit PIN")}
                       <input
                         type="password"
                         inputMode="numeric"
@@ -969,7 +962,7 @@ export function DeviceAccessSettings({
                       />
                     </label>
                     <label>
-                      Repeat PIN
+                      {ui("Repeat PIN")}
                       <input
                         type="password"
                         inputMode="numeric"
@@ -994,7 +987,7 @@ export function DeviceAccessSettings({
                         repeat.length !== 4
                       }
                     >
-                      Save staff PIN
+                      {ui("Save staff PIN")}
                     </Button>
                     {selectedMember?.configured ? (
                       <Button
@@ -1007,14 +1000,14 @@ export function DeviceAccessSettings({
                             await value.session.pin(memberId, 'clear');
                             if (value.active) {
                               setNotice(
-                                'Staff PIN cleared. Its existing sessions are no longer valid.',
+                                ui("Staff PIN cleared. Its existing sessions are no longer valid."),
                               );
                               setVersion((previous) => previous + 1);
                             }
                           });
                         }}
                       >
-                        Clear staff PIN
+                        {ui("Clear staff PIN")}
                       </Button>
                     ) : null}
                   </div>
@@ -1026,15 +1019,14 @@ export function DeviceAccessSettings({
                   disabled={working || !online}
                   onClick={() => void loadMore('members')}
                 >
-                  More staff
+                  {ui("More staff")}
                 </Button>
               ) : null}
             </Card>
           ) : (
             <Card className="app-panel">
               <p>
-                The owner manages staff PINs. As the assigned manager, you can
-                pair and revoke screens for this outlet.
+                {ui("The owner manages staff PINs. As the assigned manager, you can pair and revoke screens for this outlet.")}
               </p>
             </Card>
           )}

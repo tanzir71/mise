@@ -1,0 +1,441 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Bangla kitchen stages, saved actions, shared attendance and staff stock",
+  "base": "61c115fe8031b00283b303255ba75d5dea6878ad",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "d528adfb9e0cf8726695080d3d3a58e36e13445033d72821b1d8d6018e9db794"
+    },
+    {
+      "path": "apps/web/src/DeviceAccessSettings.tsx",
+      "sha256": "6b2fcb4018275f8906822580dc1e47c56bc76d9fe539b90ea9f696fbafacc250"
+    },
+    {
+      "path": "apps/web/src/DeviceSettings.tsx",
+      "sha256": "dbbe64dbb98af90abb94353b0c344b10c9b3a9513f0f87bcb42dddeb3cc63540"
+    },
+    {
+      "path": "apps/web/src/Guests.tsx",
+      "sha256": "d4feb734cfeedcee107a76c57944012498117fd1e93fcc227173adcb599bbe56"
+    },
+    {
+      "path": "apps/web/src/KitchenPrep.tsx",
+      "sha256": "3c15200f2c24a8073dadf51843bca3c22070c2e41c3e8b2aaca7218022d2a6f3"
+    },
+    {
+      "path": "apps/web/src/KitchenSavedTaps.tsx",
+      "sha256": "ac84e52f0f936d8e5eaf012989b071f6cc9255bfdadb86f8a92cf006d6eb7a15"
+    },
+    {
+      "path": "apps/web/src/KitchenScreen.tsx",
+      "sha256": "06a50eb700edee842ad7c1159d0c87ccd5be3787aafe24925d7dda52c239f783"
+    },
+    {
+      "path": "apps/web/src/KitchenTapReview.tsx",
+      "sha256": "7d76cf2adc3ec06a376e229496b383c8160851c523efb7edb3392cd38818bc7e"
+    },
+    {
+      "path": "apps/web/src/OperatorPicker.tsx",
+      "sha256": "1be4f831d13e058ff6745a23dde31e0dc6aaa2d7abc08966c56db643d2812c8d"
+    },
+    {
+      "path": "apps/web/src/Performance.tsx",
+      "sha256": "fe9246f997fca1f15aa6cd3cc0f04e6889e92df81c3ea2938849b8dfae232f74"
+    },
+    {
+      "path": "apps/web/src/PhoneCheckIn.tsx",
+      "sha256": "a598c2762212bde1ffec5284d190eb646b2e4acb4a1ca3265f949e2f387c4038"
+    },
+    {
+      "path": "apps/web/src/Plan.tsx",
+      "sha256": "9f43688bef616432cab6bcbbd103c5ab36b031a3f3896af8a57b8f0ea9ff88b6"
+    },
+    {
+      "path": "apps/web/src/ScreenProfileGuard.tsx",
+      "sha256": "6943139e4b8f0ae0bb5ab829669cdadc4e913ea440517f92036e5c4fe63f09cc"
+    },
+    {
+      "path": "apps/web/src/ServicePairingSettings.tsx",
+      "sha256": "72b48611a177875d4720994c4d5226e0f9621f158ebf1c49a8ed3379e51674ff"
+    },
+    {
+      "path": "apps/web/src/SharedScreen.tsx",
+      "sha256": "a3ae685530649f9155c709c751f94e5cd8c01779198b0690b94137d7a063753c"
+    },
+    {
+      "path": "apps/web/src/StaffDeviceScreen.tsx",
+      "sha256": "4aa327d413b2a88d551923ca573c72788e7d299dce1c2c4d41349fe405a1973a"
+    },
+    {
+      "path": "apps/web/src/StaffGroup.tsx",
+      "sha256": "a13b5404b761e939fa469c26578b0815c3f2a7c12299119c0585ddfaa8b6c903"
+    },
+    {
+      "path": "apps/web/src/StaffLinkControls.tsx",
+      "sha256": "5d7c050fe787b969077d626a0e927afe1e87e543ec84459608190192a8abf8c4"
+    },
+    {
+      "path": "apps/web/src/StaffMemberEditor.tsx",
+      "sha256": "4031e9ae3bfd55779b4f3a2aa5436965e6f83fc169aaf8e0b8b7b6f3a3f1cf01"
+    },
+    {
+      "path": "apps/web/src/StaffStockScreen.tsx",
+      "sha256": "5eb470f8fc6ff57c0cd934e31f7f2b701dd1d64cb7d093bd8f26f2eb364110d4"
+    },
+    {
+      "path": "apps/web/src/StaffTeam.tsx",
+      "sha256": "89d9de3e644fb9d216168254d40ccffd03b64dcf9605ff7d9112c902893c8285"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "1151e59b2fd765c96ea7d658ce1b48f1277d44a8ffb5a3c7d08b870c63936436"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "8fe1e9644a361327c0cf61436d51d74523e1077b3ceac1c6a143e18b209d30cd"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "9e7e5d9fe6ff0168fa79c09d57bdc586e5409e3a79388122972f6ab7acb495ec"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "423002be6b63b11ba909ced249663d4cfbac0c732e17b4f7945a2c20b47d6f8a"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "d8e97daee18e2c72f4c19a0f61f19383c46ec5691660af671468bdcca61cd0b4"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 471,
+      "files": [
+        "tests/device-access.test.ts",
+        "tests/device-admin-session.test.ts",
+        "tests/device-auth.test.ts",
+        "tests/device-pairing.test.ts",
+        "tests/device-screen-journal.test.ts",
+        "tests/device-screen-link.test.ts",
+        "tests/device-screen-session.test.ts",
+        "tests/device-signin-recovery.test.ts",
+        "tests/flags.test.ts",
+        "tests/guests.test.ts",
+        "tests/handoff.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/kitchen-current-tickets.test.ts",
+        "tests/kitchen-read-status.test.ts",
+        "tests/kitchen-saved-session.test.ts",
+        "tests/kitchen-screen.test.ts",
+        "tests/kitchen-tickets.test.ts",
+        "tests/kitchen.test.ts",
+        "tests/performance.test.ts",
+        "tests/plan.test.ts",
+        "tests/screen-profile.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/staff-attendance.test.ts",
+        "tests/staff-device-board.test.ts",
+        "tests/staff-device-session.test.ts",
+        "tests/staff-group-review.test.ts",
+        "tests/staff-group.test.ts",
+        "tests/staff-link-admin-session.test.ts",
+        "tests/staff-owner-session.test.ts",
+        "tests/staff-protocol.test.ts",
+        "tests/staff-stock-archive.test.ts",
+        "tests/staff-stock-session.test.ts",
+        "tests/staff-stock.test.ts",
+        "tests/staff.test.ts"
+      ],
+      "reportSha256": "f959611e6d0d37308953531440e8419ddf1ab72d88368e8152cdeb878bdbb253",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 167,
+        "unresolved": 0,
+        "skipped": 0,
+        "automaticRetries": 0,
+        "initialRun": {
+          "passed": 166,
+          "timedOut": 1,
+          "skipped": 0,
+          "unsuccessful": [
+            {
+              "title": "all one thousand rendered count lines retain their complete source and actual SQL receipt through file removal and restore",
+              "status": "timedOut"
+            }
+          ],
+          "workers": 2,
+          "reportSha256": "4927ece5eddc3aa19c246665863fd6731a3e4d02de72b965a50cf3cbc05ee765"
+        },
+        "separateStockCheck": {
+          "passed": 1,
+          "workers": 1,
+          "reportSha256": "44e011fbfa1f3868d7f79c3bd37b09d0e76788d1c6938af2f77731bc75904ee6",
+          "cases": [
+            "all one thousand rendered count lines retain their complete source and actual SQL receipt through file removal and restore"
+          ]
+        },
+        "specs": [
+          "app-shell.spec.ts",
+          "device-access-ui.spec.ts",
+          "device-screen-storage.spec.ts",
+          "guests.spec.ts",
+          "interface-language.spec.ts",
+          "kitchen-screen-ui.spec.ts",
+          "performance.spec.ts",
+          "plan-kitchen.spec.ts",
+          "plan.spec.ts",
+          "pwa.spec.ts",
+          "service-pairing.spec.ts",
+          "staff-device.spec.ts",
+          "staff-group.spec.ts",
+          "staff-links.spec.ts",
+          "staff-stock-archive.spec.ts",
+          "staff-stock-ui.spec.ts",
+          "staff-team.spec.ts"
+        ],
+        "languageCases": 10,
+        "screenshots": [
+          {
+            "mode": "bn-kitchen",
+            "width": 360,
+            "sha256": "8efe2595938f4f69a201cc88203326a1ada12cc0bdb3353ca3cc4a1b5e679d52"
+          },
+          {
+            "mode": "bn-kitchen",
+            "width": 390,
+            "sha256": "cadf1b4b0be4647d4633b858ca7b6e4b50cef8cce6b85a19eb94d9da65bd99da"
+          },
+          {
+            "mode": "bn-kitchen",
+            "width": 768,
+            "sha256": "4d0f00ca655bb3c471bb1b4701fbd0a3b57ecbcd4182a31d274f1d75249b1f0d"
+          },
+          {
+            "mode": "bn-kitchen",
+            "width": 1024,
+            "sha256": "a6337ec9b7f82bff6f6167b23ddc8811adf7109504cdec206a7fcbab04059bd5"
+          },
+          {
+            "mode": "bn-kitchen",
+            "width": 1440,
+            "sha256": "66c6ab7e7858d1e21bba0d514e538639d94481766e92b38f400ab077b7e47cf9"
+          },
+          {
+            "mode": "bn-kitchen-ready",
+            "width": 360,
+            "sha256": "20b030c980a5f74a4ac6ab5b18af9462779ea7038c292f1eecd1798c720fa13d"
+          },
+          {
+            "mode": "bn-kitchen-ready",
+            "width": 390,
+            "sha256": "fab02eff0555535e8045c454a91d2642a2fde970ec0fff32156a722d449f9172"
+          },
+          {
+            "mode": "bn-kitchen-ready",
+            "width": 768,
+            "sha256": "03e95e3cafd3e8f8b97e64f0d4393ff9b2020b1b2348b086a0be6cc7dd738caf"
+          },
+          {
+            "mode": "bn-kitchen-ready",
+            "width": 1024,
+            "sha256": "a4540f8e9bfc44cdf9c5646c0b05748f9003400081f99aa6ad2136fb310f3d9f"
+          },
+          {
+            "mode": "bn-kitchen-ready",
+            "width": 1440,
+            "sha256": "274917276685c8f5ea01e6cfbefbf03296c791d920a104a7e68b5ad783b4edc8"
+          }
+        ]
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 167,
+        "unresolved": 0,
+        "skipped": 0,
+        "automaticRetries": 0,
+        "initialRun": {
+          "passed": 154,
+          "timedOut": 4,
+          "skipped": 7,
+          "unsuccessful": [
+            {
+              "title": "owner can set a new opted-in rider PIN and the setup QR carries attendance preview without a staff credential",
+              "status": "timedOut"
+            },
+            {
+              "title": "owner comparison, staff PIN and live revocation work across separate browser profiles without owner Auth on the screen",
+              "status": "skipped"
+            },
+            {
+              "title": "lost owner pairing replies retain the original retry across reload and never create a second invitation",
+              "status": "skipped"
+            },
+            {
+              "title": "a lost successful PIN response shows recovery and closes the orphaned session before a fresh explicit sign-in",
+              "status": "skipped"
+            },
+            {
+              "title": "a manager can pair screens but cannot see PIN administration or bypass outlet and PIN SQL roles",
+              "status": "skipped"
+            },
+            {
+              "title": "opening a setup QR in the owner profile preserves its shop and sign-in, and focus checks retain unsaved forms",
+              "status": "timedOut"
+            },
+            {
+              "title": "a disabled screen route does not import or create an owner workspace",
+              "status": "skipped"
+            },
+            {
+              "title": "the owner sets a transient PIN that works on the screen, then clearing it stops that live staff access",
+              "status": "skipped"
+            },
+            {
+              "title": "revoking an assigned manager hides an already-open pairing and its privileged screen controls",
+              "status": "skipped"
+            },
+            {
+              "title": "keeps team roles, manual attendance and performance consistent in Bangla",
+              "status": "timedOut"
+            },
+            {
+              "title": "compares a Bangla pairing request across isolated profiles without sharing the owner session",
+              "status": "timedOut"
+            }
+          ],
+          "workers": 2,
+          "reportSha256": "0221ccb3c05647dd30198bd807cecbd73dd40e032c3681c6687df2a8d4f9285d"
+        },
+        "separateStockCheck": {
+          "passed": 2,
+          "workers": 1,
+          "reportSha256": "1cbe3bcc47c8726f093115c169d7533bc5251178bccaefaec519afca169f09cd",
+          "cases": [
+            "all one thousand rendered count lines retain their complete source and actual SQL receipt through file removal and restore",
+            "all one thousand physical-count entries cross the actual UI, native original, current comparison and SQL receipt"
+          ]
+        },
+        "isolatedRun": {
+          "passed": 11,
+          "workers": 1,
+          "reportSha256": "0ff742f1c0a5cd848fa0d446d30c5f0cacc124c5609cb7c52d8c06a8ed6817c0",
+          "cases": [
+            "owner can set a new opted-in rider PIN and the setup QR carries attendance preview without a staff credential",
+            "owner comparison, staff PIN and live revocation work across separate browser profiles without owner Auth on the screen",
+            "lost owner pairing replies retain the original retry across reload and never create a second invitation",
+            "a lost successful PIN response shows recovery and closes the orphaned session before a fresh explicit sign-in",
+            "a manager can pair screens but cannot see PIN administration or bypass outlet and PIN SQL roles",
+            "opening a setup QR in the owner profile preserves its shop and sign-in, and focus checks retain unsaved forms",
+            "a disabled screen route does not import or create an owner workspace",
+            "the owner sets a transient PIN that works on the screen, then clearing it stops that live staff access",
+            "revoking an assigned manager hides an already-open pairing and its privileged screen controls",
+            "keeps team roles, manual attendance and performance consistent in Bangla",
+            "compares a Bangla pairing request across isolated profiles without sharing the owner session"
+          ]
+        },
+        "specs": [
+          "app-shell.spec.ts",
+          "device-access-ui.spec.ts",
+          "device-screen-storage.spec.ts",
+          "guests.spec.ts",
+          "interface-language.spec.ts",
+          "kitchen-screen-ui.spec.ts",
+          "performance.spec.ts",
+          "plan-kitchen.spec.ts",
+          "plan.spec.ts",
+          "pwa.spec.ts",
+          "service-pairing.spec.ts",
+          "staff-device.spec.ts",
+          "staff-group.spec.ts",
+          "staff-links.spec.ts",
+          "staff-stock-archive.spec.ts",
+          "staff-stock-ui.spec.ts",
+          "staff-team.spec.ts"
+        ],
+        "languageCases": 10,
+        "screenshots": [
+          {
+            "mode": "bn-kitchen",
+            "width": 360,
+            "sha256": "6489bf5ce2620e7f1e90497c4407c0edb3825ba3f44d027fa1db3d5811a11d19"
+          },
+          {
+            "mode": "bn-kitchen",
+            "width": 390,
+            "sha256": "95fdf3fb4ec636f382a3455dc77d5d9c4b3f128015f69246f6b2542ed4b160ba"
+          },
+          {
+            "mode": "bn-kitchen",
+            "width": 768,
+            "sha256": "7497734b6d41e4bc674c22d334788b98233ae2ed5f1d0c75ba255b83c2c15b6f"
+          },
+          {
+            "mode": "bn-kitchen",
+            "width": 1024,
+            "sha256": "63934d97595708eebfb675b9dc19c73a0e9a223975495f9821d5a8eb3bc3fe7d"
+          },
+          {
+            "mode": "bn-kitchen",
+            "width": 1440,
+            "sha256": "b0a7180d1f6f9dfa0b15660bb89372e634ed4741622033c95824128568cc431a"
+          },
+          {
+            "mode": "bn-kitchen-ready",
+            "width": 360,
+            "sha256": "1a3ed7e5f7275d86714a554a474496dfe512398e01f74623fa508b723612c17a"
+          },
+          {
+            "mode": "bn-kitchen-ready",
+            "width": 390,
+            "sha256": "b8feee1e62d2e117cd4ee429a3d2ca8a314fe1ec03fd4b10b78e6c3754f1bbcc"
+          },
+          {
+            "mode": "bn-kitchen-ready",
+            "width": 768,
+            "sha256": "41ae67420a3921a5a6320a11fce0d258be1029ebd778cf76323ede0f201678d7"
+          },
+          {
+            "mode": "bn-kitchen-ready",
+            "width": 1024,
+            "sha256": "9dd9a449aa6292996dee235b0d7bbb4d209a828fa234c1caee0bc6d003eb81f1"
+          },
+          {
+            "mode": "bn-kitchen-ready",
+            "width": 1440,
+            "sha256": "b85887cef0abe196260e5a07b2c182cf41394f26053b974a07f4cb41bae8d098"
+          }
+        ]
+      }
+    ],
+    "visualReportSha256": "f2e5483d27e0e7d9960bd728629c86b61d5527a0f7be162c143f288069d43b28",
+    "references": [
+      "screens/mobile/M36 · Kitchen on a phone (small kitchens and stalls, same PWA).png",
+      "screens/desktop/Kitchen screen · PWA (mise.app∕k) on a tablet · 1280×840.png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Check stage selection and ticket status styling in the shared kitchen before and after acknowledging and marking an order ready.",
+      "Reload the offline ticket and verify both pending actions with zero receipts. Reconnect, check both receipts and verify that the ticket moves to Ready."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}

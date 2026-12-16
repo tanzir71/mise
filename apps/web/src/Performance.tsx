@@ -1,3 +1,4 @@
+import {ui,productLabel,bangla} from './interface-language';
 import { useEffect, useState } from 'react';
 import { Button } from '@mise/ui/primitives.tsx';
 import {
@@ -240,11 +241,11 @@ function priorities(role: TeamPerson['role']): Measure[] {
   return [key, ...measures.filter((k) => k !== key)];
 }
 function clock(h: number) {
-  return (h % 12 || 12) + (h >= 12 ? ' pm' : ' am');
+  return bangla ? h.toLocaleString('bn-BD', {minimumIntegerDigits:2}) + ':০০' : (h % 12 || 12) + (h >= 12 ? ' pm' : ' am');
 }
-function valueLine(rows: ActivitySlice[], kind: Measure) {
-  const { result, note, n, rushHours } = metric(rows, kind);
-  return { kind, label: labels.en[kind], result, note, n, rushHours };
+function valueLine(rows: ActivitySlice[], kind: Measure, bn = bangla) {
+  const { result, note, n, rushHours } = metric(rows, kind, bn);
+  return { kind, label: labels[bn ? 'bn' : 'en'][kind], result, note, n, rushHours };
 }
 export function TeamPerformance({ owner }: { owner: StaffOwner }) {
   const [data, setData] = useState<TeamReport>(),
@@ -293,16 +294,15 @@ export function TeamPerformance({ owner }: { owner: StaffOwner }) {
       owner.signal.removeEventListener('abort', hide);
     };
   }, [owner, reload]);
-  if (busy) return <p role="status">Checking this outlet’s activity…</p>;
+  if (busy) return <p role="status">{ui("Checking this outlet’s activity…")}</p>;
   if (!data || failed)
     return (
       <div className="perf-missing">
         <p role="alert">
-          Check Team access and the installation’s performance migration.
-          Results need a current connection.
+          {ui("Check Team access and the installation’s performance migration. Results need a current connection.")}
         </p>
         <Button kind="secondary" onClick={() => refresh((v) => v + 1)}>
-          Try again
+          {ui("Try again")}
         </Button>
       </div>
     );
@@ -320,9 +320,9 @@ export function TeamPerformance({ owner }: { owner: StaffOwner }) {
   const selected = members.find((m) => m.id === picked) ?? members[0];
   const options: Measure[] = ['seen', 'ready', 'clock', 'confirm', 'trip'];
   const groups = [
-    { title: 'Kitchen', roles: ['kitchen'] },
-    { title: 'Riders', roles: ['rider'] },
-    { title: 'Order desk & counter', roles: ['staff', 'owner', 'manager'] },
+    { title: ui("Kitchen"), roles: ['kitchen'] },
+    { title: ui("Riders"), roles: ['rider'] },
+    { title: ui("Order desk & counter"), roles: ['staff', 'owner', 'manager'] },
   ];
   const teamExport = () => {
     const url = URL.createObjectURL(
@@ -335,7 +335,7 @@ export function TeamPerformance({ owner }: { owner: StaffOwner }) {
               people: members.map((m) => ({
                 name: m.name,
                 role: roleNames[m.role],
-                activity: m.facts,
+                activity: m.facts.map(f => valueLine(m.samples, f.kind, false)),
               })),
             },
             null,
@@ -357,15 +357,15 @@ export function TeamPerformance({ owner }: { owner: StaffOwner }) {
   return (
     <div className="perf">
       <div className="perf-toolbar">
-        <p>Based on recorded taps. Each person sees their own results.</p>
-        <Period days={days} set={setDays} />
+        <p>{ui("Based on recorded taps. Each person sees their own results.")}</p>
+        <Period days={days} set={setDays} bn={bangla} />
         <Button
           small
           kind="secondary"
           disabled={!members.length}
           onClick={teamExport}
         >
-          Export
+          {ui("Export")}
         </Button>
       </div>
       <div className="perf-summary">
@@ -382,13 +382,12 @@ export function TeamPerformance({ owner }: { owner: StaffOwner }) {
       </div>
       {!members.length ? (
         <p role="status">
-          No recorded taps for this period. Switch to a longer period or check
-          that the outlet has synced.
+          {ui("No recorded taps for this period. Switch to a longer period or check that the outlet has synced.")}
         </p>
       ) : (
         <div className="perf-body">
           <div className="perf-groups">
-            <h2 className="perf-people">People</h2>
+            <h2 className="perf-people">{ui("People")}</h2>
             {groups.map((group) => {
               const people = members.filter((m) =>
                 group.roles.includes(m.role),
@@ -431,14 +430,13 @@ export function TeamPerformance({ owner }: { owner: StaffOwner }) {
                         </span>
                         <span>
                           <strong>{m.name}</strong>{' '}
-                          <small>{roleNames[m.role]}</small>
+                          <small>{productLabel(roleNames[m.role])}</small>
                           <span className="perf-primary">
-                            {top.label} · {top.n}{' '}
-                            {top.n === 1 ? 'record' : 'records'}
+                            {top.label} · {bangla ? top.n.toLocaleString("bn-BD") + "টি রেকর্ড" : top.n + (top.n === 1 ? " record" : " records")}
                             {top.result === '—' ? '' : ' · ' + top.result}
                           </span>
                           {rush.length > 0 ? (
-                            <small>Rush · {rush.map(clock).join(', ')}</small>
+                            <small>{ui("Rush ·")} {rush.map(clock).join(', ')}</small>
                           ) : null}
                         </span>
                         <span aria-hidden="true">›</span>
@@ -452,12 +450,12 @@ export function TeamPerformance({ owner }: { owner: StaffOwner }) {
           <section
             className="perf-focus"
             tabIndex={-1}
-            aria-label="Selected team member"
+            aria-label={ui("Selected team member")}
           >
             <h2>{selected.name}</h2>
             <p>
-              {roleNames[selected.role]} ·{' '}
-              {days === 1 ? 'Today' : 'Last ' + days + ' days'}
+              {productLabel(roleNames[selected.role])} ·{' '}
+              {days === 1 ? ui("Today") : bangla ? "গত " + days + " দিন" : 'Last ' + days + ' days'}
             </p>
             {selected.facts.map((f) => {
               const trend = [3, 2, 1, 0].map((w) =>
@@ -477,11 +475,11 @@ export function TeamPerformance({ owner }: { owner: StaffOwner }) {
                   <small>
                     {f.note}
                     {f.rushHours.length
-                      ? ' · Rush at ' + f.rushHours.map(clock).join(', ')
+                      ? ' ' + ui("· Rush at") + ' ' + f.rushHours.map(clock).join(', ')
                       : ''}
                   </small>
                   <small className="perf-history">
-                    Recorded actions by week · last 28 days
+                    {ui("Recorded actions by week · last 28 days")}
                   </small>
                   <div className="perf-weeks">
                     {trend.map((count, i) => (
@@ -492,7 +490,7 @@ export function TeamPerformance({ owner }: { owner: StaffOwner }) {
                             height: (24 * count) / Math.max(...trend, 1) + 'px',
                           }}
                         />
-                        {i === 3 ? 'Latest' : 3 - i + 'w ago'} · {count}
+                        {i === 3 ? ui("Latest") : 3 - i + (bangla ? ' সপ্তাহ আগে' : 'w ago')} · {count}
                       </span>
                     ))}
                   </div>
@@ -503,22 +501,15 @@ export function TeamPerformance({ owner }: { owner: StaffOwner }) {
         </div>
       )}
       <section className="perf-fair">
-        <h2>How to read these numbers</h2>
+        <h2>{ui("How to read these numbers")}</h2>
         <p>
-          Use this to coach. A rush hour has at least three orders and twice the
-          outlet’s usual active-hour volume over the last four weeks. Those
-          hours stay in the results.
+          {ui("Use this to coach. A rush hour has at least three orders and twice the outlet’s usual active-hour volume over the last four weeks. Those hours stay in the results.")}
         </p>
         <p>
-          Times and rates appear after 20 relevant records or three scheduled
-          arrivals. Ready compares with the scheduled time for pickup and
-          dine-in orders. Trips count in-house deliveries from departure to
-          completion. Check-ins use the first arrival for each usual shift
-          recorded since the last profile edit.
+          {ui("Times and rates appear after 20 relevant records or three scheduled arrivals. Ready compares with the scheduled time for pickup and dine-in orders. Trips count in-house deliveries from departure to completion. Check-ins use the first arrival for each usual shift recorded since the last profile edit.")}
         </p>
         <p>
-          Activity belongs to the person who tapped. Shared kitchen stations can
-          reflect more than one person’s work.
+          {ui("Activity belongs to the person who tapped. Shared kitchen stations can reflect more than one person’s work.")}
         </p>
       </section>
     </div>

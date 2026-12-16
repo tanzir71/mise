@@ -1,3 +1,4 @@
+import { ui, productLabel, bangla } from './interface-language';
 import { useEffect, useState, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -26,10 +27,10 @@ import { errorText } from './khata-data';
 import './guests.css';
 
 const cards = [
-  ['regular', 'Regulars', '3 or more orders'],
-  ['new', 'New this week', 'First order in 7 days'],
-  ['drifting', 'Drifting away', 'No order in 30+ days'],
-  ['unreachable', 'No contact yet', 'No phone on file'],
+  ['regular', ui('Regulars'), ui('3 or more orders')],
+  ['new', ui('New this week'), ui('First order in 7 days')],
+  ['drifting', ui('Drifting away'), ui('No order in 30+ days')],
+  ['unreachable', ui('No contact yet'), ui('No phone on file')],
 ] as const;
 const initials = (name: string) =>
   name
@@ -39,19 +40,33 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase();
 const contactTitle = (g: Guest) =>
-  g.profile ? 'Review contact' : g.phone ? 'Save contact' : 'Add phone';
+  g.profile
+    ? ui('Review contact')
+    : g.phone
+      ? ui('Save contact')
+      : ui('Add phone');
 const timeSince = (days: number) =>
-  days ? (days === 1 ? 'yesterday' : days + ' days ago') : 'today';
+  bangla
+    ? days
+      ? days === 1
+        ? 'গতকাল'
+        : days + ' দিন আগে'
+      : 'আজ'
+    : days
+      ? days === 1
+        ? 'yesterday'
+        : days + ' days ago'
+      : 'today';
 const channelNames: Record<string, string> = {
-  phone: 'Phone',
-  walk_in: 'Walk-in',
-  table: 'Table',
-  paste: 'Pasted order',
-  other: 'Other',
+  phone: ui('Phone'),
+  walk_in: ui('Walk-in'),
+  table: ui('Table'),
+  paste: ui('Pasted order'),
+  other: ui('Other'),
   foodpanda: 'foodpanda',
   pathao: 'Pathao',
-  counter: 'Counter',
-  link: 'Shop link',
+  counter: ui('Counter'),
+  link: ui('Shop link'),
   whatsapp: 'WhatsApp',
   messenger: 'Messenger',
 };
@@ -109,7 +124,7 @@ export default function Guests({ setup }: { setup: SetupSnapshot }) {
     };
   }, [scope, now]);
   if (!snapshot || snapshot.scope !== scope)
-    return <p aria-busy="true">Opening guests…</p>;
+    return <p aria-busy="true">{ui('Opening guests…')}</p>;
   const { guests, contacts, campaign } = snapshot;
   const filtered = guests.filter((g) => matchGuest(g, filter, query));
   const drift = guests.filter((g) => g.drifting),
@@ -145,17 +160,18 @@ export default function Guests({ setup }: { setup: SetupSnapshot }) {
     <div className="guest-page">
       <header className="app-page-heading">
         <div>
-          <h1>Guests</h1>
+          <h1>{ui('Guests')}</h1>
           <p>
-            {guests.length} guest groups · {joined.length} across channels
+            {guests.length} {ui('guest groups ·')} {joined.length}{' '}
+            {ui('across channels')}
           </p>
         </div>
         <label className="guest-search">
           <MiseIcon name="search" size={17} />
           <input
             type="search"
-            placeholder="Search name, last 4 digits or table"
-            aria-label="Search guests"
+            placeholder={ui('Search name, last 4 digits or table')}
+            aria-label={ui('Search guests')}
             value={query}
             onChange={(e) => {
               search(e.target.value);
@@ -165,7 +181,11 @@ export default function Guests({ setup }: { setup: SetupSnapshot }) {
         </label>
       </header>
       {status && <p role="status">{status}</p>}
-      <div className="guest-metrics" role="group" aria-label="Guest groups">
+      <div
+        className="guest-metrics"
+        role="group"
+        aria-label={ui('Guest groups')}
+      >
         {cards.map(([id, label, detail]) => (
           <button
             type="button"
@@ -183,14 +203,15 @@ export default function Guests({ setup }: { setup: SetupSnapshot }) {
       </div>
       <div className="guest-layout">
         <Card className="guest-knowing">
-          <h2>Knowing who’s who</h2>
+          <h2>{ui('Knowing who’s who')}</h2>
           <p>
-            One number brings orders together across channels. A shared number
-            can cover a household.
+            {ui(
+              'One number brings orders together across channels. A shared number can cover a household.',
+            )}
           </p>
           <div className="guest-sources">
             <div>
-              <h3>Phone numbers</h3>
+              <h3>{ui('Phone numbers')}</h3>
               <div className="guest-track">
                 <i
                   style={{
@@ -202,42 +223,54 @@ export default function Guests({ setup }: { setup: SetupSnapshot }) {
                 />
               </div>
               <p>
-                {known.length} known · {guests.length - known.length} without a
-                number
+                {known.length} {ui('known ·')} {guests.length - known.length}{' '}
+                {ui('without a number')}
               </p>
             </div>
             <div>
-              <h3>Across channels</h3>
+              <h3>{ui('Across channels')}</h3>
               <p>
                 {joined.length
                   ? joined.length +
-                    ' linked by a number or saved contact. Open a name to check the order sources.'
-                  : 'Mise uses exact phone numbers and saved contacts. Similar names stay separate.'}
+                    ' ' +
+                    ui(
+                      'linked by a number or saved contact. Open a name to check the order sources.',
+                    )
+                  : ui(
+                      'Mise uses exact phone numbers and saved contacts. Similar names stay separate.',
+                    )}
               </p>
             </div>
             <div>
-              <h3>Ask at next visit</h3>
+              <h3>{ui('Ask at next visit')}</h3>
               <p>
-                {guests.filter((g) => g.ask).length} waiting for contact
-                details. Ask before saving a number or sending offers.
+                {guests.filter((g) => g.ask).length}{' '}
+                {ui(
+                  'waiting for contact details. Ask before saving a number or sending offers.',
+                )}
               </p>
             </div>
           </div>
         </Card>
         <Card className="guest-bring">
           <h2>
-            Bring back {drift.length} {drift.length === 1 ? 'guest' : 'guests'}
+            {bangla
+              ? drift.length + ' জন অতিথিকে আবার আমন্ত্রণ জানান'
+              : 'Bring back ' +
+                drift.length +
+                (drift.length === 1 ? ' guest' : ' guests')}
           </h2>
           <p>
-            Review one chat at a time. Only guests who agreed to offers can
-            receive one.
+            {ui(
+              'Review one chat at a time. Only guests who agreed to offers can receive one.',
+            )}
           </p>
           {(
             [
-              ['WhatsApp ready', eligible.length],
-              ['Check contact or ask later', review.length],
+              [ui('WhatsApp ready'), eligible.length],
+              [ui('Check contact or ask later'), review.length],
               [
-                'Opted out or recently sent',
+                ui('Opted out or recently sent'),
                 drift.length - review.length - eligible.length,
               ],
             ] as const
@@ -258,35 +291,42 @@ export default function Guests({ setup }: { setup: SetupSnapshot }) {
           {open && campaign && (
             <>
               <p>
-                {open.sent} of {campaign.recipientIds.length} sent ·{' '}
-                {open.remaining} ready
+                {bangla
+                  ? campaign.recipientIds.length +
+                    'টির মধ্যে ' +
+                    open.sent +
+                    'টি'
+                  : open.sent + ' of ' + campaign.recipientIds.length}{' '}
+                {ui('sent ·')} {open.remaining} {ui('ready')}
               </p>
               <Button onClick={() => show('send')}>
-                {open.next ? 'Continue messages' : 'Review progress'}
+                {open.next ? ui('Continue messages') : ui('Review progress')}
               </Button>
             </>
           )}
           {(!open || !open.next) && (
             <Button disabled={!eligible.length} onClick={() => show('compose')}>
               <MiseIcon name="send" size={16} />
-              Prepare message
+              {ui('Prepare message')}
             </Button>
           )}
           {!eligible.length && (
-            <p>Review a drifting guest’s contact to record their choice.</p>
+            <p>
+              {ui('Review a drifting guest’s contact to record their choice.')}
+            </p>
           )}
         </Card>
         <section className="guest-results">
           <header>
             <h2>
               {filter === 'all'
-                ? 'Recent guests'
+                ? ui('Recent guests')
                 : cards.find(([id]) => id === filter)?.[1]}{' '}
               · {filtered.length}
             </h2>
             {(filter !== 'all' || query) && (
               <Button small kind="ghost" onClick={() => choose('all')}>
-                Show all
+                {ui('Show all')}
               </Button>
             )}
           </header>
@@ -300,8 +340,12 @@ export default function Guests({ setup }: { setup: SetupSnapshot }) {
                   <strong>{g.name}</strong>
                   <small>
                     {g.visits.length}{' '}
-                    {g.visits.length === 1 ? 'order' : 'orders'} ·{' '}
-                    {timeSince(g.days)}
+                    {bangla
+                      ? 'অর্ডার'
+                      : g.visits.length === 1
+                        ? 'order'
+                        : 'orders'}{' '}
+                    · {timeSince(g.days)}
                   </small>
                   <small>
                     {g.phone ? maskedGuestPhone(g.phone) + ' · ' : ''}
@@ -310,29 +354,31 @@ export default function Guests({ setup }: { setup: SetupSnapshot }) {
                 </span>
                 <span className={g.drifting ? 'guest-risk' : ''}>
                   {g.permission === 'stop'
-                    ? 'Opted out'
+                    ? ui('Opted out')
                     : g.ask
-                      ? 'Ask at next visit'
+                      ? ui('Ask at next visit')
                       : g.drifting
-                        ? 'Drifting'
+                        ? ui('Drifting')
                         : g.regular
-                          ? 'Regular'
+                          ? ui('Regular')
                           : g.recent
-                            ? 'New'
-                            : 'Review'}
+                            ? ui('New')
+                            : ui('Review')}
                 </span>
               </button>
             ))}
             {!filtered.length && (
               <p>
                 {guests.length
-                  ? 'No guest matches that search or group.'
-                  : 'Guests appear here after the first order or customer sale.'}
+                  ? ui('No guest matches that search or group.')
+                  : ui(
+                      'Guests appear here after the first order or customer sale.',
+                    )}
               </p>
             )}
             {filtered.length > limit && (
               <Button kind="secondary" onClick={() => more(limit + 20)}>
-                Show more
+                {ui('Show more')}
               </Button>
             )}
           </Card>
@@ -346,7 +392,7 @@ export default function Guests({ setup }: { setup: SetupSnapshot }) {
           close={reset}
           complete={() => {
             reset();
-            notice('Contact choice saved.');
+            notice(ui('Contact choice saved.'));
           }}
         />
       )}
@@ -422,7 +468,7 @@ function GuestContact({
       open
       title={contactTitle(g)}
       variant="sheet"
-      closeLabel="Close guest"
+      closeLabel={ui('Close guest')}
       onClose={() => {
         if (!lock.current) close();
       }}
@@ -430,16 +476,19 @@ function GuestContact({
       <div className="guest-form">
         <h3>{g.name}</h3>
         <p>
-          {g.visits.length} {g.visits.length === 1 ? 'order' : 'orders'} · Last
-          order {timeSince(g.days)}
+          {g.visits.length}{' '}
+          {bangla ? 'অর্ডার' : g.visits.length === 1 ? 'order' : 'orders'}{' '}
+          {ui('· Last order')} {timeSince(g.days)}
         </p>
         <p>{g.channels.map((c) => channelNames[c] ?? c).join(' · ')}</p>
         {g.alias.length > 1 && (
-          <p>Names on these orders · {g.alias.join(', ')}</p>
+          <p>
+            {ui('Names on these orders ·')} {g.alias.join(', ')}
+          </p>
         )}
         {!g.profile && (
           <label>
-            Guest name
+            {ui('Guest name')}
             <input
               maxLength={80}
               value={name}
@@ -451,12 +500,12 @@ function GuestContact({
           </label>
         )}
         <label>
-          Phone number
+          {ui('Phone number')}
           <input
             type="tel"
             value={phone}
             readOnly={!!g.phone}
-            placeholder="Enter a complete number"
+            placeholder={ui('Enter a complete number')}
             onChange={(e) => {
               change(e.target.value);
               confirm(false);
@@ -466,13 +515,14 @@ function GuestContact({
         </label>
         {match && (
           <p role="status">
-            This number belongs to {match.name}. Saving will group this visit
-            with that contact. Check the person and their current permission
-            first.
+            {ui('This number belongs to')} {match.name}
+            {ui(
+              '. Saving will group this visit with that contact. Check the person and their current permission first.',
+            )}
           </p>
         )}
         <label>
-          Offers
+          {ui('Offers')}
           <select
             value={choice}
             onChange={(e) => {
@@ -480,14 +530,15 @@ function GuestContact({
               confirm(false);
             }}
           >
-            <option value="ask">Ask first</option>
-            <option value="allowed">Guest agreed to offers</option>
-            <option value="stop">No offers</option>
+            <option value="ask">{ui('Ask first')}</option>
+            <option value="allowed">{ui('Guest agreed to offers')}</option>
+            <option value="stop">{ui('No offers')}</option>
           </select>
         </label>
         <p>
-          If a household shares a number, use a name and permission that the
-          guest confirmed. A change of number needs a fresh review.
+          {ui(
+            'If a household shares a number, use a name and permission that the guest confirmed. A change of number needs a fresh review.',
+          )}
         </p>
         <label className="guest-check">
           <input
@@ -496,13 +547,13 @@ function GuestContact({
             onChange={(e) => confirm(e.target.checked)}
           />
           {match
-            ? 'I checked this match and the guest’s current choice.'
+            ? ui('I checked this match and the guest’s current choice.')
             : choice === 'allowed'
-              ? 'The guest agreed to save this number and receive offers.'
-              : 'I checked the number and the guest’s preference.'}
+              ? ui('The guest agreed to save this number and receive offers.')
+              : ui('I checked the number and the guest’s preference.')}
         </label>
         <Button disabled={busy || !consent} onClick={() => void save()}>
-          Save contact choice
+          {ui('Save contact choice')}
         </Button>
         {error && <p role="alert">{error}</p>}
       </div>
@@ -547,7 +598,7 @@ function CreateList({
         JSON.stringify(snapshot) !==
           JSON.stringify(recipients.map((g) => g.profile!.id))
       )
-        throw Error('The recipient list changed. Reopen the message.');
+        throw Error(ui('The recipient list changed. Reopen the message.'));
       for (const g of recipients) personalMessage(text, g.name, personalise);
       await guestStore().writeCampaign(setup, previous, {
         id: guestKey(business.id, outlet.id),
@@ -574,22 +625,25 @@ function CreateList({
       open
       variant="sheet"
       title={
-        'Prepare for ' +
-        snapshot.length +
-        (snapshot.length === 1 ? ' guest' : ' guests')
+        bangla
+          ? snapshot.length + ' জনের জন্য বার্তা লিখুন'
+          : 'Prepare for ' +
+            snapshot.length +
+            (snapshot.length === 1 ? ' guest' : ' guests')
       }
-      closeLabel="Close message list"
+      closeLabel={ui('Close message list')}
       onClose={() => {
         if (!lock.current) close();
       }}
     >
       <div className="guest-form">
         <p>
-          Review each chat before sending. You can return to this saved list on
-          this device.
+          {ui(
+            'Review each chat before sending. You can return to this saved list on this device.',
+          )}
         </p>
         <label>
-          Message
+          {ui('Message')}
           <textarea
             value={text}
             maxLength={personalise ? 518 : 600}
@@ -599,7 +653,7 @@ function CreateList({
         </label>
         <div className="guest-languages">
           {[
-            ['English', en],
+            [ui('English'), en],
             ['বাংলা', bn],
             ['বাংলা + English', bn + '\n\n' + en],
           ].map(([title, value]) => (
@@ -619,24 +673,28 @@ function CreateList({
             checked={personalise}
             onChange={(e) => custom(e.target.checked)}
           />
-          Add their name
+          {ui('Add their name')}
         </label>
-        <p>WhatsApp · {snapshot.length} ready</p>
         <p>
-          Send between 9 am and 10 pm, up to 15 guests a day and once per guest
-          every 14 days.
+          WhatsApp · {snapshot.length} {ui('ready')}
+        </p>
+        <p>
+          {ui(
+            'Send between 9 am and 10 pm, up to 15 guests a day and once per guest every 14 days.',
+          )}
         </p>
         {previous && (
           <p>
-            This will replace the previous queue. Confirmed messages stay in
-            history.
+            {ui(
+              'This will replace the previous queue. Confirmed messages stay in history.',
+            )}
           </p>
         )}
         <Button
           disabled={busy || !text.trim() || !snapshot.length}
           onClick={() => void start()}
         >
-          Review first guest
+          {ui('Review first guest')}
         </Button>
         {error && <p role="alert">{error}</p>}
       </div>
@@ -693,20 +751,24 @@ function SendList({
     <Modal
       open
       title={
-        'Send to ' +
-        list.recipientIds.length +
-        (list.recipientIds.length === 1 ? ' guest' : ' guests')
+        bangla
+          ? list.recipientIds.length + ' জনকে পাঠান'
+          : 'Send to ' +
+            list.recipientIds.length +
+            (list.recipientIds.length === 1 ? ' guest' : ' guests')
       }
       variant="sheet"
-      closeLabel="Close win-back"
+      closeLabel={ui('Close win-back')}
       onClose={() => {
         if (!lock.current) close();
       }}
     >
       <div className="guest-form">
         <div role="status">
-          {progress.sent} of {list.recipientIds.length} sent ·{' '}
-          {list.skipped.length} skipped
+          {bangla
+            ? list.recipientIds.length + 'টির মধ্যে ' + progress.sent + 'টি'
+            : progress.sent + ' of ' + list.recipientIds.length}{' '}
+          {ui('sent ·')} {list.skipped.length} {ui('skipped')}
         </div>
         <span className="guest-track">
           <i
@@ -716,10 +778,12 @@ function SendList({
           />
         </span>
         {progress.hold && guest ? (
-          <p>{progress.hold}</p>
+          <p>{productLabel(progress.hold)}</p>
         ) : guest?.profile && guest.phone ? (
           <>
-            <h3>Next · {guest.name}</h3>
+            <h3>
+              {ui('Next ·')} {guest.name}
+            </h3>
             <p>WhatsApp · {maskedGuestPhone(guest.phone)}</p>
             <HandOff
               key={guest.profile.id + guest.phone}
@@ -741,25 +805,27 @@ function SendList({
           </>
         ) : (
           <>
-            <h3>No more guests ready</h3>
+            <h3>{ui('No more guests ready')}</h3>
             <p>
-              Recent visits, changed contacts and withdrawn permissions stay out
-              of the queue.
+              {ui(
+                'Recent visits, changed contacts and withdrawn permissions stay out of the queue.',
+              )}
             </p>
           </>
         )}
         {list.skipped.length > 0 && (
           <Button disabled={busy} kind="secondary" onClick={() => void skip()}>
-            Review skipped guests
+            {ui('Review skipped guests')}
           </Button>
         )}
         {error && <p role="alert">{error}</p>}
         <p>
-          Copying or opening a chat keeps the message pending. Tap “I sent it”
-          only after you send it. You can stop and come back here.
+          {ui(
+            'Copying or opening a chat keeps the message pending. Tap “I sent it” only after you send it. You can stop and come back here.',
+          )}
         </p>
         <Button kind="secondary" disabled={busy} onClick={close}>
-          Save and close
+          {ui('Save and close')}
         </Button>
       </div>
     </Modal>

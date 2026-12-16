@@ -1,3 +1,4 @@
+import {ui,productLabel} from './interface-language';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import QRCode from 'qrcode';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -25,9 +26,9 @@ import './service-pairing.css';
 
 type Props = { pairing: ServicePairingAdmin; config: CloudConnection };
 const channels = (sources: ServiceSource[]) =>
-  sources.map((s) => serviceSourceNames[s]).join(' · ');
+  sources.map((s) => productLabel(serviceSourceNames[s])).join(' · ');
 const label = (kind: CompanionKind) =>
-  kind === 'extension' ? 'Shop PC' : 'Order phone';
+  kind === 'extension' ? ui("Shop PC") : ui("Order phone");
 
 function OrderPhoneCode({
   code,
@@ -68,7 +69,7 @@ function OrderPhoneCode({
       {qr ? (
         <img
           className="service-phone-qr"
-          alt="One-time order phone pairing code"
+          alt={ui("One-time order phone pairing code")}
           width="232"
           height="232"
           src={qr}
@@ -76,11 +77,11 @@ function OrderPhoneCode({
       ) : null}
       <p>
         {failed
-          ? 'Couldn’t draw this QR. Enter the code on the order phone.'
-          : 'Scan this QR in Mise on the order phone.'}
+          ? ui("Couldn’t draw this QR. Enter the code on the order phone.")
+          : ui("Scan this QR in Mise on the order phone.")}
       </p>
       <details>
-        <summary>Enter the code by hand</summary>
+        <summary>{ui("Enter the code by hand")}</summary>
         <code>{code}</code>
       </details>
     </>
@@ -109,10 +110,10 @@ function Invitation({
         <>
           {invite.kind === 'extension' ? (
             <>
-              <p>Enter this code in the Mise extension on the shop PC.</p>
+              <p>{ui("Enter this code in the Mise extension on the shop PC.")}</p>
               <output
                 className="service-pair-code"
-                aria-label="Shop PC pairing code"
+                aria-label={ui("Shop PC pairing code")}
               >
                 <span>{invite.code.slice(0, 3)}</span>
                 <span>{invite.code.slice(3)}</span>
@@ -122,13 +123,11 @@ function Invitation({
             <OrderPhoneCode code={invite.code} config={config} />
           )}
           <p>
-            Expires in {Math.floor(seconds / 60)} min {seconds % 60} sec. Keep
-            this code private.
+            {ui("Expires in")} {Math.floor(seconds / 60)} {ui("min")} {seconds % 60} {ui("sec. Keep this code private.")}
           </p>
           {invite.requests.length === 0 ? (
             <p>
-              Waiting for the device. Choose Check requests after entering the
-              code.
+              {ui("Waiting for the device. Choose Check requests after entering the code.")}
             </p>
           ) : null}
           {invite.requests.map((r) => {
@@ -145,8 +144,8 @@ function Invitation({
                       setCompared(e.target.checked ? identity : '')
                     }
                   />
-                  All four groups match on the{' '}
-                  {invite.kind === 'extension' ? 'shop PC' : 'order phone'}
+                  {ui("All four groups match on the")}{' '}
+                  {invite.kind === 'extension' ? ui("shop PC") : ui("order phone")}
                 </label>
                 <Button
                   disabled={disabled || compared !== identity}
@@ -160,7 +159,7 @@ function Invitation({
                     })
                   }
                 >
-                  Approve device
+                  {ui("Approve device")}
                 </Button>
               </div>
             );
@@ -172,11 +171,11 @@ function Invitation({
               save({ action: 'cancel', id: invite.id, eventId: newInboxId() })
             }
           >
-            Cancel invitation
+            {ui("Cancel invitation")}
           </Button>
         </>
       ) : (
-        <p>Invitation expired. Check requests to create a new one.</p>
+        <p>{ui("Invitation expired. Check requests to create a new one.")}</p>
       )}
     </div>
   );
@@ -229,7 +228,7 @@ function PairingPane({ pairing, config }: Props) {
       setSample({ view: next, since, api: pairing });
       setRetry(null);
       if (change?.action === 'invite') setSources([]);
-      if (change) setFeedback('Device list updated.');
+      if (change) setFeedback(ui("Device list updated."));
     } catch (error) {
       if (!current()) return;
       setSample(null);
@@ -238,10 +237,10 @@ function PairingPane({ pairing, config }: Props) {
       setRetry(auth ? null : change);
       setFeedback(
         auth
-          ? 'Sign in again to manage devices.'
+          ? ui("Sign in again to manage devices.")
           : change
-            ? 'Change unconfirmed. Check requests or retry this exact change.'
-            : 'Couldn’t load pairing information. Check your connection and try again.',
+            ? ui("Change unconfirmed. Check requests or retry this exact change.")
+            : ui("Couldn’t load pairing information. Check your connection and try again."),
       );
     } finally {
       if (current()) {
@@ -293,7 +292,7 @@ function PairingPane({ pairing, config }: Props) {
         eventId: newInboxId(),
       });
     } catch {
-      setFeedback('Choose a device name of up to 80 characters.');
+      setFeedback(ui("Choose a device name of up to 80 characters."));
     }
   };
   const devices =
@@ -308,23 +307,23 @@ function PairingPane({ pairing, config }: Props) {
           kind="secondary"
           onClick={() => void load(null)}
         >
-          Check requests
+          {ui("Check requests")}
         </Button>
         {retry ? (
           <Button disabled={busy} onClick={() => void load(retry)}>
-            Retry change
+            {ui("Retry change")}
           </Button>
         ) : null}
       </div>
-      <p role="status">{busy ? 'Checking this outlet…' : feedback}</p>
+      <p role="status">{busy ? ui("Checking this outlet…") : feedback}</p>
       {view ? (
         <div className="service-pairing-columns">
           <div>
-            <h3>Connect a device</h3>
+            <h3>{ui("Connect a device")}</h3>
             <form onSubmit={invite}>
               <fieldset disabled={disabled}>
                 <label>
-                  Device type
+                  {ui("Device type")}
                   <select
                     value={kind}
                     onChange={(e) => {
@@ -337,12 +336,12 @@ function PairingPane({ pairing, config }: Props) {
                       setSources([]);
                     }}
                   >
-                    <option value="extension">Shop PC</option>
-                    <option value="order-phone">Order phone</option>
+                    <option value="extension">{ui("Shop PC")}</option>
+                    <option value="order-phone">{ui("Order phone")}</option>
                   </select>
                 </label>
                 <label>
-                  Device name
+                  {ui("Device name")}
                   <input
                     required
                     maxLength={80}
@@ -351,7 +350,7 @@ function PairingPane({ pairing, config }: Props) {
                   />
                 </label>
                 <fieldset className="service-channels">
-                  <legend>Channels to connect</legend>
+                  <legend>{ui("Channels to connect")}</legend>
                   {serviceSources[kind].map((source) => (
                     <label key={source}>
                       <input
@@ -365,14 +364,13 @@ function PairingPane({ pairing, config }: Props) {
                           )
                         }
                       />
-                      {serviceSourceNames[source]}
+                      {productLabel(serviceSourceNames[source])}
                     </label>
                   ))}
                 </fieldset>
                 {view.invitations.some((i) => i.kind === kind) ? (
                   <p>
-                    Finish or cancel the open invitation for this device type
-                    first.
+                    {ui("Finish or cancel the open invitation for this device type first.")}
                   </p>
                 ) : (
                   <Button
@@ -380,8 +378,8 @@ function PairingPane({ pairing, config }: Props) {
                     disabled={!sources.length || !name.trim()}
                   >
                     {kind === 'extension'
-                      ? 'Create PC code'
-                      : 'Create phone QR'}
+                      ? ui("Create PC code")
+                      : ui("Create phone QR")}
                   </Button>
                 )}
               </fieldset>
@@ -398,9 +396,9 @@ function PairingPane({ pairing, config }: Props) {
                 disabled={disabled}
               />
             ))}
-            <h3>Connected devices</h3>
+            <h3>{ui("Connected devices")}</h3>
             {devices.length === 0 ? (
-              <p>No shop PC or order phone is paired with this outlet.</p>
+              <p>{ui("No shop PC or order phone is paired with this outlet.")}</p>
             ) : null}
             <ul className="device-list">
               {devices.map((d) => (
@@ -409,15 +407,14 @@ function PairingPane({ pairing, config }: Props) {
                     <strong dir="auto">{d.name}</strong>
                     <p>{channels(d.sources)}</p>
                     <p>
-                      {d.expiresAt <= at ? 'Pairing expired' : 'Paired'} ·{' '}
+                      {d.expiresAt <= at ? ui("Pairing expired") : ui("Paired")} ·{' '}
                       {d.id.slice(-6)}
                     </p>
                   </div>
                   {revoking === d.id ? (
                     <div>
                       <p>
-                        Stop this device from receiving requests and sending
-                        reports?
+                        {ui("Stop this device from receiving requests and sending reports?")}
                       </p>
                       <div className="device-actions">
                         <Button
@@ -430,14 +427,14 @@ function PairingPane({ pairing, config }: Props) {
                             })
                           }
                         >
-                          Revoke access
+                          {ui("Revoke access")}
                         </Button>
                         <Button
                           kind="ghost"
                           disabled={disabled}
                           onClick={() => setRevoking('')}
                         >
-                          Keep device
+                          {ui("Keep device")}
                         </Button>
                       </div>
                     </div>
@@ -447,7 +444,7 @@ function PairingPane({ pairing, config }: Props) {
                       disabled={disabled}
                       onClick={() => setRevoking(d.id)}
                     >
-                      Revoke
+                      {ui("Revoke")}
                     </Button>
                   )}
                 </li>
@@ -465,10 +462,9 @@ export function ServicePairingSettings(props: Props) {
     <Card className="app-panel service-pairing">
       <div className="service-pairing-intro">
         <div>
-          <h2>Shop PCs and order phones</h2>
+          <h2>{ui("Shop PCs and order phones")}</h2>
           <p>
-            Choose the channels each device can report. Approve a request only
-            after comparing both screens.
+            {ui("Choose the channels each device can report. Approve a request only after comparing both screens.")}
           </p>
         </div>
         <Button
@@ -477,7 +473,7 @@ export function ServicePairingSettings(props: Props) {
           onClick={() => setOpen((v) => !v)}
         >
           <MiseIcon name="link" size={16} />
-          {open ? 'Close pairing' : 'Manage devices'}
+          {open ? ui("Close pairing") : ui("Manage devices")}
         </Button>
       </div>
       {open ? <PairingPane {...props} /> : null}

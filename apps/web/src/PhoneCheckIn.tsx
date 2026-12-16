@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Button, Card } from '@mise/ui/primitives.tsx';
 import { matchesPhoneVisit, phoneSetupAddress } from '@mise/core/phone-attendance';
@@ -15,21 +16,21 @@ export function OrderPhoneAddress({credential}: {credential: SharedDeviceCredent
       const address = await phoneSetupAddress(site(), credential);
       try {
         await navigator.clipboard.writeText(address);
-        setNote('Copied. Paste it into I’m here on this order phone.');
+        setNote(ui("Copied. Paste it into I’m here on this order phone."));
       } catch {
         setManual(address);
-        setNote('Select and copy the complete address below.');
+        setNote(ui("Select and copy the complete address below."));
       }
     } catch {
-      setNote('Use the shop’s HTTPS app address to set up the order phone.');
+      setNote(ui("Use the shop’s HTTPS app address to set up the order phone."));
     }
   }
   return <section className="screen-remove">
-    <h2>Using this screen on the order phone?</h2>
-    <p>Copy this browser’s address once. In the Android app, tap I’m here and paste it. Staff still need their own PIN.</p>
-    <Button kind="secondary" onClick={() => void copy()}>Copy order phone address</Button>
+    <h2>{ui("Using this screen on the order phone?")}</h2>
+    <p>{ui("Copy this browser’s address once. In the Android app, tap I’m here and paste it. Staff still need their own PIN.")}</p>
+    <Button kind="secondary" onClick={() => void copy()}>{ui("Copy order phone address")}</Button>
     <p role="status">{note}</p>
-    {manual && <textarea aria-label="Order phone address" rows={4} value={manual}
+    {manual && <textarea aria-label={ui("Order phone address")} rows={4} value={manual}
       readOnly onFocus={event => event.target.select()} />}
   </section>;
 }
@@ -85,16 +86,16 @@ export function CheckInGate({waiting, locked, empty, busy, error, retry}: {
 }) {
   return <main className="shared-screen">
     <div className="shared-screen-layout"><Card className="screen-setup-card">
-      <h1>{waiting ? 'Checking this phone…' : locked ? 'Use your own PIN' : 'Open the paired browser'}</h1>
+      <h1>{waiting ? ui("Checking this phone…") : locked ? ui("Use your own PIN") : ui("Open the paired browser")}</h1>
       {!waiting && (locked ? <>
-        <p>Finish the previous sign-in on this screen before you check in. This won’t clock anyone out.</p>
-        <Button disabled={busy} onClick={retry}>Sign out and use my PIN</Button>
+        <p>{ui("Finish the previous sign-in on this screen before you check in. This won’t clock anyone out.")}</p>
+        <Button disabled={busy} onClick={retry}>{ui("Sign out and use my PIN")}</Button>
       </> : empty ? <>
-        <p>Ask the manager to pair this browser as a shared screen. Copy its order phone address, then reopen I’m here.</p>
-        <a className="button button-secondary" href={import.meta.env.BASE_URL + 'screen/setup?flags=staffTeam'}>Set up this screen</a>
-      </> : <p>Open I’m here again from the order phone. Check the shop address and use the browser your manager paired for this outlet.</p>)}
+        <p>{ui("Ask the manager to pair this browser as a shared screen. Copy its order phone address, then reopen I’m here.")}</p>
+        <a className="button button-secondary" href={import.meta.env.BASE_URL + 'screen/setup?flags=staffTeam'}>{ui("Set up this screen")}</a>
+      </> : <p>{ui("Open I’m here again from the order phone. Check the shop address and use the browser your manager paired for this outlet.")}</p>)}
       {error && <p role="alert" className="device-error">{error}</p>}
-      {!waiting && <p>Need help? Ask your manager to record your arrival in Team.</p>}
+      {!waiting && <p>{ui("Need help? Ask your manager to record your arrival in Team.")}</p>}
     </Card></div>
   </main>;
 }

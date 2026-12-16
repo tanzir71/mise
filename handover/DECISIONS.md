@@ -1,5 +1,13 @@
 # Decisions
 
+- 2026-12-16 (kitchen language). Keep stage names, ticket revisions, staff identities and stock request types stable. Translate only their display values. The shared browser’s language controls the board, and each staff member keeps their own shift language. Compare the mobile kitchen and tablet PWA with M36 and the kitchen screen frame.
+
+- 2026-12-16 (device language). Store the language preference separately in each browser profile. Screen pairing shares only the original setup data. Keep verification groups and PIN digits independent of the interface language. Use the desktop settings and pairing frames as layout references for smaller widths too.
+
+- 2026-12-16 (team language). Keep permission choices, attendance methods, staff links and exported performance records independent of the manager’s language. A staff member’s own shift page and their messages keep the language selected for them. Use the isolated team service for verification.
+
+- 2026-12-16 (planning and guest language). Keep event names, staff entries, guest names, offer choices and order records in their original form. Format the calendar and contact status for the current display. Use the shop’s customer language settings for guest message drafts. Changing the display has no effect on whether a guest can receive an offer.
+
 - 2026-12-16 (connection language). Translate sign-in, review and recovery controls at display time. Keep installation credentials, phone verification, actor identity, retry choices, server receipts and saved action data independent of the interface language. Compare the same local review in both languages because M30 and M31 have no dedicated design frame.
 
 - 2026-12-16 (Bangla stock input). Recognize Bangla quantity units and trailing action words in the existing local stock parser. Normalize units for conversion only. Keep the original unit on each item. Show proposed quantities and require the same review step as English before any stock changes. Do not translate supplier messages or change the backup format when switching the interface.

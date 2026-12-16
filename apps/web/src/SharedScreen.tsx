@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -45,7 +46,7 @@ function setupLink(hash: string) {
   } catch {
     return {
       link: null,
-      error: 'Use the complete screen setup link from the owner.',
+      error: ui("Use the complete screen setup link from the owner."),
     };
   }
 }
@@ -54,7 +55,7 @@ const problem = (error: unknown) =>
   error instanceof DeviceScreenRequestError ||
   error instanceof Error
     ? error.message
-    : 'This screen could not finish the step. Keep its saved setup and try again.';
+    : ui("This screen could not finish the step. Keep its saved setup and try again.");
 
 export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabled=false }: { setupHash?: string; kitchenEnabled?: boolean;staffEnabled?:boolean }) {
   const [incoming] = useState(() => setupLink(setupHash.startsWith('#mise-check-in=') ? '' : setupHash)),
@@ -230,12 +231,12 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
       if (result.saved.revision !== source.revision) accept(result.saved);
       setNotice(
         result.outcome === 'approved'
-          ? 'Screen paired. Choose your name and enter your PIN.'
+          ? ui("Screen paired. Choose your name and enter your PIN.")
           : result.outcome === 'waiting'
-            ? 'Ask the owner to compare the verification below and approve this screen.'
+            ? ui("Ask the owner to compare the verification below and approve this screen.")
             : result.outcome === 'expired'
-              ? 'This pairing code expired. Ask the owner for a new one.'
-              : 'This pairing was cancelled. Ask the owner for a new code.',
+              ? ui("This pairing code expired. Ask the owner for a new one.")
+              : ui("This pairing was cancelled. Ask the owner for a new code."),
       );
     });
   }
@@ -338,7 +339,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
   async function prepare(event: FormEvent) {
     event.preventDefault();
     if (!connection) {
-      setError('Scan the owner’s setup QR, or enter the connection below.');
+      setError(ui("Scan the owner’s setup QR, or enter the connection below."));
       return;
     }
     await run(async (current, source) => {
@@ -364,7 +365,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
       unlock(next.revision);
       accept(next);
       setRetryAt(null);
-      setNotice('PIN accepted. Checking current staff access…');
+      setNotice(ui("PIN accepted. Checking current staff access…"));
     });
   }
   async function reset(forget = false) {
@@ -375,8 +376,8 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
       setBlocked(false);
       setNotice(
         forget
-          ? 'Screen sign-in removed from this browser.'
-          : 'Signed out. Choose your name to sign in again.',
+          ? ui("Screen sign-in removed from this browser.")
+          : ui("Signed out. Choose your name to sign in again."),
       );
     });
   }
@@ -401,19 +402,19 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
   if (visit.locked || (visit.phone && (blocked || !visit.valid))) {
     return <CheckInGate waiting={loading || visit.checking} locked={visit.valid && visit.locked && !blocked}
       empty={!blocked && state?.phase === 'empty'} busy={working || !online}
-      error={error || (!online ? 'Reconnect to confirm staff access.' : '')} retry={() => void reset()} />;
+      error={error || (!online ? ui("Reconnect to confirm staff access.") : '')} retry={() => void reset()} />;
   }
-  const title = visit.phone ? 'Check in for your shift' : access
-    ? `${access.mode === 'kitchen' ? 'Kitchen' : 'Counter'} access verified`
+  const title = visit.phone ? ui("Check in for your shift") : access
+    ? `${access.mode === 'kitchen' ? ui("Kitchen") : ui("Counter")} ${bangla ? "ব্যবহারের অনুমতি যাচাই হয়েছে" : "access verified"}`
     : enrolled
-      ? 'Sign in on this screen'
-      : 'Turn this device into a shared screen';
-  if(staffEnabled&&!blocked&&saved?.state.phase==='signed-in'&&runtime.current?.active)return <Suspense fallback={<main className="coming-soon" aria-busy="true"><p>Opening attendance…</p></main>}><StaffDeviceScreen key={saved.revision} journal={runtime.current.journal} source={saved} startOnMyShift={visit.phone} kitchenEnabled={!visit.phone && kitchenEnabled} onSignOut={()=>reset()} onSwitchMember={switchMember}/></Suspense>;
-  if(kitchenEnabled&&!blocked&&saved?.state.phase==='signed-in'&&runtime.current?.active)return <Suspense fallback={<main className="coming-soon" aria-busy="true"><p>Opening kitchen tickets…</p></main>}><KitchenScreen key={saved.revision} journal={runtime.current.journal} source={saved} onSignOut={()=>reset()}/></Suspense>;
+      ? ui("Sign in on this screen")
+      : ui("Turn this device into a shared screen");
+  if(staffEnabled&&!blocked&&saved?.state.phase==='signed-in'&&runtime.current?.active)return <Suspense fallback={<main className="coming-soon" aria-busy="true"><p>{ui("Opening attendance…")}</p></main>}><StaffDeviceScreen key={saved.revision} journal={runtime.current.journal} source={saved} startOnMyShift={visit.phone} kitchenEnabled={!visit.phone && kitchenEnabled} onSignOut={()=>reset()} onSwitchMember={switchMember}/></Suspense>;
+  if(kitchenEnabled&&!blocked&&saved?.state.phase==='signed-in'&&runtime.current?.active)return <Suspense fallback={<main className="coming-soon" aria-busy="true"><p>{ui("Opening kitchen tickets…")}</p></main>}><KitchenScreen key={saved.revision} journal={runtime.current.journal} source={saved} onSignOut={()=>reset()}/></Suspense>;
   return (
     <main className="shared-screen">
       <a className="app-skip" href="#screen-main">
-        Skip to screen setup
+        {ui("Skip to screen setup")}
       </a>
       <div className={visit.phone ? 'shared-screen-layout phone-pin' : 'shared-screen-layout'}>
         <Card className="screen-setup-card">
@@ -421,8 +422,8 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
             <span className="screen-mark" aria-hidden="true">
               m
             </span>
-            <span>mise · shared screen</span>
-            <small>Tablet, phone or laptop</small>
+            <span>{ui("mise · shared screen")}</span>
+            <small>{ui("Tablet, phone or laptop")}</small>
           </header>
           <div id="screen-main" tabIndex={-1}>
             <h1>{title}</h1>
@@ -432,11 +433,11 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                   {enrolled.credential.device.name} · {outlet}
                 </>
               ) : (
-                'Pair this browser once. Staff use their own four-digit PIN.'
+                ui("Pair this browser once. Staff use their own four-digit PIN.")
               )}
             </p>
             {loading ? (
-              <p role="status">Checking this screen’s saved setup…</p>
+              <p role="status">{ui("Checking this screen’s saved setup…")}</p>
             ) : null}
             {error ? (
               <p className="device-error" role="alert">
@@ -450,15 +451,14 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
             ) : null}
             {!online ? (
               <p className="device-notice" role="status">
-                Offline. Connect to pair, sign in or check current access.
+                {ui("Offline. Connect to pair, sign in or check current access.")}
               </p>
             ) : null}
             {blocked ? (
               <section className="screen-step">
-                <h2>Keep the owner’s shop in this profile</h2>
+                <h2>{ui("Keep the owner’s shop in this profile")}</h2>
                 <p>
-                  Use a separate blank browser profile for a shared screen.
-                  Existing shop records and incoming shares stay here.
+                  {ui("Use a separate blank browser profile for a shared screen. Existing shop records and incoming shares stay here.")}
                 </p>
                 {state?.phase === 'pairing' ? (
                   <Button
@@ -471,7 +471,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                       })
                     }
                   >
-                    Remove pending screen setup
+                    {ui("Remove pending screen setup")}
                   </Button>
                 ) : enrolled ? (
                   <Button
@@ -479,11 +479,11 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                     disabled={working}
                     onClick={() => void reset(true)}
                   >
-                    Close and remove screen sign-in
+                    {ui("Close and remove screen sign-in")}
                   </Button>
                 ) : (
                   <Link className="button button-secondary" to="/">
-                    Return to your shop
+                    {ui("Return to your shop")}
                   </Link>
                 )}
               </section>
@@ -495,17 +495,16 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                       1
                     </span>
                     <div>
-                      <h2>Enter the pairing code</h2>
+                      <h2>{ui("Enter the pairing code")}</h2>
                       <p>
-                        From Mise → More → Shared screens on the owner’s device,
-                        or scan its setup QR.
+                        {ui("From Mise → More → Shared screens on the owner’s device, or scan its setup QR.")}
                       </p>
                       <fieldset className="pairing-digits" disabled={working}>
                         <legend className="sr-only">
-                          Six-digit pairing code
+                          {ui("Six-digit pairing code")}
                         </legend>
                         <input
-                          aria-label="First three pairing digits"
+                          aria-label={ui("First three pairing digits")}
                           inputMode="numeric"
                           autoComplete="off"
                           pattern="[0-9]{3}"
@@ -521,7 +520,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                         />
                         <input
                           ref={lastInput}
-                          aria-label="Last three pairing digits"
+                          aria-label={ui("Last three pairing digits")}
                           inputMode="numeric"
                           autoComplete="off"
                           pattern="[0-9]{3}"
@@ -540,33 +539,32 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                       2
                     </span>
                     <div>
-                      <h2>Compare with the owner</h2>
+                      <h2>{ui("Compare with the owner")}</h2>
                       <p>
-                        The next step shows a verification on both screens. The
-                        owner approves only when every group matches.
+                        {ui("The next step shows a verification on both screens. The owner approves only when every group matches.")}
                       </p>
                       <Button
                         type="submit"
                         disabled={working || !online || !connection}
                       >
-                        {working ? 'Saving screen setup…' : 'Request pairing'}
+                        {working ? ui("Saving screen setup…") : ui("Request pairing")}
                       </Button>
                     </div>
                   </section>
                 </form>
                 {connection ? (
                   <p className="device-muted">
-                    Connection supplied for this screen.{' '}
+                    {ui("Connection supplied for this screen.")}{' '}
                     <button
                       className="text-button"
                       onClick={() => setConnection(null)}
                     >
-                      Change
+                      {ui("Change")}
                     </button>
                   </p>
                 ) : (
                   <details className="screen-manual-connection" open>
-                    <summary>Enter connection by hand</summary>
+                    <summary>{ui("Enter connection by hand")}</summary>
                     <ConnectionForm
                       config={null}
                       saving={working}
@@ -588,22 +586,21 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                   1
                 </span>
                 <div>
-                  <h2>Compare this verification</h2>
+                  <h2>{ui("Compare this verification")}</h2>
                   <p>
-                    Ask the owner to open the matching pairing request. Every
-                    group below must match before approval.
+                    {ui("Ask the owner to open the matching pairing request. Every group below must match before approval.")}
                   </p>
                   <output
                     className="screen-verification"
-                    aria-label="Screen verification"
+                    aria-label={ui("Screen verification")}
                   >
                     {deviceVerification(state.source.tokenHash)}
                   </output>
                   <p className="device-muted">
-                    Pairing code {state.source.code.slice(0, 3)}{' '}
+                    {ui("Pairing code")} {state.source.code.slice(0, 3)}{' '}
                     {state.source.code.slice(3)}
                     {state.receipt
-                      ? ` · ${Math.max(0, Math.ceil((state.receipt.expiresAt - now) / 60000))} min remaining`
+                      ? ` · ${Math.max(0, Math.ceil((state.receipt.expiresAt - now) / 60000))} ${bangla ? "মিনিট বাকি" : "min remaining"}`
                       : ''}
                   </p>
                   <div className="device-actions">
@@ -611,7 +608,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                       disabled={working || !online}
                       onClick={() => void pair()}
                     >
-                      Check approval
+                      {ui("Check approval")}
                     </Button>
                     <Button
                       kind="secondary"
@@ -623,11 +620,11 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                           setPairingId(null);
                           setFirst('');
                           setLast('');
-                          setNotice('Enter a new setup link or pairing code.');
+                          setNotice(ui("Enter a new setup link or pairing code."));
                         })
                       }
                     >
-                      Use a new code
+                      {ui("Use a new code")}
                     </Button>
                   </div>
                 </div>
@@ -636,15 +633,15 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
               <form className="screen-step screen-pin-form" onSubmit={signIn}>
                 {!visit.phone && <span className="screen-step-number" aria-hidden="true">2</span>}
                 <div>
-                  <h2>Your name and PIN</h2>
+                  <h2>{ui("Your name and PIN")}</h2>
                   <p>
                     {visit.phone
-                      ? 'Check the outlet above. Sign in with your own PIN, then tap I’m here to record your arrival.'
-                      : 'Use the PIN the owner set for you. Staff see only this outlet and screen’s permitted work.'}
+                      ? ui("Check the outlet above. Sign in with your own PIN, then tap I’m here to record your arrival.")
+                      : ui("Use the PIN the owner set for you. Staff see only this outlet and screen’s permitted work.")}
                   </p>
                   <fieldset disabled={working || !online || wait > 0}>
                     <label>
-                      Your name
+                      {ui("Your name")}
                       <select
                         required
                         value={memberId}
@@ -653,7 +650,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                           setPin('');
                         }}
                       >
-                        <option value="">Choose your name</option>
+                        <option value="">{ui("Choose your name")}</option>
                         {members.map((member) => (
                           <option key={member.id} value={member.id}>
                             {JSON.parse(member.nameJson) as string}
@@ -662,7 +659,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                       </select>
                     </label>
                     <label>
-                      Four-digit PIN
+                      {ui("Four-digit PIN")}
                       <input
                         type="password"
                         inputMode="numeric"
@@ -679,12 +676,12 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                       type="submit"
                       disabled={!memberId || pin.length !== 4}
                     >
-                      Sign in
+                      {ui("Sign in")}
                     </Button>
                   </fieldset>
                   {wait > 0 ? (
                     <p role="status">
-                      Wait {wait} seconds before another PIN try.
+                      {bangla ? wait + " সেকেন্ড পরে পিন দিয়ে আবার চেষ্টা করুন।" : "Wait " + wait + " seconds before another PIN try."}
                     </p>
                   ) : null}
                   {directory?.next ? (
@@ -694,13 +691,12 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                       disabled={working || !online}
                       onClick={() => void moreStaff()}
                     >
-                      More staff
+                      {ui("More staff")}
                     </Button>
                   ) : null}
                   {directory && !members.length ? (
                     <p>
-                      No eligible staff PINs are available. Ask the owner to
-                      check your PIN and outlet assignment.
+                      {ui("No eligible staff PINs are available. Ask the owner to check your PIN and outlet assignment.")}
                     </p>
                   ) : null}
                 </div>
@@ -714,12 +710,11 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                 <div>
                   <h2>
                     {state.phase === 'signing-in'
-                      ? 'Recover the previous sign-in'
-                      : 'Finish the previous sign-out'}
+                      ? ui("Recover the previous sign-in")
+                      : ui("Finish the previous sign-out")}
                   </h2>
                   <p>
-                    The last request is unconfirmed. Close that screen’s
-                    sign-ins before entering a PIN again.
+                    {ui("The last request is unconfirmed. Close that screen’s sign-ins before entering a PIN again.")}
                   </p>
                   <Button
                     disabled={working || !online}
@@ -727,7 +722,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                       void reset(state.phase === 'resetting' && state.forget)
                     }
                   >
-                    {working ? 'Confirming sign-out…' : 'Retry sign-out'}
+                    {working ? ui("Confirming sign-out…") : ui("Retry sign-out")}
                   </Button>
                 </div>
               </section>
@@ -738,25 +733,25 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                 </span>
                 <div>
                   <h2>
-                    {access ? 'Staff access checked' : 'Checking staff access'}
+                    {access ? ui("Staff access checked") : ui("Checking staff access")}
                   </h2>
                   <p>
                     {access
-                      ? 'This screen is paired and your PIN session is current.'
-                      : 'Connect to check this screen’s current staff access.'}
+                      ? ui("This screen is paired and your PIN session is current.")
+                      : ui("Connect to check this screen’s current staff access.")}
                   </p>
                   <Button
                     kind="secondary"
                     disabled={working}
                     onClick={() => void reset()}
                   >
-                    Sign out
+                    {ui("Sign out")}
                   </Button>
                 </div>
               </section>
             ) : !loading ? (
               <Button onClick={() => location.reload()}>
-                Retry screen setup
+                {ui("Retry screen setup")}
               </Button>
             ) : null}
             {staffEnabled && !visit.phone && !blocked && state?.phase === 'enrolled'
@@ -768,13 +763,12 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                   disabled={working}
                   onClick={() => setRemove((value) => !value)}
                 >
-                  Remove this screen from this browser
+                  {ui("Remove this screen from this browser")}
                 </button>
                 {remove ? (
                   <>
                     <p>
-                      This closes staff sign-ins and removes this browser’s
-                      pairing. Pair again with the owner to use it later.
+                      {ui("This closes staff sign-ins and removes this browser’s pairing. Pair again with the owner to use it later.")}
                     </p>
                     <div className="device-actions">
                       <Button
@@ -782,13 +776,13 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                         disabled={working}
                         onClick={() => setRemove(false)}
                       >
-                        Keep screen
+                        {ui("Keep screen")}
                       </Button>
                       <Button
                         disabled={working}
                         onClick={() => void reset(true)}
                       >
-                        Remove screen
+                        {ui("Remove screen")}
                       </Button>
                     </div>
                   </>
@@ -800,60 +794,59 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
         {!visit.phone && <aside className="screen-readiness">
           <Card>
             <header>
-              <h2>This screen’s access</h2>
-              <p>Checked as you complete setup</p>
+              <h2>{ui("This screen’s access")}</h2>
+              <p>{ui("Checked as you complete setup")}</p>
             </header>
             <ul>
               <li>
                 <MiseIcon name="link" size={20} />
                 <div>
-                  <strong>Paired by the owner</strong>
+                  <strong>{ui("Paired by the owner")}</strong>
                   <p>
-                    A code selects the request. The owner compares and approves
-                    it.
+                    {ui("A code selects the request. The owner compares and approves it.")}
                   </p>
                 </div>
                 <span className={enrolled ? 'device-positive' : 'device-muted'}>
-                  {enrolled ? 'Paired' : 'Waiting'}
+                  {enrolled ? ui("Paired") : ui("Waiting")}
                 </span>
               </li>
               <li>
                 <MiseIcon name="checkCircle" size={20} />
                 <div>
-                  <strong>Your staff PIN</strong>
+                  <strong>{ui("Your staff PIN")}</strong>
                   <p>
-                    Sign in as yourself. No owner phone sign-in is needed here.
+                    {ui("Sign in as yourself. No owner phone sign-in is needed here.")}
                   </p>
                 </div>
                 <span className={access ? 'device-positive' : 'device-muted'}>
-                  {access ? 'Verified' : 'Waiting'}
+                  {access ? ui("Verified") : ui("Waiting")}
                 </span>
               </li>
               <li>
                 <MiseIcon name="store" size={20} />
                 <div>
-                  <strong>One outlet</strong>
+                  <strong>{ui("One outlet")}</strong>
                   <p>
                     {enrolled
                       ? outlet
-                      : 'The owner chooses the outlet and screen mode.'}
+                      : ui("The owner chooses the outlet and screen mode.")}
                   </p>
                 </div>
                 <span className="device-muted">
                   {enrolled
                     ? enrolled.credential.device.mode === 'kitchen'
-                      ? 'Kitchen'
-                      : 'Counter'
-                    : 'Not paired'}
+                      ? ui("Kitchen")
+                      : ui("Counter")
+                    : ui("Not paired")}
                 </span>
               </li>
             </ul>
             <section>
-              <h2>Optional: install</h2>
+              <h2>{ui("Optional: install")}</h2>
               <p>
                 {install.installed
-                  ? 'Installed in this browser.'
-                  : 'Add Mise to your home screen for a full-screen icon. The browser link works too.'}
+                  ? ui("Installed in this browser.")
+                  : ui("Add Mise to your home screen for a full-screen icon. The browser link works too.")}
               </p>
               {install.canPrompt && !install.installed ? (
                 <Button
@@ -861,7 +854,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
                   disabled={install.busy}
                   onClick={() => void installApp()}
                 >
-                  Install on this device
+                  {ui("Install on this device")}
                 </Button>
               ) : null}
               {install.message ? <p role="status">{install.message}</p> : null}
@@ -869,8 +862,7 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
             <footer>
               <MiseIcon name="checkCircle" size={18} />
               <p>
-                The owner can revoke a paired screen at any time. PIN digits are
-                never saved on it.
+                {ui("The owner can revoke a paired screen at any time. PIN digits are never saved on it.")}
               </p>
             </footer>
           </Card>

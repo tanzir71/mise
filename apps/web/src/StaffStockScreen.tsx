@@ -1,3 +1,4 @@
+import {ui} from './interface-language';
 import { useEffect, useMemo, useRef, useState, useCallback, memo } from 'react';
 import { Button, Card } from '@mise/ui/primitives.tsx';
 import { Modal } from '@mise/ui/Modal.tsx';
@@ -77,8 +78,8 @@ function StockValue({
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        {open ? 'Hide' : 'Show'} full {label} ({stockQuantityText(text.length)}{' '}
-        characters)
+        {open ? ui("Hide") : ui("Show")} {ui("full")} {label} ({stockQuantityText(text.length)}{' '}
+        {ui("characters)")}
       </Button>
       <span className="staff-stock-long-full" hidden={!open}>
         {text}
@@ -87,7 +88,7 @@ function StockValue({
   );
 }
 const itemLabel = (item: StaffStockItem) =>
-  item.name.length <= 4096 ? item.name : 'stock item ' + item.id;
+  item.name.length <= 4096 ? item.name : ui("stock item") + ' ' + item.id;
 const StockSourceDetails = memo(function StockSourceDetails({
   label,
   value,
@@ -119,12 +120,12 @@ const failure = (error: unknown) =>
   error instanceof ScreenStorageError ||
   error instanceof CommandRequestError
     ? error.message
-    : 'This stock request is unconfirmed. Keep the original or tell the manager by hand.';
+    : ui("This stock request is unconfirmed. Keep the original or tell the manager by hand.");
 const need = (item: StaffStockItem) => {
   try {
     return stockQuantityText(stockToOrder(item));
   } catch {
-    return 'Review pack size';
+    return ui("Review pack size");
   }
 };
 type Adjustment = {
@@ -148,17 +149,17 @@ const CountRow = memo(function CountRow({
   return (
     <div role="row" className="staff-stock-count-row">
       <div role="rowheader">
-        <StockValue text={item.name} label="item name" />
-        <StockValue text={item.unit} label="unit" />
+        <StockValue text={item.name} label={ui("item name")} />
+        <StockValue text={item.unit} label={ui("unit")} />
       </div>
       <div role="cell">{stockQuantityText(item.onHand)}</div>
       <div role="cell">
         <label>
-          <span className="sr-only">Counted {itemLabel(item)}</span>
+          <span className="sr-only">{ui("Counted")} {itemLabel(item)}</span>
           <input
             inputMode="decimal"
             value={value}
-            placeholder="Not counted"
+            placeholder={ui("Not counted")}
             disabled={disabled}
             onChange={(e) => onChange(item.id, e.target.value)}
           />
@@ -232,7 +233,7 @@ export function StaffStockScreen({
       setQuick(text);
       setPreview(null);
     },
-    () => setError('Could not hear the stock update. Type it and review.'),
+    () => setError(ui("Could not hear the stock update. Type it and review.")),
   );
   const countChanged = useCallback(
     (id: string, value: string) =>
@@ -330,17 +331,17 @@ export function StaffStockScreen({
       const page = await reader.read(more ? next : null);
       setPages((before) => (more ? [...before, page] : [page]));
       setDenied(false);
-      setNotice('Current quantities checked.');
+      setNotice(ui("Current quantities checked."));
     });
   }
   async function copy(text: string) {
     setManualText('');
     try {
       await navigator.clipboard.writeText(text);
-      setNotice('Copied. Pass this note to the manager.');
+      setNotice(ui("Copied. Pass this note to the manager."));
     } catch {
       setManualText(text);
-      setNotice('Select and copy the complete note below.');
+      setNotice(ui("Select and copy the complete note below."));
     }
   }
   function downloadArchive(
@@ -370,8 +371,8 @@ export function StaffStockScreen({
     } else
       setNotice(
         result.state === 'applied'
-          ? 'The original stock change was already recorded.'
-          : 'The unfinished request was closed.',
+          ? ui("The original stock change was already recorded.")
+          : ui("The unfinished request was closed."),
       );
   }
   async function capture(
@@ -475,7 +476,7 @@ export function StaffStockScreen({
             reason: 'count',
             quantity: parseStockQuantity(counts[item.id])!,
             source: 'count',
-            note: 'Physical count',
+            note: ui("Physical count"),
             eventId: i === 0 ? id : newInboxId(),
             moveId: newInboxId(),
           })),
@@ -493,10 +494,10 @@ export function StaffStockScreen({
       );
       setNotice(
         result.state === 'applied'
-          ? 'This original change was recorded.'
+          ? ui("This original change was recorded.")
           : result.state === 'closed'
-            ? 'The unfinished request was closed.'
-            : 'The original is still unconfirmed. Review it before changing a quantity.',
+            ? ui("The unfinished request was closed.")
+            : ui("The original is still unconfirmed. Review it before changing a quantity."),
       );
     });
   }
@@ -542,11 +543,11 @@ export function StaffStockScreen({
         item,
         reason: 'count',
         quantity: String(stockNumber(stockAtoms(item.onHand) + delta)),
-        note: 'On hand count',
+        note: ui("On hand count"),
         at: Date.now(),
       });
     } catch {
-      setError('Use a supported nonnegative quantity.');
+      setError(ui("Use a supported nonnegative quantity."));
     }
   }
   const selectedCount = items.filter((item) => counts[item.id]?.trim()),
@@ -577,7 +578,7 @@ export function StaffStockScreen({
     pages[0]?.outletName ??
     (source.state.phase === 'signed-in'
       ? (JSON.parse(source.state.outletNameJson) as string)
-      : 'Your outlet');
+      : ui("Your outlet"));
   return (
     <main className="staff-stock" aria-busy={busy}>
       <header className="staff-stock-heading">
@@ -585,12 +586,12 @@ export function StaffStockScreen({
           <p>{outlet}</p>
           <h1>
             {view === 'count'
-              ? 'Night count'
+              ? ui("Night count")
               : view === 'saved'
-                ? 'My stock requests'
-                : 'Stock'}
+                ? ui("My stock requests")
+                : ui("Stock")}
           </h1>
-          <p>Use your own PIN. Compare current quantities before saving.</p>
+          <p>{ui("Use your own PIN. Compare current quantities before saving.")}</p>
         </div>
         <div>
           <Button
@@ -602,7 +603,7 @@ export function StaffStockScreen({
             }}
           >
             <StockIcon name="history" />
-            My requests {originals.length || ''}
+            {ui("My requests")} {originals.length || ''}
           </Button>
           {view !== 'count' ? (
             <Button
@@ -615,7 +616,7 @@ export function StaffStockScreen({
               }}
             >
               <StockIcon name="count" />
-              Count
+              {ui("Count")}
             </Button>
           ) : (
             <Button
@@ -623,15 +624,14 @@ export function StaffStockScreen({
               disabled={busy}
               onClick={() => setView('stock')}
             >
-              Back to stock
+              {ui("Back to stock")}
             </Button>
           )}
         </div>
       </header>
       {!online ? (
         <p className="staff-stock-note" role="status">
-          Offline. Saved originals stay on this screen. You can close an
-          unfinished request or copy a note for the manager.
+          {ui("Offline. Saved originals stay on this screen. You can close an unfinished request or copy a note for the manager.")}
         </p>
       ) : null}
       {error ? (
@@ -643,15 +643,15 @@ export function StaffStockScreen({
       <div className="staff-stock-tools">
         <small>
           {pages.length && !denied
-            ? 'Checked ' + stamp(pages[pages.length - 1].serverAt)
-            : 'No current stock read'}
+            ? ui("Checked") + ' ' + stamp(pages[pages.length - 1].serverAt)
+            : ui("No current stock read")}
         </small>
         <Button
           kind="secondary"
           disabled={busy || !ready || hasCountDraft}
           onClick={() => refresh()}
         >
-          Refresh stock
+          {ui("Refresh stock")}
         </Button>
         <Button
           kind="secondary"
@@ -663,18 +663,17 @@ export function StaffStockScreen({
             )
           }
         >
-          Copy note for manager
+          {ui("Copy note for manager")}
         </Button>
       </div>
       {hasCountDraft ? (
         <p>
-          Your entered counts stay with their original loaded items. Finish this
-          count before refreshing stock.
+          {ui("Your entered counts stay with their original loaded items. Finish this count before refreshing stock.")}
         </p>
       ) : null}
       {manualText ? (
         <label>
-          Note for manual copy
+          {ui("Note for manual copy")}
           <textarea
             ref={manual}
             rows={5}
@@ -689,38 +688,34 @@ export function StaffStockScreen({
           kind="secondary"
           onClick={() =>
             setNotice(
-              'You passed the note on. Stock changes still need their actual recorded outcome.',
+              ui("You passed the note on. Stock changes still need their actual recorded outcome."),
             )
           }
         >
-          I told the manager
+          {ui("I told the manager")}
         </Button>
       ) : null}
       {!storageReady ? (
         <Card>
-          <h2>Keep this screen open</h2>
+          <h2>{ui("Keep this screen open")}</h2>
           <p>
-            The browser could not verify or save its stock originals. Keep the
-            existing data and tell the manager the change by hand.
+            {ui("The browser could not verify or save its stock originals. Keep the existing data and tell the manager the change by hand.")}
           </p>
         </Card>
       ) : null}
       {originals.length >= staffStockOriginalLimit ? (
         <Card>
-          <h2>Keep the saved history</h2>
+          <h2>{ui("Keep the saved history")}</h2>
           <p>
-            This screen has reached its saved-request capacity. Keep the
-            complete originals. Open My requests to save and verify an archive,
-            or tell the manager the next change by hand.
+            {ui("This screen has reached its saved-request capacity. Keep the complete originals. Open My requests to save and verify an archive, or tell the manager the next change by hand.")}
           </p>
         </Card>
       ) : null}
       {pending ? (
         <Card className="staff-stock-pending">
-          <h2>Finish your saved request first</h2>
+          <h2>{ui("Finish your saved request first")}</h2>
           <p>
-            The complete original is retained. Check its actual outcome or
-            review a current comparison before sending another change.
+            {ui("The complete original is retained. Check its actual outcome or review a current comparison before sending another change.")}
           </p>
           <Button
             kind="secondary"
@@ -730,16 +725,15 @@ export function StaffStockScreen({
               setExpanded(pending.intent.command.id);
             }}
           >
-            Open saved request
+            {ui("Open saved request")}
           </Button>
         </Card>
       ) : null}
       {view !== 'saved' && (!items.length || denied) ? (
         <Card>
-          <h2>{denied ? 'Current stock access changed' : 'No stock loaded'}</h2>
+          <h2>{denied ? ui("Current stock access changed") : ui("No stock loaded")}</h2>
           <p>
-            The manager enables Update stock for this outlet. Your own saved
-            requests remain available for inspection, closure and manual copy.
+            {ui("The manager enables Update stock for this outlet. Your own saved requests remain available for inspection, closure and manual copy.")}
           </p>
         </Card>
       ) : null}
@@ -752,13 +746,13 @@ export function StaffStockScreen({
                 quickReview();
               }}
             >
-              <label htmlFor="staff-stock-quick">Quick update</label>
+              <label htmlFor="staff-stock-quick">{ui("Quick update")}</label>
               <div>
                 <input
                   id="staff-stock-quick"
                   value={quick}
                   maxLength={8000}
-                  placeholder="used 2 kg chicken, got 10 L oil"
+                  placeholder={ui("used 2 kg chicken, got 10 L oil")}
                   disabled={busy || !canAdjust}
                   onChange={(e) => {
                     speech.cancel();
@@ -770,7 +764,7 @@ export function StaffStockScreen({
                   <Button
                     kind="ghost"
                     type="button"
-                    aria-label="Say stock update"
+                    aria-label={ui("Say stock update")}
                     disabled={busy || !canAdjust || speech.listening}
                     onClick={speech.start}
                   >
@@ -782,28 +776,27 @@ export function StaffStockScreen({
                   type="submit"
                   disabled={busy || !canAdjust || !quick.trim()}
                 >
-                  Review
+                  {ui("Review")}
                 </Button>
               </div>
             </form>
             <p>
-              Type the items and quantities. Every change is shown before
-              saving.
+              {ui("Type the items and quantities. Every change is shown before saving.")}
             </p>
             {preview ? (
               <div className="staff-stock-preview">
                 {preview.changes.map((change) => (
                   <p key={change.id}>
-                    <StockValue text={change.name} label="item name" /> ·{' '}
+                    <StockValue text={change.name} label={ui("item name")} /> ·{' '}
                     {stockQuantityText(change.before)} →{' '}
                     {stockQuantityText(change.after)}{' '}
-                    <StockValue text={change.unit} label="unit" />
+                    <StockValue text={change.unit} label={ui("unit")} />
                   </p>
                 ))}
                 {preview.issues.map((issue, i) => (
                   <p role="alert" key={i}>
                     {issue.clause}:{' '}
-                    <StockValue text={issue.message} label="review message" />
+                    <StockValue text={issue.message} label={ui("review message")} />
                   </p>
                 ))}
                 <Button
@@ -815,7 +808,7 @@ export function StaffStockScreen({
                   }
                   onClick={quickSave}
                 >
-                  Compare current quantities
+                  {ui("Compare current quantities")}
                 </Button>
               </div>
             ) : null}
@@ -823,14 +816,14 @@ export function StaffStockScreen({
           <div
             className="staff-stock-filters"
             role="group"
-            aria-label="Stock filters"
+            aria-label={ui("Stock filters")}
           >
             {[
-              ['all', 'All ' + items.length],
-              ['low', 'Low ' + low.length],
+              ['all', ui("All") + ' ' + items.length],
+              ['low', ui("Low") + ' ' + low.length],
               ...categories.map((c, index) => [
                 'category:' + c,
-                c.length <= 4096 ? c : 'Imported category ' + (index + 1),
+                c.length <= 4096 ? c : ui("Imported category") + ' ' + (index + 1),
               ]),
             ].map(([key, label]) => (
               <Button
@@ -847,11 +840,11 @@ export function StaffStockScreen({
             .filter((c) => c.length > 4096)
             .map((c) => (
               <p key={c}>
-                <StockValue text={c} label="category" />
+                <StockValue text={c} label={ui("category")} />
               </p>
             ))}
           <label className="staff-stock-search">
-            Search stock
+            {ui("Search stock")}
             <input
               type="search"
               value={search}
@@ -859,35 +852,35 @@ export function StaffStockScreen({
             />
           </label>
           <div className="staff-stock-columns">
-            <span>Item</span>
-            <span>On hand (tap to review)</span>
+            <span>{ui("Item")}</span>
+            <span>{ui("On hand (tap to review)")}</span>
           </div>
           <Card className="staff-stock-list">
             {visible.map((item) => (
               <div key={item.id} className="staff-stock-item">
                 <div>
                   <div className="staff-stock-name">
-                    <StockValue text={item.name} label="item name" /> ·{' '}
-                    <StockValue text={item.unit} label="unit" />
+                    <StockValue text={item.name} label={ui("item name")} /> ·{' '}
+                    <StockValue text={item.unit} label={ui("unit")} />
                   </div>
                   {item.name.length > 4096 ? (
                     <small>
-                      Item <code>{item.id}</code>
+                      {ui("Item")} <code>{item.id}</code>
                     </small>
                   ) : null}
                   {stockIsLow(item) ? (
                     <span className="staff-stock-low">
                       <StockIcon name="low-dot" />
-                      Low
+                      {ui("Low")}
                     </span>
                   ) : null}
                   {item.nameLocal ? (
                     <div lang="bn" className="staff-stock-local">
-                      <StockValue text={item.nameLocal} label="local name" />
+                      <StockValue text={item.nameLocal} label={ui("local name")} />
                     </div>
                   ) : null}
                   <small>
-                    Target (par) {stockQuantityText(item.target)} · To order{' '}
+                    {ui("Target (par)")} {stockQuantityText(item.target)} {ui("· To order")}{' '}
                     {need(item)}
                   </small>
                 </div>
@@ -895,7 +888,7 @@ export function StaffStockScreen({
                   <Button
                     kind="ghost"
                     disabled={busy || !canAdjust || item.onHand < 1}
-                    aria-label={'Decrease ' + itemLabel(item)}
+                    aria-label={ui("Decrease") + ' ' + itemLabel(item)}
                     onClick={() => step(item, -1000n)}
                   >
                     <StockIcon name="minus" />
@@ -904,7 +897,7 @@ export function StaffStockScreen({
                     kind="ghost"
                     disabled={busy || !canAdjust}
                     aria-label={
-                      'Review on hand ' +
+                      ui("Review on hand") + ' ' +
                       itemLabel(item) +
                       ', ' +
                       stockQuantityText(item.onHand)
@@ -924,7 +917,7 @@ export function StaffStockScreen({
                   <Button
                     kind="ghost"
                     disabled={busy || !canAdjust}
-                    aria-label={'Increase ' + itemLabel(item)}
+                    aria-label={ui("Increase") + ' ' + itemLabel(item)}
                     onClick={() => step(item, 1000n)}
                   >
                     <StockIcon name="plus" />
@@ -933,7 +926,7 @@ export function StaffStockScreen({
               </div>
             ))}
           </Card>
-          {!visible.length ? <p>No loaded items match this filter.</p> : null}
+          {!visible.length ? <p>{ui("No loaded items match this filter.")}</p> : null}
           <div className="staff-stock-adjust-actions">
             {(['used', 'received', 'waste'] as const).map((reason) => (
               <Button
@@ -951,10 +944,10 @@ export function StaffStockScreen({
                 }
               >
                 {reason === 'used'
-                  ? 'Used stock'
+                  ? ui("Used stock")
                   : reason === 'received'
-                    ? 'Received stock'
-                    : 'Waste'}
+                    ? ui("Received stock")
+                    : ui("Waste")}
               </Button>
             ))}
           </div>
@@ -963,20 +956,19 @@ export function StaffStockScreen({
       {view === 'count' && items.length && !denied ? (
         <Card className="staff-stock-count">
           <header>
-            <h2>Physical count</h2>
+            <h2>{ui("Physical count")}</h2>
             <p>
-              Enter only what you counted. Blank items remain unchanged. Each
-              request supports up to 1,000 counted items.
+              {ui("Enter only what you counted. Blank items remain unchanged. Each request supports up to 1,000 counted items.")}
             </p>
             <p>
-              {selectedCount.length} of {items.length} loaded items entered
+              {selectedCount.length} {ui("of")} {items.length} {ui("loaded items entered")}
             </p>
           </header>
-          <div role="table" aria-label="Physical stock count">
+          <div role="table" aria-label={ui("Physical stock count")}>
             <div role="row" className="staff-stock-count-row">
-              <span role="columnheader">Item</span>
-              <span role="columnheader">Expected</span>
-              <span role="columnheader">Counted</span>
+              <span role="columnheader">{ui("Item")}</span>
+              <span role="columnheader">{ui("Expected")}</span>
+              <span role="columnheader">{ui("Counted")}</span>
             </div>
             {items.map((item) => (
               <CountRow
@@ -990,13 +982,12 @@ export function StaffStockScreen({
           </div>
           {countInvalid ? (
             <p role="alert">
-              Use a nonnegative quantity with at most three decimals.
+              {ui("Use a nonnegative quantity with at most three decimals.")}
             </p>
           ) : null}
           {selectedCount.length > 1000 ? (
             <p role="alert">
-              Save at most 1,000 counts in one request. Keep the other items for
-              another count.
+              {ui("Save at most 1,000 counts in one request. Keep the other items for another count.")}
             </p>
           ) : null}
           <Button
@@ -1009,7 +1000,7 @@ export function StaffStockScreen({
             }
             onClick={saveCounts}
           >
-            Compare {selectedCount.length || ''}{' '}
+            {ui("Compare")} {selectedCount.length || ''}{' '}
             {selectedCount.length === 1 ? 'count' : 'counts'}
           </Button>
         </Card>
@@ -1020,42 +1011,41 @@ export function StaffStockScreen({
           disabled={busy || Boolean(comparison)}
           onClick={() => refresh(true)}
         >
-          Load more stock
+          {ui("Load more stock")}
         </Button>
       ) : null}
       {comparison ? (
         <Card
           className="staff-stock-comparison"
           role="region"
-          aria-label="Current stock comparison"
+          aria-label={ui("Current stock comparison")}
         >
-          <h2>Review current quantities</h2>
+          <h2>{ui("Review current quantities")}</h2>
           <p>
-            Confirming records this physical change. The original report and
-            time remain retained.
+            {ui("Confirming records this physical change. The original report and time remain retained.")}
           </p>
           {comparison.packet.review.lines.map((line, i) => (
             <div className="staff-stock-comparison-line" key={line.itemId}>
               <StockValue
                 text={comparison.packet.review.items[i].name}
-                label="item name"
+                label={ui("item name")}
               />
               <strong>
                 {stockQuantityText(line.before)} →{' '}
                 {stockQuantityText(line.after)}{' '}
                 <StockValue
                   text={comparison.packet.review.items[i].unit}
-                  label="unit"
+                  label={ui("unit")}
                 />
               </strong>
               {comparison.packet.review.withdrawn.includes(line.itemId) ? (
                 <small>
-                  A previous movement was withdrawn. Check this item carefully.
+                  {ui("A previous movement was withdrawn. Check this item carefully.")}
                 </small>
               ) : null}
             </div>
           ))}
-          <p>Comparison expires {stamp(comparison.packet.review.expiresAt)}.</p>
+          <p>{ui("Comparison expires")} {stamp(comparison.packet.review.expiresAt)}.</p>
           <div className="staff-stock-buttons">
             <Button
               disabled={busy}
@@ -1069,22 +1059,22 @@ export function StaffStockScreen({
                   setComparison(null);
                   setNotice(
                     outcome.state === 'applied'
-                      ? 'Stock change recorded. Check the actual receipt in My requests.'
-                      : 'The unfinished request was closed.',
+                      ? ui("Stock change recorded. Check the actual receipt in My requests.")
+                      : ui("The unfinished request was closed."),
                   );
                   setPages([]);
                   setView('saved');
                 });
               }}
             >
-              Confirm quantities
+              {ui("Confirm quantities")}
             </Button>
             <Button
               kind="secondary"
               disabled={busy}
               onClick={() => setComparison(null)}
             >
-              Keep original for later
+              {ui("Keep original for later")}
             </Button>
           </div>
         </Card>
@@ -1092,23 +1082,19 @@ export function StaffStockScreen({
       {view === 'saved' ? (
         <section
           className="staff-stock-history"
-          aria-label="My saved stock requests"
+          aria-label={ui("My saved stock requests")}
         >
           <Card
             className="staff-stock-original"
             role="region"
-            aria-label="Stock archive files"
+            aria-label={ui("Stock archive files")}
           >
-            <h2>Keep your stock history</h2>
+            <h2>{ui("Keep your stock history")}</h2>
             <p>
-              Save complete recorded or closed originals to a private file.
-              Nothing is removed until you select that saved file and explicitly
-              remove its verified copies. Unconfirmed requests stay here.
+              {ui("Save complete recorded or closed originals to a private file. Nothing is removed until you select that saved file and explicitly remove its verified copies. Unconfirmed requests stay here.")}
             </p>
             <p>
-              Each file holds up to 64 MiB of complete originals. You can reopen
-              it on this enrolled screen with your own PIN, check the actual
-              receipt and restore an original for review or undo.
+              {ui("Each file holds up to 64 MiB of complete originals. You can reopen it on this enrolled screen with your own PIN, check the actual receipt and restore an original for review or undo.")}
             </p>
             <Button
               kind="secondary"
@@ -1122,15 +1108,15 @@ export function StaffStockScreen({
                   setArchiveVerified(false);
                   downloadArchive(reader, file);
                   setNotice(
-                    'Archive prepared. Select the saved file to verify every byte before removing its completed copies.',
+                    ui("Archive prepared. Select the saved file to verify every byte before removing its completed copies."),
                   );
                 })
               }
             >
-              Save completed stock archive
+              {ui("Save completed stock archive")}
             </Button>
             <label>
-              Open a stock archive
+              {ui("Open a stock archive")}
               <input
                 type="file"
                 accept="application/json,.json"
@@ -1149,7 +1135,7 @@ export function StaffStockScreen({
                       ),
                     );
                     setNotice(
-                      'Archive opened. Saved requests are historical; we will check the recorded result before restoring one.',
+                      ui("Archive opened. Saved requests are historical; we will check the recorded result before restoring one."),
                     );
                   });
                 }}
@@ -1160,22 +1146,19 @@ export function StaffStockScreen({
             <Card
               className="staff-stock-original"
               role="region"
-              aria-label="Verify saved stock archive"
+              aria-label={ui("Verify saved stock archive")}
             >
-              <h2>Verify your saved stock archive</h2>
+              <h2>{ui("Verify your saved stock archive")}</h2>
               <p>
-                {archivePlan.count} completed{' '}
-                {archivePlan.count === 1 ? 'original' : 'originals'} in this
-                file · {archivePlan.retained} retained on this screen after
-                removal.
+                {archivePlan.count} {ui("completed")}{' '}
+                {archivePlan.count === 1 ? 'original' : 'originals'} {ui("in this file ·")} {archivePlan.retained} {ui("retained on this screen after removal.")}
               </p>
               <code>{archivePlan.filename}</code>
               <p>
-                Keep this file private. Selecting the downloaded file verifies
-                its complete contents before you can remove those local copies.
+                {ui("Keep this file private. Selecting the downloaded file verifies its complete contents before you can remove those local copies.")}
               </p>
               <label>
-                Select the saved stock archive file
+                {ui("Select the saved stock archive file")}
                 <input
                   type="file"
                   accept="application/json,.json"
@@ -1194,7 +1177,7 @@ export function StaffStockScreen({
                       );
                       setArchiveVerified(true);
                       setNotice(
-                        'The saved stock archive matches every byte. Its originals remain here until you explicitly remove them.',
+                        ui("The saved stock archive matches every byte. Its originals remain here until you explicitly remove them."),
                       );
                     });
                   }}
@@ -1215,14 +1198,14 @@ export function StaffStockScreen({
                       setComparison(null);
                       setNotice(
                         result.removed +
-                          ' completed copies removed from this screen; ' +
+                          ' ' + ui('completed copies removed from this screen;') + ' ' +
                           result.retained +
-                          ' originals retained. Keep the saved archive. Stock quantities and server history are unchanged.',
+                          ' ' + ui('originals retained. Keep the saved archive. Stock quantities and server history are unchanged.'),
                       );
                     })
                   }
                 >
-                  Remove verified stock copies
+                  {ui("Remove verified stock copies")}
                 </Button>
                 <Button
                   kind="secondary"
@@ -1233,14 +1216,14 @@ export function StaffStockScreen({
                     )
                   }
                 >
-                  Download archive again
+                  {ui("Download archive again")}
                 </Button>
                 <Button
                   kind="secondary"
                   disabled={busy}
                   onClick={() => void copy(archivePlan.contents)}
                 >
-                  Copy archive text
+                  {ui("Copy archive text")}
                 </Button>
                 <Button
                   kind="secondary"
@@ -1250,7 +1233,7 @@ export function StaffStockScreen({
                     setArchiveVerified(false);
                   }}
                 >
-                  Keep copies here
+                  {ui("Keep copies here")}
                 </Button>
               </div>
             </Card>
@@ -1259,18 +1242,17 @@ export function StaffStockScreen({
             <Card
               className="staff-stock-original"
               role="region"
-              aria-label="Opened stock archive"
+              aria-label={ui("Opened stock archive")}
             >
-              <h2>Archived originals</h2>
+              <h2>{ui("Archived originals")}</h2>
               <p>
-                {openedArchive.actions.length} complete historical{' '}
-                {openedArchive.actions.length === 1 ? 'original' : 'originals'}.
-                These are not current stock quantities.
+                {openedArchive.actions.length} {ui("complete historical")}{' '}
+                {openedArchive.actions.length === 1 ? 'original' : 'originals'}{ui(". These are not current stock quantities.")}
               </p>
               <p>
                 {openedArchive.verified
-                  ? 'This is the exact file saved by this screen. We will check the original recorded result before restoring it.'
-                  : 'This screen cannot verify this file as its saved archive. Keep it as historical source or copy it for the manager; it cannot restore local history.'}
+                  ? ui("This is the exact file saved by this screen. We will check the original recorded result before restoring it.")
+                  : ui("This screen cannot verify this file as its saved archive. Keep it as historical source or copy it for the manager; it cannot restore local history.")}
               </p>
               {openedArchive.actions.map((row) => (
                 <div
@@ -1279,7 +1261,7 @@ export function StaffStockScreen({
                 >
                   <p>
                     {stamp(row.intent.command.occurredAt)} ·{' '}
-                    {row.outcome?.state === 'applied' ? 'Recorded' : 'Closed'} ·{' '}
+                    {row.outcome?.state === 'applied' ? ui("Recorded") : ui("Closed")} ·{' '}
                     {row.intent.items.length}{' '}
                     {row.intent.items.length === 1 ? 'item' : 'items'}
                   </p>
@@ -1298,13 +1280,13 @@ export function StaffStockScreen({
                           setComparison(null);
                           setNotice(
                             result.restored
-                              ? 'Own original restored after checking its actual receipt. Review current stock separately before undo.'
-                              : 'This complete original is already saved on this screen.',
+                              ? ui("Own original restored after checking its actual receipt. Review current stock separately before undo.")
+                              : ui("This complete original is already saved on this screen."),
                           );
                         })
                       }
                     >
-                      Check and restore original{' '}
+                      {ui("Check and restore original")}{' '}
                       {row.intent.command.id.slice(-8)}
                     </Button>
                     <Button
@@ -1313,12 +1295,12 @@ export function StaffStockScreen({
                         void copy(JSON.stringify(row.intent, null, 2))
                       }
                     >
-                      Copy archived original {row.intent.command.id.slice(-8)}
+                      {ui("Copy archived original")} {row.intent.command.id.slice(-8)}
                     </Button>
                   </div>
                   <StockSourceDetails
                     label={
-                      'Complete archived source ' +
+                      ui("Complete archived source") + ' ' +
                       row.intent.command.id.slice(-8)
                     }
                     value={row}
@@ -1330,13 +1312,13 @@ export function StaffStockScreen({
                 disabled={busy}
                 onClick={() => setOpenedArchive(null)}
               >
-                Close archive view
+                {ui("Close archive view")}
               </Button>
             </Card>
           ) : null}
           {!originals.length ? (
             <Card>
-              <p>No saved stock requests for your PIN on this screen.</p>
+              <p>{ui("No saved stock requests for your PIN on this screen.")}</p>
             </Card>
           ) : null}
           {[...originals].reverse().map((row) => {
@@ -1347,18 +1329,18 @@ export function StaffStockScreen({
                 <header>
                   <h2>
                     {row.intent.command.type === 'stock.undo'
-                      ? 'Undo'
+                      ? ui("Undo")
                       : row.intent.command.type === 'stock.batch'
-                        ? 'Stock batch'
-                        : 'Stock change'}{' '}
+                        ? ui("Stock batch")
+                        : ui("Stock change")}{' '}
                     ·{' '}
                     {row.outcome?.state === 'applied'
-                      ? 'Recorded'
+                      ? ui("Recorded")
                       : row.outcome?.state === 'closed'
-                        ? 'Closed'
+                        ? ui("Closed")
                         : row.closeRequested
-                          ? 'Closure saved locally'
-                          : 'Unconfirmed'}
+                          ? ui("Closure saved locally")
+                          : ui("Unconfirmed")}
                   </h2>
                   <p>
                     {stamp(row.intent.command.occurredAt)} ·{' '}
@@ -1373,14 +1355,14 @@ export function StaffStockScreen({
                     disabled={busy}
                     onClick={() => setExpanded(isOpen ? null : id)}
                   >
-                    {isOpen ? 'Hide original' : 'Show original'}
+                    {isOpen ? ui("Hide original") : ui("Show original")}
                   </Button>
                   <Button
                     kind="secondary"
                     disabled={busy}
                     onClick={() => recover(row)}
                   >
-                    Check saved request
+                    {ui("Check saved request")}
                   </Button>
                   {isPending(row) ? (
                     <>
@@ -1388,14 +1370,14 @@ export function StaffStockScreen({
                         disabled={busy || row.closeRequested || denied}
                         onClick={() => void run((reader) => review(reader, id))}
                       >
-                        Review current stock
+                        {ui("Review current stock")}
                       </Button>
                       <Button
                         kind="secondary"
                         disabled={busy}
                         onClick={() => recover(row, true)}
                       >
-                        Close unfinished request
+                        {ui("Close unfinished request")}
                       </Button>
                     </>
                   ) : null}
@@ -1405,27 +1387,27 @@ export function StaffStockScreen({
                       void copy(JSON.stringify(row.intent, null, 2))
                     }
                   >
-                    Copy complete original
+                    {ui("Copy complete original")}
                   </Button>
                 </div>
                 {isOpen ? (
                   <>
                     <p>
-                      Original PIN session:{' '}
+                      {ui("Original PIN session:")}{' '}
                       <code>{row.intent.origin.sessionId}</code>
                     </p>
                     {row.intent.items.map((item, i) => (
                       <div className="staff-stock-original-line" key={item.id}>
                         <div className="staff-stock-name">
-                          <StockValue text={item.name} label="item name" /> ·{' '}
-                          <StockValue text={item.unit} label="unit" />
+                          <StockValue text={item.name} label={ui("item name")} /> ·{' '}
+                          <StockValue text={item.unit} label={ui("unit")} />
                         </div>
                         <small>
-                          Reported on hand {stockQuantityText(item.onHand)}
+                          {ui("Reported on hand")} {stockQuantityText(item.onHand)}
                         </small>
                         {row.outcome?.receipt ? (
                           <p>
-                            Recorded{' '}
+                            {ui("Recorded")}{' '}
                             {stockQuantityText(
                               row.outcome.receipt.reviewed[i].before,
                             )}{' '}
@@ -1449,13 +1431,13 @@ export function StaffStockScreen({
                             disabled={busy}
                             onClick={() => undo(row, item.id)}
                           >
-                            Review undo for {itemLabel(item)}
+                            {ui("Review undo for")} {itemLabel(item)}
                           </Button>
                         ) : null}
                       </div>
                     ))}
                     <StockSourceDetails
-                      label="Complete original source"
+                      label={ui("Complete original source")}
                       value={row.intent}
                     />
                   </>
@@ -1467,8 +1449,8 @@ export function StaffStockScreen({
       ) : null}
       <Modal
         open={adjust !== null}
-        title="Review a stock change"
-        closeLabel="Close stock editor"
+        title={ui("Review a stock change")}
+        closeLabel={ui("Close stock editor")}
         onClose={() => {
           if (!busy) setAdjust(null);
         }}
@@ -1484,7 +1466,7 @@ export function StaffStockScreen({
           {adjust ? (
             <>
               <label>
-                Item
+                {ui("Item")}
                 <select
                   disabled={busy}
                   value={adjust.item.id}
@@ -1502,13 +1484,13 @@ export function StaffStockScreen({
                   {items.map((item) => (
                     <option key={item.id} value={item.id}>
                       {itemLabel(item)} ·{' '}
-                      {item.unit.length <= 4096 ? item.unit : 'imported unit'}
+                      {item.unit.length <= 4096 ? item.unit : ui('imported unit')}
                     </option>
                   ))}
                 </select>
               </label>
               <label>
-                Change
+                {ui("Change")}
                 <select
                   value={adjust.reason}
                   disabled={busy}
@@ -1520,15 +1502,15 @@ export function StaffStockScreen({
                     })
                   }
                 >
-                  <option value="used">Used</option>
-                  <option value="received">Received</option>
-                  <option value="waste">Waste</option>
-                  <option value="count">Physical count</option>
+                  <option value="used">{ui("Used")}</option>
+                  <option value="received">{ui("Received")}</option>
+                  <option value="waste">{ui("Waste")}</option>
+                  <option value="count">{ui("Physical count")}</option>
                 </select>
               </label>
               <label>
                 <span className="staff-stock-unit-caption">
-                  Quantity{' '}
+                  {ui("Quantity")}{' '}
                   {adjust.item.unit.length <= 4096
                     ? '(' + adjust.item.unit + ')'
                     : ''}
@@ -1549,18 +1531,18 @@ export function StaffStockScreen({
                 {adjust.quantity.trim() &&
                 parseStockQuantity(adjust.quantity) === null ? (
                   <small role="alert">
-                    Use a nonnegative quantity with at most three decimals.
+                    {ui("Use a nonnegative quantity with at most three decimals.")}
                   </small>
                 ) : null}
               </label>
               {adjust.item.unit.length > 4096 ? (
                 <div>
-                  <p>Complete imported unit</p>
-                  <StockValue text={adjust.item.unit} label="unit" />
+                  <p>{ui("Complete imported unit")}</p>
+                  <StockValue text={adjust.item.unit} label={ui("unit")} />
                 </div>
               ) : null}
               <label>
-                Note
+                {ui("Note")}
                 <textarea
                   value={adjust.note}
                   maxLength={1000}
@@ -1570,7 +1552,7 @@ export function StaffStockScreen({
                   }
                 />
               </label>
-              <p>Original report time: {stamp(adjust.at)}</p>
+              <p>{ui("Original report time:")} {stamp(adjust.at)}</p>
               <Button
                 type="submit"
                 disabled={
@@ -1581,7 +1563,7 @@ export function StaffStockScreen({
                     parseStockQuantity(adjust.quantity) === 0)
                 }
               >
-                Compare current quantities
+                {ui("Compare current quantities")}
               </Button>
             </>
           ) : null}

@@ -1,3 +1,4 @@
+import { ui, bangla } from './interface-language';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { StaffDeviceAccess } from '@mise/core/device-access';
@@ -43,12 +44,14 @@ export default function KitchenPrep({
     setPreview(undefined);
     try {
       if (file.size > 200000)
-        throw Error('Choose a Mise prep file up to 200 KB.');
+        throw Error(ui('Choose a Mise prep file up to 200 KB.'));
       const value = JSON.parse(await file.text());
       setPreview(readPrepSheet(value, access, Date.now()));
     } catch {
       setError(
-        'Choose a valid Mise prep file for this kitchen and the coming week.',
+        ui(
+          'Choose a valid Mise prep file for this kitchen and the coming week.',
+        ),
       );
     } finally {
       setBusy(false);
@@ -70,12 +73,14 @@ export default function KitchenPrep({
   return (
     <details className="kitchen-prep">
       <summary>
-        Daily prep · {current.length} {current.length === 1 ? 'list' : 'lists'}
+        {ui('Daily prep ·')} {current.length}{' '}
+        {bangla ? 'তালিকা' : current.length === 1 ? 'list' : 'lists'}
       </summary>
       {current.map((s) => (
         <section key={s.id}>
           <h2>
-            {s.day} · {s.source === 'file' ? 'Imported copy' : 'Published here'}
+            {s.day} ·{' '}
+            {s.source === 'file' ? ui('Imported copy') : ui('Published here')}
           </h2>
           {s.lines.map((l, i) => (
             <div key={i} className="plan-person">
@@ -88,7 +93,7 @@ export default function KitchenPrep({
         </section>
       ))}
       <label>
-        Prep file
+        {ui('Prep file')}
         <input
           type="file"
           accept=".json,application/json"
@@ -102,9 +107,13 @@ export default function KitchenPrep({
       </label>
       {preview && (
         <section>
-          <h2>Review {preview.day}</h2>
+          <h2>
+            {ui('Review')} {preview.day}
+          </h2>
           <p>
-            Check this file with the manager before replacing the current list.
+            {ui(
+              'Check this file with the manager before replacing the current list.',
+            )}
           </p>
           {preview.lines.map((l, i) => (
             <div key={i} className="plan-person">
@@ -115,14 +124,14 @@ export default function KitchenPrep({
             </div>
           ))}
           <Button disabled={busy} onClick={() => void save()}>
-            Use this prep list
+            {ui('Use this prep list')}
           </Button>
           <Button
             kind="ghost"
             disabled={busy}
             onClick={() => setPreview(undefined)}
           >
-            Discard
+            {ui('Discard')}
           </Button>
         </section>
       )}

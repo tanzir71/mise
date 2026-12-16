@@ -1,3 +1,4 @@
+import {ui,bangla} from './interface-language';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, StatusWord } from '@mise/ui/primitives.tsx';
@@ -16,19 +17,19 @@ import type { StaffOwner } from './use-staff-owner';
 import './staff-group.css';
 
 function label(r: StaffReport) {
-  if (r.kind === 'check-in') return 'Arrived at the shop';
-  if (r.kind === 'low-stock') return r.item + ' is running low';
-  return r.minutes === null ? 'Running late' : r.minutes + ' min late';
+  if (r.kind === 'check-in') return ui("Arrived at the shop");
+  if (r.kind === 'low-stock') return r.item + ' ' + ui("is running low");
+  return r.minutes === null ? ui("Running late") : r.minutes + ' ' + ui("min late");
 }
 const effects = {
-  'check-in': 'Record this arrival on the duty board.',
-  'low-stock': 'Add an Inbox task to check the quantity.',
-  late: 'Keep a delay note in the group history.',
+  'check-in': ui("Record this arrival on the duty board."),
+  'low-stock': ui("Add an Inbox task to check the quantity."),
+  late: ui("Keep a delay note in the group history."),
 };
 const summary = {
-  'check-in': 'Checked in',
-  'low-stock': 'Stock check added to Inbox',
-  late: 'Delay noted',
+  'check-in': ui("Checked in"),
+  'low-stock': ui("Stock check added to Inbox"),
+  late: ui("Delay noted"),
 };
 const appName = (a: GroupApp) =>
   a === 'whatsapp' ? 'WhatsApp' : 'WhatsApp Business';
@@ -48,7 +49,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
   const active = useRef(false),
     lock = useRef(false),
     handoffs = useHandoffs();
-  const format = new Intl.DateTimeFormat('en-GB', {
+  const format = new Intl.DateTimeFormat(bangla ? 'bn-BD' : 'en-GB', {
     timeZone: setup.outlet.timezone,
     day: 'numeric',
     month: 'short',
@@ -72,10 +73,10 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
           setNotice(
             choice.action === 'configure'
               ? page.title
-                ? 'Group saved. Match it on the order phone.'
-                : 'Group capture is off.'
+                ? ui("Group saved. Match it on the order phone.")
+                : ui("Group capture is off.")
               : choice.action === 'dismiss'
-                ? 'Report dismissed.'
+                ? ui("Report dismissed.")
                 : summary[
                     page.reports.find((r) => r.id === choice.reportId)!.kind
                   ] + '.',
@@ -85,8 +86,8 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
         if (!active.current || !owner.active()) return;
         setProblem(
           choice
-            ? 'The decision could not be verified. Refresh to check the latest result or retry the same decision.'
-            : 'Cannot check this group. Check your access and connection, or use the manual controls.',
+            ? ui("The decision could not be verified. Refresh to check the latest result or retry the same decision.")
+            : ui("Cannot check this group. Check your access and connection, or use the manual controls."),
         );
         if (choice) setRetry(choice);
       } finally {
@@ -130,14 +131,14 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
       <Card className="group-overview">
         <div>
           <strong>
-            {view ? group || 'Choose a staff group' : 'Staff group reports'}
+            {view ? group || ui("Choose a staff group") : ui("Staff group reports")}
           </strong>
           <p>
             {group && view
-              ? appName(view.app) + ' · ' + view.pending + ' waiting for review'
+              ? appName(view.app) + ' · ' + view.pending + " " + ui("waiting for review")
               : view
-                ? 'Capture is off. Choose one group for this outlet.'
-                : 'Checking group access…'}
+                ? ui("Capture is off. Choose one group for this outlet.")
+                : ui("Checking group access…")}
           </p>
         </div>
         <div className="group-controls">
@@ -154,7 +155,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
                 })
               }
             >
-              {group ? 'Change group' : 'Set up group'}
+              {group ? ui("Change group") : ui("Set up group")}
             </Button>
           ) : null}
           <Button
@@ -163,7 +164,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
             disabled={busy}
             onClick={() => void run()}
           >
-            Refresh reports
+            {ui("Refresh reports")}
           </Button>
         </div>
       </Card>
@@ -174,7 +175,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
               e.preventDefault();
               const title = edit.title.trim();
               if (!title || !validGroupTitle(title)) {
-                setNotice('Enter the exact group name in up to 80 characters.');
+                setNotice(ui("Enter the exact group name in up to 80 characters."));
                 return;
               }
               void run({
@@ -185,13 +186,12 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
               });
             }}
           >
-            <h2>Match the order phone</h2>
+            <h2>{ui("Match the order phone")}</h2>
             <p>
-              Choose the same app and exact group name on both devices. A change
-              stops confirmation of reports from the previous group.
+              {ui("Choose the same app and exact group name on both devices. A change stops confirmation of reports from the previous group.")}
             </p>
             <label>
-              Messaging app
+              {ui("Messaging app")}
               <select
                 value={edit.app}
                 disabled={busy}
@@ -204,7 +204,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
               </select>
             </label>
             <label>
-              Group name
+              {ui("Group name")}
               <input
                 required
                 value={edit.title}
@@ -224,7 +224,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
                   (edit.title.trim() === view?.title && edit.app === view.app)
                 }
               >
-                Save group
+                {ui("Save group")}
               </Button>
               <Button
                 type="button"
@@ -232,7 +232,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
                 kind="secondary"
                 onClick={() => setEdit(null)}
               >
-                Cancel
+                {ui("Cancel")}
               </Button>
               {group ? (
                 <Button
@@ -249,7 +249,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
                     })
                   }
                 >
-                  Stop group capture
+                  {ui("Stop group capture")}
                 </Button>
               ) : null}
             </div>
@@ -265,7 +265,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
               kind="secondary"
               onClick={() => void run(retry)}
             >
-              Retry same decision
+              {ui("Retry same decision")}
             </Button>
           ) : null}
         </Card>
@@ -273,18 +273,18 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
       {notice ? <p role="status">{notice}</p> : null}
       {unfinished ? (
         <p role="status">
-          Finish the saved Team change before reviewing group reports.
+          {ui("Finish the saved Team change before reviewing group reports.")}
         </p>
       ) : null}
       <div className="group-layout">
         <div className="group-column">
-          <h2>Coming in</h2>
+          <h2>{ui("Coming in")}</h2>
           {!pending.length ? (
             <Card className="group-help">
               <p>
                 {view
-                  ? 'No reports waiting for review.'
-                  : 'Refresh to check for incoming reports.'}
+                  ? ui("No reports waiting for review.")
+                  : ui("Refresh to check for incoming reports.")}
               </p>
             </Card>
           ) : null}
@@ -302,7 +302,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
                   <span aria-hidden="true">→ </span>
                   {r.sameGroup
                     ? effects[r.kind]
-                    : 'Previous group. Check by hand or dismiss.'}
+                    : ui("Previous group. Check by hand or dismiss.")}
                 </p>
                 <div className="group-controls">
                   <Button
@@ -312,7 +312,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
                     onClick={() => decide(r, 'dismiss')}
                     aria-label={'Dismiss ' + r.member + ' · ' + label(r)}
                   >
-                    Dismiss
+                    {ui("Dismiss")}
                   </Button>
                   <Button
                     small
@@ -320,7 +320,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
                     onClick={() => decide(r, 'confirm')}
                     aria-label={'Confirm ' + r.member + ' · ' + label(r)}
                   >
-                    Confirm
+                    {ui("Confirm")}
                   </Button>
                 </div>
               </div>
@@ -328,13 +328,12 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
           ))}
           {view && view.pending > pending.length ? (
             <p>
-              Showing the oldest {pending.length} of {view.pending} reports.
-              Review these to see more.
+              {ui("Showing the oldest")} {pending.length} {ui("of")} {view.pending} {ui("reports. Review these to see more.")}
             </p>
           ) : null}
           {recent.length ? (
             <>
-              <h2>Recent decisions</h2>
+              <h2>{ui("Recent decisions")}</h2>
               <Card className="group-recent">
                 {recent.map((r) => (
                   <div className="group-entry" key={r.id}>
@@ -347,7 +346,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
                     <StatusWord
                       tone={r.state === 'confirmed' ? 'positive' : 'neutral'}
                     >
-                      {r.state === 'confirmed' ? summary[r.kind] : 'Dismissed'}
+                      {r.state === 'confirmed' ? summary[r.kind] : ui("Dismissed")}
                     </StatusWord>
                   </div>
                 ))}
@@ -356,55 +355,51 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
           ) : null}
         </div>
         <div className="group-column">
-          <h2>Going out</h2>
+          <h2>{ui("Going out")}</h2>
           <Card className="group-help">
-            <strong>Shift reminder</strong>
+            <strong>{ui("Shift reminder")}</strong>
             <p>
-              Mise prepares the text. Choose the group yourself and mark it sent
-              after posting.
+              {ui("Mise prepares the text. Choose the group yourself and mark it sent after posting.")}
             </p>
             {handoffs && group ? (
               <div className="group-controls">
                 <Button kind="secondary" small onClick={() => setDraft('en')}>
-                  Draft in English
+                  {ui("Draft in English")}
                 </Button>
                 <Button kind="secondary" small onClick={() => setDraft('bn')}>
-                  Draft in Bangla
+                  {ui("Draft in Bangla")}
                 </Button>
               </div>
             ) : (
               <p>
                 {group
-                  ? 'Enable HandOff to prepare a reminder.'
-                  : 'Choose a group to prepare a reminder.'}
+                  ? ui("Enable HandOff to prepare a reminder.")
+                  : ui("Choose a group to prepare a reminder.")}
               </p>
             )}
           </Card>
           <Card className="group-help">
-            <strong>When the group can’t be read</strong>
+            <strong>{ui("When the group can’t be read")}</strong>
             <p>
-              Pair an order phone with Staff group selected. Check that group
-              notifications show the sender’s number. In Members, turn on group
-              reports for each person with their own WhatsApp number.
+              {ui("Pair an order phone with Staff group selected. Check that group notifications show the sender’s number. In Members, turn on group reports for each person with their own WhatsApp number.")}
             </p>
             <p>
-              Use a unique group name. Verify each report before confirming it.
-              Unmatched senders and personal chat are skipped.
+              {ui("Use a unique group name. Verify each report before confirming it. Unmatched senders and personal chat are skipped.")}
             </p>
-            <Link to="/team/members">Review members</Link>
+            <Link to="/team/members">{ui("Review members")}</Link>
           </Card>
           <Card className="group-help">
-            <strong>Heard it out loud?</strong>
-            <p>Record it by hand if the order phone missed a message.</p>
+            <strong>{ui("Heard it out loud?")}</strong>
+            <p>{ui("Record it by hand if the order phone missed a message.")}</p>
             <div className="group-controls">
               <Link className="button button-secondary button-small" to="/team">
-                Check-in
+                {ui("Check-in")}
               </Link>
               <Link
                 className="button button-secondary button-small"
                 to="/stock"
               >
-                Stock
+                {ui("Stock")}
               </Link>
             </div>
           </Card>
@@ -412,7 +407,7 @@ export function StaffGroup({ owner, setup, unfinished }: Props) {
       </div>
       {draft && group ? (
         <MessageHandoff
-          title={'Reminder for ' + group}
+          title={ui("Reminder for") + ' ' + group}
           draft={{
             source: { kind: 'shop', id: setup.outlet.id },
             purpose: 'reminder',

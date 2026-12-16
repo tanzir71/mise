@@ -1,3 +1,4 @@
+import { ui, bangla } from './interface-language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useSearchParams } from 'react-router-dom';
@@ -15,7 +16,7 @@ import {
   forecast,
   planDay,
   rosterSlots,
-  slotLabel,
+  slotLabel as englishSlot,
   checkPrep,
   type Assignment,
   type PlanRecord,
@@ -59,9 +60,24 @@ function downloadPrep(sheet: import('@mise/core/plan').PrepSheet) {
   }
 }
 type Panel = 'forecast' | 'assign' | 'prep' | 'publish' | 'cover';
+function slotLabel(hour: number) {
+  if (!bangla) return englishSlot(hour);
+  const time = hour % 24;
+  const period =
+    time < 5 || time >= 20
+      ? 'রাত'
+      : time < 12
+        ? 'সকাল'
+        : time < 15
+          ? 'দুপুর'
+          : time < 18
+            ? 'বিকেল'
+            : 'সন্ধ্যা';
+  return period + ' ' + (time % 12 || 12) + 'টা';
+}
 const hours = Array.from({ length: 24 }, (_, i) => i);
 function dateName(day: string, style: 'long' | 'short' = 'long') {
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat(bangla ? 'bn-BD' : 'en-GB', {
     weekday: style,
     day: 'numeric',
     month: style,
@@ -156,27 +172,29 @@ export default function Plan({ setup }: { setup: SetupSnapshot }) {
       <div className="app-page-heading">
         <div>
           <h1>
-            Plan <span>· {dateName(day)}</span>
+            {ui('Plan')} <span>· {dateName(day)}</span>
           </h1>
-          <p>From the last four matching weekdays and your local events.</p>
+          <p>
+            {ui('From the last four matching weekdays and your local events.')}
+          </p>
         </div>
         <div className="plan-week-controls">
           <Button
             small
             kind="secondary"
-            aria-label="Previous week"
+            aria-label={ui('Previous week')}
             disabled={dateOffset(today, day) < -358}
             onClick={() => choose(planDay(day, -7))}
           >
             ‹
           </Button>
           <Button small kind="secondary" onClick={() => choose(today)}>
-            Today
+            {ui('Today')}
           </Button>
           <Button
             small
             kind="secondary"
-            aria-label="Next week"
+            aria-label={ui('Next week')}
             disabled={dateOffset(today, day) > 358}
             onClick={() => choose(planDay(day, 7))}
           >
@@ -184,12 +202,12 @@ export default function Plan({ setup }: { setup: SetupSnapshot }) {
           </Button>
         </div>
       </div>
-      <nav aria-label="Planning week" className="plan-week">
+      <nav aria-label={ui('Planning week')} className="plan-week">
         {span.map((d) => (
           <button
             key={d}
             aria-label={
-              dateName(d) + (eventDays?.has(d) ? ', event planned' : '')
+              dateName(d) + (eventDays?.has(d) ? ui(', event planned') : '')
             }
             data-event={eventDays?.has(d) || undefined}
             disabled={Math.abs(dateOffset(today, d)) > 365}
@@ -197,10 +215,13 @@ export default function Plan({ setup }: { setup: SetupSnapshot }) {
             onClick={() => choose(d)}
           >
             <span>
-              {new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {
-                timeZone: 'UTC',
-                weekday: 'short',
-              })}
+              {new Date(d + 'T00:00:00Z').toLocaleDateString(
+                bangla ? 'bn-BD' : 'en-GB',
+                {
+                  timeZone: 'UTC',
+                  weekday: 'short',
+                },
+              )}
             </span>
             <strong>{Number(d.slice(-2))}</strong>
           </button>
@@ -212,7 +233,7 @@ export default function Plan({ setup }: { setup: SetupSnapshot }) {
 }
 
 function orderCount(n: number) {
-  return n + ' ' + (n === 1 ? 'order' : 'orders');
+  return bangla ? n + 'টি অর্ডার' : n + ' ' + (n === 1 ? 'order' : 'orders');
 }
 function Day({
   setup,
@@ -294,7 +315,7 @@ function Day({
     setup.outlet.id,
     setup.outlet.timezone,
   ]);
-  if (!data || !computed) return <p aria-busy="true">Loading plan…</p>;
+  if (!data || !computed) return <p aria-busy="true">{ui('Loading plan…')}</p>;
   const { board, team } = computed,
     { saved, sheet } = data;
   const peak = [...board.hourly].sort((a, b) => b.count - a.count)[0];
@@ -348,12 +369,12 @@ function Day({
         live.owner.id !== setup.owner.id ||
         live.outlet.id !== setup.outlet.id
       )
-        throw Error('Reopen this plan as the current operator.');
+        throw Error(ui('Reopen this plan as the current operator.'));
       await planning().save(live, {
         ...saved,
         assignments: saved.assignments.filter((a) => a !== assignment),
       });
-      setMessage('Assignment removed.');
+      setMessage(ui('Assignment removed.'));
     } catch (e) {
       setError(errorText(e));
     }
@@ -366,33 +387,41 @@ function Day({
       {saved.events.map((e, i) => (
         <p key={i} className="plan-event">
           <MiseIcon name="calendar" size={16} />
-          {e.name} · {slotLabel(e.firstHour)} to {slotLabel(e.endHour)} ·{' '}
-          {e.percent > 0 ? '+' : ''}
+          {e.name} · {slotLabel(e.firstHour)} {ui('to')} {slotLabel(e.endHour)}{' '}
+          · {e.percent > 0 ? '+' : ''}
           {e.percent}%
         </p>
       ))}
       <Card className="plan-stats">
         <div>
-          <span>Forecast orders</span>
+          <span>{ui('Forecast orders')}</span>
           <strong>{board.total}</strong>
-          <small>{board.observed} of 4 days with orders</small>
+          <small>
+            {board.observed} {ui('of 4 days with orders')}
+          </small>
         </div>
         <div>
-          <span>Peak hour</span>
+          <span>{ui('Peak hour')}</span>
           <strong>{peak.count ? slotLabel(peak.hour) : '—'}</strong>
           <small>{orderCount(peak.count)}</small>
         </div>
         <div>
-          <span>Hours short</span>
+          <span>{ui('Hours short')}</span>
           <strong>{board.hourly.filter((h) => h.short).length}</strong>
-          <small>Based on scheduled cover</small>
+          <small>{ui('Based on scheduled cover')}</small>
         </div>
       </Card>
-      <section className="plan-compact" aria-label="People needed">
+      <section className="plan-compact" aria-label={ui('People needed')}>
         <header>
-          <h2>People needed {day === today ? 'today' : 'that day'}</h2>
+          <h2>
+            {bangla
+              ? day === today
+                ? 'আজ যতজন প্রয়োজন'
+                : 'সেদিন যতজন প্রয়োজন'
+              : 'People needed ' + (day === today ? 'today' : 'that day')}
+          </h2>
           <Button kind="secondary" small onClick={() => open('forecast')}>
-            Adjust forecast
+            {ui('Adjust forecast')}
           </Button>
         </header>
         <Card className="plan-shifts">
@@ -406,7 +435,7 @@ function Day({
                 aria-pressed={h.hour === current.hour}
               >
                 <span>
-                  {slotLabel(h.hour)} to {slotLabel(h.hour + 1)}
+                  {slotLabel(h.hour)} {ui('to')} {slotLabel(h.hour + 1)}
                 </span>
                 <span
                   className={
@@ -418,12 +447,12 @@ function Day({
                   }
                 >
                   {h.short
-                    ? h.short + ' short'
+                    ? h.short + (bangla ? ' জন কম' : ' short')
                     : h.have > h.need
-                      ? h.have - h.need + ' extra'
+                      ? h.have - h.need + (bangla ? ' জন বেশি' : ' extra')
                       : h.need
-                        ? 'Covered'
-                        : 'Open'}
+                        ? ui('Covered')
+                        : ui('Open')}
                 </span>
                 <span className="plan-units">
                   <span aria-hidden="true">
@@ -439,20 +468,21 @@ function Day({
                       ),
                     )}
                   </span>
-                  Need {h.need} · Have {h.have} · {orderCount(h.count)}
+                  {ui('Need')} {h.need} {ui('· Have')} {h.have} ·{' '}
+                  {orderCount(h.count)}
                 </span>
               </button>
             ))}
           <label>
-            Choose another hour
+            {ui('Choose another hour')}
             <select
-              aria-label="Planning hour"
+              aria-label={ui('Planning hour')}
               value={current.hour}
               onChange={(e) => setHour(Number(e.target.value))}
             >
               {board.hourly.map((h) => (
                 <option value={h.hour} key={h.hour}>
-                  {slotLabel(h.hour)} to {slotLabel(h.hour + 1)}
+                  {slotLabel(h.hour)} {ui('to')} {slotLabel(h.hour + 1)}
                 </option>
               ))}
             </select>
@@ -463,14 +493,24 @@ function Day({
         <Card className="plan-card plan-demand">
           <header>
             <div>
-              <h2>Orders and people by hour</h2>
-              <p>One person covers {saved.capacity} orders per hour.</p>
+              <h2>{ui('Orders and people by hour')}</h2>
+              <p>
+                {bangla
+                  ? 'একজন প্রতি ঘণ্টায় ' +
+                    saved.capacity +
+                    'টি অর্ডার সামলাতে পারেন।'
+                  : 'One person covers ' + saved.capacity + ' orders per hour.'}
+              </p>
             </div>
             <Button small kind="secondary" onClick={() => open('forecast')}>
-              Adjust forecast
+              {ui('Adjust forecast')}
             </Button>
           </header>
-          <div className="plan-bars" role="group" aria-label="Orders by hour">
+          <div
+            className="plan-bars"
+            role="group"
+            aria-label={ui('Orders by hour')}
+          >
             {slots.map((h) => (
               <button
                 type="button"
@@ -480,9 +520,9 @@ function Day({
                   slotLabel(h.hour) +
                   ', ' +
                   h.count +
-                  ' orders, need ' +
+                  (bangla ? 'টি অর্ডার, প্রয়োজন ' : ' orders, need ') +
                   h.need +
-                  ', have ' +
+                  (bangla ? ', আছেন ' : ', have ') +
                   h.have
                 }
                 onClick={() => setHour(h.hour)}
@@ -497,50 +537,59 @@ function Day({
                   />
                 </span>
                 <small>
-                  {slotLabel(h.hour).replace(' am', 'a').replace(' pm', 'p')}
+                  {bangla
+                    ? h.hour
+                    : slotLabel(h.hour).replace(' am', 'a').replace(' pm', 'p')}
                 </small>
               </button>
             ))}
           </div>
           <div className="plan-legend">
-            <span>Orders</span>
-            <span>Scheduled capacity</span>
+            <span>{ui('Orders')}</span>
+            <span>{ui('Scheduled capacity')}</span>
           </div>
         </Card>
         <Card className="plan-card plan-why">
           <header>
-            <h2>Why this forecast?</h2>
+            <h2>{ui('Why this forecast?')}</h2>
           </header>
           <p>
-            At {slotLabel(current.hour)}, the four-week average is{' '}
-            {orderCount(current.typical)}. Already booked · {current.booked}.
+            {ui('At')} {slotLabel(current.hour)}
+            {ui(', the four-week average is')} {orderCount(current.typical)}
+            {ui('. Already booked ·')} {current.booked}.
           </p>
           <p>
             {board.observed === 4
-              ? 'All four matching weekdays have records.'
-              : 'Days without recorded orders count as zero. Check the estimate before assigning staff.'}
+              ? ui('All four matching weekdays have records.')
+              : ui(
+                  'Days without recorded orders count as zero. Check the estimate before assigning staff.',
+                )}
           </p>
           <p>
-            Events apply only to their selected hours. Booked orders set a
-            minimum.
+            {ui(
+              'Events apply only to their selected hours. Booked orders set a minimum.',
+            )}
           </p>
         </Card>
         <Card className="plan-card plan-staff">
           <header>
             <div>
               <h2>
-                {slotLabel(current.hour)} to {slotLabel(current.hour + 1)}
+                {slotLabel(current.hour)} {ui('to')}{' '}
+                {slotLabel(current.hour + 1)}
               </h2>
               <p>
-                Need {current.need} · Have {current.have}
+                {ui('Need')} {current.need} {ui('· Have')} {current.have}
               </p>
             </div>
             <strong className={current.short ? 'plan-gap' : 'plan-covered'}>
               {current.short
-                ? current.short + ' short'
+                ? current.short + (bangla ? ' জন কম' : ' short')
                 : current.have > current.need
-                  ? current.have - current.need + ' extra'
-                  : 'Covered'}
+                  ? current.have -
+                    current.need +
+                    (bangla ? ' জন বেশি' : ' extra')
+                  : ui('Covered')}
             </strong>
           </header>
           {attendees.length ? (
@@ -561,14 +610,14 @@ function Day({
                     <small>
                       {a.role} ·{' '}
                       {saved.assignments.includes(a)
-                        ? 'Assigned'
-                        : 'Usual shift'}
+                        ? ui('Assigned')
+                        : ui('Usual shift')}
                     </small>
                   </span>
                 </span>
                 {saved.assignments.includes(a) && (
                   <Button small kind="ghost" onClick={() => void remove(a)}>
-                    Remove
+                    {ui('Remove')}
                   </Button>
                 )}
               </div>
@@ -576,33 +625,33 @@ function Day({
           ) : (
             <p>
               {current.short
-                ? 'Open slot · Assign someone or ask the staff group.'
-                : 'No one scheduled for this hour.'}
+                ? ui('Open slot · Assign someone or ask the staff group.')
+                : ui('No one scheduled for this hour.')}
             </p>
           )}
           <footer>
             {current.short > 0 && (
               <Button small kind="secondary" onClick={() => open('cover')}>
-                Ask in staff group
+                {ui('Ask in staff group')}
               </Button>
             )}
             <Button small onClick={() => open('assign')}>
-              Assign
+              {ui('Assign')}
             </Button>
           </footer>
         </Card>
         <Card className="plan-card plan-prep">
           <header>
             <div>
-              <h2>Prep for the day</h2>
+              <h2>{ui('Prep for the day')}</h2>
               <p>
                 {saved.customPrep
-                  ? 'Adjusted by the shop'
-                  : 'From orders and event adjustments'}
+                  ? ui('Adjusted by the shop')
+                  : ui('From orders and event adjustments')}
               </p>
             </div>
             <Button small kind="secondary" onClick={() => open('prep')}>
-              Edit prep
+              {ui('Edit prep')}
             </Button>
           </header>
           {lines.length ? (
@@ -628,11 +677,11 @@ function Day({
               </div>
             ))
           ) : (
-            <p>Add prep by hand or record some orders.</p>
+            <p>{ui('Add prep by hand or record some orders.')}</p>
           )}
           {sheet && (
             <p>
-              Published{' '}
+              {ui('Published')}{' '}
               {new Date(sheet.publishedAt).toLocaleTimeString('en-GB', {
                 timeZone: setup.outlet.timezone,
                 hour: '2-digit',
@@ -641,7 +690,7 @@ function Day({
               · {sheet.lines.length}{' '}
               {sheet.lines.length === 1 ? 'item' : 'items'}
               {JSON.stringify(sheet.lines) !== JSON.stringify(lines)
-                ? ' · Unpublished changes'
+                ? ' ' + ui('· Unpublished changes')
                 : ''}
             </p>
           )}
@@ -652,7 +701,7 @@ function Day({
                 kind="secondary"
                 onClick={() => downloadPrep(sheet)}
               >
-                Download published list
+                {ui('Download published list')}
               </Button>
             )}
             {availableDay ? (
@@ -661,10 +710,10 @@ function Day({
                 disabled={!lines.length}
                 onClick={() => open('publish')}
               >
-                Send to kitchen
+                {ui('Send to kitchen')}
               </Button>
             ) : (
-              <p>Publish from today through the next seven days.</p>
+              <p>{ui('Publish from today through the next seven days.')}</p>
             )}
           </footer>
         </Card>
@@ -672,7 +721,7 @@ function Day({
       {modal &&
         (modal.panel === 'cover' ? (
           <MessageHandoff
-            title="Ask in staff group"
+            title={ui('Ask in staff group')}
             draft={{
               source: { kind: 'shop', id: setup.outlet.id },
               purpose: 'reminder',
@@ -701,10 +750,10 @@ function Day({
   );
 }
 const panelTitle = {
-  assign: 'Assign cover',
-  forecast: 'Adjust forecast',
-  prep: 'Edit prep',
-  publish: 'Send to kitchen',
+  assign: ui('Assign cover'),
+  forecast: ui('Adjust forecast'),
+  prep: ui('Edit prep'),
+  publish: ui('Send to kitchen'),
 };
 function EditPlan({
   setup,
@@ -745,7 +794,7 @@ function EditPlan({
   const scheduledHours = (
     <div className="plan-pair">
       <label>
-        From
+        {ui('From')}
         <select
           value={first}
           onChange={(e) => {
@@ -762,14 +811,14 @@ function EditPlan({
         </select>
       </label>
       <label>
-        Until
+        {ui('Until')}
         <select value={end} onChange={(e) => setEnd(Number(e.target.value))}>
           {[...hours, 24]
             .filter((h) => h > first)
             .map((h) => (
               <option key={h} value={h}>
                 {slotLabel(h)}
-                {h === 24 ? ' next day' : ''}
+                {h === 24 ? (bangla ? ' পরের দিন' : ' next day') : ''}
               </option>
             ))}
         </select>
@@ -786,14 +835,14 @@ function EditPlan({
       const next = { ...dayPlan };
       if (panel === 'assign') {
         const member = team.find((p) => p.memberId === who);
-        if (who && !member) throw Error('Choose a current team member.');
+        if (who && !member) throw Error(ui('Choose a current team member.'));
         const person = member ?? {
           memberId: 'manual/' + name.trim().toLowerCase().replace(/\s+/g, ' '),
           name: name.trim(),
           role: role.trim() || 'Cover',
         };
         if (!person.name || person.name.length > 80 || end <= first)
-          throw Error('Choose a person and check their hours.');
+          throw Error(ui('Choose a person and check their hours.'));
         if (
           dayPlan.assignments.some(
             (a) =>
@@ -802,7 +851,7 @@ function EditPlan({
               end > a.firstHour,
           )
         )
-          throw Error('This person already has an overlapping assignment.');
+          throw Error(ui('This person already has an overlapping assignment.'));
         next.assignments = [
           ...dayPlan.assignments,
           {
@@ -815,9 +864,9 @@ function EditPlan({
         ];
       } else if (panel === 'forecast') {
         if (!/^\d+$/.test(capacity) || !/^[-+]?\d+$/.test(percent))
-          throw Error('Use whole numbers for capacity and demand change.');
+          throw Error(ui('Use whole numbers for capacity and demand change.'));
         if (!event.trim() && Number(percent) !== 0)
-          throw Error('Name the event for this change.');
+          throw Error(ui('Name the event for this change.'));
         next.capacity = Number(capacity);
         next.events = event.trim()
           ? [
@@ -846,7 +895,7 @@ function EditPlan({
         setup.owner.id !== current.owner.id ||
         setup.outlet.id !== current.outlet.id
       )
-        throw Error('Reopen this plan as the current operator.');
+        throw Error(ui('Reopen this plan as the current operator.'));
       await planning().save(
         current,
         next,
@@ -854,12 +903,12 @@ function EditPlan({
       );
       done(
         panel === 'publish'
-          ? 'Prep published for this outlet on this device.'
+          ? ui('Prep published for this outlet on this device.')
           : panel === 'assign'
-            ? 'Cover assigned.'
+            ? ui('Cover assigned.')
             : panel === 'prep'
-              ? 'Prep saved.'
-              : 'Forecast updated.',
+              ? ui('Prep saved.')
+              : ui('Forecast updated.'),
       );
     } catch (e) {
       setError(errorText(e));
@@ -876,14 +925,14 @@ function EditPlan({
       onClose={() => {
         if (!lock.current) close();
       }}
-      closeLabel="Close plan"
+      closeLabel={ui('Close plan')}
     >
       <div className="plan-editor">
         <strong>{dateName(dayPlan.day)}</strong>
         {panel === 'forecast' ? (
           <>
             <label>
-              Orders per person per hour
+              {ui('Orders per person per hour')}
               <input
                 inputMode="numeric"
                 value={capacity}
@@ -893,7 +942,7 @@ function EditPlan({
             {events.map((v, i) => (
               <div key={i} className="plan-person">
                 <span>
-                  {v.name} · {v.percent}% · {slotLabel(v.firstHour)} to{' '}
+                  {v.name} · {v.percent}% · {slotLabel(v.firstHour)} {ui('to')}{' '}
                   {slotLabel(v.endHour)}
                 </span>
                 <Button
@@ -903,12 +952,12 @@ function EditPlan({
                     setEvents(events.filter((_, index) => index !== i))
                   }
                 >
-                  Remove
+                  {ui('Remove')}
                 </Button>
               </div>
             ))}
             <label>
-              Local event
+              {ui('Local event')}
               <input
                 list="market-events"
                 value={event}
@@ -922,7 +971,7 @@ function EditPlan({
               ))}
             </datalist>
             <label>
-              Expected demand change (%)
+              {ui('Expected demand change (%)')}
               <input
                 type="number"
                 step="1"
@@ -937,9 +986,9 @@ function EditPlan({
         ) : panel === 'assign' ? (
           <>
             <label>
-              Team member
+              {ui('Team member')}
               <select value={who} onChange={(e) => setWho(e.target.value)}>
-                <option value="">Enter a name</option>
+                <option value="">{ui('Enter a name')}</option>
                 {team.map((p) => (
                   <option key={p.memberId} value={p.memberId}>
                     {p.name} · {p.role}
@@ -950,7 +999,7 @@ function EditPlan({
             {!who && (
               <>
                 <label>
-                  Name
+                  {ui('Name')}
                   <input
                     value={name}
                     maxLength={80}
@@ -958,7 +1007,7 @@ function EditPlan({
                   />
                 </label>
                 <label>
-                  Station or role
+                  {ui('Station or role')}
                   <input
                     value={role}
                     maxLength={60}
@@ -969,22 +1018,25 @@ function EditPlan({
             )}
             {scheduledHours}
             <p>
-              Assigning someone changes this day’s plan. Ask them to confirm
-              separately.
+              {ui(
+                'Assigning someone changes this day’s plan. Ask them to confirm separately.',
+              )}
             </p>
           </>
         ) : panel === 'prep' ? (
           <>
             {items.map((item, index) => (
               <fieldset key={index}>
-                <legend>Item {index + 1}</legend>
+                <legend>
+                  {ui('Item')} {index + 1}
+                </legend>
                 {(['name', 'quantity', 'unit'] as const).map((k) => (
                   <label key={k}>
                     {k === 'name'
-                      ? 'Item name'
+                      ? ui('Item name')
                       : k === 'unit'
-                        ? 'Unit'
-                        : 'Quantity'}
+                        ? ui('Unit')
+                        : ui('Quantity')}
                     <input
                       maxLength={k === 'name' ? 120 : 24}
                       inputMode={k === 'quantity' ? 'decimal' : 'text'}
@@ -1006,7 +1058,7 @@ function EditPlan({
                   kind="ghost"
                   onClick={() => setItems(items.filter((_, i) => i !== index))}
                 >
-                  Remove item
+                  {ui('Remove item')}
                 </Button>
               </fieldset>
             ))}
@@ -1020,7 +1072,7 @@ function EditPlan({
                 ])
               }
             >
-              Add prep item
+              {ui('Add prep item')}
             </Button>
             {dayPlan.customPrep && (
               <Button
@@ -1028,15 +1080,16 @@ function EditPlan({
                 disabled={busy || changed}
                 onClick={() => void save(true)}
               >
-                Use forecast instead
+                {ui('Use forecast instead')}
               </Button>
             )}
           </>
         ) : (
           <>
             <p>
-              Publish this list for this outlet on this device. For another
-              kitchen device, transfer a copy using the prep file.
+              {ui(
+                'Publish this list for this outlet on this device. For another kitchen device, transfer a copy using the prep file.',
+              )}
             </p>
             {lines.map((l, i) => (
               <div className="plan-person" key={i}>
@@ -1051,18 +1104,18 @@ function EditPlan({
         {(error || changed) && (
           <p role="alert">
             {changed
-              ? 'This plan changed. Close and review the latest version.'
+              ? ui('This plan changed. Close and review the latest version.')
               : error}
           </p>
         )}
         <Button disabled={busy || changed} onClick={() => void save()}>
           {panel === 'assign'
-            ? 'Save assignment'
+            ? ui('Save assignment')
             : panel === 'forecast'
-              ? 'Save forecast'
+              ? ui('Save forecast')
               : panel === 'prep'
-                ? 'Save prep'
-                : 'Publish prep'}
+                ? ui('Save prep')
+                : ui('Publish prep')}
         </Button>
       </div>
     </Modal>
