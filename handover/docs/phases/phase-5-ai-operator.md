@@ -53,7 +53,7 @@ Goal: Claude, Codex or any MCP agent can run the shift through Mise's own comman
   - verify the current steps in each product's docs at implementation time and link them
 
 **Accept**
-- [ ] An MCP inspector session can authenticate, list tools, run a full cycle on a test outlet, and is blocked when exceeding a limit.
+- [x] An MCP inspector session can authenticate, list tools, run a full cycle on a test outlet, and is blocked when exceeding a limit.
 
 ## M53 · Agent console · S
 **Build**
@@ -63,7 +63,7 @@ Goal: Claude, Codex or any MCP agent can run the shift through Mise's own comman
 - The same commands and audit as everything else.
 
 **Accept**
-- [ ] Every task can be completed with clicks only. Labels are stable (data-testid and aria labels).
+- [x] Every task can be completed with clicks only. Labels are stable (data-testid and aria labels).
 
 ## M54 · Connect-an-agent settings · M
 **Build**
@@ -79,7 +79,7 @@ Goal: Claude, Codex or any MCP agent can run the shift through Mise's own comman
 - **Heartbeat:** the agent calls `ping` or any tool. If there is no check-in for 15 minutes during opening hours, the manager is notified. Built-in rules keep running.
 
 **Accept**
-- [ ] The test cycle reports pass/fail with details. The missed-heartbeat alert fires in a simulated gap.
+- [x] The test cycle reports pass/fail with details. The missed-heartbeat alert fires in a simulated gap.
 
 ## M55 · Built-in checks engine · M
 **Build**
@@ -91,4 +91,5 @@ Goal: Claude, Codex or any MCP agent can run the shift through Mise's own comman
 - Each rule creates a task that a person or agent resolves. Per-outlet toggles and thresholds.
 
 **Accept**
-- [ ] Each rule has a test that triggers it with fixture data and checks the task created. Release `v0.6.0`.
+- [x] Each rule has a test that triggers it with fixture data and checks the task created.
+- [ ] Release `v0.6.0` when publication resumes.

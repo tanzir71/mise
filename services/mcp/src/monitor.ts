@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { scheduledRequest } from './scheduled.js';
 
 type Env = Record<string, string | undefined>;
 const id = z.string().regex(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
@@ -24,27 +25,7 @@ const targets = z
 // Separate scheduled process, never loaded by the connector or browser.
 // Credentials are used only on the installation's database connection.
 export async function monitorOperators(env: Env, send: typeof fetch = fetch) {
-  const key = env.MISE_SERVICE_API_KEY;
-  if (
-    env.MISE_OPERATOR_MONITOR_ENABLED !== 'true' ||
-    !key ||
-    !/^sb_secret_[A-Za-z0-9_-]+$/.test(key)
-  )
-    throw Error('Monitor disabled or incomplete.');
-  const host = new URL(env.SUPABASE_URL ?? '');
-  if (host.protocol !== 'https:' || host.href !== host.origin + '/')
-    throw Error('Check monitor settings.');
-  async function rpc(name: string, body: Record<string, string>) {
-    const response = await send(new URL('/rest/v1/rpc/' + name, host), {
-      method: 'POST',
-      headers: { apikey: key!, 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-      redirect: 'error',
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!response.ok) throw Error('Database check failed.');
-    return response.json();
-  }
+  const rpc = scheduledRequest(env, 'MISE_OPERATOR_MONITOR_ENABLED', send);
   const alerts = z
     .number()
     .int()
@@ -62,14 +43,12 @@ export async function monitorOperators(env: Env, send: typeof fetch = fetch) {
   async function deliver() {
     for (let route = queue.shift(); route; route = queue.shift()) {
       try {
-        const claimed = z
-          .boolean()
-          .parse(
-            await rpc('claim_operator_wake', {
-              p_outlet: route.outletId,
-              p_agent: route.agentId,
-            }),
-          );
+        const claimed = z.boolean().parse(
+          await rpc('claim_operator_wake', {
+            p_outlet: route.outletId,
+            p_agent: route.agentId,
+          }),
+        );
         if (!claimed) continue;
         const res = await send(route.url, {
           method: 'POST',

@@ -1,0 +1,340 @@
+{
+  "milestone": "M55",
+  "complete": true,
+  "scope": "Twelve per-outlet rules, record-triggered checks, an independent scheduled sweep and manager resolution",
+  "base": "6539e2e1e3ced3b48565ab1a06b7e7f6b36b9a56",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "1611e336753ce2af2067f47263254b84191ed2206a11faeaed9e8ac0dcfce0da"
+    },
+    {
+      "path": "README.md",
+      "sha256": "00a9332f81550de98e72af9ff34abea705c9340e69e9cc91867ab32098110c02"
+    },
+    {
+      "path": "apps/web/src/BuiltinChecks.tsx",
+      "sha256": "65b325713ebe4cc3808911c5cd1e666cc4cb77c55827eb0de1d3b1a8d6f3f24d"
+    },
+    {
+      "path": "apps/web/src/OperatorControls.tsx",
+      "sha256": "59677c0b56062d3dccb139f216a80904d2b3a39f98cc239799adef7ecf62e6f8"
+    },
+    {
+      "path": "apps/web/src/activity-context.ts",
+      "sha256": "6fd5a53ccf2a4663d924870feeadfbc8ebe8e9a35b2133a60314f23c6c77ad52"
+    },
+    {
+      "path": "apps/web/src/builtin-checks.css",
+      "sha256": "1752ed50c360d45a448036b2ecc35bb33046d7abac1d26d044a80258182579d8"
+    },
+    {
+      "path": "apps/web/src/data/command-request.ts",
+      "sha256": "7b4058b0fd923807e3b5f2cdba58e810354ea571f739425ba1e7cd17d433e613"
+    },
+    {
+      "path": "apps/web/src/data/live-store-session.ts",
+      "sha256": "9acd14fb2a9d144a5a5c8a00b94679396f05a9fead215afbd8c50cb739bdc627"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "ddba4aacac118e639d7d3abb6e4eca65e8612a81a173e9d3384b3fedcc8ed9db"
+    },
+    {
+      "path": "docs/builtin-checks.md",
+      "sha256": "88b2b1ac0f89f08850b3154da66830a6919b3214da385e86d69473595c5b1f8b"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "65e74963851062d43edfb8389d9ce07c1f3c8cce5a92038337f12846cd62c101"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "3499f0b2f67b39ee92acc73fed8b2ec57771f082f36b4e632d41cd6747d674ef"
+    },
+    {
+      "path": "handover/docs/phases/phase-5-ai-operator.md",
+      "sha256": "8173ee32242679001219ed2a023dc17b21f9549a29fb00d50131c1346d8f7731"
+    },
+    {
+      "path": "packages/core/builtin-checks.ts",
+      "sha256": "b241ec95b1ee9dd6017f2b823dda5f26a683fd258cb02062f298a3674cd248b1"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "e35e7df3a122c8a580b6227f231bbe18c35a96d5cc2cb158ba5515009f9a90dc"
+    },
+    {
+      "path": "services/mcp/monitor.env.example",
+      "sha256": "eab2a1209f2ad0f79c68b900b8a55d6d31aa467e37d214642bf5cfc46d9d4147"
+    },
+    {
+      "path": "services/mcp/package.json",
+      "sha256": "4150627636d1341db3059841d857ba1aad2770510c1691494dbeb09c0fd58569"
+    },
+    {
+      "path": "services/mcp/src/monitor.ts",
+      "sha256": "7a48700fc2a96b26e7ca5c7f2b29e44a8cf5f14450355813b8ebe1b802722aec"
+    },
+    {
+      "path": "services/mcp/src/run-checks.ts",
+      "sha256": "0232224d250c16cff6ee89a388d229b1a682d6e9aaab10740c2aa14b0d74ef10"
+    },
+    {
+      "path": "services/mcp/src/scheduled.ts",
+      "sha256": "0784187f5c9f77f1c6c2ae450da8c4a925262f7fa11cff86a0c4ea6a3448aaae"
+    },
+    {
+      "path": "supabase/migrations/20261216011811_builtin_checks.sql",
+      "sha256": "a72f33088eea915413097a32d79366e61bb77cb0c1ba4f11901315504882ffeb"
+    },
+    {
+      "path": "tests/builtin-checks.test.ts",
+      "sha256": "9052c5c60bdb682638146c6a6ceca1ab6a8cd9591123ab16398f38b552fe1d39"
+    },
+    {
+      "path": "tests/e2e/builtin-checks.spec.ts",
+      "sha256": "e126c87aae08c7f6c42d63c97c0aee4afe2346f03db8866cb999f454dae5c6c0"
+    },
+    {
+      "path": "tests/fixtures/customer-link-service.ts",
+      "sha256": "1a43349a3e63d62b38194cce927b117c9cbcc04bb34ef6fb869ac3254915b6c8"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "serverBuild": true,
+    "artifactScan": true,
+    "sdk": "1.32.2",
+    "inspector": "2.19.0",
+    "tools": [
+      "start_shift",
+      "end_shift",
+      "ping",
+      "next_tasks",
+      "wait_for_work",
+      "read_chat",
+      "reply",
+      "create_order",
+      "confirm_order",
+      "update_order_status",
+      "update_stock",
+      "book_courier",
+      "match_payment",
+      "draft_supplier_order",
+      "ask_human",
+      "hand_over",
+      "note",
+      "undo"
+    ],
+    "unit": {
+      "passed": 686,
+      "files": [
+        "tests/activity.test.ts",
+        "tests/agent-console-gateway.test.ts",
+        "tests/agent-console.test.ts",
+        "tests/agent-setup.test.ts",
+        "tests/builtin-checks.test.ts",
+        "tests/closing-commands.test.ts",
+        "tests/cloud-command-remote.test.ts",
+        "tests/cloud-commands.test.ts",
+        "tests/command-account.test.ts",
+        "tests/command-audit.test.ts",
+        "tests/commands-handler.test.ts",
+        "tests/desk-task-pages.test.ts",
+        "tests/flags.test.ts",
+        "tests/inbox-commands.test.ts",
+        "tests/khata.test.ts",
+        "tests/kitchen-alarm-tasks.test.ts",
+        "tests/kitchen-alarms.test.ts",
+        "tests/live-store-session.test.ts",
+        "tests/operator-permissions.test.ts",
+        "tests/orders.test.ts",
+        "tests/owner-task-session.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/payment-source-recovery.test.ts",
+        "tests/payment-source-session.test.ts",
+        "tests/payment-sources.test.ts",
+        "tests/portal-coverage.test.ts",
+        "tests/remote-dispatch.test.ts",
+        "tests/remote-mcp.test.ts",
+        "tests/remote-operator.test.ts",
+        "tests/remote-shop.test.ts",
+        "tests/service-monitor.test.ts",
+        "tests/shop-records.test.ts",
+        "tests/staff-attendance.test.ts",
+        "tests/stock.test.ts",
+        "tests/tenant-foundation.test.ts"
+      ],
+      "reportSha256": "85f87a4608eaafe3fe07d4844b088a98b8ae2ececfa0acdcf5fa9ca1346052cb",
+      "permissions": 8,
+      "builtinTests": [
+        "starts off, scopes settings and thresholds to the outlet and rejects stale or unauthorized changes",
+        "stock below target is event-driven, survives a sweep and rearms only after recovery",
+        "missing rider pickup uses a scheduled clock and ignores a different outlet",
+        "two returns among the last three deliveries flag a new COD order without changing its payment",
+        "a regular with three completed deliveries and 30 quiet days needs a follow-up",
+        "a payday reminder uses the local date and a real positive khata balance",
+        "dinner coverage compares active assignments against the outlet headcount",
+        "a late staff check-in follows local recurring shifts including midnight",
+        "an unmatched payment keeps its existing source task and matching action",
+        "only the private scheduled worker can sweep time-based rules while the operator stays paused",
+        "validates the authenticated response before displaying outlet settings",
+        "a cash surplus opens a count review without posting a walk-in sale",
+        "a signed-out delivery channel alerts the desk once even when another report arrives",
+        "an unacknowledged kitchen ticket retains its native alarm and resolution",
+        "a missing portal order retains its recovered draft and human review",
+        "the channel check links the actual 15-minute agent alert without a second task"
+      ],
+      "monitorTests": [
+        "limits setup and test control to this outlet and rejects stale revisions and secret-bearing responses",
+        "requires a fresh ping and list on the same active shift and records pass or timeout without handling any tasks",
+        "records successful tool calls, ignores key checks and failures, and raises one urgent manager task per 15-minute gap",
+        "observes local opening, overnight closing, pause, opt-outs, key expiry and revocation",
+        "sends only an opaque wake-up to the private installation URL after a claim and never follows redirects",
+        "copies two Codex setup commands only for clean installation addresses"
+      ],
+      "remote": [
+        "rejects cross-origin commands, missing identity, ungranted operations and a stale shift",
+        "completes one console revision without closing the shop source and can undo it",
+        "cannot hide a pending human decision or modify a live source",
+        "recovers only the approved original for the same agent until it is consumed",
+        "binds a supplier draft to the quote, stock link and recipient and withdraws an untouched task",
+        "queues one manual booking for a confirmed delivery without claiming dispatch or overwriting status",
+        "links an observation once, never posts money, and reopens the original task on undo",
+        "rejects a voided receipt even after review, and does not offer a wrong amount",
+        "keeps legacy settings, limited keys and paused outlets from performing new work",
+        "rejects a changed supplier link and a stale handover without consuming approval",
+        "uses resource metadata, verifies the access token audience and scopes, and fails closed on key removal",
+        "keeps pending credentials inactive and retries lost enrollment and revocation results without issuing a second key",
+        "returns literal chat data and wakes a bounded poll on changes, timeout or revocation",
+        "MCP Inspector authenticates with PKCE, lists tools, completes the outlet cycle with all 18 tools listed and refuses limit violations",
+        "allows only the verified owner to issue a scoped key and never stores or returns its raw value",
+        "starts, reads only its chats, awaits an exact human decision and queues one manual reply",
+        "withdraws open notes once, preserves handover and rejects key use after revocation",
+        "respects live quiet hours, checks timeout bounds and rolls a failed reply back with the approval",
+        "the server-only command route transmits a hash and hides backend details",
+        "follows restaurant status rules without skipping a step",
+        "follows online_shop status rules without skipping a step",
+        "follows corner_shop status rules without skipping a step",
+        "follows food_stall status rules without skipping a step",
+        "rechecks exact Ask details and rejects changed requests, limits, prices and other outlets",
+        "cancels an untouched operator order without deleting its audit trail",
+        "blocks concurrent edits, negative stock, stale snapshots and revoked keys",
+        "treats a manual edit as a handover and respects a declined stock review",
+        "creates a scoped cash order once and reverses only the newest unchanged status",
+        "records a fractional stock movement, replays it safely and restores the count exactly once"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "agent-console.spec.ts",
+          "agent-setup.spec.ts",
+          "builtin-checks.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "checksCases": 3,
+        "screenshots": [
+          {
+            "mode": "builtin-checks",
+            "width": 360,
+            "sha256": "e365bd10b8583323cc7027a267f02c47d5622570023fc040504a37e47d54626c"
+          },
+          {
+            "mode": "builtin-checks",
+            "width": 390,
+            "sha256": "49ad16f414361d742e5597ef6771515d55225620365b427e39039bc666746416"
+          },
+          {
+            "mode": "builtin-checks",
+            "width": 768,
+            "sha256": "ed52482a53d395db4e563421869e7fe0e064c78bbf6bbc565b4d9d7985df390e"
+          },
+          {
+            "mode": "builtin-checks",
+            "width": 1024,
+            "sha256": "bb54407ff90112f5ee3acf3b5ac4825a2d9acaf0d9930015c6ec5a7e471be504"
+          },
+          {
+            "mode": "builtin-checks",
+            "width": 1440,
+            "sha256": "4f03ec1535d6bbfc048221bd718321961c88b783d1e9c387e508335f7d117f05"
+          }
+        ],
+        "reportSha256": "3af97f71c436bf6cb84f3ef81cacd4fa2a671e3536a4a71770391e008fc06ae4"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "agent-console.spec.ts",
+          "agent-setup.spec.ts",
+          "builtin-checks.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "checksCases": 3,
+        "screenshots": [
+          {
+            "mode": "builtin-checks",
+            "width": 360,
+            "sha256": "44eea32ac545e63071bbadbd9747d91fddef72e022f7ff15420da9f946e7f818"
+          },
+          {
+            "mode": "builtin-checks",
+            "width": 390,
+            "sha256": "981ce8b7a99a2d19c51cf561a25325a17fc3b01a08b7a7830de5dfc4577e3614"
+          },
+          {
+            "mode": "builtin-checks",
+            "width": 768,
+            "sha256": "3295d169bb6e259c84b932522313cf99b0e8c5de88d1ac758691cd835d635818"
+          },
+          {
+            "mode": "builtin-checks",
+            "width": 1024,
+            "sha256": "30262bd9916f7ebca2b8540e010604ac9671d4d75ff345b8e8b6eecdd569915b"
+          },
+          {
+            "mode": "builtin-checks",
+            "width": 1440,
+            "sha256": "00661cf402567fbc9014750bcc6528ac4d86ce93c5e3fa9ba6380da094e100a2"
+          }
+        ],
+        "reportSha256": "7658c6b778ab171f32e6f89c037d8b13722eb32668fb4b852be85edd486188c6"
+      }
+    ],
+    "visualReportSha256": "f98d6c9e2a590a7f834d7d5d0fb28db1bb0619838d7fa85c2f9ab17b412f672d",
+    "references": [
+      "screens/mobile/M31 · Manager — Operator mode (Claude or Codex).png",
+      "screens/operator/Operator mode · AI agent runs service, people work alongside.png"
+    ],
+    "checks": [
+      "Test twelve rules against scoped fixtures. Verify native kitchen, portal, receipt and quiet-agent tasks remain the only source tasks.",
+      "Check a change during a paused shift, a private sweep after time passes, repeat scans, recovery, human resolution, unauthorized requests and stale settings. Exercise the scheduled command with local PostgreSQL behind a simulated transport.",
+      "Open one Inbox with two stock reviews. Save and reload an exact amount. Refuse invalid return counts, clear on disconnect, reject lost access and preserve opt-in behavior.",
+      "Exercise both hosting paths at five responsive widths and run automated WCAG checks. Repeat the local OAuth and MCP Inspector run with the expanded schema."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Local PostgreSQL, loopback OAuth and synthetic device and portal inputs. The server command used a simulated HTTP route. No hosted scheduler, live portal access or provider delivery. Quiet-agent alerts require the independent agent monitor."
+  }
+}

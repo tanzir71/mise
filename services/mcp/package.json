@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "start": "node dist/main.js",
     "operator": "node dist/admin.js",
-    "monitor": "node dist/check-ins.js"
+    "monitor": "node dist/check-ins.js",
+    "checks": "node dist/run-checks.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

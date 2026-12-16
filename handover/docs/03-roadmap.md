@@ -242,7 +242,8 @@ Spec: `phases/phase-5-ai-operator.md`
   - The [browser console](../../docs/agent-console.md) uses scoped commands and a separate agent identity. [Local verification](../../docs/agent-console-verification.json) exercises chat, kitchen and payment tasks, approval after reload, Watch, offline clearing and key revocation. The installation configures sign-in and its optional order phone. GitHub workflows and Pages remain unchanged.
 - [x] **M54** Connect-an-agent settings (Claude/Codex instructions, start prompt, test cycle, heartbeat + 15-minute alert) · M · T4
   - [Agent setup](../../docs/agent-setup.md) includes Claude, Codex, other MCP clients and browser control. [Local verification](../../docs/agent-setup-verification.json) covers successful and timed-out tests, two hosting paths, a simulated 15-minute gap and private urgent triggers. Each installation configures its own scheduler and agent. No hosted job or GitHub workflow was enabled.
-- [ ] **M55** Built-in checks engine (the 12 "When → Mise" rules) feeding the task queue · M · T2
+- [x] **M55** Built-in checks engine (the 12 "When → Mise" rules) feeding the task queue · M · T2
+  - [Routines and triggers](../../docs/builtin-checks.md) run on outlet changes and a private scheduled sweep. [Local verification](../../docs/builtin-checks-verification.json) covers all twelve rules, manager controls and Inbox tasks with the agent paused. Deployment, the phase tag and the release remain on hold.
 
 ## Phase 6 — Advanced → tags `v0.7+`
 Spec: `phases/phase-6-advanced.md`

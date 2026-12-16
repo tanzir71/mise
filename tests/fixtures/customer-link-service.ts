@@ -59,7 +59,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     lose: string | null = null;
   const rpcs: Record<string, string[]> = {
     ...(options.startService?{portal_coverage:['p_outlet_id'],service_snapshot:['p_outlet_id'],start_service:['p_outlet_id','p_expected','p_id','p_event_id']}:{}),
-    ...(options.ownerTasks?{operator_setup:['p_outlet_id','p_action','p_revision','p_value'],manage_operator:['p_outlet_id','p_action','p_revision','p_value'],read_owner_task_page:['p_outlet_id','p_filter','p_after_at','p_after_id','p_version','p_limit'],act_owner_task:['p_outlet_id','p_operation','p_intent_json'],read_payment_source:['p_outlet_id','p_payment_id'],read_payment_match:['p_outlet_id','p_payment_id','p_kind','p_target_id'],read_payment_candidates:['p_outlet_id','p_payment_id','p_fingerprint','p_after_at','p_after_kind','p_after_id','p_limit'],act_payment_source:['p_outlet_id','p_operation','p_intent_json']}:{}),
+    ...(options.ownerTasks?{manage_checks:['p_outlet_id','p_revision','p_settings'],operator_setup:['p_outlet_id','p_action','p_revision','p_value'],manage_operator:['p_outlet_id','p_action','p_revision','p_value'],read_owner_task_page:['p_outlet_id','p_filter','p_after_at','p_after_id','p_version','p_limit'],act_owner_task:['p_outlet_id','p_operation','p_intent_json'],read_payment_source:['p_outlet_id','p_payment_id'],read_payment_match:['p_outlet_id','p_payment_id','p_kind','p_target_id'],read_payment_candidates:['p_outlet_id','p_payment_id','p_fingerprint','p_after_at','p_after_kind','p_after_id','p_limit'],act_payment_source:['p_outlet_id','p_operation','p_intent_json']}:{}),
     ...(options.liveStore?{read_live_store:['p_outlet_id','p_all_outlets','p_period','p_after_outlet','p_view_outlet_id']}:{}),
     ...(options.staffTeam?{manage_staff_group:['p_outlet_id','p_expected','p_choice'],read_staff_context:['p_outlet_id','p_member_id'],read_staff_board:['p_outlet_id','p_after','p_page_size'],change_staff_action:['p_outlet_id','p_action_json','p_operation'],read_staff_links:['p_outlet_id','p_member_id','p_after'],change_staff_link:['p_outlet_id','p_action_json','p_operation']}:{}),
     ...((options.ordering||options.estimates||options.checkout)?{read_checkout_policy:['p_outlet_id','p_order_id'],change_checkout_policy:['p_outlet_id','p_action','p_operation']}:{}),
@@ -415,12 +415,12 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
                 who(headers.get('Authorization')?.slice(7) ?? ''),
                 'authenticated',
                 `select public.${rpc}(${keys.map((k, i) => k + '=>' + ('$' + (i + 1))).join(',')}) data`,
-                keys.map((k) => ['manage_operator','operator_setup'].includes(rpc)?(k==='p_value'&&body[k]!==null?JSON.stringify(body[k]):body[k]):(['p_change','p_action','p_expected'].includes(k)||k==='p_choice'&&body[k]!==null)?JSON.stringify(body[k]):body[k]),
+                keys.map((k) => ['manage_checks','manage_operator','operator_setup'].includes(rpc)?(['p_settings','p_value'].includes(k)&&body[k]!==null?JSON.stringify(body[k]):body[k]):(['p_change','p_action','p_expected'].includes(k)||k==='p_choice'&&body[k]!==null)?JSON.stringify(body[k]):body[k]),
               ),
             );
           } catch (error) {
             const code=error&&typeof error==='object'&&'code' in error?String(error.code):'';
-            const staffRpc=['operator_setup','manage_operator','manage_staff_group','read_staff_context','read_staff_board','change_staff_action','read_staff_links','change_staff_link','read_owner_task_page','act_owner_task','read_payment_source','read_payment_match','read_payment_candidates','act_payment_source'].includes(rpc);
+            const staffRpc=['manage_checks','operator_setup','manage_operator','manage_staff_group','read_staff_context','read_staff_board','change_staff_action','read_staff_links','change_staff_link','read_owner_task_page','act_owner_task','read_payment_source','read_payment_match','read_payment_candidates','act_payment_source'].includes(rpc);
             const status=(staffRpc||['read_order_estimate','change_order_estimate','read_checkout_policy','change_checkout_policy'].includes(rpc))?code==='42501'?403:code==='PT409'||code==='23505'||staffRpc&&code==='40001'?409:code.startsWith('22')?400:503:403;
             response = json({ error: status===403?'Access denied':'Review the original action' },status);
           }

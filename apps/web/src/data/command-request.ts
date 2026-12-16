@@ -77,6 +77,9 @@ export function createOwnerTaskRequest(config:CloudConnection,input:CommandAccou
  if(!['read_owner_task_page','act_owner_task'].includes(rpc))throw new CommandRequestError('review');
  return accountRequest(config,input,new URL('rest/v1/rpc/'+rpc,config.apiUrl+'/'),'POST',send,8*1024*1024);
 }
+export function createChecksRequest(config:CloudConnection,input:CommandAccount,send:typeof fetch){
+ return accountRequest(config,input,new URL('rest/v1/rpc/manage_checks',config.apiUrl+'/'),'POST',send,64000);
+}
 export function createMonitorRequest(config:CloudConnection,input:CommandAccount,send:typeof fetch){
  return accountRequest(config,input,new URL('rest/v1/rpc/operator_setup',config.apiUrl+'/'),'POST',send,512000);
 }

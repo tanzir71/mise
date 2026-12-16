@@ -16,7 +16,8 @@ import { Button, Card } from '@mise/ui/primitives.tsx';
 import { ActivityFeed } from './ActivityFeed';
 import { useLiveOwner, type LiveOwner } from './use-live-owner';
 import { assertCommandReceipt } from './data/command-request';
-import { useAgentSetup } from './activity-context';
+import { useAgentSetup, useBuiltinChecks } from './activity-context';
+import BuiltinChecks from './BuiltinChecks';
 import './operator-controls.css';
 
 const clock = (time: number) =>
@@ -379,6 +380,7 @@ function Connected({
 
 export default function OperatorControls({ setup }: { setup: SetupSnapshot }) {
   const agentSetup = useAgentSetup();
+  const checks = useBuiltinChecks();
   const { ready, checking, error, refresh } = useLiveOwner(setup);
   return (
     <div className="operator-activity op-board">
@@ -404,6 +406,9 @@ export default function OperatorControls({ setup }: { setup: SetupSnapshot }) {
             </Button>
           )}
         </Card>
+      )}
+      {checks && ready && (
+        <BuiltinChecks owner={ready} key={'checks-' + ready.ticket} />
       )}
       <Card className="activity-card">
         <header>

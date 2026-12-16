@@ -54,6 +54,8 @@ Sending a message is a hand-off you control: open the other app, copy the messag
 
 The [Operator preview](docs/operator-permissions.md) lets a shop choose when an agent must ask for permission, how much it can spend and when it must stay quiet. A person can take over any held chat or order. The optional [remote MCP server](docs/mcp-server.md) can read chats, prepare replies for a person to send, turn chats into orders, record stock changes, match receipts and prepare courier and supplier requests. Each outlet chooses which actions need approval. The [browser console](docs/agent-console.md) gives an assigned agent a click-only task list for chats, kitchen warnings and payment matching. [Connect an agent](docs/agent-setup.md) walks a shop through setup, tests two live tool calls and lets a manager opt in to missed check-in alerts.
 
+[Built-in checks](docs/builtin-checks.md) keep working when the agent is off. Choose which of twelve problems to watch at each outlet, from an overdue pickup or missed arrival to a cash surplus. Each alert leads back to the Inbox for review.
+
 ## Where the build stands
 
 The landing pages and the app for one device are implemented, along with public shop links and paste-to-order review. The default-off [Inbox preview](docs/urgent-inbox-ui.md) adds human task controls, observed-payment review, explicit urgent alerts and original-account recovery; real provider/device commissioning remains open. Android sharing into a local Inbox and printable QR tools are staged behind feature flags while their device checks remain open.
