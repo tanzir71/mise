@@ -1,0 +1,213 @@
+{
+  "milestone": "M60",
+  "complete": false,
+  "scope": "Order stages and manually reviewed COD requests for online shops",
+  "base": "ce14d187539fe499e7c704ff2310e4d6356f1e38",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "cafb408035c2b2ce0a11396d89be374caa1ae1d9e70b0835783b926237fb8691"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ab55e3e3c367e8403877e70e19fbf858f918de4b7c5e1a9f0d3476d42a9a2015"
+    },
+    {
+      "path": "apps/web/src/Orders.tsx",
+      "sha256": "e28fe9648bdcaa7a49850b7c9e43c3fc04f78d8093f4add97758a93527a59639"
+    },
+    {
+      "path": "apps/web/src/ShopDispatch.tsx",
+      "sha256": "ae5c6efe473ebd7556051c7dbd7678fe5ea38faca4ef7199de5af2ce65ea9e6d"
+    },
+    {
+      "path": "apps/web/src/handoff-context.ts",
+      "sha256": "eef53d92b412de442013d81e9bf3b8d3a30976fd3542671a25b767dd62595414"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "82f0fe6e8e7a662be901bc0204a76890b2fa7550e93ea0766d597e881914722a"
+    },
+    {
+      "path": "apps/web/src/shop-dispatch.css",
+      "sha256": "6d169782387cc5caafb3561fa57a60dc18da9269fb1cf14ecfca3c3594205c89"
+    },
+    {
+      "path": "docs/shop-dispatch.md",
+      "sha256": "0cc5ebe4a835922c27a71d447c7d188d2d21d6e6c298990a0ad9093f854de50b"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "bcbb6f374e8eedff5eb3bd844a73d7a81a93cd4c0060bb24ec4c9ed59021e83d"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "4d9cad4e2e3aa133d4743721961babc898c56eb9e2221dd3bb3a93fab73d211a"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "fc752154288493982332e0772d691ac5630f8f9c5741d25c3c6da3d29413779d"
+    },
+    {
+      "path": "packages/core/shop-dispatch.ts",
+      "sha256": "55c6785f6bc84cf418266c44b70ba1016475d4ffdd86c2168c6576b8077c7ad1"
+    },
+    {
+      "path": "tests/e2e/shop-dispatch.spec.ts",
+      "sha256": "b54af9453fb9d6e01c8873d16700bce2bc718bf1b2cfc4e54ae7f6029daf0aa0"
+    },
+    {
+      "path": "tests/shop-dispatch.test.ts",
+      "sha256": "8aeae01445db356ead4190b82e0916bb6eb2744a872ac9557e808efb4ae7de68"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 513,
+      "files": [
+        "tests/backup-db.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff-command-bundle.test.ts",
+        "tests/handoff-commands.test.ts",
+        "tests/handoff-db.test.ts",
+        "tests/handoff-outbox-adapters.test.ts",
+        "tests/handoff-parts.test.ts",
+        "tests/handoff-progress.test.ts",
+        "tests/handoff.test.ts",
+        "tests/order-command-bundle.test.ts",
+        "tests/order-commands.test.ts",
+        "tests/order-confirmation.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-identity.test.ts",
+        "tests/order-money-db.test.ts",
+        "tests/order-outbox-adapters.test.ts",
+        "tests/order-payments.test.ts",
+        "tests/orderMessage.test.ts",
+        "tests/orders.test.ts",
+        "tests/pwa-control.test.ts",
+        "tests/shop-dispatch.test.ts",
+        "tests/shop-records.test.ts"
+      ],
+      "reportSha256": "d7b0511caea098b599eaed6e4476310c63f263a88f97c93b85fc4e2bd74f523b",
+      "dispatch": [
+        "keeps dispatch opt-in, apart from cancelled and other businesses’ orders",
+        "uses only previous completed delivery outcomes and shows the recent return ratio",
+        "uses saved identity first, with exact phone fallback for guests and no cross-outlet history",
+        "scopes confirmations to the priced order and saved customer languages",
+        "prepares an exact bKash request without assuming payment or the receiving number",
+        "exports a single outlet with explicit quoting and neutralizes spreadsheet formulas"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 64,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "handoff-messages.spec.ts",
+          "handoff.spec.ts",
+          "order-outbox.spec.ts",
+          "orders.spec.ts",
+          "paste-order.spec.ts",
+          "shop-dispatch.spec.ts"
+        ],
+        "shopCases": 5,
+        "screenshots": [
+          {
+            "mode": "shop-dispatch",
+            "width": 360,
+            "sha256": "8be744ab710567dda930901f39a1608ace7d74e50384e474e95f7f4133462f1a"
+          },
+          {
+            "mode": "shop-dispatch",
+            "width": 390,
+            "sha256": "aada579963e699251d756c7c1ebc9a3fb691bdef17156a5fa1a3b54ab5d155a0"
+          },
+          {
+            "mode": "shop-dispatch",
+            "width": 768,
+            "sha256": "bf926241cdfb692d5ea675b6fdd76d563d3033f9c188901536de20aa0c5c7aaa"
+          },
+          {
+            "mode": "shop-dispatch",
+            "width": 1024,
+            "sha256": "fa7e876803c660ad55c330281bc7db7b9d5cd0fc2ba5eee693307fbb5784f287"
+          },
+          {
+            "mode": "shop-dispatch",
+            "width": 1440,
+            "sha256": "8665d18a0367f230d38ec9a08d1665a1c32c2f6ba067943dfba81e1da3e7ce97"
+          }
+        ],
+        "reportSha256": "7c9da8afb482fdf2807ad592c8d58462871db28f82549dd615f0aff15a5b63a8"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 64,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "handoff-messages.spec.ts",
+          "handoff.spec.ts",
+          "order-outbox.spec.ts",
+          "orders.spec.ts",
+          "paste-order.spec.ts",
+          "shop-dispatch.spec.ts"
+        ],
+        "shopCases": 5,
+        "screenshots": [
+          {
+            "mode": "shop-dispatch",
+            "width": 360,
+            "sha256": "8be744ab710567dda930901f39a1608ace7d74e50384e474e95f7f4133462f1a"
+          },
+          {
+            "mode": "shop-dispatch",
+            "width": 390,
+            "sha256": "aada579963e699251d756c7c1ebc9a3fb691bdef17156a5fa1a3b54ab5d155a0"
+          },
+          {
+            "mode": "shop-dispatch",
+            "width": 768,
+            "sha256": "bf926241cdfb692d5ea675b6fdd76d563d3033f9c188901536de20aa0c5c7aaa"
+          },
+          {
+            "mode": "shop-dispatch",
+            "width": 1024,
+            "sha256": "fa7e876803c660ad55c330281bc7db7b9d5cd0fc2ba5eee693307fbb5784f287"
+          },
+          {
+            "mode": "shop-dispatch",
+            "width": 1440,
+            "sha256": "8665d18a0367f230d38ec9a08d1665a1c32c2f6ba067943dfba81e1da3e7ce97"
+          }
+        ],
+        "reportSha256": "8146e7029c540233324df14748fe88f1de96152c6d2a16b5663256f3d8ea9857"
+      }
+    ],
+    "visualReportSha256": "b926aa59a93bbc285b6854ba0fbb9450d8d19ed4091c8db2b5d1e67b7bb90421",
+    "references": [
+      "screens/online-shop/SM01 · Shop phone — Orders · confirm cash on delivery.png",
+      "screens/online-shop/S02 · Shop — Orders · confirm before dispatch.png"
+    ],
+    "checks": [
+      "Price and move orders, inspect earlier returns, request a bKash advance, log contact and confirm separately. Pack and reload offline.",
+      "Export only selected customers. Review a call list and individual messages in turn. Stop a stale request after a second tab changes the order.",
+      "Keep the standard queue for other businesses and installations without the flag. Measure five widths and check accessibility on both hosting paths."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Local synthetic orders only. No customer message, call, payment or carrier submission. Extension booking, tracking, carrier templates, reconciliation, returns accounting and variants still open."
+  }
+}

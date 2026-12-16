@@ -1,0 +1,202 @@
+import { expect, test, type Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { readFile } from 'node:fs/promises';
+test.describe.configure({ timeout: 90000 });
+const btn = (p: Page, name: string) =>
+  p.getByRole('button', { name, exact: true });
+const field = (p: Page, name: string) => p.getByLabel(name, { exact: true });
+async function open(p: Page, flag = true, shop = 'Online shop') {
+  await p.setViewportSize({ width: 390, height: 900 });
+  await p.goto('app/' + (flag ? '?flags=shopDispatch' : ''));
+  await p.getByRole('radio', { name: new RegExp('^' + shop) }).check();
+  await btn(p, 'Continue').click();
+  await p.getByRole('radio', { name: /^Bangladesh/ }).check();
+  await btn(p, 'Continue').click();
+  await field(p, 'Shop name').fill('Tulip & Thread');
+  await field(p, 'Phone number').fill('01711222482');
+  await btn(p, 'Open Mise').click();
+  await expect(
+    p.getByRole('heading', { name: 'Today', exact: true }),
+  ).toBeVisible();
+}
+async function delivery(
+  p: Page,
+  sequence: number,
+  name = 'Rumana',
+  steps = ['to confirm'],
+) {
+  await p.goto('app/orders/new');
+  await expect(p.locator('.order-form')).toHaveAttribute('aria-busy', 'false');
+  await p.getByRole('radio', { name: 'Delivery', exact: true }).check();
+  await field(p, 'Customer phone').fill(
+    name === 'Rumana' ? '01712345482' : '01812345482',
+  );
+  await field(p, 'Customer name').fill(name);
+  await field(p, 'Address').fill('Road 12, Mirpur 10');
+  await btn(p, 'Add T-shirt').click();
+  await field(p, 'Delivery fee (BDT)').fill('120');
+  await btn(p, 'Create order').click();
+  await expect(p.locator('.order-detail-heading')).toContainText(
+    'A-000' + sequence,
+  );
+  for (const step of steps) await btn(p, 'Mark ' + step).click();
+  await expect(p.locator('.order-detail-heading')).toContainText(
+    new RegExp(steps.at(-1) ?? 'new', 'i'),
+  );
+}
+test('shows previous returns at five widths, reviews a bKash request and packs only after explicit confirmation', async ({
+  page,
+  context,
+}, info) => {
+  await open(page);
+  const returned = [
+    'to confirm',
+    'confirmed',
+    'packed',
+    'booked',
+    'with courier',
+    'returning',
+    'returned',
+  ];
+  await delivery(page, 1, 'Rumana', returned);
+  await delivery(page, 2, 'Rumana', returned);
+  await delivery(page, 3, 'Farhan');
+  await delivery(page, 4);
+  await page.goto('app/orders?stage=confirm');
+  const card = page.getByRole('article', { name: 'A-0004' }),
+    other = page.getByRole('article', { name: 'A-0003' });
+  await expect(card).toContainText('Returned 2 of the last 2');
+  await expect(other).toContainText('No delivery history');
+  await expect(other.getByText('Ask for advance')).toHaveCount(0);
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const audit = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    ).toEqual([]);
+    await info.attach('shop-dispatch-' + width, {
+      body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+      contentType: 'image/png',
+    });
+  }
+  await btn(page, 'Review A-0003').click();
+  await expect(btn(page, 'Ask for advance')).toHaveCount(0);
+  await btn(page, 'Review A-0004').click();
+  await btn(page, 'Ask for advance').click();
+  await expect(field(page, 'Shop’s bKash number')).toHaveValue('');
+  await field(page, 'Shop’s bKash number').fill('01712345482');
+  await btn(page, 'Review request').click();
+  await expect(page.getByRole('alert')).toContainText('receiving number');
+  await field(page, 'Shop’s bKash number').fill('01711222482');
+  await btn(page, 'Review request').click();
+  const preview = field(page, 'Message preview');
+  await expect(preview).toBeEnabled();
+  await expect(preview).toHaveValue(/01711222482/);
+  await expect(preview).toHaveValue(/বিকাশ/);
+  await expect(
+    page.getByRole('link', { name: 'Open WhatsApp' }),
+  ).toHaveAttribute('href', /^https:\/\/wa.me\/8801712345482\?text=/);
+  await btn(page, 'Copy message').click();
+  await btn(page, 'I sent it').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(card).toContainText('COD');
+  await expect(page.getByText(/Contact logged/)).toBeVisible();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await btn(page, 'Confirm').click();
+  await expect(card).toHaveCount(0);
+  await btn(page, 'To pack 1').click();
+  await btn(page, 'Mark packed').click();
+  await btn(page, 'Book courier 1').click();
+  await page.reload();
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('COD');
+});
+test('reviews selected customers individually and exports only the checked orders', async ({
+  page,
+}) => {
+  await open(page);
+  await delivery(page, 1);
+  await delivery(page, 2, 'Farhan');
+  await page.goto('app/orders');
+  await field(page, 'Select A-0002').check();
+  const saved = page.waitForEvent('download');
+  await btn(page, 'Export 1').click();
+  const download = await saved;
+  const csv = await readFile(await download.path(), 'utf8');
+  expect(csv).toContain('Farhan');
+  expect(csv).not.toContain('Rumana');
+  await field(page, 'Select all visible orders').check();
+  await btn(page, 'Send requests · 2').click();
+  await expect(field(page, 'Message preview')).toHaveValue(/A-0002/);
+  await btn(page, 'I sent it').click();
+  await expect(field(page, 'Message preview')).toHaveValue(/A-0001/);
+  await btn(page, 'I sent it').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('.dispatch-list article')).toHaveCount(2);
+  await field(page, 'Select all visible orders').check();
+  await btn(page, 'Call list').click();
+  await expect(
+    page.getByRole('link', { name: 'Call', exact: true }),
+  ).toHaveAttribute('href', 'tel:+8801812345482');
+  await btn(page, 'I called / spoke to them').click();
+  await expect(
+    page.getByRole('link', { name: 'Call', exact: true }),
+  ).toHaveAttribute('href', 'tel:+8801712345482');
+  await btn(page, 'I called / spoke to them').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('link', { name: 'All orders', exact: true }).click();
+  await expect(page.locator('.order-card')).toHaveCount(2);
+});
+test('stops a stale request when another tab changes the customer order', async ({
+  page,
+  context,
+}) => {
+  await open(page);
+  await delivery(page, 1, 'Rumana', []);
+  const detail = page.url();
+  await page.goto('app/orders');
+  await btn(page, 'Move to confirm').click();
+  await btn(page, 'To confirm 1').click();
+  await btn(page, 'Send request').click();
+  await expect(field(page, 'Message preview')).toBeEnabled();
+  const second = await context.newPage();
+  await second.goto(detail);
+  await second
+    .locator('.order-detail-actions')
+    .getByRole('button', { name: 'Mark confirmed', exact: true })
+    .click();
+  await expect(
+    page.getByRole('dialog', { name: 'Order changed' }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open WhatsApp' })).toHaveCount(
+    0,
+  );
+  await second.close();
+});
+for (const [shop, flag] of [
+  ['Online shop', false],
+  ['Restaurant', true],
+] as const)
+  test(
+    shop + ' keeps the regular order board outside the shop preview',
+    async ({ page }) => {
+      await open(page, flag, shop);
+      await page.goto('app/orders');
+      await expect(page.locator('.orders-page')).toBeVisible();
+      await expect(page.locator('.shop-dispatch')).toHaveCount(0);
+    },
+  );

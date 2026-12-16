@@ -56,6 +56,8 @@ The [Operator preview](docs/operator-permissions.md) lets a shop choose when an 
 
 [Built-in checks](docs/builtin-checks.md) keep working when the agent is off. Choose which of twelve problems to watch at each outlet, from an overdue pickup or missed arrival to a cash surplus. Each alert leads back to the Inbox for review.
 
+[Online shop orders](docs/shop-dispatch.md) let staff check a buyer’s previous deliveries, request confirmation and pack accepted orders. In the opt-in preview, a repeat return can prompt a bKash advance request. Staff review each message before sharing it.
+
 ## Where the build stands
 
 The landing pages and the app for one device are implemented, along with public shop links and paste-to-order review. The default-off [Inbox preview](docs/urgent-inbox-ui.md) adds human task controls, observed-payment review, explicit urgent alerts and original-account recovery; real provider/device commissioning remains open. Android sharing into a local Inbox and printable QR tools are staged behind feature flags while their device checks remain open.

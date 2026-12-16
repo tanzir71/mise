@@ -1,7 +1,7 @@
 import {QueueCoverage} from './PortalCoverage';
 import {useDeskNotifications} from './desk-context';
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Button, Card, StatusWord } from '@mise/ui/primitives.tsx';
 import { MiseIcon } from '@mise/ui/MiseIcon.tsx';
@@ -18,10 +18,13 @@ import { OrderForm } from './OrderForm';
 import { OrderPricing } from './OrderPricing';
 import { OrderHandoff } from './OrderHandoff';
 const PasteOrder=lazy(()=>import('./PasteOrder').then(module=>({default:module.PasteOrder})));
+import {useShopDispatch} from './handoff-context';
+const ShopDispatch=lazy(()=>import('./ShopDispatch'));
 import './orders.css';
 
 type View = 'live'|'scheduled'|'history';
 export function Orders({setup,pasteEnabled=false,coverage=false}: {setup:SetupSnapshot;pasteEnabled?:boolean;coverage?:boolean}) {
+  const [search]=useSearchParams(),dispatch=useShopDispatch()&&setup.business.businessType==='online_shop';
   const desk=useDeskNotifications(),alarmOrders=new Set(desk?.snapshot?.profile.tasks.tasks.map(task=>task.orderId)??[]);
   const {'*':path = ''} = useParams(), navigate = useNavigate(), [id,action] = path.split('/');
   const [query,setQuery] = useState(''), [view,setView] = useState<View>('live'), [status,setStatus] = useState<OrderStatus|'all'|'to-price'>('all');
@@ -40,6 +43,10 @@ export function Orders({setup,pasteEnabled=false,coverage=false}: {setup:SetupSn
     if (busy.current) return;busy.current = true;setSaving(true);setError('');
     try {await operation();setMessage(success);after?.();}catch(error){setError(errorText(error));}finally{busy.current = false;setSaving(false);}
   }
+  if(!id&&dispatch&&search.get('view')!=='all'){
+    const loading=<p aria-busy="true">Opening shop orders…</p>;
+    return data?<Suspense fallback={loading}><ShopDispatch key={setup.outlet.id} records={records} setup={setup} pasteEnabled={pasteEnabled}/></Suspense>:loading;
+  }
   if(id==='paste'&&pasteEnabled)return <Suspense fallback={<p aria-busy="true">Opening paste review…</p>}><PasteOrder setup={setup} onSaved={order=>navigate(`/orders/${order.id}`)} onCancel={()=>navigate('/orders')}/></Suspense>;
   if (id === 'new') return <OrderForm setup={setup} onSaved={order => navigate(`/orders/${order.id}`)} onCancel={() => navigate('/orders')} />;
   if (id && !data) return <p aria-busy="true">Loading order…</p>;
@@ -53,7 +60,7 @@ export function Orders({setup,pasteEnabled=false,coverage=false}: {setup:SetupSn
       {alarmOrders.has(order.id)?<p className="order-kitchen-warning"><MiseIcon name="bell" size={14}/><Link to="/inbox">Kitchen has not acknowledged{desk?.fresh?'':' · saved warning'}</Link></p>:null}
       <footer>{order.total === null && editableOrderPrices(order) ? <Link className="button button-primary" to={`/orders/${order.id}/price`}><MiseIcon name="calculator" size={14} />Price it</Link> : next ? <Button kind="secondary" disabled={saving} onClick={() => void write(() => db.changeOrderStatus(order.id,next,order.revision),`${order.number}: ${orderStatusLabels[next]}.`)}>{advanceLabel(next)}</Button> : null}<Button kind="ghost" onClick={() => setContact(order)}><MiseIcon name="message" size={14} />Message</Button><Link className="order-open" to={`/orders/${order.id}`} aria-label={`Open ${order.number}`}><MiseIcon name="chevronRight" size={18} /></Link></footer></article>;
   }
-  return <div className={`orders-page${id ? ' has-selection' : ''}${pasteEnabled?' has-paste':''}`} aria-busy={!data}><div className="orders-queue-heading"><header className="app-page-heading"><div><h1>Orders</h1><p>{open.length} open · {businessPacks[setup.business.businessType]['biz/type']} · this device</p></div>{pasteEnabled?<div className="order-heading-actions"><Link className="button button-primary" to="/orders/new"><MiseIcon name="plus" size={16} />New order</Link><Link className="button button-secondary" to="/orders/paste"><MiseIcon name="clipboard" size={16}/>Paste order</Link></div>:<Link className="button button-primary" to="/orders/new"><MiseIcon name="plus" size={16} />New order</Link>}</header><div className="order-view-tabs" role="group" aria-label="Order views">{([{id:'live',label:'Live queue'},{id:'scheduled',label:`Scheduled · ${scheduled.length}`},{id:'history',label:'History'}] as {id:View;label:string}[]).map(item => <button type="button" key={item.id} aria-pressed={view === item.id} className={view === item.id ? 'selected' : ''} onClick={() => {setView(item.id);setStatus('all');}}>{item.label}</button>)}<Button kind="ghost" onClick={() => {setMinutes(String(setup.outlet.orderWarningMinutes || 15));setWarning(true);}}><MiseIcon name="clock" size={16} /><span className="order-warning-label">Warning time</span></Button></div>
+  return <div className={`orders-page${id ? ' has-selection' : ''}${pasteEnabled?' has-paste':''}`} aria-busy={!data}><div className="orders-queue-heading"><header className="app-page-heading"><div><h1>Orders</h1>{dispatch&&<Link to="/orders">Shop stages</Link>}<p>{open.length} open · {businessPacks[setup.business.businessType]['biz/type']} · this device</p></div>{pasteEnabled?<div className="order-heading-actions"><Link className="button button-primary" to="/orders/new"><MiseIcon name="plus" size={16} />New order</Link><Link className="button button-secondary" to="/orders/paste"><MiseIcon name="clipboard" size={16}/>Paste order</Link></div>:<Link className="button button-primary" to="/orders/new"><MiseIcon name="plus" size={16} />New order</Link>}</header><div className="order-view-tabs" role="group" aria-label="Order views">{([{id:'live',label:'Live queue'},{id:'scheduled',label:`Scheduled · ${scheduled.length}`},{id:'history',label:'History'}] as {id:View;label:string}[]).map(item => <button type="button" key={item.id} aria-pressed={view === item.id} className={view === item.id ? 'selected' : ''} onClick={() => {setView(item.id);setStatus('all');}}>{item.label}</button>)}<Button kind="ghost" onClick={() => {setMinutes(String(setup.outlet.orderWarningMinutes || 15));setWarning(true);}}><MiseIcon name="clock" size={16} /><span className="order-warning-label">Warning time</span></Button></div>
     {coverage?<QueueCoverage setup={setup}/>:null}
     {setup.business.businessType !== 'corner_shop' ? <p className="order-desk"><MiseIcon name="eye" size={14} />{setup.owner.name} on the desk · statuses recorded on this device</p> : null}
     <div className="order-filters" role="group" aria-label="Order status filters"><button type="button" className={`chip${status === 'all' ? ' selected' : ''}`} aria-pressed={status === 'all'} onClick={() => setStatus('all')}>All {searched.length}</button>{setup.business.businessType === 'corner_shop' || searched.some(order => order.total === null) ? <button type="button" className={`chip${status === 'to-price' ? ' selected' : ''}`} aria-pressed={status === 'to-price'} onClick={() => setStatus('to-price')}>To price {searched.filter(order => order.total === null).length}</button> : null}{statuses.map(value => <button type="button" key={value} className={`chip${status === value ? ' selected' : ''}`} aria-pressed={status === value} onClick={() => setStatus(value)}>{orderStatusLabels[value]} {searched.filter(order => order.status === value).length}</button>)}</div>

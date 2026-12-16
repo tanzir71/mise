@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Online shops can preview [order stages and cash-on-delivery confirmation](docs/shop-dispatch.md), review prior returns and request a bKash advance. A contact attempt leaves the order pending until staff confirm it.
 - Twelve opt-in [built-in checks](docs/builtin-checks.md) feed the Inbox from outlet records and scheduled sweeps. Managers can set local thresholds and review alerts without a connected agent. Existing kitchen, payment, portal and agent tasks keep their own resolution controls.
 - [Connect an agent](docs/agent-setup.md) guides shops through Claude, Codex and browser setup. Owners and managers can test an assigned shift and enable a 15-minute Inbox alert during local opening hours. A separate server job can wake the agent for urgent events.
 - The opt-in [browser agent console](docs/agent-console.md) shows chats, kitchen alerts, receipt candidates and the shop’s current rules. Agents can prepare replies, create pickup orders, notify the desk and mark one task revision done. Approved requests can be recovered after a reload.
