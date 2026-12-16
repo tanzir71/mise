@@ -163,3 +163,9 @@ Choose **দিনের সারাংশ দেখুন** on Today, then **�
 Open **More → What’s new** to read highlights in the current device language. **পরীক্ষামূলক সুবিধা** identifies changes that depend on shop settings. Open **পরিবর্তনের পুরো তালিকা (ইংরেজি)** for the original English record.
 
 [Offline checks](interface-updates-verification.json) cover the first visit without a connection, the release dates, keyboard controls and the switch back to English. The nearest references are M27 and Desktop 14. There is no separate release notes frame.
+
+## Installation guidance
+
+During setup open **এই ডিভাইসে Mise ইনস্টল করুন**. In an existing shop, open **More → This device**. Use the menu option named in the instructions for your browser. If you dismiss the prompt, the instructions stay visible. An accepted request still needs confirmation from the browser.
+
+[Local checks](interface-install-verification.json) simulate browser events and mobile user agents. They cover manual steps offline, the difference between requested and installed states and five widths. M33 and Desktop 14 are the closest references. Physical phone installation remains unverified.

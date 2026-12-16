@@ -283,6 +283,7 @@ Spec: `phases/phase-6-advanced.md`
   - [Validation messages](../../docs/interface-language.md#validation-messages) and [local checks](../../docs/interface-feedback-verification.json) check invalid pasted prices and unknown items without applying their changes.
   - [Day summaries](../../docs/interface-language.md#day-summaries) and [local checks](../../docs/interface-summaries-verification.json) cover local copy and the same saved day across language changes.
   - [Release notes](../../docs/interface-language.md#release-notes) and [local checks](../../docs/interface-updates-verification.json) cover offline highlights and keyboard access to the original English changelog.
+  - [Installation guidance](../../docs/interface-language.md#installation-guidance) and [local checks](../../docs/interface-install-verification.json) cover setup, desktop and mobile browser instructions and offline installation feedback.
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 
 ## Rollout cadence

@@ -1,0 +1,215 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Bangla setup steps, platform menu names and installation prompts",
+  "base": "93b42e0842da16369179d36e96639746bdef972b",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "3348c0d4327ce6a6fd826f5ab95ba47eb8e7dc6d1877f4ba4dec5131c59757ef"
+    },
+    {
+      "path": "apps/web/src/DeviceSettings.tsx",
+      "sha256": "c2979c8f4798794937c3e57fcd31dd8d110ad3e96dfe6a44ea025e219422ba0a"
+    },
+    {
+      "path": "apps/web/src/app-install.ts",
+      "sha256": "fa74c573c87fa8e02a7ef79fd43b62a068e7ce0f9178529e3af3da2f6a3d0454"
+    },
+    {
+      "path": "apps/web/src/app.css",
+      "sha256": "cc77022d323711f66f6341db1653604b3888b65f8866f68234aaf3e786a5372d"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "f2bfdb6bd346dd3f2fe07f237292ef32d072c530db20f7b70a05d1b50ab52ba9"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "eb8a44f0aafa2bb8244be6d29cfba008d100dc0f8cf5b32b3610b813a2b06df3"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "4b44bad6a527f49366bc81e531361be976b86e55a62265448a421b3578152170"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "ef3a5c0aefee7d3e77258dd6aad6c181fa66bfcd21c75866ad9689ca8bcc20dd"
+    },
+    {
+      "path": "tests/e2e/pwa.spec.ts",
+      "sha256": "397a6a12bb38412d70b1fe594a2b702b0ad26e6d12ae6d2a201e4106aafc02b1"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 18,
+      "files": [
+        "tests/flags.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/pwa-control.test.ts"
+      ],
+      "reportSha256": "049238586a9d61ef18d934ba18de4d296d4540571fe80c5fabdc01ff45d0f3b5",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "pwa-control.spec.ts",
+          "pwa.spec.ts"
+        ],
+        "languageCases": 3,
+        "screenshots": [
+          {
+            "mode": "bn-install-start",
+            "width": 360,
+            "sha256": "244581c4da59be21d5c810b7be5069b1785f65dd4cb6e4c7270977313837b518"
+          },
+          {
+            "mode": "bn-install-start",
+            "width": 390,
+            "sha256": "2fe899b42e275a59ef31cbe0a91e89f60fa8d8029779b6f2c71b667b269ac84a"
+          },
+          {
+            "mode": "bn-install-start",
+            "width": 768,
+            "sha256": "ffb2516ca477c4ceec5b234a273665adf38b6469a1890357ed4fc6e59d932419"
+          },
+          {
+            "mode": "bn-install-start",
+            "width": 1024,
+            "sha256": "0b7b235a0c7dc0641e6015adefefee82e161990d6def4e551f9fb998fd49ff91"
+          },
+          {
+            "mode": "bn-install-start",
+            "width": 1440,
+            "sha256": "19933913f4892f13bf0ad89edf2e48ee0d65dac15da9cf48af277c810c3f8bf5"
+          },
+          {
+            "mode": "bn-install-device",
+            "width": 360,
+            "sha256": "e817af7bdb504134bf7c4f33ae024c276f0a5cd7fed1d61a4dc38938e039e3a1"
+          },
+          {
+            "mode": "bn-install-device",
+            "width": 390,
+            "sha256": "4e6c401fab08bb26d9ffdf23f6440695982c40f4621ea061f959b2412bf55afc"
+          },
+          {
+            "mode": "bn-install-device",
+            "width": 768,
+            "sha256": "30d0f653890f53309c2425990251c874d469ecb4ea40e78b176f65382b9f2f6d"
+          },
+          {
+            "mode": "bn-install-device",
+            "width": 1024,
+            "sha256": "88b4c88c34b26177254cac7995e5c8045a2b3aacf67536d18fc6c1a12eb46980"
+          },
+          {
+            "mode": "bn-install-device",
+            "width": 1440,
+            "sha256": "659ed1efcb067755763dcd946cc41a816fbf94b947d956178e18b97fa474112b"
+          }
+        ],
+        "reportSha256": "86cfeca5215ff7aadbd2930a518d0e7119f0bf8f84c67f1ee9a44e4b043a7f39"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "pwa-control.spec.ts",
+          "pwa.spec.ts"
+        ],
+        "languageCases": 3,
+        "screenshots": [
+          {
+            "mode": "bn-install-start",
+            "width": 360,
+            "sha256": "244581c4da59be21d5c810b7be5069b1785f65dd4cb6e4c7270977313837b518"
+          },
+          {
+            "mode": "bn-install-start",
+            "width": 390,
+            "sha256": "2fe899b42e275a59ef31cbe0a91e89f60fa8d8029779b6f2c71b667b269ac84a"
+          },
+          {
+            "mode": "bn-install-start",
+            "width": 768,
+            "sha256": "ffb2516ca477c4ceec5b234a273665adf38b6469a1890357ed4fc6e59d932419"
+          },
+          {
+            "mode": "bn-install-start",
+            "width": 1024,
+            "sha256": "0b7b235a0c7dc0641e6015adefefee82e161990d6def4e551f9fb998fd49ff91"
+          },
+          {
+            "mode": "bn-install-start",
+            "width": 1440,
+            "sha256": "19933913f4892f13bf0ad89edf2e48ee0d65dac15da9cf48af277c810c3f8bf5"
+          },
+          {
+            "mode": "bn-install-device",
+            "width": 360,
+            "sha256": "e817af7bdb504134bf7c4f33ae024c276f0a5cd7fed1d61a4dc38938e039e3a1"
+          },
+          {
+            "mode": "bn-install-device",
+            "width": 390,
+            "sha256": "4e6c401fab08bb26d9ffdf23f6440695982c40f4621ea061f959b2412bf55afc"
+          },
+          {
+            "mode": "bn-install-device",
+            "width": 768,
+            "sha256": "30d0f653890f53309c2425990251c874d469ecb4ea40e78b176f65382b9f2f6d"
+          },
+          {
+            "mode": "bn-install-device",
+            "width": 1024,
+            "sha256": "88b4c88c34b26177254cac7995e5c8045a2b3aacf67536d18fc6c1a12eb46980"
+          },
+          {
+            "mode": "bn-install-device",
+            "width": 1440,
+            "sha256": "659ed1efcb067755763dcd946cc41a816fbf94b947d956178e18b97fa474112b"
+          }
+        ],
+        "reportSha256": "5b7ea04ecd2aca587b486a1c4e66934d5d4ba452328235712a7e0add5d13f340"
+      }
+    ],
+    "visualReportSha256": "e5c32d0332311bb3c90ec4d8567fd6cb6e0b711c87d050124516a5642e314fd6",
+    "references": [
+      "screens/mobile/M33 · Owner — Getting started (onboarding on a phone).png",
+      "screens/desktop/Desktop 14 · Mise — Settings › Business data (menu, ingredients, suppliers, devices…).png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Review Android, iPhone and desktop instructions at setup and keep the native menu names.",
+      "Dismiss and reject the prompt. Review the manual fallback offline and verify installation only after the browser event."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}

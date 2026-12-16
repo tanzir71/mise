@@ -4800,5 +4800,9 @@
   "In preview": "পরীক্ষামূলক সুবিধা",
   "Availability depends on your shop’s settings.": "কোন সুবিধা ব্যবহার করতে পারবেন তা দোকানের সেটিংসের ওপর নির্ভর করে।",
   "Full change history (English)": "পরিবর্তনের পুরো তালিকা (ইংরেজি)",
-  "Loading updates…": "পরিবর্তনের তালিকা খুলছে…"
+  "Loading updates…": "পরিবর্তনের তালিকা খুলছে…",
+  "Mise is installed on this device.": "এই ডিভাইসে Mise ইনস্টল হয়েছে।",
+  "Installation requested. Finish the steps shown by your browser.": "ইনস্টলের অনুরোধ করা হয়েছে। ব্রাউজারে দেখানো ধাপগুলো শেষ করুন।",
+  "You can install later using your browser’s install option.": "পরে ব্রাউজারের ইনস্টল অপশন থেকে ইনস্টল করতে পারবেন।",
+  "Use your browser’s install or Add to Home Screen option.": "ব্রাউজারের Install বা Add to Home Screen অপশন ব্যবহার করুন।"
 }

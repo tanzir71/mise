@@ -9,3 +9,11 @@
 @media(max-width:389px){.business-choices{grid-template-columns:1fr}.app-metrics .app-panel{padding:10px}.app-metrics p{font-size:11px}.sample-list .button{max-width:112px}}
 
 .onboarding-install{margin-top:16px;padding:0 4px}.onboarding-install>summary{min-height:44px;padding:12px 0;font:500 12px/20px var(--font-sans);cursor:pointer}.onboarding-install p,.onboarding-install li{font:400 12px/18px var(--font-sans);color:var(--text-secondary)}.onboarding-install ol{padding-left:20px;margin:12px 0}.onboarding-install li+li{margin-top:8px}.onboarding-install .button{min-height:44px}
+.onboarding > form ~ button.button {
+  display: flex;
+  width: 100%;
+  margin-top: 8px;
+}
+.onboarding-install ol, .pwa-install ol {
+  list-style: decimal;
+}

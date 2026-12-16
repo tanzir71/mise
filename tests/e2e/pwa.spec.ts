@@ -28,3 +28,147 @@ for(const width of [360,390,768,1024,1440])test(`installation, offline and backu
   await flags(context);await page.setViewportSize({width,height:1000});await page.goto('app/');await page.locator('.onboarding-install>summary').click();await accessible(page);await setup(page);await device(page);await controlled(page);await expect(page.locator('.pwa-offline')).toContainText('Ready offline');await accessible(page);await context.setOffline(true);await page.getByRole('button',{name:'Check for updates',exact:true}).click();await expect(page.locator('.pwa-offline [role=status]').last()).toContainText('Connect to the internet');
   if(width>=768){const boxes=await Promise.all(['.pwa-install','.pwa-offline'].map(selector=>page.locator(selector).boundingBox()));expect(Math.abs(boxes[0]!.height-boxes[1]!.height)).toBeLessThanOrEqual(1);}
 });
+
+async function banglaInstallSteps(page: Page) {
+  await page.goto('app/?flags=banglaUi');
+  await page.getByRole('button', { name: 'বাংলায় দেখুন', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'bn');
+  const guide = page.locator('.onboarding-install');
+  await guide.locator('summary').click();
+  await expect(guide.locator('summary')).toHaveText(
+    'এই ডিভাইসে Mise ইনস্টল করুন',
+  );
+  return guide;
+}
+
+for (const [platform, instructions] of [
+  [
+    'iPhone',
+    [
+      'Safari-তে Mise খুলুন।',
+      'Share খুলে Add to Home Screen বাছুন।',
+      'Open as Web App দেখা গেলে চালু করে Add চাপুন।',
+    ],
+  ],
+  [
+    'Android',
+    [
+      'ব্রাউজারের মেনু খুলুন।',
+      'Add to Home screen বা Install app বাছুন।',
+      'Install নিশ্চিত করে হোম স্ক্রিনের আইকন থেকে Mise খুলুন।',
+    ],
+  ],
+] as const)
+  test(
+    'Bangla installation guidance keeps the browser action names on ' +
+      platform,
+    async ({ page }) => {
+      await page.addInitScript(
+        (platform) =>
+          Object.defineProperty(navigator, 'userAgent', {
+            configurable: true,
+            value: 'Mozilla/5.0 (' + platform + ')',
+          }),
+        platform,
+      );
+      const guide = await banglaInstallSteps(page);
+      await expect(guide.locator('li')).toHaveText([...instructions]);
+      await expect(guide.getByRole('button')).toHaveCount(0);
+    },
+  );
+
+test('Bangla installation guidance follows the actual browser prompt and keeps manual steps offline', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(100000);
+  page.setDefaultTimeout(15000);
+  const guide = await banglaInstallSteps(page),
+    install = page.getByRole('button', {
+      name: 'এই ডিভাইসে ইনস্টল করুন',
+      exact: true,
+    });
+  const steps = [
+    'Chrome বা Edge-এ Mise খুলুন।',
+    'ঠিকানার বারে ইনস্টল আইকন বা ব্রাউজারের মেনুতে Install app বাছুন।',
+    'Install নিশ্চিত করে অ্যাপের আইকন থেকে Mise খুলুন।',
+  ];
+  await expect(guide.locator('li')).toHaveText(steps);
+  expect(await offerInstall(page, 'dismissed')).toBe(true);
+  await install.click();
+  await expect(guide.getByRole('status')).toHaveText(
+    'পরে ব্রাউজারের ইনস্টল অপশন থেকে ইনস্টল করতে পারবেন।',
+  );
+  await expect(install).toHaveCount(0);
+  async function review(name: string) {
+    for (const width of [360, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 950 });
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+      if (name === 'bn-install-start') {
+        const next = await page
+          .locator('.onboarding-actions button[type=submit]')
+          .boundingBox();
+        const restore = await page
+          .getByRole('button', { name: 'ব্যাকআপ ফিরিয়ে আনুন', exact: true })
+          .boundingBox();
+        if (!next || !restore)
+          throw Error('Both setup actions must be visible.');
+        expect(restore.y - next.y - next.height).toBeGreaterThanOrEqual(8);
+      }
+      await expect(
+        page.locator(
+          name === 'bn-install-start'
+            ? '.onboarding-install ol'
+            : '.pwa-install ol',
+        ),
+      ).toHaveCSS('list-style-type', 'decimal');
+      await accessible(page);
+      await info.attach(name + '-' + width, {
+        body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+        contentType: 'image/png',
+      });
+    }
+  }
+  await review('bn-install-start');
+  await page.getByRole('radio', { name: /^মুদি দোকান/ }).check();
+  const next = page.getByRole('button', { name: 'এগিয়ে যান', exact: true });
+  await next.click();
+  await page.getByRole('radio', { name: /^বাংলাদেশ/ }).check();
+  await next.click();
+  await page.getByLabel('দোকানের নাম', { exact: true }).fill('Install test');
+  await page.getByLabel('ফোন নম্বর', { exact: true }).fill('০১৭১২৩৪৫৪৮২');
+  await page.getByRole('button', { name: 'Mise খুলুন', exact: true }).click();
+  await expect(page.locator('.today-page')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  );
+  await controlled(page);
+  await context.setOffline(true);
+  await page.goto('app/settings/device');
+  const panel = page.locator('.pwa-install'),
+    status = panel.getByRole('status');
+  await expect(panel.locator('li')).toHaveText(steps);
+  await offerInstall(page, 'accepted', true);
+  await install.click();
+  await expect(status).toHaveText(
+    'ব্রাউজারের Install বা Add to Home Screen অপশন ব্যবহার করুন।',
+  );
+  await expect(panel.locator('li')).toHaveText(steps);
+  await review('bn-install-device');
+  await offerInstall(page, 'accepted');
+  await install.click();
+  await expect(status).toHaveText(
+    'ইনস্টলের অনুরোধ করা হয়েছে। ব্রাউজারে দেখানো ধাপগুলো শেষ করুন।',
+  );
+  await expect(panel.locator('.device-state')).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  await expect(panel.locator('.device-state')).toHaveText(
+    'এই ডিভাইসে ইনস্টল করা আছে',
+  );
+  await expect(status).toHaveText('এই ডিভাইসে Mise ইনস্টল হয়েছে।');
+  await expect(panel.locator('li')).toHaveCount(0);
+  await expect(install).toHaveCount(0);
+});

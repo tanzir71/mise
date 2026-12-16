@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (installation guidance language). Translate installation instructions and prompt outcomes at their shared source for setup, settings and paired screens. Keep the platform menu names intact so they are easy to find. An accepted request stays pending until the browser confirms installation.
+
 - 2026-12-16 (release notes language). Keep shop highlights in each CHANGELOG section and translate them through the same local labels as the rest of the app. Read version dates in UTC so the date stays fixed. Keep the original English notes under a disclosure and load the page on demand. All assets remain available offline after installation.
 
 - 2026-12-16 (day summaries language). Use the saved summary rows for the owner’s Bangla text handoff, including the original note and shop name. Keep the established English export and all historical handoffs intact. A change of language never adds a sale or marks a message as sent.
