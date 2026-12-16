@@ -1,4 +1,6 @@
-import {useEffect,useRef,useState} from 'react';
+import {lazy,Suspense,useEffect,useRef,useState} from 'react';
+import {usePerformance} from './handoff-context';
+const OwnPerformance=lazy(()=>import('./Performance').then(m=>({default:m.OwnPerformance})));
 import {Avatar} from '@mise/ui/Avatar.tsx';
 import {Button,Card} from '@mise/ui/primitives.tsx';
 import {type StaffHistoryCursor,type StaffHistoryEntry,type StaffView} from '@mise/core/staff-links';
@@ -13,8 +15,9 @@ const words={
 const methods={en:{manual:'told the manager in person',link:'own staff link',order_phone:'order phone',group:'staff group'},bn:{manual:'ম্যানেজারকে সরাসরি বলেছেন',link:'নিজের স্টাফ লিংক',order_phone:'দোকানের ফোন',group:'স্টাফ গ্রুপ'}};
 const clock=(at:number,zone:string,language:'en'|'bn')=>new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{timeZone:zone,month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(at);
 const shiftClock=(value:number)=>String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
-export interface StaffShiftSession extends Pick<StaffPublicSession,'saved'|'read'|'prepare'|'call'|'storageReady'|'stop'> {readonly canPrepare?:boolean;canRetry?(id:string):boolean}
+export interface StaffShiftSession extends Pick<StaffPublicSession,'saved'|'read'|'performance'|'prepare'|'call'|'storageReady'|'stop'> {readonly canPrepare?:boolean;canRetry?(id:string):boolean}
 export function StaffShift({createSession,mode='link'}:{createSession:()=>Promise<StaffShiftSession>;mode?:'link'|'device'}){
+ const performance=usePerformance();
  const [session,setSession]=useState<StaffShiftSession|null>(null),[view,setView]=useState<StaffView|null>(null),[original,setOriginal]=useState<SavedStaffCheckIn|null>(null),[history,setHistory]=useState<StaffHistoryEntry[]>([]),[next,setNext]=useState<StaffHistoryCursor|null>(null);
  const [language,setLanguage]=useState<'en'|'bn'>('en'),[busy,setBusy]=useState(false),[connected,setConnected]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[manual,setManual]=useState(''),[storageReady,setStorageReady]=useState(true);
  const running=useRef(false),reload=useRef<()=>Promise<void>>(async()=>{}),current=useRef(session),previousHistory=useRef(history),copyField=useRef<HTMLTextAreaElement>(null),mounted=useRef(true),chosenLanguage=useRef(false),expanded=useRef(false);current.current=session;previousHistory.current=history;
@@ -71,6 +74,7 @@ export function StaffShift({createSession,mode='link'}:{createSession:()=>Promis
   </>:<Card className="staff-public-card"><h2>{w.missing}</h2><p>{w.complete}</p><Button kind="secondary" disabled={busy} onClick={()=>void reload.current()}>{w.check}</Button></Card>}
   {!storageReady?<p role="status">{w.readonly}</p>:null}
   {original?<Card className="staff-public-card" aria-label="Saved original tap"><h2>{w.original}</h2><p>{original.outcome?.state==='applied'?w.applied:original.outcome?.state==='closed'?w.closed:w.pending}</p><small>{w.reference}: {original.intent.id}</small><div className="staff-public-recovery"><Button kind="secondary" disabled={busy} onClick={()=>void work(captured=>send(captured,original.intent.id,'inspect'))}>{w.checkSaved}</Button>{unfinished&&!original.closeRequested&&(session?.canRetry?.(original.intent.id)??true)?<Button kind="secondary" disabled={busy} onClick={()=>void work(captured=>send(captured,original.intent.id,'submit'))}>{w.retry}</Button>:null}{unfinished?<Button kind="secondary" disabled={busy} onClick={()=>void work(captured=>send(captured,original.intent.id,'close'))}>{w.close}</Button>:null}<Button kind="secondary" onClick={()=>void copy(originalText(original))}>{w.copyOriginal}</Button></div></Card>:null}
+  {performance&&session&&view&&connected?<Suspense fallback={null}><OwnPerformance key={view.memberId} session={session} view={view} language={language}/></Suspense>:null}
   {view?<section className="staff-public-history" aria-label="Your recorded activity"><h2>{w.history}</h2>{history.length?<Card className="staff-public-history-list">{history.map(row=><article key={row.checkIn.id}><div><strong>{description(row.checkIn.type)}</strong><time dateTime={new Date(row.checkIn.at).toISOString()}>{clock(row.checkIn.at,view.timeZone,language)}</time></div><small>{methods[language][row.checkIn.method]} · {w.recordedBy} {row.recordedByName}</small></article>)}</Card>:<p>{w.empty}</p>}{next?<Button kind="secondary" disabled={busy} onClick={()=>void more()}>{w.more}</Button>:null}</section>:null}
   {view?<Button kind="secondary" onClick={()=>void copy([view.name,view.outletName,...history.map(row=>`${description(row.checkIn.type)} · ${clock(row.checkIn.at,view.timeZone,language)} · ${methods[language][row.checkIn.method]} · ${row.recordedByName}`)].join('\n'))}><img src={import.meta.env.BASE_URL+'staff-assets/message.svg'} width="18" height="18" alt=""/>{w.wrong}</Button>:null}
   {error?<p role="alert">{error}</p>:null}<p role="status">{notice}</p>{manual?<label className="staff-public-copy">{w.copyLabel}<textarea ref={copyField} aria-label={w.copyLabel} readOnly rows={6} value={manual} onFocus={e=>e.target.select()}/></label>:null}<p className="staff-public-note">{w.manual}</p><p className="staff-public-note">{w.privacy}</p>

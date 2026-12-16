@@ -1,0 +1,319 @@
+.perf,
+.perf-own {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.perf,
+.perf-own,
+.perf-focus {
+  font: 400 14px/20px var(--font-sans);
+  color: var(--text);
+}
+.perf-toolbar,
+.perf-period,
+.perf-toolbar > div,
+.perf-own-item,
+.perf-fact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.perf-toolbar p {
+  flex: 1 1 300px;
+}
+.perf p,
+.perf small,
+.perf-own small,
+.perf-missing p,
+.perf-summary span,
+.perf-weeks {
+  font: 400 12px/18px var(--font-sans);
+  color: var(--text-secondary);
+  margin: 0;
+}
+.perf strong,
+.perf-own strong,
+.perf-focus h2,
+.perf h2 {
+  font-weight: 500;
+}
+.perf h2 {
+  font-size: 15px;
+  line-height: 21px;
+  margin: 0;
+}
+.perf-period {
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+  min-width: 0;
+}
+.perf-period button {
+  min-height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  flex: 1;
+  white-space: nowrap;
+  color: var(--text-700);
+  font: 500 13px/18px var(--font-sans);
+  padding: 8px 12px;
+}
+.perf-period button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--text);
+}
+.perf-summary,
+.perf-groups section,
+.perf-focus,
+.perf-fair,
+.perf-own {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.perf-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.perf-summary > div {
+  padding: 16px;
+  display: grid;
+  align-content: space-between;
+  gap: 6px;
+}
+.perf-summary > div + div {
+  border-left: 1px solid var(--border);
+}
+.perf-summary strong {
+  font-size: 22px;
+  line-height: 28px;
+}
+.perf-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(275px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.perf-groups {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.perf-groups section {
+  min-width: 0;
+  padding-inline: 16px;
+}
+.perf-groups h2 {
+  padding: 16px 0;
+}
+.perf-groups section > button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 16px;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  align-items: center;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 12px 0;
+  color: var(--text);
+  background: none;
+  font: inherit;
+}
+.perf-primary {
+  display: block;
+  font-size: 13px;
+}
+.perf-groups button[aria-pressed='true'] .perf-avatar {
+  background: var(--ink);
+  color: var(--surface);
+}
+.perf-avatar {
+  height: 36px;
+  width: 36px;
+  border-radius: 50%;
+  background: var(--fill);
+  display: grid;
+  place-content: center;
+  font-size: 12px;
+}
+.perf-groups button > span:last-child {
+  font-size: 20px;
+}
+.perf-focus,
+.perf-own,
+.perf-fair {
+  padding: 16px;
+}
+.perf-focus > p {
+  padding-bottom: 16px;
+}
+.perf-own-item,
+.perf-fact {
+  gap: 4px;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.perf-fact {
+  padding-block: 16px;
+}
+.perf-fact:last-child {
+  padding-bottom: 0;
+}
+.perf-own-item small,
+.perf-fact small {
+  flex-basis: 100%;
+}
+.perf-fact strong,
+.perf-own-item strong {
+  font-size: 18px;
+  line-height: 24px;
+}
+.perf-weeks {
+  display: flex;
+  gap: 4px;
+  flex-basis: 100%;
+  align-items: end;
+  margin-top: 12px;
+}
+.perf-weeks span {
+  flex: 1;
+  font-size: 11px;
+}
+.perf-weeks i {
+  display: block;
+  background: var(--border-strong);
+  border-radius: 3px;
+  margin-bottom: 4px;
+}
+.perf-weeks span:last-child i {
+  background: var(--ink);
+}
+.perf-fair {
+  display: grid;
+  gap: 8px;
+}
+.perf-fair p {
+  max-width: none;
+}
+.perf-own .perf-period {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 1100px) {
+  .perf-summary > div {
+    padding: 12px;
+  }
+  .perf-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  .staff-team-tabs {
+    flex-wrap: wrap;
+  }
+  .staff-team-tabs a {
+    padding-inline: 6px;
+    min-width: 84px;
+    font-size: 13px;
+  }
+  .perf-summary {
+    border: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: transparent;
+    gap: 8px;
+  }
+  .perf-summary > div {
+    padding: 12px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+  .perf-summary > div:nth-child(n + 4) {
+    display: none;
+  }
+  .perf-summary strong {
+    font-size: 18px;
+    line-height: 22px;
+  }
+  .perf-summary small,
+  .perf-summary span {
+    font-size: 11px;
+    line-height: 15px;
+  }
+  .perf-toolbar .perf-period {
+    flex: 1 1 208px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .perf-period button {
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .perf-toolbar > button.button {
+    padding-inline: 12px;
+  }
+}
+.perf .perf-toolbar p {
+  max-width: none;
+}
+.perf .perf-people {
+  display: none;
+}
+.perf .perf-fact .perf-history {
+  margin-top: 8px;
+}
+.perf-focus {
+  scroll-margin-block: 88px;
+}
+@media (max-width: 720px) {
+  .perf .perf-groups {
+    display: block;
+    border-radius: var(--r-lg);
+  }
+  .perf .perf-people {
+    display: block;
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding: 0 4px 8px;
+  }
+  .perf .perf-groups section {
+    border-block: 0;
+    border-radius: 0;
+  }
+  .perf .perf-groups section:first-of-type {
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    border-top: 1px solid var(--border);
+  }
+  .perf .perf-groups section:last-of-type {
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+    border-bottom: 1px solid var(--border);
+  }
+  .perf .perf-groups section:only-of-type {
+    border-radius: var(--r-lg);
+  }
+  .perf-groups section h2 {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+  }
+  .perf-groups section:first-of-type button:first-of-type {
+    border-top: 0;
+  }
+  .perf-primary {
+    font-size: 12px;
+  }
+}

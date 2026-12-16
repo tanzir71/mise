@@ -1,3 +1,4 @@
+import {usePerformance} from './handoff-context';
 import {useEffect,useRef,useState} from 'react';
 import {Button} from '@mise/ui/primitives.tsx';
 import {staffViewerUrl,type StaffLinkContext,type StaffLinkMeta} from '@mise/core/staff-links';
@@ -5,6 +6,7 @@ import type {StaffOwner} from './use-staff-owner';
 import type {SavedStaffLinkAction} from './data/staff-link-admin-session';
 
 export function StaffLinkControls({owner,memberId,disabled}:{owner:StaffOwner;memberId:string;disabled:boolean}){
+ const performance=usePerformance();
  const session=owner.links(memberId),[context,setContext]=useState<StaffLinkContext|null>(null),[after,setAfter]=useState<string|null>(null),[original,setOriginal]=useState<SavedStaffLinkAction|null>(null);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[manual,setManual]=useState('');
  const mounted=useRef(true),running=useRef(false),copyField=useRef<HTMLTextAreaElement>(null);
@@ -30,7 +32,7 @@ export function StaffLinkControls({owner,memberId,disabled}:{owner:StaffOwner;me
   const found=fresh.links.find(row=>row.id===link.id),member=fresh.current;
   if(!found||found.revokedAt!==null||found.expiresAt<=fresh.serverAt||!member?.member.active||!member.profile.methods.includes('link')){setNotice('This link is not currently available.');return;}
   const token=await session.originalToken(link.id);await session.assertCurrent();if(!current())return;
-  const url=staffViewerUrl(location.origin,import.meta.env.BASE_URL,{v:1,apiUrl:owner.apiUrl,token});
+  const url=staffViewerUrl(location.origin,import.meta.env.BASE_URL,{v:1,apiUrl:owner.apiUrl,token},performance&&member.profile.permissions.viewOwnPerformance);
   try{await navigator.clipboard.writeText(url);await session.assertCurrent();if(current())setNotice('Staff link copied. Share it privately with this member.');}
   catch{await session.assertCurrent();if(current()){setManual(url);setNotice('Select and copy this staff link. Share it privately with this member.');}}
  });}

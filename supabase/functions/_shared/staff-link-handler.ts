@@ -1,3 +1,4 @@
+import {readPersonalReport} from '../../../packages/core/performance.ts';
 import {parseStaffPublicRequest,parseStaffPublicOutcome,projectStaffView,type StaffPublicRequest} from '../../../packages/core/staff-links.ts';
 import {AuthBodyError,authHttp,readAuthBody} from './auth-http.ts';
 export interface StaffLinkLimits {global:number;link:number}
@@ -21,6 +22,7 @@ export function createStaffLinkHandler(deps:{store:StaffLinkStore;origins:Readon
   try{input=parseStaffPublicRequest(await readAuthBody(request,8192));}catch(error){return reply(error instanceof AuthBodyError?error.status:400,{error:'Keep the original staff link and check-in.'});}
   try{
    const raw=await deps.store.visit(input,limits);if(!object(raw)||raw.v!==1)throw unavailable();
+   if(raw.state==='performance'){if(input.operation!=='performance')throw unavailable();return reply(200,readPersonalReport(raw));}
    if(raw.state==='view'){
     if(input.operation!=='read')throw unavailable();return reply(200,{v:1,state:'view',view:projectStaffView(raw.view,input.after)});
    }
@@ -46,8 +48,8 @@ export function createStaffLinkStore(url:string,key:string,send:typeof fetch=fet
   const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined,response:Response|undefined;
   const deadline=new Promise<never>((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(unavailable());},15000);});
   try{
-   response=await Promise.race([send(new URL('rest/v1/rpc/visit_staff_link',root),{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,
-    headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({p_token:input.token,p_operation:input.operation,p_intent:input.intent,p_after:input.after,p_global_limit:limits.global,p_link_limit:limits.link})}),deadline]);
+   response=await Promise.race([send(new URL(input.operation==='performance'?'rest/v1/rpc/staff_link_performance':'rest/v1/rpc/visit_staff_link',root),{method:'POST',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:controller.signal,
+    headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(input.operation==='performance'?{p_token:input.token,p_global_limit:limits.global,p_link_limit:limits.link}:{p_token:input.token,p_operation:input.operation,p_intent:input.intent,p_after:input.after,p_global_limit:limits.global,p_link_limit:limits.link})}),deadline]);
    if(!response.ok)throw unavailable();const reader=response.body?.getReader();if(!reader)throw unavailable();const chunks:Uint8Array[]=[];let length=0;
    try{for(;;){const part=await Promise.race([reader.read(),deadline]);if(part.done)break;length+=part.value.byteLength;if(length>8388608)throw unavailable();chunks.push(part.value);}}
    catch(error){void reader.cancel().catch(()=>{});throw error;}finally{reader.releaseLock();}

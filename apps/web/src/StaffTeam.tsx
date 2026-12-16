@@ -10,6 +10,9 @@ import type {StaffBoardEntry,StaffOwnerContext} from '@mise/core/staff-protocol'
 import {newInboxId} from '@mise/core/inbox';
 import {waLink} from '@mise/core/phone';
 import {StaffMemberEditor} from './StaffMemberEditor';
+import {lazy,Suspense} from 'react';
+import {usePerformance} from './handoff-context';
+const TeamPerformance=lazy(()=>import('./Performance').then(m=>({default:m.TeamPerformance})));
 import {useStaffGroupEnabled} from './staff-context';
 import {StaffGroup} from './StaffGroup';
 import {useStaffOwner,type StaffOwner} from './use-staff-owner';
@@ -22,7 +25,7 @@ const time=(at:number,zone:string)=>new Intl.DateTimeFormat('en-GB',{timeZone:zo
 const shiftClock=(value:number)=>String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
 
 export function StaffTeam({setup}:{setup:SetupSnapshot}){
- const groups=useStaffGroupEnabled();
+ const groups=useStaffGroupEnabled(),performance=usePerformance();
  const {ready:owner,error:accessError,checking,refresh}=useStaffOwner(setup),ownerRef=useRef(owner);ownerRef.current=owner;
  const [board,setBoard]=useState<{ticket:string;entries:StaffBoardEntry[];next:string|null;checked:number;connected:boolean}|null>(null),[saved,setSaved]=useState<{ticket:string;item:SavedStaffAction|null}|null>(null);
  const [editor,setEditor]=useState<{ticket:string;context:StaffOwnerContext}|null>(null),[manualMember,setManualMember]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[manual,setManual]=useState(''),[query,setQuery]=useState(''),[former,setFormer]=useState(false),[contactDone,setContactDone]=useState<string[]>([]);
@@ -79,7 +82,11 @@ export function StaffTeam({setup}:{setup:SetupSnapshot}){
  const people=(visible?.entries??[]).filter(row=>row.staff.member.role!=='agent'),active=people.filter(row=>row.staff.member.active),inCount=active.filter(row=>row.latest?.type==='in').length;
  const manualRow=active.find(row=>row.staff.member.id===manualMember);
  const matches=(record:StaffRecord)=>[record.member.name,record.profile.nameLocal,record.member.phone??'',roles[record.member.role]].join(' ').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
- const tabs=<nav className="staff-team-tabs" aria-label="Team views"><NavLink to="/team" end>On duty</NavLink><NavLink to="/team/members">Members</NavLink>{groups?<NavLink to="/team/group">Staff group</NavLink>:null}</nav>;
+ const tabs=<nav className="staff-team-tabs" aria-label="Team views"><NavLink to="/team" end>On duty</NavLink><NavLink to="/team/members">Members</NavLink>{performance?<NavLink to="/team/performance">Performance</NavLink>:null}{groups?<NavLink to="/team/group">Staff group</NavLink>:null}</nav>;
+ if(performance&&route.pathname.replace(/\/$/,'')==='/team/performance')return <section className="staff-team" aria-label="Team">
+  <header className="staff-team-heading"><h1>Performance</h1></header>{tabs}
+  {owner?<Suspense fallback={<p aria-busy="true">Opening performance…</p>}><TeamPerformance key={owner.ticket} owner={owner}/></Suspense>:<p role="status">{accessError||'Connect Team as the owner or manager to see this outlet’s records.'}</p>}
+ </section>;
  if(groups&&route.pathname.replace(/\/$/,'')==='/team/group')return <section className="staff-team" aria-label="Team">
   <header className="staff-team-heading"><h1>Staff group</h1></header>{tabs}
   {owner?<StaffGroup key={owner.ticket} owner={owner} setup={setup} unfinished={unfinished}/>:<Card className="staff-empty"><p role="status">{accessError||'Checking access…'}</p>{!checking?<><Button kind="secondary" onClick={refresh}>Refresh access</Button><Link to="/settings/sync">Open Sync setup</Link></>:null}</Card>}

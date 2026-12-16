@@ -15,7 +15,7 @@ export interface StaffView {
  v:1;memberId:string;outletId:string;shopName:string;outletName:string;timeZone:string;name:string;nameLocal:string;
  role:Exclude<MemberRole,'agent'>;language:'en'|'bn';shift:UsualShift|null;latest:StaffCheckIn|null;entries:StaffHistoryEntry[];next:StaffHistoryCursor|null;serverAt:number;
 }
-export interface StaffPublicRequest {token:string;operation:'read'|'submit'|'inspect'|'close';intent:AttendanceIntent|null;after:StaffHistoryCursor|null}
+export interface StaffPublicRequest {token:string;operation:'read'|'performance'|'submit'|'inspect'|'close';intent:AttendanceIntent|null;after:StaffHistoryCursor|null}
 export type StaffPublicOutcome=OwnAttendanceOutcome;
 const bad=()=>Error('Keep the complete original staff link and check-in.');
 const literal=(v:unknown):string=>{if(typeof v!=='string'||v.length>4096)throw bad();const value:unknown=JSON.parse(v);if(typeof value!=='string'||value.length>160)throw bad();return value;};
@@ -58,10 +58,10 @@ export function parseStaffLinkOutcome(v:unknown,action:StaffLinkAction):StaffLin
    action.kind==='revoke'&&(link.revokedAt===null||link.revokedAt>v.serverAt)):(link!==null))throw bad();
  return {v:1,actionId:action.id,state:v.state as StaffLinkOutcome['state'],link,serverAt:v.serverAt};
 }
-export function staffViewerUrl(origin:string,base:string,source:StaffViewerLink):string {
+export function staffViewerUrl(origin:string,base:string,source:StaffViewerLink,performance=false):string {
  const site=customerApiOrigin(origin),apiUrl=customerApiOrigin(source.apiUrl);
  if(!base.startsWith('/')||base.startsWith('//')||!base.endsWith('/app/')||base.includes('..')||/[?#\\\s]/.test(base)||!staffToken(source.token)||source.v!==1)throw bad();
- const url=new URL(base+'me/'+source.token,site);url.searchParams.set('flags','staffTeam');url.hash='mise-staff='+encodeURIComponent(JSON.stringify({v:1,apiUrl}));return url.href;
+ const url=new URL(base+'me/'+source.token,site);url.searchParams.set('flags',performance?'staffTeam,performance':'staffTeam');url.hash='mise-staff='+encodeURIComponent(JSON.stringify({v:1,apiUrl}));return url.href;
 }
 export function decodeStaffViewer(pathname:string,hash:string,base:string):StaffViewerLink {
  if(!base.startsWith('/')||base.startsWith('//')||!base.endsWith('/app/')||base.includes('..')||/[?#\\\s]/.test(base)||!pathname.startsWith(base)||hash.length>8192||!hash.startsWith('#mise-staff='))throw bad();
@@ -73,9 +73,9 @@ export function parseStaffCursor(v:unknown):StaffHistoryCursor|null {
  if(v===null)return null;if(!staffObject(v)||!staffExact(v,'at,id')||!staffTime(v.at)||!staffId(v.id))throw bad();return {at:v.at,id:v.id};
 }
 export function parseStaffPublicRequest(v:unknown):StaffPublicRequest {
- if(!staffObject(v)||!staffExact(v,'token,operation,intent,after')||!staffToken(v.token)||!['read','submit','inspect','close'].includes(v.operation as string))throw bad();
+ if(!staffObject(v)||!staffExact(v,'token,operation,intent,after')||!staffToken(v.token)||!['read','performance','submit','inspect','close'].includes(v.operation as string))throw bad();
  const intent=v.intent===null?null:parseAttendanceIntent(v.intent),after=parseStaffCursor(v.after);
- if(v.operation==='read'?intent!==null:(!intent||after!==null))throw bad();
+ if(v.operation==='performance'?intent!==null||after!==null:v.operation==='read'?intent!==null:(!intent||after!==null))throw bad();
  return {token:v.token,operation:v.operation as StaffPublicRequest['operation'],intent,after};
 }
 export function projectStaffView(v:unknown,after:StaffHistoryCursor|null):StaffView {

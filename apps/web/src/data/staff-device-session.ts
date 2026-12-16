@@ -60,7 +60,12 @@ export async function createStaffDeviceSession(journal:ScreenJournal,input:Scree
    return {...latest,actions:latest.actions.map(r=>r===originalRow?{...r,outcome}:r)};
   },outcome);if(outcome.state!=='pending')packet=null;return outcome;
  }
- return {saved,read,prepare,call,async access(){await verify();const result=await api.access(device,session,controller.signal);await verify();if(!result.permissions.includes('staff.check-in'))packet=null;return result;},async board(after:string|null=null){await verify();try{const result=await api.staffBoard(device,session,after,controller.signal);await verify();return result;}catch(e){if(e instanceof DeviceScreenRequestError&&e.kind==='auth')packet=null;throw e;}},
+ async function performance(signal?:AbortSignal){
+  await verify();fresh();
+  const result=await api.staffPerformance(device,session,signal?AbortSignal.any([controller.signal,signal]):controller.signal);
+  await verify();fresh();assertCommandReceipt(result);return result;
+ }
+ return {saved,read,performance,prepare,call,async access(){await verify();const result=await api.access(device,session,controller.signal);await verify();if(!result.permissions.includes('staff.check-in'))packet=null;return result;},async board(after:string|null=null){await verify();try{const result=await api.staffBoard(device,session,after,controller.signal);await verify();return result;}catch(e){if(e instanceof DeviceScreenRequestError&&e.kind==='auth')packet=null;throw e;}},
   get storageReady(){return storageReady;},get canPrepare(){try{fresh();return storageReady;}catch{return false;}},
   canRetry(actionId:string){return snapshot?.actions.find(row=>row.intent.id===actionId)?.origin.sessionId===session.id;},stop(){active=false;packet=null;controller.abort();}};
 }

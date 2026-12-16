@@ -61,7 +61,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     ...(options.startService?{portal_coverage:['p_outlet_id'],service_snapshot:['p_outlet_id'],start_service:['p_outlet_id','p_expected','p_id','p_event_id']}:{}),
     ...(options.ownerTasks?{manage_checks:['p_outlet_id','p_revision','p_settings'],operator_setup:['p_outlet_id','p_action','p_revision','p_value'],manage_operator:['p_outlet_id','p_action','p_revision','p_value'],read_owner_task_page:['p_outlet_id','p_filter','p_after_at','p_after_id','p_version','p_limit'],act_owner_task:['p_outlet_id','p_operation','p_intent_json'],read_payment_source:['p_outlet_id','p_payment_id'],read_payment_match:['p_outlet_id','p_payment_id','p_kind','p_target_id'],read_payment_candidates:['p_outlet_id','p_payment_id','p_fingerprint','p_after_at','p_after_kind','p_after_id','p_limit'],act_payment_source:['p_outlet_id','p_operation','p_intent_json']}:{}),
     ...(options.liveStore?{read_live_store:['p_outlet_id','p_all_outlets','p_period','p_after_outlet','p_view_outlet_id']}:{}),
-    ...(options.staffTeam?{manage_staff_group:['p_outlet_id','p_expected','p_choice'],read_staff_context:['p_outlet_id','p_member_id'],read_staff_board:['p_outlet_id','p_after','p_page_size'],change_staff_action:['p_outlet_id','p_action_json','p_operation'],read_staff_links:['p_outlet_id','p_member_id','p_after'],change_staff_link:['p_outlet_id','p_action_json','p_operation']}:{}),
+    ...(options.staffTeam?{read_team_performance:['p_outlet_id'],manage_staff_group:['p_outlet_id','p_expected','p_choice'],read_staff_context:['p_outlet_id','p_member_id'],read_staff_board:['p_outlet_id','p_after','p_page_size'],change_staff_action:['p_outlet_id','p_action_json','p_operation'],read_staff_links:['p_outlet_id','p_member_id','p_after'],change_staff_link:['p_outlet_id','p_action_json','p_operation']}:{}),
     ...((options.ordering||options.estimates||options.checkout)?{read_checkout_policy:['p_outlet_id','p_order_id'],change_checkout_policy:['p_outlet_id','p_action','p_operation']}:{}),
     ...(options.estimates?{read_order_estimate:['p_order_id'],change_order_estimate:['p_order_id','p_action_id','p_order_revision','p_estimate_revision','p_change','p_operation']}:{}),
     ...(options.ordering?{read_public_shop_page:['p_outlet_id','p_after_id','p_page_size'],publish_public_shop:['p_id','p_event_id','p_outlet_id','p_source_url','p_payload_json','p_secret_hash','p_table','p_expiry'],revoke_public_shop:['p_id','p_event_id','p_outlet_id']}:{}),
@@ -340,7 +340,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
     prepare:(value,limits)=>f.asRole(null,'service_role','select public.prepare_order_confirmation($1,$2,$3,$4,$5) data',[value.token,value.intent?confirmationIntentJson(value.intent):null,value.action,limits.global,limits.link]),
     finish:(value,preparation,rows)=>f.asRole(null,'service_role','select public.finish_order_confirmation($1,$2,$3) data',[value.id,preparation.ticketToken,JSON.stringify(rows)]),
   }});
-  const staff=createStaffLinkHandler({origins:new Set([origin]),store:{visit:(value,limits)=>f.asRole(null,'service_role','select public.visit_staff_link($1,$2,$3,$4,$5,$6) data',[value.token,value.operation,value.intent===null?null:JSON.stringify(value.intent),value.after===null?null:JSON.stringify(value.after),limits.global,limits.link])}});
+  const staff=createStaffLinkHandler({origins:new Set([origin]),store:{visit:(value,limits)=>value.operation==='performance'?f.asRole(null,'service_role','select public.staff_link_performance($1,$2,$3) data',[value.token,limits.global,limits.link]):f.asRole(null,'service_role','select public.visit_staff_link($1,$2,$3,$4,$5,$6) data',[value.token,value.operation,value.intent===null?null:JSON.stringify(value.intent),value.after===null?null:JSON.stringify(value.after),limits.global,limits.link])}});
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), {
       status,
@@ -566,7 +566,34 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
       }
       return g.access();
     },
-    async staffScene(base:string){
+    async performanceScene(base:string,allow=true){
+      const scene=await this.staffScene(base,true);
+      const shop=setup.outlet.id;
+      if(allow)await f.db.query("update private.staff_profiles set profile=jsonb_set(profile,'{permissions,viewOwnPerformance}','true') where member_id=$1 and outlet_id=$2",[deviceId(202),shop]);
+      // One recorded lunch rush plus several quieter hours, on the outlet's previous day.
+      const lunch=Math.floor((Date.now()+21600000)/86400000)*86400000-21600000-12*3600000;
+      await f.db.transaction(async tx=>{
+       for(let i=0;i<44;i++){
+        const at=lunch+(i>=40?(i-39)*3600000:i*30000);
+        const delivery=i>=22;
+        const original=saveOrderCommand({source:'phone',sourceText:'',name:'Local guest',phone:'',type:delivery?'delivery':'pickup',address:delivery?'Test road':'',table:'',scheduledFor:at+900000,lines:[{name:'Lunch',unit:'plate',qty:1,unitPrice:12000}],deliveryFee:0,discount:0,payment:{method:'cash'}},{setup,items:[],sequence:3100+i},null,0,at);
+        const events=[original.event];let record=original.order;
+        for(const [stage,delay,person] of [['confirmed',84000,202],['kitchen_seen',108000,201],['cooking',185000,201],['ready',i%10===0?960000:780000,201],['out',1020000,203],['delivered',2460000,203]] as const){
+         if(!delivery&&stage==='out')break;
+         const changed=changeOrderStatusCommand(record,stage,setup,record.revision,at+delay);
+         events.push({...changed.event,actor:{id:deviceId(person),type:'member'}});record=changed.order;
+        }
+        for(const e of events)await insert(tx,encodeCommandRecord('events',e,setup.business.id));
+        await insert(tx,encodeCommandRecord('orders',record,setup.business.id));
+       }
+      });
+      // Use the same complete private link as the owner’s copy action.
+      return scene;
+    },
+    async stopPerformance(){
+     await f.db.query("update private.staff_profiles set profile=jsonb_set(profile,'{permissions,viewOwnPerformance}','false') where member_id=$1 and outlet_id=$2",[deviceId(202),setup.outlet.id]);
+    },
+    async staffScene(base:string,performance=false){
       if(!options.staffTeam)throw Error('Staff fixture is not enabled');
       // Initial synthetic roster, then only actual authenticated staff commands.
       await f.db.query('update public.members set active=false where business_id=$1 and id<>$2',[setup.business.id,setup.owner.id]);
@@ -583,7 +610,7 @@ export async function startCustomerLinkService(options:{ordering?:boolean;estima
       await f.asRole(1,'authenticated','select public.change_staff_link($1,$2,$3) data',[scope.outletId,JSON.stringify(action),'submit']);
       const intent={v:1,id:newInboxId(),eventId:newInboxId(),memberId,outletId:scope.outletId,type:'in',occurredAt:Date.now(),expectedLastId:null};
       const receipt=await f.asRole<{state:string}>(null,'service_role','select public.visit_staff_link($1,$2,$3,null,1000,1000) data',[token,'submit',JSON.stringify(intent)]);if(receipt.state!=='applied')throw Error('Synthetic shift must be actually recorded');
-      return {url:staffViewerUrl(origin,base,{v:1,apiUrl,token})};
+      return {url:staffViewerUrl(origin,base,{v:1,apiUrl,token},performance)};
     },
     async publishShop(table:string|null=null,token='S'.repeat(43)){
       if(!options.ordering)throw Error('Ordering fixture is not enabled');

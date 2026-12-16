@@ -1,3 +1,4 @@
+import {readPersonalReport} from '@mise/core/performance';
 import {newInboxId} from '@mise/core/inbox';
 import {parseAttendanceIntent,type CheckInType,type AttendanceIntent} from '@mise/core/staff-attendance';
 import {customerApiOrigin} from '@mise/core/customer-link-url';
@@ -30,7 +31,7 @@ export async function createStaffPublicSession(source:StaffViewerLink,deps:{stor
  function persist(before:Journal,next:Journal){current();const raw=JSON.stringify(next);if(bytes(raw)>maximum||JSON.stringify(saved())!==JSON.stringify(before))throw bad();
   try{deps.storage.setItem(key,raw);if(deps.storage.getItem(key)!==raw)throw bad();}catch{throw bad();}current();
  }
- async function request(operation:'read'|'submit'|'inspect'|'close',intent:AttendanceIntent|null,after:StaffHistoryCursor|null=null,signal?:AbortSignal):Promise<unknown>{
+ async function request(operation:'read'|'performance'|'submit'|'inspect'|'close',intent:AttendanceIntent|null,after:StaffHistoryCursor|null=null,signal?:AbortSignal):Promise<unknown>{
   current();const controller=new AbortController(),lifetime=signal?AbortSignal.any([signal,controller.signal]):controller.signal;let timer:ReturnType<typeof setTimeout>|undefined,response:Response|undefined;
   const deadline=new Promise<never>((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new StaffVisitError('unavailable'));},20000);});
   try{
@@ -73,6 +74,11 @@ export async function createStaffPublicSession(source:StaffViewerLink,deps:{stor
   const effect=original.closeRequested&&operation==='submit'?'close':operation,outcome=parseStaffPublicOutcome(await request(effect,original.intent,null,signal),original.intent);current();
   if(original.outcome&&original.outcome.state!=='pending'&&JSON.stringify(original.outcome)!==JSON.stringify(outcome))throw bad();const next=structuredClone(before);next.actions.at(-1)!.outcome=outcome;persist(before,next);return outcome;
  });}
- return {key,saved,read,prepare,call,get storageReady(){return storageReady;},stop(){active=false;}};
+ async function performance(signal?:AbortSignal){
+  current();const view=latestView;if(!view)throw bad();
+  const raw=await request('performance',null,null,signal);current();
+  return readPersonalReport(raw,view);
+ }
+ return {key,saved,read,performance,prepare,call,get storageReady(){return storageReady;},stop(){active=false;}};
 }
 export type StaffPublicSession=Awaited<ReturnType<typeof createStaffPublicSession>>;

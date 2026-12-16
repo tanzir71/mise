@@ -1,3 +1,4 @@
+import {readTeamReport} from '@mise/core/performance';
 import type {CloudConnection,KeyStorage} from '@mise/core/cloud-connection';
 import {newInboxId} from '@mise/core/inbox';
 import {groupScope,parseGroupReview,type GroupChoice} from '@mise/core/staff-group-review';
@@ -66,6 +67,9 @@ export function createStaffOwnerSession(config:CloudConnection,account:CommandAc
   const send=()=>request('manage_staff_group',{p_outlet_id:scope.outletId,p_expected:groupScope(scope),p_choice:choice},v=>parseGroupReview(v,scope,choice),signal);
   return choice?exclusive(send):send();
  }
- return {key,saved,read,page,group,prepare,call,assertCurrent:local,stop(){active=false;}};
+ async function performance(signal?:AbortSignal){
+  return request('read_team_performance',{p_outlet_id:scope.outletId},v=>readTeamReport(v,{outletId:scope.outletId,memberId:scope.actorId}),signal);
+ }
+ return {key,saved,read,page,group,performance,prepare,call,assertCurrent:local,stop(){active=false;}};
 }
 export type StaffOwnerSession=ReturnType<typeof createStaffOwnerSession>;

@@ -199,3 +199,14 @@ it.each(['device','session'] as const)('rechecks the actual clock when the %s ex
    reset role;end $clock$;`);
  });
 });
+
+it('scopes performance to the active device PIN and rechecks the Team preference',async()=>{
+ await configure();
+ const screen=await enrol(),session=await login(screen);
+ const report=()=>f.asRole(null,'service_role','select public.staff_device_performance($1,$2,1000) data',[screen.secret,session.token]);
+ expect(await report()).toMatchObject({state:'missing'});
+ await f.db.query("update private.staff_profiles set profile=jsonb_set(profile,'{permissions,viewOwnPerformance}','true') where member_id=$1",[deviceId(105)]);
+ expect(await report()).toMatchObject({state:'performance',memberId:deviceId(105),outletId:scope.outletId,rows:[]});
+ await f.asRole(null,'service_role','select public.end_device_session($1,$2,$3) data',[screen.secret,session.token,newInboxId()]);
+ expect(await report()).toMatchObject({state:'missing'});
+});

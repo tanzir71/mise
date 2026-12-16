@@ -1,3 +1,4 @@
+import {readPersonalReport} from '@mise/core/performance';
 import {parseCloudConnection,type CloudConnection} from '@mise/core/cloud-connection';
 import {deviceSecretHash,isDeviceId,isDeviceToken,pairingCode,parseDeviceDirectory,parsePairingOutcome,parsePairingRequest,parseSharedDevice,parseStaffDeviceAccess,parseStaffDeviceSession,type SharedDevice,type StaffDeviceSession} from '@mise/core/device-access';
 import {bindCommandReceipt} from './command-request';
@@ -86,6 +87,10 @@ export function createDeviceScreenRemote(input:{connection:CloudConnection;reque
    const outcome=parseOwnStaffStockOutcome(value,intent,hash);
    if((operation==='commit'||operation==='close')&&outcome.state==='pending')throw new DeviceScreenRequestError('retry');
    return checked(outcome);
+  },
+  async staffPerformance(device:SharedDevice,input:StaffDeviceSession,signal?:AbortSignal){
+   const original=pinned(device),saved=session(input,original);
+   return checked(readPersonalReport(await call('staff-device',{sessionToken:saved.token,operation:'performance',intent:null,after:null},signal),{memberId:saved.memberId,outletId:original.outletId}));
   },
   async staffView(device:SharedDevice,input:StaffDeviceSession,after:StaffHistoryCursor|null=null,signal?:AbortSignal){
    const original=pinned(device),saved=session(input,original),cursor=parseStaffCursor(after);

@@ -1,0 +1,264 @@
+{
+  "milestone": "M62",
+  "complete": true,
+  "scope": "Recorded activity for the current outlet and scoped personal results",
+  "base": "e89f41fcf70e768de4bbc7de0b71a429f3283238",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "3fad4472c2bef142e5216c9feb38f6936d9519cdb21dd8e6616d82a51ec394a4"
+    },
+    {
+      "path": "README.md",
+      "sha256": "fb9076ba3ca956297caacd0f082abda848067f7a20c71de82df6ddf5eca7fa44"
+    },
+    {
+      "path": "apps/web/src/Performance.tsx",
+      "sha256": "939674896e211ca23c638b7b372b932e94b40d27a4fc9dbb591efa69feee5be0"
+    },
+    {
+      "path": "apps/web/src/StaffLinkControls.tsx",
+      "sha256": "252e652a375c74fb26daa6aa64412614f7be31d9fb566035d770289c8ade259a"
+    },
+    {
+      "path": "apps/web/src/StaffMemberEditor.tsx",
+      "sha256": "7d0f1506eec29481ed0e5058cfd05a92d702f5c4118e4c729975b3bfd05baf1f"
+    },
+    {
+      "path": "apps/web/src/StaffShift.tsx",
+      "sha256": "4360809db9b8aba6971eb024a94a952ce1da5f5cbc7d33dc0cc6238b2c5ac380"
+    },
+    {
+      "path": "apps/web/src/StaffTeam.tsx",
+      "sha256": "46d96de967a496c4ed792a9c6e6bb8f1de129d6ec552beaebf2ff2f4823023b3"
+    },
+    {
+      "path": "apps/web/src/data/command-request.ts",
+      "sha256": "2ab0427c32f0d8f28dcd9d20392e845b036a83c891a09f668d991c2d44a1e9cb"
+    },
+    {
+      "path": "apps/web/src/data/device-screen-remote.ts",
+      "sha256": "b67ca08f4e7cf96894f36edda2f73216de01f588cf49532d2c80f1e1196ad09f"
+    },
+    {
+      "path": "apps/web/src/data/staff-device-session.ts",
+      "sha256": "96a34ee8026285f632db615123016eba0daeeef618bbb53bb243d684809a0a17"
+    },
+    {
+      "path": "apps/web/src/data/staff-owner-session.ts",
+      "sha256": "3f72d81ec30a5cba4674ef9b75797b22eaab9442212c588ec390d8e935822991"
+    },
+    {
+      "path": "apps/web/src/data/staff-public-session.ts",
+      "sha256": "8a57df9b0636b0e3d2f4cbb9f6e39fc5cf81739398dec7da52e0cf99528010f2"
+    },
+    {
+      "path": "apps/web/src/handoff-context.ts",
+      "sha256": "7951ee1b2f198c5e423d82c620c47c1415ebf68ff18baf3bf7c4febde93cc6d4"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "1f45d8e65b4e6de1e7c072dc5a001560ec11548c436ad2fbecac372f82f9ba2b"
+    },
+    {
+      "path": "apps/web/src/performance.css",
+      "sha256": "4cdfa3d18137b4ac99f84c21bbcda2811ddb58cbedbc1ee621ace6bb472603ff"
+    },
+    {
+      "path": "docs/performance.md",
+      "sha256": "edbbe5cc20e40e061de5be86579ffd26c070013a514b85c1249de68045a2f4e7"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "6f308215af0245027c1e8b8da63efc63809188dee360aeca81b4c7de56bd632b"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "366c7275afc78e392ce73dfa6021f7cef25c367eb79bae2f4b78a5954e9dcd5a"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "7d59849fde44e2df50fea420a00ea7617218e2222e7e5793b35ec44142ed8cde"
+    },
+    {
+      "path": "packages/core/performance.ts",
+      "sha256": "62098f79b77c0dfbcb5af99df1bc289853d637f3f523b67ccc22fd5e9130ff21"
+    },
+    {
+      "path": "packages/core/staff-device.ts",
+      "sha256": "50a884d7e0d9d465d29567c455bbf9c7144676a6a465fd5f3a1f6b4552120f5a"
+    },
+    {
+      "path": "packages/core/staff-links.ts",
+      "sha256": "b83576d2868fd43ada569d68b2d85b3c4acf77f3abab8302f1b9f1676ba98462"
+    },
+    {
+      "path": "supabase/functions/_shared/staff-device-handler.ts",
+      "sha256": "43bdd19fff9d0bbede3fe1f0fb3dacc34069e4a85bced8b1f98b5f13503a90f6"
+    },
+    {
+      "path": "supabase/functions/_shared/staff-link-handler.ts",
+      "sha256": "0a725bf16ab30d26cd8d08bada1de0cc8607876ce0f20db70b24b82cfd96b693"
+    },
+    {
+      "path": "supabase/migrations/20261216041000_recorded_performance.sql",
+      "sha256": "a5ba279d95c2378f58edbcc79ad61a7f002994297fd2a92f849036edfa94d0c1"
+    },
+    {
+      "path": "tests/e2e/performance.spec.ts",
+      "sha256": "0824966af311044dc8a9b5a522fc8f6804f92ba51a63a93ffb5b012b8a738ca9"
+    },
+    {
+      "path": "tests/fixtures/customer-link-service.ts",
+      "sha256": "9045c70f2ae954146d08db9aadfbd33561f5b5d471ab489f007981109c0bd70b"
+    },
+    {
+      "path": "tests/performance.test.ts",
+      "sha256": "82ef9030aad124a302e121f5bcc9348dcec68bea64c5fe089ba89af8b8ad0afd"
+    },
+    {
+      "path": "tests/staff-device-sql.test.ts",
+      "sha256": "d81cfa5b41fa0b4896ea0f9e96d9f02d42e477e5f5db3f02d50c7400ee9134c5"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 233,
+      "files": [
+        "tests/flags.test.ts",
+        "tests/kitchen.test.ts",
+        "tests/orders.test.ts",
+        "tests/performance.test.ts",
+        "tests/pwa-control.test.ts",
+        "tests/staff-attendance.test.ts",
+        "tests/staff-device-board.test.ts",
+        "tests/staff-device-http.test.ts",
+        "tests/staff-device-session.test.ts",
+        "tests/staff-device-sql.test.ts",
+        "tests/staff-link-admin-session.test.ts",
+        "tests/staff-link-http.test.ts",
+        "tests/staff-link-url.test.ts",
+        "tests/staff-links-sql.test.ts",
+        "tests/staff-owner-session.test.ts",
+        "tests/staff-protocol.test.ts",
+        "tests/staff-public-session.test.ts",
+        "tests/staff-sql.test.ts"
+      ],
+      "reportSha256": "45d3bffd552dda6e2fec53545bb6687e1ee3cafaff1a95d253309c9a6040995a",
+      "performance": [
+        "isolates role summaries with fresh permission checks and recorded times",
+        "requires the exact staff scope and refuses additional fields, peers and duplicates",
+        "requires the manager identity and strips rows outside the outlet roster",
+        "waits for twenty order samples or three shifts, weights by count and marks rush hours",
+        "does not accept a caller-selected member, check-in or cursor on the personal report route"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "performance.spec.ts",
+          "staff-device.spec.ts",
+          "staff-links.spec.ts",
+          "staff-team.spec.ts"
+        ],
+        "performanceCases": 2,
+        "screenshots": [
+          {
+            "mode": "performance",
+            "width": 360,
+            "sha256": "ec9f23f4c37944a97a67c349208ff75cb014e55935c3527f1ab189064c98c9c1"
+          },
+          {
+            "mode": "performance",
+            "width": 390,
+            "sha256": "b9351a472551e656120eb4a6d84406b781b9dcd394274fc14fb19a3a48d00893"
+          },
+          {
+            "mode": "performance",
+            "width": 768,
+            "sha256": "bc44cc0f06e9f46f319eb4b96b5dcc72dc6bb755366f3f97a4b00e5d58e0b07d"
+          },
+          {
+            "mode": "performance",
+            "width": 1024,
+            "sha256": "3919bbe70294bce7b8fea1b01cc4596bf7eb9432083aa4464d96a66d21bd7f7d"
+          },
+          {
+            "mode": "performance",
+            "width": 1440,
+            "sha256": "f6ee35490209ee1678307413d1bb8dcbf30d7cb418fdd38a5d68d2f9876d57df"
+          }
+        ],
+        "reportSha256": "0f5cf43700f14faddc6c5577e9ad1256b85ce3754fd60b0b559140e8b2cf734d"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "performance.spec.ts",
+          "staff-device.spec.ts",
+          "staff-links.spec.ts",
+          "staff-team.spec.ts"
+        ],
+        "performanceCases": 2,
+        "screenshots": [
+          {
+            "mode": "performance",
+            "width": 360,
+            "sha256": "ec9f23f4c37944a97a67c349208ff75cb014e55935c3527f1ab189064c98c9c1"
+          },
+          {
+            "mode": "performance",
+            "width": 390,
+            "sha256": "b9351a472551e656120eb4a6d84406b781b9dcd394274fc14fb19a3a48d00893"
+          },
+          {
+            "mode": "performance",
+            "width": 768,
+            "sha256": "bc44cc0f06e9f46f319eb4b96b5dcc72dc6bb755366f3f97a4b00e5d58e0b07d"
+          },
+          {
+            "mode": "performance",
+            "width": 1024,
+            "sha256": "3919bbe70294bce7b8fea1b01cc4596bf7eb9432083aa4464d96a66d21bd7f7d"
+          },
+          {
+            "mode": "performance",
+            "width": 1440,
+            "sha256": "f6ee35490209ee1678307413d1bb8dcbf30d7cb418fdd38a5d68d2f9876d57df"
+          }
+        ],
+        "reportSha256": "70cc902a80efeedfae74699151384637fe5eab19cae68be5e2cf50916e6e571f"
+      }
+    ],
+    "visualReportSha256": "046e10c95aa30157a505571554c80c140d2e51e3ffd60b6d9806d67f281801d2",
+    "references": [
+      "screens/mobile/M34 · Manager — Performance (from what Mise already sees).png",
+      "screens/desktop/Desktop 15 · Mise — Team › Performance (minimal).png"
+    ],
+    "checks": [
+      "Use recorded order status and kitchen receipts, identify rush hours and prevent fabricated scores from sparse samples.",
+      "Reject other outlets, other staff, extra fields, denied Team preferences and ended PIN sessions.",
+      "Exercise the owner report at five widths, check WCAG, download summaries and open only personal results on a staff link."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Synthetic local SQL, link and PIN sessions only. The installation must apply the migration and use matching backend handlers. No external account was contacted."
+  }
+}

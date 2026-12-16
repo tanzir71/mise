@@ -1,3 +1,4 @@
+import {readPersonalReport} from '../../../packages/core/performance.ts';
 import {parseStaffDeviceRequest,parseStaffDeviceView,parseStaffDeviceOutcome,type StaffDeviceRequest} from '../../../packages/core/staff-device.ts';
 import {parseStaffDeviceBoardRequest,parseStaffDeviceBoard,type StaffDeviceBoardRequest} from '../../../packages/core/staff-device-board.ts';
 import {AuthBodyError,authHttp,readAuthBody} from './auth-http.ts';
@@ -25,6 +26,7 @@ export function createStaffDeviceHandler(deps:{store:StaffDeviceStore;origins:Re
    const raw=input.operation==='board'?await deps.store.board?.(deviceToken,input,limit):await deps.store.visit(deviceToken,input,limit);if(!object(raw)||raw.v!==1)throw unavailable();
    if(raw.state==='board'){if(input.operation!=='board')throw unavailable();return reply(200,parseStaffDeviceBoard(raw,input.after,undefined,true));}
    if(input.operation==='board'&&['view','pending','closed','applied'].includes(raw.state as string))throw unavailable();
+   if(raw.state==='performance'){if(input.operation!=='performance')throw unavailable();return reply(200,readPersonalReport(raw));}
    if(raw.state==='view'){
     if(input.operation!=='read')throw unavailable();return reply(200,parseStaffDeviceView(raw,input.after,undefined,true));
    }
@@ -46,7 +48,7 @@ export function createStaffDeviceHandler(deps:{store:StaffDeviceStore;origins:Re
 export function createStaffDeviceStore(url:string,key:string,send:typeof fetch=fetch):StaffDeviceStore {
  const root=new URL(url);
  if(root.username||root.password||root.search||root.hash||root.pathname!=='/'||root.protocol!=='https:'&&!(root.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(root.hostname))||!/^sb_secret_[A-Za-z0-9_-]+$/.test(key))throw unavailable();
- async function rpc(name:'visit_staff_device'|'read_staff_device_board',args:Record<string,unknown>){
+ async function rpc(name:'visit_staff_device'|'read_staff_device_board'|'staff_device_performance',args:Record<string,unknown>){
   const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined,response:Response|undefined;
   const deadline=new Promise<never>((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(unavailable());},15000);});
   try{
@@ -58,6 +60,6 @@ export function createStaffDeviceStore(url:string,key:string,send:typeof fetch=f
    const bytes=new Uint8Array(length);let offset=0;for(const part of chunks){bytes.set(part,offset);offset+=part.length;}return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
   }finally{clearTimeout(timer);controller.abort();void response?.body?.cancel().catch(()=>{});}
  }
- return {visit:(deviceToken,input,limit)=>rpc('visit_staff_device',{p_device_token:deviceToken,p_session_token:input.sessionToken,p_operation:input.operation,p_intent:input.intent,p_after:input.after,p_request_limit:limit}),
+ return {visit:(deviceToken,input,limit)=>input.operation==='performance'?rpc('staff_device_performance',{p_device_token:deviceToken,p_session_token:input.sessionToken,p_request_limit:limit}):rpc('visit_staff_device',{p_device_token:deviceToken,p_session_token:input.sessionToken,p_operation:input.operation,p_intent:input.intent,p_after:input.after,p_request_limit:limit}),
   board:(deviceToken,input,limit)=>rpc('read_staff_device_board',{p_device_token:deviceToken,p_session_token:input.sessionToken,p_after_member_id:input.after,p_request_limit:limit})};
 }
