@@ -21,6 +21,7 @@ import { db } from './data/db';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { BookParcels, downloadOrderFile } from './BookParcels';
 import { readParcels } from './data/parcels';
+import { TrackingImport } from './TrackingImport';
 import './shop-dispatch.css';
 
 const stages = Object.keys(shopStages) as ShopStage[];
@@ -276,6 +277,7 @@ export default function ShopDispatch({
     () => readParcels(db, setup.outlet.id),
     [setup.outlet.id],
   );
+  const [tracking, setTracking] = useState(false);
   const [expanded, setExpanded] = useState('');
   const [active, setActive] = useState(''),
     [checked, setChecked] = useState<string[]>([]),
@@ -472,6 +474,14 @@ export default function ShopDispatch({
         </div>
         <div className="dispatch-tools">
           <Link to="/orders?view=all">All orders</Link>
+          {setup.business.marketCode === 'BD' &&
+            ['owner', 'manager'].includes(setup.owner.role) &&
+            shipments &&
+            shipments.size > 0 && (
+              <Button small kind="secondary" onClick={() => setTracking(true)}>
+                Update tracking
+              </Button>
+            )}
           {pasteEnabled && <Link to="/orders/paste">Paste</Link>}
           <Button
             small
@@ -486,6 +496,21 @@ export default function ShopDispatch({
           </Link>
         </div>
       </header>
+      {tracking && shipments && (
+        <TrackingImport
+          shipments={shipments}
+          orders={records}
+          outletId={setup.outlet.id}
+          close={() => setTracking(false)}
+          done={(n) => {
+            setTracking(false);
+            setChecked([]);
+            setNotice(
+              n === 1 ? 'Updated one parcel.' : 'Updated ' + n + ' parcels.',
+            );
+          }}
+        />
+      )}
       <nav className="dispatch-tabs" aria-label="Order stages">
         {stages.map((s) => (
           <button

@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Shops can [review a courier status report](docs/shop-tracking.md), map their own status labels and advance matching parcels together offline.
 - Online shops can [count each product option](docs/shop-variants.md), see the pieces held by confirmed orders and deduct them once at handoff.
 - Bangladesh shops can [inspect returned items](docs/shop-returns.md), restock each line or record a write-off and reopen a decision from Money.
 - Shop owners and managers can [review courier payouts](docs/courier-payouts.md) offline, compare each parcel with the amount due and copy a claim for a discrepancy.

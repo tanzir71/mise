@@ -1,0 +1,277 @@
+{
+  "milestone": "M60",
+  "complete": false,
+  "scope": "Reviewed courier report mapping and local parcel status updates",
+  "base": "92bbd6d0d193d6fe2eedd07d53724e2ad4795a47",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "c39b293e500f9b5b2fa31f20e1c6a7856ab2e507d4c20e20b50314875a1d3d23"
+    },
+    {
+      "path": "README.md",
+      "sha256": "bff0bb75147d55317e1cb02324aaeba135d06d8804b9ecd1cb7ff7979ab6e4a6"
+    },
+    {
+      "path": "apps/web/src/ShopDispatch.tsx",
+      "sha256": "7ef77bb3882df3b66dcb6b50151201b221ba52210f540b0eac0d4c85909db38d"
+    },
+    {
+      "path": "apps/web/src/TrackingImport.tsx",
+      "sha256": "807b2c6a8fe4c815480fe90cb651ba02f82a30795e5968d690096e6d350fd620"
+    },
+    {
+      "path": "apps/web/src/data/tracking.ts",
+      "sha256": "816f2b5c1fd7f528a13bf7a7150903dfaa0f68b624405d0cf5f55f1b43fed127"
+    },
+    {
+      "path": "apps/web/src/tracking.css",
+      "sha256": "18fe3af994c01e521c62b9fb50036f87c8487f3a08272e3a6f3f77e938492f97"
+    },
+    {
+      "path": "docs/courier-booking.md",
+      "sha256": "438becc38dc9430ba8da24d2e6f665a9c2ee59aa4a038e2fe5709312af4463ad"
+    },
+    {
+      "path": "docs/shop-tracking.md",
+      "sha256": "16be400b6d1b15d52e2bcb41514734c03eda588caa9861b26352a77adc815398"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "74e71dfcafc8e9bcf983be70da4e9f01d6246c300f4cd4caadbebc6509b7d7f7"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "8111bd218be6a1a475a543ded77db80ccb4a31a582d083ba67acdfb990f6cbf2"
+    },
+    {
+      "path": "packages/core/tracking.ts",
+      "sha256": "51cd2c522c775020ead1d74aefada98330907c1d7211e8505f44756fec5b15fc"
+    },
+    {
+      "path": "tests/e2e/shop-dispatch.spec.ts",
+      "sha256": "25a015835cb695aa560034784432ec0eecc7f3e41ee29e66a6616c02f7404fa1"
+    },
+    {
+      "path": "tests/shop-tracking.test.ts",
+      "sha256": "563e7b2891baf3118cb164b5decd2d7df2882b1c73a97866fa484961f426f3bb"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 688,
+      "files": [
+        "tests/backup-db.test.ts",
+        "tests/export-audit.test.ts",
+        "tests/export-files.test.ts",
+        "tests/export-period.test.ts",
+        "tests/exports.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff-command-bundle.test.ts",
+        "tests/handoff-commands.test.ts",
+        "tests/handoff-db.test.ts",
+        "tests/handoff-outbox-adapters.test.ts",
+        "tests/handoff-parts.test.ts",
+        "tests/handoff-progress.test.ts",
+        "tests/handoff.test.ts",
+        "tests/order-command-bundle.test.ts",
+        "tests/order-commands.test.ts",
+        "tests/order-confirmation.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-identity.test.ts",
+        "tests/order-money-db.test.ts",
+        "tests/order-outbox-adapters.test.ts",
+        "tests/order-payments.test.ts",
+        "tests/orderMessage.test.ts",
+        "tests/orders.test.ts",
+        "tests/parcels.test.ts",
+        "tests/payouts.test.ts",
+        "tests/pwa-control.test.ts",
+        "tests/shop-dispatch.test.ts",
+        "tests/shop-records.test.ts",
+        "tests/shop-returns.test.ts",
+        "tests/shop-tracking.test.ts",
+        "tests/stock-command-bundle.test.ts",
+        "tests/stock-command-codec.test.ts",
+        "tests/stock-commands.test.ts",
+        "tests/stock-db.test.ts",
+        "tests/stock-metadata-db.test.ts",
+        "tests/stock.test.ts",
+        "tests/variants.test.ts"
+      ],
+      "reportSha256": "4e0b518546472beac676b611fc7769bc7ddf65535ee92e5f790bf57ca269d960",
+      "dispatch": [
+        "keeps dispatch opt-in, apart from cancelled and other businesses’ orders",
+        "uses only previous completed delivery outcomes and shows the recent return ratio",
+        "uses saved identity first, with exact phone fallback for guests and no cross-outlet history",
+        "scopes confirmations to the priced order and saved customer languages",
+        "prepares an exact bKash request without assuming payment or the receiving number",
+        "exports a single outlet with explicit quoting and neutralizes spreadsheet formulas"
+      ],
+      "booking": [
+        "prepares a Bangladesh parcel with exact weight and subtracts a verified advance once",
+        "rejects crossed shops, unknown wallet outcomes, pickups and incomplete deliveries",
+        "round-trips strings without treating identifiers as numbers or sample buyers as real orders",
+        "fails closed on malformed and executable CSV cells",
+        "records Pathao Courier IDs in order history, survives reload and removes a reversed booking from tracking",
+        "records Steadfast IDs in order history, survives reload and removes a reversed booking from tracking",
+        "records RedX IDs in order history, survives reload and removes a reversed booking from tracking",
+        "a duplicate or stale final row rolls back the entire group, preserving notes and payment history",
+        "preserves booking history in the backup and captures the booking and note in the original order outbox"
+      ],
+      "payouts": [
+        "reads decimal taka, quoted lakh grouping, signed deductions, leading zeroes and explicitly omitted columns",
+        "rejects unsupported net =1+2",
+        "rejects unsupported net 1e3",
+        "rejects unsupported net 12.345",
+        "rejects unsupported net 0.2.3",
+        "rejects unsupported net -+2",
+        "rejects unsupported net ",
+        "rejects unsupported net NaN",
+        "rejects unsupported net 1000000000000",
+        "rejects ambiguous columns, reused IDs, negative fees and oversized statements",
+        "checks dates and references before saving",
+        "uses the carrier, booking and outlet and never reconciles a parcel that is still travelling",
+        "compares COD and fee separately, preserves an unknown quote and keeps buyer details out of claims",
+        "checks every reviewed revision and rolls back a stale or unmatched final row",
+        "preserves a return deduction and a delivered shortfall, rejects duplicate statements, permits explicit review and withdrawal",
+        "restores only a valid booking review and records an ordinary order note in the sync queue",
+        "a corrected delivery does not silently reinstate an old statement"
+      ],
+      "returns": [
+        "only the correct outlet and actually returned, available lines are eligible",
+        "receives exactly one order line, guards against concurrent double restock and reopens with the original stock undo",
+        "prevents a stale stock write, a stale order and an unconfirmed physical receipt",
+        "writes off damaged goods without deducting stock again, retains a reason and allows a fresh review",
+        "keeps receipt and review in one queued group and restores the disposition from a backup",
+        "later physical counts prevent reopening a stock receipt without leaving a partial order change"
+      ],
+      "variants": [
+        "validates individual options and stores the exact price in minor units",
+        "holds only the chosen option on confirmation, edits by difference and releases on cancellation",
+        "resists concurrent overselling and aggregates repeated lines from one order",
+        "dispatch consumes the hold once and an actual returned unit can be restocked once",
+        "sales picked up at the shop reduce stock once, and the option survives backup and restore",
+        "keeps catalogue and stock creation together during upload and tracks reserved units across reopen",
+        "blocks removal, unsafe relabelling or archiving a held option and leaves the order actionable",
+        "prevents an order from reclaiming stock someone else reserved during cancellation",
+        "shows common clothing sizes in order on the product matrix"
+      ],
+      "tracking": [
+        "requires explicit mappings, distinct columns and unique consignment IDs",
+        "never matches an unrelated outlet for Pathao Courier",
+        "never matches an unrelated outlet for Steadfast",
+        "never matches an unrelated outlet for RedX",
+        "stale last rows stop the whole report before any parcel changes",
+        "advances eligible parcels once and leaves physical returns, payments and unknown IDs alone"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "order-outbox.spec.ts",
+          "orders.spec.ts",
+          "shop-dispatch.spec.ts",
+          "stock.spec.ts"
+        ],
+        "shopCases": 10,
+        "screenshots": [
+          {
+            "mode": "shop-tracking",
+            "width": 360,
+            "sha256": "204d77981d753bc2d169f8aadd4ec87c15feaca3fed1f940fdc317f1b7f83b77"
+          },
+          {
+            "mode": "shop-tracking",
+            "width": 390,
+            "sha256": "d6c761237b503bb67fa78f6cc2e97ae440a450610dc0081631ac2f51eeb70110"
+          },
+          {
+            "mode": "shop-tracking",
+            "width": 768,
+            "sha256": "87d086e10205d0d94a38584b24c63efc7640497b5b367593755bccb6ca85dc62"
+          },
+          {
+            "mode": "shop-tracking",
+            "width": 1024,
+            "sha256": "36bda630dd304deb37e6d35a5c22e5f175f429a4a8939536e3b8ff5bef7f91ae"
+          },
+          {
+            "mode": "shop-tracking",
+            "width": 1440,
+            "sha256": "c11b43e3ee50d323ba932c9bbd00acb7cd573203350b5caf387c4bd134dde1e3"
+          }
+        ],
+        "reportSha256": "760fd571c0f86cb8e4761c690be7cb06d76512bef544bbc52241856935afd71c"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "order-outbox.spec.ts",
+          "orders.spec.ts",
+          "shop-dispatch.spec.ts",
+          "stock.spec.ts"
+        ],
+        "shopCases": 10,
+        "screenshots": [
+          {
+            "mode": "shop-tracking",
+            "width": 360,
+            "sha256": "204d77981d753bc2d169f8aadd4ec87c15feaca3fed1f940fdc317f1b7f83b77"
+          },
+          {
+            "mode": "shop-tracking",
+            "width": 390,
+            "sha256": "d6c761237b503bb67fa78f6cc2e97ae440a450610dc0081631ac2f51eeb70110"
+          },
+          {
+            "mode": "shop-tracking",
+            "width": 768,
+            "sha256": "87d086e10205d0d94a38584b24c63efc7640497b5b367593755bccb6ca85dc62"
+          },
+          {
+            "mode": "shop-tracking",
+            "width": 1024,
+            "sha256": "36bda630dd304deb37e6d35a5c22e5f175f429a4a8939536e3b8ff5bef7f91ae"
+          },
+          {
+            "mode": "shop-tracking",
+            "width": 1440,
+            "sha256": "c11b43e3ee50d323ba932c9bbd00acb7cd573203350b5caf387c4bd134dde1e3"
+          }
+        ],
+        "reportSha256": "0858b467cc34568191553e4041ec46972ae45720a4853913bc3dfd2558a32703"
+      }
+    ],
+    "visualReportSha256": "5447ab1fef029d4a4d6bb9ea7c861486ff25cbf9e983312b6c7b14ddb9c147b9",
+    "references": [
+      "screens/online-shop/SM02 · Shop phone — Book couriers for 6 parcels.png",
+      "screens/online-shop/S02 · Shop — Orders · confirm before dispatch.png"
+    ],
+    "checks": [
+      "Map each courier status explicitly, scope tracking numbers to the courier and outlet, and refuse duplicate IDs.",
+      "Advance eligible parcels once. Preserve payments, block changed orders and keep physical return inspection separate.",
+      "Review status changes offline on both base paths and repeat a saved report. Check five widths and WCAG rules."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Selected CSV reports from synthetic merchant fixtures only. No hosted synchronization, unattended merchant polling, notification or bank transfer. Live merchant layouts remain unverified."
+  }
+}

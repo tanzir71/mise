@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (parcel tracking). Apply status reports from the shop’s own merchant account. Require explicit label mapping and a preview of the matching carrier and consignment. Recheck every reviewed row and keep the local updates atomic. Never use a courier report to mark units physically received, create a financial receipt or send a claim. Staff can always update one order by hand.
+
 - 2026-12-16 (product variants). Create the catalogue option and its physical stock record together. Keep the item ID in a reserved stock alias preserved by the current backup and sync formats. Derive holds from confirmed, packed and booked order lines by that ID. Recheck available pieces in the local transaction and record one stock movement on dispatch or pickup. Keep unlinked lines manual. Disconnected devices cannot promise a global stock reservation.
 
 - 2026-12-16 (return inspection). Review each available line of a returned order once. Require a same-unit stock item and explicit confirmation that goods arrived and are excluded from the count. Use an ordinary stock receipt and order note in the same transaction. A write-off records the reason without charging inventory twice. Reopening a receipt follows the normal physical stock undo rules. Keep refunds separate.

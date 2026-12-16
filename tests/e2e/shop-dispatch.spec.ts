@@ -610,3 +610,81 @@ test('reserves variants on confirmation and shows each available size offline at
     'Cotton kurti · Black · M',
   );
 });
+test('maps a shop courier report offline and advances only matching parcels at five widths', async ({
+  page,
+  context,
+}, info) => {
+  await open(page);
+  await delivery(page, 1, 'Rumana', ['to confirm', 'confirmed', 'packed']);
+  await page.goto('app/orders?stage=ship');
+  await btn(page, 'Ship parcel').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText('Advance, fee and parcel details').click();
+  await field(page, 'Quoted fee (BDT)').fill('20');
+  await field(page, 'Consignment ID for A-0001').fill('PT-01');
+  await btn(page, 'Save 1 booking').click();
+  await expect(dialog).toHaveCount(0);
+
+  await btn(page, 'Booked 1').click();
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await btn(page, 'Update tracking').click();
+  const upload = (line: string) =>
+    field(page, 'Tracking CSV').setInputFiles({
+      name: 'Parcels.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Consignment ID,Current Status\r\n' + line),
+    });
+  await upload('PT-01,Out for delivery\nPT-02,Unverified');
+  await btn(page, 'Review tracking').click();
+  await expect(dialog.getByRole('alert')).toContainText('Choose a meaning');
+  await dialog
+    .getByRole('combobox', { name: 'Out for delivery' })
+    .selectOption('with_courier');
+  await dialog
+    .getByRole('combobox', { name: 'Unverified' })
+    .selectOption('ignore');
+  await btn(page, 'Review tracking').click();
+  await expect(dialog).toContainText('Booked → With courier');
+  await expect(dialog).toContainText('Skipped by you');
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const audit = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    ).toEqual([]);
+    await info.attach('shop-tracking-' + width, {
+      body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+      contentType: 'image/png',
+    });
+  }
+
+  await btn(page, 'Update 1 parcel').click();
+  await expect(dialog).toHaveCount(0);
+  await btn(page, 'With courier 1').click();
+  await page.reload();
+  await expect(page.getByRole('article', { name: 'A-0001' })).toContainText(
+    'PT-01',
+  );
+  await btn(page, 'Update tracking').click();
+  await upload('PT-01,Out for delivery');
+  await dialog
+    .getByRole('combobox', { name: 'Out for delivery' })
+    .selectOption('with_courier');
+  await btn(page, 'Review tracking').click();
+  await expect(dialog).toContainText('Already up to date');
+  await expect(btn(page, 'Update 0 parcels')).toBeDisabled();
+});
