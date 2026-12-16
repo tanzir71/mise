@@ -238,7 +238,8 @@ Spec: `phases/phase-5-ai-operator.md`
   - [Remote operator preview](../../docs/mcp-server.md) covers OAuth, outlet keys and 11 tools. [Local Inspector verification](../../docs/mcp-transport-verification.json) exercises the sign-in, approval and manual reply cycle, quiet hours and the 300-second ceiling. Hosted services stay installation-owned.
   - [Orders and stock](../../docs/mcp-server.md#try-an-order-or-stock-change) bring the preview to 15 tools. [Local verification](../../docs/mcp-shop-verification.json) covers the Inspector cycle, four business types, exact approvals, limits and undo. Actions and Pages stay stopped.
   - [All 18 tools](../../docs/mcp-server.md#match-a-payment-or-prepare-a-handoff) include recorded payment matching, supplier drafts and the manual courier booking path. [The local Inspector run](../../docs/mcp-verification.json) signs in, calls every tool and rejects excess spending. Automated carrier forms and consignment readback follow in M60. No hosted installation, provider or workflow changed.
-- [ ] **M53** Agent console page (`/app/agent`) for browser-only agents · S · T2
+- [x] **M53** Agent console page (`/app/agent`) for browser-only agents · S · T2
+  - The [browser console](../../docs/agent-console.md) uses scoped commands and a separate agent identity. [Local verification](../../docs/agent-console-verification.json) exercises chat, kitchen and payment tasks, approval after reload, Watch, offline clearing and key revocation. The installation configures sign-in and its optional order phone. GitHub workflows and Pages remain unchanged.
 - [ ] **M54** Connect-an-agent settings (Claude/Codex instructions, start prompt, test cycle, heartbeat + 15-minute alert) · M · T4
 - [ ] **M55** Built-in checks engine (the 12 "When → Mise" rules) feeding the task queue · M · T2
 

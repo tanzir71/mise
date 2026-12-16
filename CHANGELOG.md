@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- The opt-in [browser agent console](docs/agent-console.md) shows chats, kitchen alerts, receipt candidates and the shop’s current rules. Agents can prepare replies, create pickup orders, notify the desk and mark one task revision done. Approved requests can be recovered after a reload.
 - The [MCP server](docs/mcp-server.md) now exposes all 18 operator tools. Payment matching links an existing receipt and leaves balances unchanged. Supplier drafts and manual courier requests go to Inbox for a person to send.
 - The [remote operator](docs/mcp-server.md) can turn chats into unpaid orders, confirm orders, advance fulfilment and adjust stock. Shops control each permission and can review or reverse changes. Existing installations start with order progress and stock in Watch.
 - The opt-in [remote operator server](docs/mcp-server.md) supports OAuth sign-in, outlet-specific keys, shifts, bounded waiting, chat review, prepared replies, Inbox questions, handover and undo. Owners can revoke a connector without restarting the server.

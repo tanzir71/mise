@@ -46,8 +46,8 @@ const json = (res: ServerResponse, value: unknown) => {
 
 // Isolated test issuer. Only a preselected loopback callback receives its one-use
 // PKCE code. No real browser, provider state, grant or stored login is touched.
-export async function mcpFixture() {
-  const f = await remoteOperatorFixture();
+export async function mcpFixture(root?: string) {
+  const f = await remoteOperatorFixture(root);
   const dir = await mkdtemp(join(tmpdir(), 'mise-inspector-'));
   const file = join(dir, 'grants.json'),
     authState = join(dir, 'oauth.json');
@@ -194,6 +194,7 @@ export async function mcpFixture() {
                 agent: activeAgent,
                 outlet: f.outlet,
                 name: 'Mise fixture',
+                orderPhone: '+8801712345678',
                 expiresAt: Date.now() + 3600000,
                 tools: actions,
                 subject,
@@ -218,6 +219,7 @@ export async function mcpFixture() {
     MISE_MCP_COMMANDS_URL: issuer + '/commands',
     MISE_MCP_GATEWAY_JWT: gateway,
     MISE_MCP_GRANTS_FILE: file,
+    MISE_AGENT_CONSOLE: 'true',
   });
   server.on('request', createMiseMcp(config));
   async function rpc(

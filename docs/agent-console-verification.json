@@ -1,0 +1,303 @@
+{
+  "milestone": "M53",
+  "complete": true,
+  "scope": "Browser-only console, click-only chat, kitchen and payment tasks, current permissions and reversible completion notes",
+  "base": "b3be229379e9ce7aff6be9d6bdb9df09935d5e7f",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "66fdfa5c2a9d154f6e264ec85f01f2743c4ebe72245e1f4cd6f2fedfef4f8dbd"
+    },
+    {
+      "path": "README.md",
+      "sha256": "dfe2d43b4ea13a3aea9f5b8ac7c484f58a0be5171965514e7e15625942c739d4"
+    },
+    {
+      "path": "apps/web/src/AgentConsole.tsx",
+      "sha256": "f4b8b5f9c943502c01f76b9db3ab8fd58ed48c294edc5147e3a7ea1282971b18"
+    },
+    {
+      "path": "apps/web/src/agent-console.css",
+      "sha256": "23726260db1bb10cc021a060b1097cdfaf3bbc9d051c46be11128710ded7c992"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "f259760fa346b5994ecd421b213bd05f57d6b9b8ffbad2b00d2add9ddf7ee5d5"
+    },
+    {
+      "path": "docs/agent-console.md",
+      "sha256": "175d77fc30728492c357d93e245be6417f1edb18240aa6cb6df1ef12a40b225b"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "5e1afe21c53bdd69f6a3aa45852ee79812d51f94daf76b205df095f470585843"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "098ec435aee06c24df84a8c4d099302d9a632fbdca44436c0c2154bc9ce1af2a"
+    },
+    {
+      "path": "packages/core/agent-console.ts",
+      "sha256": "9a5d10b1c15ba1375f66ec9de088709a9d45bf9b0c6b3434c0e2b104b2d68442"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "112c0ff6c9efbc6960c89b91b5ba0825ffb06a811bebbecdc8243a23d982a33e"
+    },
+    {
+      "path": "services/mcp/.env.example",
+      "sha256": "aec7e6ec94a2321d9645f6f4ea6e79320ba79157152ea3e58fef3fa1a7984550"
+    },
+    {
+      "path": "services/mcp/src/access.ts",
+      "sha256": "95affdd7b215d95c3234323e4b043dda24f54136f41dad60a284fde7ccf4c124"
+    },
+    {
+      "path": "services/mcp/src/console.ts",
+      "sha256": "8882e92fb34ab7d9e4f8190e7c084e52513e6ef0ed65b039dc626e43da721fae"
+    },
+    {
+      "path": "services/mcp/src/enrollment.ts",
+      "sha256": "0d47e86edccbc2afd2590cd96384e27bcdab49c7498684ebd07eb81516615cfb"
+    },
+    {
+      "path": "services/mcp/src/server.ts",
+      "sha256": "327d9ce108c85ef43a281f6e995938f69f5002bc846f0a8d2c172d6010382aa7"
+    },
+    {
+      "path": "supabase/migrations/20261216003238_browser_agent_console.sql",
+      "sha256": "4f9cf723a3d43e0f47430b841ba01653b01128e751422fe7d97ee34e7b6a4b6c"
+    },
+    {
+      "path": "tests/agent-console-gateway.test.ts",
+      "sha256": "02bd2f5eb53ca6333970d03bb2bad0b2fe3ac0c26a85572096846e3de90ddf26"
+    },
+    {
+      "path": "tests/agent-console.test.ts",
+      "sha256": "f3ba076e57665a1433a7676993a2de1c04c547d095d28ffc991871ff3993f8fe"
+    },
+    {
+      "path": "tests/e2e/agent-console.spec.ts",
+      "sha256": "b7018f5b39d257761582fc166d69feafe26a669fbcc207209cd9986e9a1f300c"
+    },
+    {
+      "path": "tests/fixtures/agent-console-service.ts",
+      "sha256": "802e7e19a56e0b89df0b8d0fbab2820dd363dfcbbb5514ac5c91529a8caf1f07"
+    },
+    {
+      "path": "tests/fixtures/install-agent-console.d.mts",
+      "sha256": "4ccb81b129b0a1d6cc026681d161d6e22ef6ab8dec5c1258c0e8088ead06ae6c"
+    },
+    {
+      "path": "tests/fixtures/install-agent-console.mjs",
+      "sha256": "93fbca3f6d7fdf276112bd965aac2194e2a484f383e5de41fdd82cd830a2b25d"
+    },
+    {
+      "path": "tests/owner-tasks-fixture.ts",
+      "sha256": "4ec467c63600c6c443b4275a219ad9ab197d38be4cde80edd49b6b761b767620"
+    },
+    {
+      "path": "tests/remote-mcp-fixture.ts",
+      "sha256": "52bade1e5b67ba3e749f1da5966c7d2581bd2f9cc919bb38f53ceb992657e94b"
+    },
+    {
+      "path": "tests/remote-operator-fixture.ts",
+      "sha256": "34312c180b4827c80a995dc167deeb73a68f5c56a02ad24c39c96d39adb6a0d7"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "serverBuild": true,
+    "artifactScan": true,
+    "sdk": "1.32.2",
+    "inspector": "2.19.0",
+    "tools": [
+      "start_shift",
+      "end_shift",
+      "ping",
+      "next_tasks",
+      "wait_for_work",
+      "read_chat",
+      "reply",
+      "create_order",
+      "confirm_order",
+      "update_order_status",
+      "update_stock",
+      "book_courier",
+      "match_payment",
+      "draft_supplier_order",
+      "ask_human",
+      "hand_over",
+      "note",
+      "undo"
+    ],
+    "unit": {
+      "passed": 514,
+      "files": [
+        "tests/activity.test.ts",
+        "tests/agent-console-gateway.test.ts",
+        "tests/agent-console.test.ts",
+        "tests/cloud-command-remote.test.ts",
+        "tests/cloud-commands.test.ts",
+        "tests/command-account.test.ts",
+        "tests/command-audit.test.ts",
+        "tests/commands-handler.test.ts",
+        "tests/desk-task-pages.test.ts",
+        "tests/flags.test.ts",
+        "tests/inbox-commands.test.ts",
+        "tests/operator-permissions.test.ts",
+        "tests/orders.test.ts",
+        "tests/owner-task-session.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/payment-source-recovery.test.ts",
+        "tests/payment-source-session.test.ts",
+        "tests/payment-sources.test.ts",
+        "tests/remote-dispatch.test.ts",
+        "tests/remote-mcp.test.ts",
+        "tests/remote-operator.test.ts",
+        "tests/remote-shop.test.ts",
+        "tests/shop-records.test.ts",
+        "tests/stock.test.ts",
+        "tests/tenant-foundation.test.ts"
+      ],
+      "reportSha256": "957ca256cb5484c4e7f267ad2c874994e0a5df075f6bf9c38470bc676dd54e16",
+      "permissions": 8,
+      "remote": [
+        "rejects cross-origin commands, missing identity, ungranted operations and a stale shift",
+        "completes one console revision without closing the shop source and can undo it",
+        "cannot hide a pending human decision or modify a live source",
+        "recovers only the approved original for the same agent until it is consumed",
+        "binds a supplier draft to the quote, stock link and recipient and withdraws an untouched task",
+        "queues one manual booking for a confirmed delivery without claiming dispatch or overwriting status",
+        "links an observation once, never posts money, and reopens the original task on undo",
+        "rejects a voided receipt even after review, and does not offer a wrong amount",
+        "keeps legacy settings, limited keys and paused outlets from performing new work",
+        "rejects a changed supplier link and a stale handover without consuming approval",
+        "uses resource metadata, verifies the access token audience and scopes, and fails closed on key removal",
+        "keeps pending credentials inactive and retries lost enrollment and revocation results without issuing a second key",
+        "returns literal chat data and wakes a bounded poll on changes, timeout or revocation",
+        "MCP Inspector authenticates with PKCE, lists tools, completes the outlet cycle with all 18 tools listed and refuses limit violations",
+        "allows only the verified owner to issue a scoped key and never stores or returns its raw value",
+        "starts, reads only its chats, awaits an exact human decision and queues one manual reply",
+        "withdraws open notes once, preserves handover and rejects key use after revocation",
+        "respects live quiet hours, checks timeout bounds and rolls a failed reply back with the approval",
+        "the server-only command route transmits a hash and hides backend details",
+        "follows restaurant status rules without skipping a step",
+        "follows online_shop status rules without skipping a step",
+        "follows corner_shop status rules without skipping a step",
+        "follows food_stall status rules without skipping a step",
+        "rechecks exact Ask details and rejects changed requests, limits, prices and other outlets",
+        "cancels an untouched operator order without deleting its audit trail",
+        "blocks concurrent edits, negative stock, stale snapshots and revoked keys",
+        "treats a manual edit as a handover and respects a declined stock review",
+        "creates a scoped cash order once and reverses only the newest unchanged status",
+        "records a fractional stock movement, replays it safely and restores the count exactly once"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "agent-console.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "consoleCases": 4,
+        "screenshots": [
+          {
+            "mode": "agent-console",
+            "width": 360,
+            "sha256": "87de278fb66502bd5d7b25e80179fdea7ad110fc7e06167307e69861de8fa8f0"
+          },
+          {
+            "mode": "agent-console",
+            "width": 390,
+            "sha256": "be38122d020eb39ef5e1f5231774e41f9faf9a2b5e43fd701be4e17b1afc4e3e"
+          },
+          {
+            "mode": "agent-console",
+            "width": 768,
+            "sha256": "7d2e620869af7355bfd544d543bb56360b079ceaa781269304dcf3d838173486"
+          },
+          {
+            "mode": "agent-console",
+            "width": 1024,
+            "sha256": "f330ebb2482f6f378f7b00c6ac1ae386ae749d3ccb5113ced6c4650368cfb728"
+          },
+          {
+            "mode": "agent-console",
+            "width": 1440,
+            "sha256": "739bf526bc9aa9db6bae164aacc4781b5c62f6f7a271fa2f060909825b2d4254"
+          }
+        ],
+        "reportSha256": "258b8e1ed25581dfa8f4360960f8431528230f3eac670dbc2456dbefaaa25977"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "agent-console.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "consoleCases": 4,
+        "screenshots": [
+          {
+            "mode": "agent-console",
+            "width": 360,
+            "sha256": "d5039631fe03ff91a6b311df9a40a73bb750b6b2fbd7c4e702d9eef460e5256d"
+          },
+          {
+            "mode": "agent-console",
+            "width": 390,
+            "sha256": "b77ff039623006f780e9424d2dcd8c19f0315994452946f5c1720ff5f219bbbd"
+          },
+          {
+            "mode": "agent-console",
+            "width": 768,
+            "sha256": "96641fdc8a4ce2e8daade5b84d022d477cd2e6999f2856d407e7391de4fb31ca"
+          },
+          {
+            "mode": "agent-console",
+            "width": 1024,
+            "sha256": "c3376db1ab30bf49fa4a875318396ff8bba900f5eae23395dace847420e3a307"
+          },
+          {
+            "mode": "agent-console",
+            "width": 1440,
+            "sha256": "69015242d3d139e0a40a261d70f11df3371fe56f57cae33344400e8d3d9c89d2"
+          }
+        ],
+        "reportSha256": "75d0bbdae1d31fff0f31132df2ee1011ac02f82c9ce596d61a3995eaf9c03779"
+      }
+    ],
+    "visualReportSha256": "901dfa3e2c5f6579052b1d85e67abc6375342ea1f7f3630aa8d4fa749616d102",
+    "references": [
+      "screens/operator/Agent console · mise.app∕agent (browser path).png"
+    ],
+    "checks": [
+      "Invoke the official Inspector CLI against the real MCP transport with isolated OAuth state and a loopback authorization server. Verify S256 PKCE, a single token exchange and the full permitted tool list. Compare the actual successful calls with every allowed tool.",
+      "Read one chat, request an exact reply, allow it through the owner Inbox and prepare it once. Refuse quiet hours and a poll longer than 300 seconds. Create, confirm and advance an order. Reject a quote one minor unit above the cap. Adjust and undo a fractional stock change. Prepare a courier request and supplier draft. Match and undo a payment. Check the shift, wake the poll, hand over a hold, post a question and note, and end the shift.",
+      "Exercise all four order flows and exact reviews in local PostgreSQL. Reject stale snapshots, quote changes, negative stock, denied approvals and cross-outlet operations. Revoke access during polling, retry lost enrollment and revocation responses, reject changes and cross-outlet reads, roll back approval consumption with a failed receipt.",
+      "Verify payment matching leaves sales, credit entries and balances unchanged. Reject reused and voided receipts. Exercise click-only chat, kitchen and receipt actions, load a previously approved request after refresh, clear data offline and on access revocation, and keep Watch restricted. Exercise five console widths, both hosting paths and automated accessibility checks."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Local test issuer, synthetic users, isolated PostgreSQL, Node and Chromium. No real client, hosted backend, customer delivery or provider changes. Local browser traffic uses a synthetic sign-in proxy. No personal login or real phone call. The web console drafts single-item cash pickups. Delivery and custom orders use human handoff."
+  }
+}

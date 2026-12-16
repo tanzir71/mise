@@ -7,6 +7,7 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
+import { registerConsole } from './console.js';
 import { accessVerifier, scopes, type Settings } from './access.js';
 import {
   commandClient,
@@ -35,6 +36,8 @@ export function createMiseMcp(config: Settings) {
     }
     next();
   });
+  if (config.browserConsole)
+    registerConsole(app, config.resource.origin, command, verify);
   app.get(metadata.pathname, (_req, res) => {
     res.json({
       resource: config.resource.href,

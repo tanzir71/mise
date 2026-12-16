@@ -1,0 +1,161 @@
+.agent-shell {
+  background: var(--bg);
+  padding: 16px;
+  min-height: 100dvh;
+  color: var(--ink);
+  font: 400 12px/16px var(--font-sans);
+}
+.agent-panel,
+.agent-panel > fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.agent-panel {
+  max-width: 900px;
+  margin: 0 auto;
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+  border-radius: var(--r-md);
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.agent-panel > fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.agent-panel :is(h1, h2, p, dl, dd, blockquote) {
+  margin: 0;
+}
+.agent-panel header,
+.agent-task h2,
+.agent-rules dl div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.agent-panel h1 {
+  font: 600 16px/24px var(--font-sans);
+  letter-spacing: -0.006em;
+}
+.agent-panel header span,
+.agent-panel small {
+  font: 400 11px/16px var(--font-sans);
+  color: var(--text-secondary);
+}
+.agent-task {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.agent-task h2 {
+  font: 500 12px/16px var(--font-sans);
+  justify-content: flex-start;
+}
+.agent-task code {
+  font: 400 12px/16px var(--font-mono);
+  color: var(--text-secondary);
+}
+.agent-panel p {
+  color: var(--text-700);
+  font: inherit;
+}
+.agent-panel [role='status']:empty {
+  display: none;
+}
+.agent-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.agent-shell .button {
+  font: 500 12px/16px var(--font-sans);
+  min-height: 36px;
+  border-radius: var(--r-sm);
+  padding: 7px 12px;
+  max-width: 100%;
+}
+.agent-shell :is(button:disabled, fieldset:disabled .button) {
+  cursor: wait;
+  pointer-events: none;
+}
+.agent-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.agent-rules summary {
+  font-weight: 500;
+  cursor: pointer;
+  padding-block: 10px;
+}
+.agent-rules p,
+.agent-rules dl {
+  margin: 8px 0;
+}
+.agent-rules dl {
+  max-width: 440px;
+}
+.agent-rules dd {
+  text-transform: capitalize;
+}
+.agent-detail,
+.agent-detail label {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.agent-detail {
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.agent-detail :is(select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  padding: 8px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  min-height: 36px;
+}
+.agent-detail blockquote {
+  white-space: pre-wrap;
+  unicode-bidi: isolate;
+  background: var(--bg);
+  border-radius: var(--r-sm);
+  padding: 12px;
+}
+.agent-shell :is(summary, button, a, textarea, select):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .agent-shell {
+    padding: 8px;
+  }
+  .agent-panel {
+    padding: 16px;
+    gap: 12px;
+  }
+  .agent-task {
+    padding: 12px;
+  }
+  .agent-shell .button {
+    min-height: 44px;
+  }
+  .agent-detail :is(textarea, select) {
+    font-size: 16px;
+  }
+}

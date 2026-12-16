@@ -83,6 +83,7 @@ export async function enroll(
           expiresAt: Date.now() + 30 * 86400000,
           tools,
           name: env.MISE_MCP_AGENT_NAME,
+          orderPhone: env.MISE_MCP_ORDER_PHONE || undefined,
         });
         entries.push(item);
         await save();

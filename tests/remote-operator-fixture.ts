@@ -26,8 +26,8 @@ export const actions = [
 export const fingerprint = (value: string) =>
   createHash('sha256').update(value).digest('hex');
 export const request = () => ({ requestId: newInboxId() });
-export async function remoteOperatorFixture() {
-  const f = await ownerTasksFixture();
+export async function remoteOperatorFixture(root?: string) {
+  const f = await ownerTasksFixture(root);
   const outlet = deviceId(11),
     chat = deviceId(604),
     other = deviceId(608),

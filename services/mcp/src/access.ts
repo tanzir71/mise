@@ -24,6 +24,10 @@ export const binding = z.strictObject({
   agent: ulid.nullable(),
   expiresAt: z.number().int().positive(),
   name: z.string().trim().min(1).max(80),
+  orderPhone: z
+    .string()
+    .regex(/^\+[1-9]\d{6,14}$/)
+    .optional(),
   tools: z.array(z.string()).min(1).max(32),
   subject: z.string().min(1).max(256),
   clientId: z.string().min(1).max(256),
@@ -37,6 +41,7 @@ export interface Settings {
   commands: URL;
   gateway: string;
   grantsFile: string;
+  browserConsole?: boolean;
 }
 export function settings(env: NodeJS.ProcessEnv): Settings {
   const get = (name: string) => {
@@ -81,11 +86,13 @@ export function settings(env: NodeJS.ProcessEnv): Settings {
     jwks,
     gateway: get('MISE_MCP_GATEWAY_JWT'),
     grantsFile: get('MISE_MCP_GRANTS_FILE'),
+    browserConsole: env.MISE_AGENT_CONSOLE === 'true',
   };
 }
 
 export type Access = {
   key: string;
+  orderPhone?: string;
   scopes: Scope[];
   expires: number;
   current: () => Promise<void>;
@@ -137,16 +144,22 @@ export function accessVerifier(config: Settings) {
         new Set(entries.map((e) => e.key)).size !== entries.length
       )
         throw Error('Check the operator assignment.');
-      return found[0]!.key;
+      return found[0]!;
     };
-    const key = await lookup(),
+    const { key, orderPhone } = await lookup(),
       expires = payload.exp * 1000;
     return {
       key,
       scopes: allowed,
+      orderPhone,
       expires,
       current: async () => {
-        if (Date.now() >= expires || (await lookup()) !== key)
+        const active = await lookup();
+        if (
+          Date.now() >= expires ||
+          active.key !== key ||
+          active.orderPhone !== orderPhone
+        )
           throw Error('Operator access changed.');
       },
     };
