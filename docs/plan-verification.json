@@ -1,0 +1,223 @@
+{
+  "milestone": "M61",
+  "complete": true,
+  "scope": "Outlet time demand, coverage, group reminder, staffing and daily prep on a paired kitchen",
+  "base": "ca6a786914aa84fc9310f4432c8c7e019161a565",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "d8ba9419c93848a94d851d6ad24cc3f8c6f11b78884bb691d3680267b99da662"
+    },
+    {
+      "path": "README.md",
+      "sha256": "6a6fcfc4ea31d2b3f43db487ecee4708b8f3a01d863bf593b7dbea82ab579ad9"
+    },
+    {
+      "path": "apps/web/src/KitchenPrep.tsx",
+      "sha256": "7ab144f9498410e7531b90913e93d88fcc71996585488fb912f031e0bf65169c"
+    },
+    {
+      "path": "apps/web/src/KitchenScreen.tsx",
+      "sha256": "e264f353bcaeb4693ee51892e8838c2026943b0c0982b84361606624cdff8d9c"
+    },
+    {
+      "path": "apps/web/src/LocalApp.tsx",
+      "sha256": "67073b1f2945f8bab4d070983228f7a955f7c5ee2bd195e89dbe62532bfac6eb"
+    },
+    {
+      "path": "apps/web/src/Plan.tsx",
+      "sha256": "6eda0600f2b8d695c08875553692e721b45aff9bd09414dcff361bf21cb71049"
+    },
+    {
+      "path": "apps/web/src/data/planning.ts",
+      "sha256": "accc56f47ccfddc98fd2ef008b89dab762bc8ce58c53402877b8f34043de1f55"
+    },
+    {
+      "path": "apps/web/src/handoff-context.ts",
+      "sha256": "5036976fd54202821e77acd0ab91893422707250ab7dc74ec1a012202139830b"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "20498ca2d957660bb5b9a8713ecde103b5e9a1f16861826acb335644809ff79c"
+    },
+    {
+      "path": "apps/web/src/plan.css",
+      "sha256": "958bc11b2bae60cf7cd7b68652dedab9206080ea3c1ec30624165ea3f0202d8e"
+    },
+    {
+      "path": "docs/plan.md",
+      "sha256": "93ee5d79a74d6972b07d178be516525711de729db2aea7308455ebaabfd509c4"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "4fcfafed5543e7f532a96fd991390a67466b5cb1b569dc46514d962951fd69cd"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "a11cb587205b9f3aafb11435059c7e0b5b56eb8d7ded63b0d1a13e54ec7b2454"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "fa3420acc16eb0025c8706e3d6006cd2c90c090656bb922bd80f5d212f2be67a"
+    },
+    {
+      "path": "packages/core/plan.ts",
+      "sha256": "b60a42d9ec8a542b4c83130b2caa148a12ea123ef08dd6a6cc1f616718a6d084"
+    },
+    {
+      "path": "tests/e2e/plan-kitchen.spec.ts",
+      "sha256": "98a943df675c4e3f1f1b5ac3610cfbca2597c5a5fb8eb68f8bc362b5ec027e89"
+    },
+    {
+      "path": "tests/e2e/plan.spec.ts",
+      "sha256": "f649ab000ff8c8027a8dc9c7e730ba90139710a0b32e33ee4f4ce421574d585c"
+    },
+    {
+      "path": "tests/plan.test.ts",
+      "sha256": "61e8f88569df78751d110a513e9b882c6016626ef571aac39c31283c7e99804a"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 328,
+      "files": [
+        "tests/flags.test.ts",
+        "tests/handoff-command-bundle.test.ts",
+        "tests/handoff-commands.test.ts",
+        "tests/handoff-db.test.ts",
+        "tests/handoff-parts.test.ts",
+        "tests/handoff-progress.test.ts",
+        "tests/handoff.test.ts",
+        "tests/kitchen-screen.test.ts",
+        "tests/kitchen-tickets.test.ts",
+        "tests/order-db.test.ts",
+        "tests/orders.test.ts",
+        "tests/plan.test.ts",
+        "tests/pwa-control.test.ts",
+        "tests/shop-records.test.ts",
+        "tests/staff-attendance.test.ts",
+        "tests/stock.test.ts",
+        "tests/today.test.ts"
+      ],
+      "reportSha256": "386130af7b24f367bfd6ecba78f057ae00ccde5cf04b32a7e903c012b083253d",
+      "planning": [
+        "uses the previous four matching weekdays in local time and keeps other outlets, cancellations and older dates out",
+        "accounts for local midnight, schedule time and leap dates without guessing missing demand",
+        "applies an event only inside its hours, counts each person once and uses bookings as a floor",
+        "does not count someone on an unrelated weekday and carries the end of an overnight shift forward",
+        "keeps a stale plan from replacing newer assignments or kitchen quantities",
+        "keeps kitchen copies scoped to the original business, outlet and date and refuses older imports",
+        "keeps lunch quantities when dinner orders contain the same item, without duplicating midday bookings"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "handoff-messages.spec.ts",
+          "kitchen-screen-ui.spec.ts",
+          "plan-kitchen.spec.ts",
+          "plan.spec.ts",
+          "staff-team.spec.ts"
+        ],
+        "planningCases": 2,
+        "screenshots": [
+          {
+            "mode": "plan",
+            "width": 360,
+            "sha256": "d31c72036e10c800d08dd3b388a9ab02b45918f6abc73584875c0527a1435452"
+          },
+          {
+            "mode": "plan",
+            "width": 390,
+            "sha256": "f71d925d014a475a0ad1a4f6c544fd13c623d5534572d0a5bb64ca560645a87a"
+          },
+          {
+            "mode": "plan",
+            "width": 768,
+            "sha256": "09d5f1c07fa79bb5a2fc121b96d48ff3a3b24042ef56f036ae0bca7b34013c5d"
+          },
+          {
+            "mode": "plan",
+            "width": 1024,
+            "sha256": "13bd73b01fa353467f21d5175309f70a0b919493c9aa1ba2e1f1cb9ebee89b34"
+          },
+          {
+            "mode": "plan",
+            "width": 1440,
+            "sha256": "e0d38c87a777b163effb825e2af890a2de8e6e849bf6df5cb7411e418bd06074"
+          }
+        ],
+        "reportSha256": "d96d89a05f6d0492f4e33c3066489c51b1f2859c2722db0c22a45229cd1d2210"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "handoff-messages.spec.ts",
+          "kitchen-screen-ui.spec.ts",
+          "plan-kitchen.spec.ts",
+          "plan.spec.ts",
+          "staff-team.spec.ts"
+        ],
+        "planningCases": 2,
+        "screenshots": [
+          {
+            "mode": "plan",
+            "width": 360,
+            "sha256": "35956e818bc8abd03aae10115ea608b68be89bb928b1b47fc7edf461512f8925"
+          },
+          {
+            "mode": "plan",
+            "width": 390,
+            "sha256": "34689f1ba98788c2679ec6e766a4cf18a45b69f3b5342b8cb17e4fe731d4a990"
+          },
+          {
+            "mode": "plan",
+            "width": 768,
+            "sha256": "2a987b9549a43f22d2cc2496f55e93942bb75a8326dd7578ceda2c5823c9002c"
+          },
+          {
+            "mode": "plan",
+            "width": 1024,
+            "sha256": "1019c9f1c2f92bd66f7ec55ba70e5e355ec36d6105710ceb0092f660604fd605"
+          },
+          {
+            "mode": "plan",
+            "width": 1440,
+            "sha256": "c93b86548a58e07529e45c2af6a2e24237c88d6fe9001ec12cd78cc0c55c7fd6"
+          }
+        ],
+        "reportSha256": "3d561e9093fcc24bc5033460f617237cd3577d88efe77b7a8e46d7934994574f"
+      }
+    ],
+    "visualReportSha256": "db71eefe04ed06ca529c93e25b952bc635da322a280d2cb3fae8556c657a2749",
+    "references": [
+      "screens/mobile/M17 · Manager — Plan (people and prep).png",
+      "screens/desktop/Desktop 05 · Mise — Plan.png"
+    ],
+    "checks": [
+      "Compare four matching weekdays and event hours. Check overnight shifts, overlapping assignments, known orders and outlet-local dates.",
+      "Review a staff group request, assign cover, adjust the prep list and publish a snapshot offline. Check the downloaded fields and persistence.",
+      "On a paired test kitchen, reject a different outlet, review matching prep, reload the copy and hide it when read access ends. Compare five widths and run WCAG rules."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Local browser plan storage. Another device receives a reviewed prep file. No cloud scheduling, real staff group contact or live shared kitchen was used."
+  }
+}

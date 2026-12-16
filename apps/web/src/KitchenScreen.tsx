@@ -1,4 +1,6 @@
-import {useEffect, useRef, useState} from 'react';
+import {lazy,Suspense,useEffect, useRef, useState} from 'react';
+import {usePlanning} from './handoff-context';
+const KitchenPrep=lazy(()=>import('./KitchenPrep'));
 import {Button} from '@mise/ui/primitives.tsx';
 import {kitchenReadyPath, type KitchenActionKind} from '@mise/core/kitchen';
 import {kitchenAlarmStart} from '@mise/core/kitchen-preparation';
@@ -220,6 +222,7 @@ export function KitchenScreen({journal,source,onSignOut,onSavedTaps}: {journal: 
     try{await onSignOut();const latest=await journal.read();if(mounted.current&&latest.state.phase==='signed-in')setError('Sign-out could not be saved. Tickets are paused. Try Sign out again.');}
     catch{if(mounted.current)setError('Sign-out could not finish. Tickets are paused. Try Sign out again.');}
   }
+  const planningEnabled=usePlanning();
   const tickets = state ? visibleKitchenTickets(state) : [];
   const pending = state?.taps.filter(tap => !tap.receipt&&!tap.closure).length ?? 0;
   return <main className="kitchen-screen">
@@ -230,6 +233,7 @@ export function KitchenScreen({journal,source,onSignOut,onSavedTaps}: {journal: 
     <div className="kitchen-connection"><p>{readStopped?(online?'Work access stopped · saved taps kept':'Offline · work access stopped'):online ? live ? 'Live updates connected' : 'Reconnecting live updates · checking saved tickets' : 'Offline · showing saved tickets'}{state ? ` · last checked ${new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit'}).format(state.at)}` : ''}</p><Button kind="ghost" onClick={() => void refresh.current()}>Check now</Button></div>
     {pending ? <p className="kitchen-notice">{pending} saved {pending === 1 ? 'tap needs' : 'taps need'} confirmation. Keep this browser’s saved data.</p> : null}
     {state&&!state.access.permissions.includes('orders.acknowledge')&&!state.access.permissions.includes('orders.ready')?<p className="kitchen-notice">Preparation is read-only. Ask the manager to review Confirm orders in Team. You can still copy a ticket and check or close your own saved taps.</p>:null}
+    {planningEnabled&&state&&!readStopped&&!leaving&&state.access.expiresAt>now?<Suspense fallback={null}><KitchenPrep key={state.access.sessionId} access={state.access} now={now}/></Suspense>:null}
     {state?<KitchenTapReview state={state} now={now} online={online} busy={busy!==null||leaving} onCheck={tap=>void reviewTap(tap,false)} onClose={tap=>void reviewTap(tap,true)} onCopy={ticket=>void copy(ticket)}/>:null}
     {error ? <p className="kitchen-notice" role="alert">{error}</p> : null}{notice ? <p className="kitchen-notice" role="status">{notice}</p> : null}
     {state && now >= state.access.expiresAt ? <p className="kitchen-notice" role="alert">Your staff session ended. Sign out and enter your PIN again. Earlier saved taps remain available for review.</p> : null}

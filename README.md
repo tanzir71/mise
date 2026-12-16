@@ -58,6 +58,8 @@ The [Operator preview](docs/operator-permissions.md) lets a shop choose when an 
 
 [Online shop orders](docs/shop-dispatch.md) let staff check a buyer’s previous deliveries, request confirmation and pack accepted orders. In the opt-in preview, a repeat return can prompt a bKash advance request. Staff review each message before sharing it. After packing, [prepare a courier CSV or copy the parcel details](docs/courier-booking.md) and save the returned tracking IDs. On a paired PC, [Mise Capture](docs/courier-extension.md) can fill matching bulk forms and return a file of IDs for staff to review. Owners and managers can [review a courier report](docs/shop-tracking.md) to update parcel status, then [match a payout statement](docs/courier-payouts.md) against those bookings and copy a claim for any shortfall. [Track colours and sizes](docs/shop-variants.md) to see how many pieces remain available after confirmed orders. [Review returned goods](docs/shop-returns.md) in the same place and put saleable units back into stock.
 
+[Plan people and prep](docs/plan.md) from the last four matching weekdays and events you choose. Review hours that need cover, ask the team, assign a person and send a checked prep list to the kitchen.
+
 ## Where the build stands
 
 The landing pages and the app for one device are implemented, along with public shop links and paste-to-order review. The default-off [Inbox preview](docs/urgent-inbox-ui.md) adds human task controls, observed-payment review, explicit urgent alerts and original-account recovery; real provider/device commissioning remains open. Android sharing into a local Inbox and printable QR tools are staged behind feature flags while their device checks remain open.

@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (people and prep). Follow the phase specification’s four matching weekdays. Average the four hourly counts, adjust only selected event hours, and keep known bookings as a floor. Use six orders per person per hour from the desktop reference as an editable starting value. Count a member once per hour across usual shifts and manual assignments. Store day plans separately on the installation and publish a kitchen snapshot without staff details. Support reviewed file transfer to another paired device. This preview adds no hosted service or automatic message.
+
 - 2026-12-16 (parcel tracking). Apply status reports from the shop’s own merchant account. Require explicit label mapping and a preview of the matching carrier and consignment. Recheck every reviewed row and keep the local updates atomic. Never use a courier report to mark units physically received, create a financial receipt or send a claim. Staff can always update one order by hand.
 
 - 2026-12-16 (product variants). Create the catalogue option and its physical stock record together. Keep the item ID in a reserved stock alias preserved by the current backup and sync formats. Derive holds from confirmed, packed and booked order lines by that ID. Recheck available pieces in the local transaction and record one stock movement on dispatch or pickup. Keep unlinked lines manual. Disconnected devices cannot promise a global stock reservation.
