@@ -27,22 +27,7 @@ async function capture(page: Page, info: TestInfo, key: string) {
 
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
-test('keeps English as the default and a private browser can opt in', async ({
-  page,
-}) => {
-  await page.goto('app/');
-  await expect(
-    page.getByRole('heading', { name: 'Getting started', exact: true }),
-  ).toBeVisible();
-  await expect(button(page, 'বাংলায় দেখুন')).toHaveCount(0);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-});
-test('switches the shop interface offline while preserving the ledger and customer language', async ({
-  page,
-  context,
-}, info) => {
-  test.setTimeout(90000);
-  page.setDefaultTimeout(12000);
+async function openBanglaShop(page: Page) {
   await page.goto('app/?flags=banglaUi');
   await button(page, 'বাংলায় দেখুন').click();
   await expect(
@@ -70,6 +55,25 @@ test('switches the shop interface offline while preserving the ledger and custom
         ),
       );
   });
+}
+
+test('keeps English as the default and a private browser can opt in', async ({
+  page,
+}) => {
+  await page.goto('app/');
+  await expect(
+    page.getByRole('heading', { name: 'Getting started', exact: true }),
+  ).toBeVisible();
+  await expect(button(page, 'বাংলায় দেখুন')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+test('switches the shop interface offline while preserving the ledger and customer language', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(90000);
+  page.setDefaultTimeout(12000);
+  await openBanglaShop(page);
   await context.setOffline(true);
   await page.goto('app/settings/business');
   const messages = page.getByRole('combobox', {
@@ -131,4 +135,90 @@ test('switches the shop interface offline while preserving the ledger and custom
   await page.goto('app/');
   await expect(page.locator('[data-metric=sales]')).toContainText('৳75');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+});
+
+test('keeps credit, cash collection and closing records intact across language changes', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(120000);
+  page.setDefaultTimeout(12000);
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  await page.goto('app/khata');
+  await button(page, 'নতুন ক্রেতা').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('নাম', { exact: true }).fill('Cash');
+  await dialog.getByLabel('ফোন (ঐচ্ছিক)').fill('০১৭১১২২২৪৮২');
+  await dialog.getByRole('switch', { name: 'বাকি দেওয়ার অনুমতি' }).click();
+  await dialog.getByLabel('বাকির সীমা (BDT)').fill('৩০০');
+  await button(page, 'ক্রেতার তথ্য রাখুন').click();
+  await expect(
+    page.getByRole('heading', { name: 'Cash', exact: true }),
+  ).toBeVisible();
+
+  await page.goto('app/counter');
+  await page.getByLabel('হিসাব', { exact: true }).fill('245');
+  await button(page, 'বাকি').click();
+  await expect(dialog.getByRole('radio', { name: 'Cash' })).toBeChecked();
+  await expect(dialog).toContainText('নতুন বাকি ৳245 · সীমা ৳300');
+  await capture(page, info, 'bn-credit');
+  await button(page, 'Cash · খাতায় যোগ করুন').click();
+  const receipt = dialog.getByRole('textbox', { name: 'বার্তার নমুনা' });
+  await expect(receipt).toHaveValue(/মোট বাকি ৳245/);
+  await expect(receipt).toHaveValue(/Your balance is ৳245/);
+  await button(page, 'পাঠিয়েছি').click();
+  await expect(dialog).toHaveCount(0);
+
+  await page.goto('app/khata');
+  await expect(page.locator('.khata-list a')).toContainText('৳245');
+  await capture(page, info, 'bn-khata');
+  await page.locator('.khata-list a').click();
+  await expect(page.locator('.khata-history-list')).toContainText(
+    'রসিদ পাঠানো হয়েছে',
+  );
+  await capture(page, info, 'bn-account');
+  await button(page, 'টাকা পেয়েছি').click();
+  const method = dialog.getByRole('combobox', { name: 'টাকা পাওয়ার মাধ্যম' });
+  await method.selectOption({ label: 'কার্ড' });
+  await expect(method).toHaveValue('Card');
+  await method.selectOption({ label: 'নগদ' });
+  await expect(method).toHaveValue('Cash');
+  await dialog.getByLabel('পাওয়া টাকা (BDT)').fill('১০০');
+  await dialog.getByLabel('টাকা পাওয়ার নোট (ঐচ্ছিক)').fill('Today');
+  await button(page, 'পাওয়া টাকা লিখুন').click();
+  await expect(page.locator('.credit-balance>strong')).toHaveText('৳145');
+  await page.goto('app/');
+  await button(page, 'ক্যাশবাক্সের টাকা গুনুন').click();
+  await expect(dialog.locator('.closing-fact-total')).toContainText('৳100');
+  await dialog.getByLabel('গোনা নগদ (BDT)').fill('১০০');
+  await expect(dialog).toContainText('গোনা নগদ হিসাবের সঙ্গে মিলেছে।');
+  await button(page, 'দিনের সারাংশ রাখুন').click();
+  await expect(dialog.locator('.day-summary-content')).toContainText(
+    'নগদে বাকি আদায়৳100',
+  );
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('app/khata');
+  await page.locator('.khata-list a').click();
+  await expect(
+    page.getByRole('heading', { name: 'Cash', exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('.credit-balance>strong')).toHaveText('৳145');
+  await expect(page.locator('.khata-history-list')).toContainText(
+    'Paid by Cash',
+  );
+  await page.getByText('View note', { exact: true }).first().click();
+  await expect(
+    page
+      .getByText('Today', { exact: true })
+      .filter({ visible: true })
+      .and(page.locator('details p')),
+  ).toBeVisible();
+  await page.goto('app/');
+  await button(page, 'View day summary').first().click();
+  await expect(dialog.locator('.day-summary-content')).toContainText(
+    'Cash khata collections৳100',
+  );
 });

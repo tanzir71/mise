@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (translated payment methods). Keep payment values stable across language changes. Translate the cash and card options in the browser and keep the original method identifiers, wallet names, user notes and customer message templates. Closing totals continue to use the recorded method.
+
 - 2026-12-16 (interface language). Keep the app’s language choice on the device, independent of business and customer message settings. Use typed local copy and predefined labels. Leave customer content and stored transaction data intact. Keep the switch opt-in until the remaining tools are translated.
 
 - 2026-12-16 (market packs). Use the supplied four market definitions and a neutral Other option. Treat named providers as setup examples, preserve the device’s Indonesian time zone on first setup and keep user-facing language separate from customer messages. Bundle Hind for Devanagari alongside Hind Siliguri for Bangla.

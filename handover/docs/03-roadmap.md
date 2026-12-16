@@ -261,6 +261,7 @@ Spec: `phases/phase-6-advanced.md`
 - [ ] **M65** More market packs + full Bangla UI option · M · T1
   - [Market setup](../../docs/market-guide.md) and [local checks](../../docs/market-guide-verification.json) cover Bangladesh, Indonesia, India, Kenya and Other, including offline script fonts and regional number input. Full Bangla interface coverage remains open.
   - [Bangla interface preview](../../docs/interface-language.md) and [local checks](../../docs/interface-language-verification.json) cover a per-device switch, setup, shop navigation, Today, a cash sale and the catalogue. Other workspaces still need translation.
+  - [Bangla Khata and day closing](../../docs/interface-language.md#khata-and-day-closing) and [local checks](../../docs/interface-ledger-verification.json) cover recording credit, sending a reviewed receipt, collecting cash and checking the closing balance after a language change.
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 
 ## Rollout cadence

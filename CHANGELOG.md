@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Bangla Khata and day closing](docs/interface-language.md#khata-and-day-closing) covers credit limits, collection methods, receipt handoffs and cash counts offline.
 - [Bangla interface preview](docs/interface-language.md) adds a device language switch and translates setup, navigation, Today, counter and catalogue controls.
 - [Market setup](docs/market-guide.md) previews local currency formats and services, keeps the shop’s Indonesian time zone, and supports Devanagari phone and money input.
 - [Teach a website](docs/website-reader.md) lets a paired shop PC learn an order board from three reviewed samples and read future orders on that page.

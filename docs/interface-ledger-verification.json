@@ -1,0 +1,303 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Bangla credit, payment, handoff and day closing controls",
+  "base": "dd5700c1777a8c2505d386f1495fe5abda723838",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "5cc60d9ff255ed8e770e7f84f8a0afb8668b7005d72d834fcbfd32b105066d47"
+    },
+    {
+      "path": "apps/web/src/ClosingCount.tsx",
+      "sha256": "04888157a0a478be622978f73dc1222b65fbdb18202410c59e3e8621efe9189c"
+    },
+    {
+      "path": "apps/web/src/ClosingSummary.tsx",
+      "sha256": "89d251e3f3e971b0ba171a1c4cda7c22db3b582d61f7cc053d575250b8b5917b"
+    },
+    {
+      "path": "apps/web/src/CreditHandoff.tsx",
+      "sha256": "a1d805df8be847ff096449daa742950ac6fcaa21a44fb1c952c6c96ffc5bafe2"
+    },
+    {
+      "path": "apps/web/src/CreditSheet.tsx",
+      "sha256": "008d185277152e83837749bedb05ffb7945d07683a9b059da860cf5c884c1b22"
+    },
+    {
+      "path": "apps/web/src/HandOff.tsx",
+      "sha256": "c015a73c5a8a57a650c26abeb2b14b3792fa5511519231023b6c73bc1ff46a29"
+    },
+    {
+      "path": "apps/web/src/Khata.tsx",
+      "sha256": "97958497316be7aec851d55884491a8431bf977989314b2e804561f03998f9bd"
+    },
+    {
+      "path": "apps/web/src/KhataForms.tsx",
+      "sha256": "16936826f61ddcc1378c92a04677217b08fe634bce25489a4b970e0b3b5d362e"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "7a661aa36111376fc7ed35adb1b396a494a86e7c6a8b9d996a33171898367cc7"
+    },
+    {
+      "path": "apps/web/src/khata-data.tsx",
+      "sha256": "24f5cb508938000b9c7ae8cc0d4c8709ac4e02df81a0e6551d363ccd892290ab"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "91765b7d1edcfb295ad3839d5049d8ee9d2bb563527a65ed30fc6ebf3ea8f8bb"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "1057b9b47393b36eeebea7ca7066c10c0ba2543770843d6b7e39f5c5ab0ec97d"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "e551eb8987624d2b0a821ff51b4419d9f30ad5e59d296d72e9c22be8c6aa03a7"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "480e9b309dbb55b6a90210e437c5eb51a5ceb05a010cbf72c0b56977a03ab333"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 124,
+      "files": [
+        "tests/closing-db.test.ts",
+        "tests/credit-db.test.ts",
+        "tests/customer-khata.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff-db.test.ts",
+        "tests/handoff-parts.test.ts",
+        "tests/handoff-progress.test.ts",
+        "tests/handoff.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/khata-messages.test.ts",
+        "tests/khata-reports.test.ts",
+        "tests/khata.test.ts",
+        "tests/sales.test.ts",
+        "tests/today.test.ts"
+      ],
+      "reportSha256": "8537d121844a70917cdea21e66f19b6be7c518090341765b5065a428c698f39a",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "counter.spec.ts",
+          "handoff-messages.spec.ts",
+          "handoff.spec.ts",
+          "interface-language.spec.ts",
+          "khata.spec.ts",
+          "today.spec.ts"
+        ],
+        "languageCases": 3,
+        "screenshots": [
+          {
+            "mode": "bn-credit",
+            "width": 360,
+            "sha256": "674b33fc89ee7379ac040e98aaaecef021484113d9596896f8133b9aec2105b5"
+          },
+          {
+            "mode": "bn-credit",
+            "width": 390,
+            "sha256": "de28846cbbcad50755f158bb2a9ecb37d569837b763bdf26409303530c6d9840"
+          },
+          {
+            "mode": "bn-credit",
+            "width": 768,
+            "sha256": "5097085538901421e9dc20d812cd59321356ec37f603fa93043eeae5ccca70fd"
+          },
+          {
+            "mode": "bn-credit",
+            "width": 1024,
+            "sha256": "d7d0479aed213d99af3e7e82f00fdc389705f8f6b35cab7c3a5b501f1109e191"
+          },
+          {
+            "mode": "bn-credit",
+            "width": 1440,
+            "sha256": "81faae77676a91fedb25fbc3bc63ca94aa5e43d4f16f0cbef25a547fd683b02e"
+          },
+          {
+            "mode": "bn-khata",
+            "width": 360,
+            "sha256": "51382a8ffab8cb8cdebd7121ebecef9a86ab6e54da780da995f4cbb85209f169"
+          },
+          {
+            "mode": "bn-khata",
+            "width": 390,
+            "sha256": "62fc7823c30c70bfc21870e3d24b5c6ad4516bc58766bb4f3dc0fe8594f69a40"
+          },
+          {
+            "mode": "bn-khata",
+            "width": 768,
+            "sha256": "9826aba3338f249aa1e9db86a58021c160ccc21398ae5d29faf35823deda8092"
+          },
+          {
+            "mode": "bn-khata",
+            "width": 1024,
+            "sha256": "0fe548648881d1918a68812a6a98fd2edfec70393a7577c9dbe31fcb4f881c38"
+          },
+          {
+            "mode": "bn-khata",
+            "width": 1440,
+            "sha256": "a70298c0d8328203bb03a5261a80aa286bea9b85ae6a0803fd9ef739570a50df"
+          },
+          {
+            "mode": "bn-account",
+            "width": 360,
+            "sha256": "eb9fd346945f71f1bdcbeda299c1f4517a9d4587859ed3968c4659c6067782f9"
+          },
+          {
+            "mode": "bn-account",
+            "width": 390,
+            "sha256": "b0bb147bf1ef27881a3fd3b8f4de44bbd96721fc742562911bec42d3dad8e079"
+          },
+          {
+            "mode": "bn-account",
+            "width": 768,
+            "sha256": "b8b57ce1316594d5aa3db1891714ed8c6a33ae8f4e90cd40685330d8076347be"
+          },
+          {
+            "mode": "bn-account",
+            "width": 1024,
+            "sha256": "7131b754b1e9da597f9db3a5ce1b56bc1e998236149497f7d1d35d823d2968a8"
+          },
+          {
+            "mode": "bn-account",
+            "width": 1440,
+            "sha256": "207a41cfcd2dfcd3ff281036254f80582682b7538a3ef140b7ae30f78d02af25"
+          }
+        ],
+        "reportSha256": "2a9937b2b4b0833a9f939333a6bcfaccf80cf4c8f18e7e9cc1c54f0f2b0fda77"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "counter.spec.ts",
+          "handoff-messages.spec.ts",
+          "handoff.spec.ts",
+          "interface-language.spec.ts",
+          "khata.spec.ts",
+          "today.spec.ts"
+        ],
+        "languageCases": 3,
+        "screenshots": [
+          {
+            "mode": "bn-credit",
+            "width": 360,
+            "sha256": "674b33fc89ee7379ac040e98aaaecef021484113d9596896f8133b9aec2105b5"
+          },
+          {
+            "mode": "bn-credit",
+            "width": 390,
+            "sha256": "de28846cbbcad50755f158bb2a9ecb37d569837b763bdf26409303530c6d9840"
+          },
+          {
+            "mode": "bn-credit",
+            "width": 768,
+            "sha256": "5097085538901421e9dc20d812cd59321356ec37f603fa93043eeae5ccca70fd"
+          },
+          {
+            "mode": "bn-credit",
+            "width": 1024,
+            "sha256": "d7d0479aed213d99af3e7e82f00fdc389705f8f6b35cab7c3a5b501f1109e191"
+          },
+          {
+            "mode": "bn-credit",
+            "width": 1440,
+            "sha256": "81faae77676a91fedb25fbc3bc63ca94aa5e43d4f16f0cbef25a547fd683b02e"
+          },
+          {
+            "mode": "bn-khata",
+            "width": 360,
+            "sha256": "51382a8ffab8cb8cdebd7121ebecef9a86ab6e54da780da995f4cbb85209f169"
+          },
+          {
+            "mode": "bn-khata",
+            "width": 390,
+            "sha256": "62fc7823c30c70bfc21870e3d24b5c6ad4516bc58766bb4f3dc0fe8594f69a40"
+          },
+          {
+            "mode": "bn-khata",
+            "width": 768,
+            "sha256": "9826aba3338f249aa1e9db86a58021c160ccc21398ae5d29faf35823deda8092"
+          },
+          {
+            "mode": "bn-khata",
+            "width": 1024,
+            "sha256": "0fe548648881d1918a68812a6a98fd2edfec70393a7577c9dbe31fcb4f881c38"
+          },
+          {
+            "mode": "bn-khata",
+            "width": 1440,
+            "sha256": "a70298c0d8328203bb03a5261a80aa286bea9b85ae6a0803fd9ef739570a50df"
+          },
+          {
+            "mode": "bn-account",
+            "width": 360,
+            "sha256": "4012938610578c11f353f2c9e5802366feaa9156967564553b2cb29aaabb0b70"
+          },
+          {
+            "mode": "bn-account",
+            "width": 390,
+            "sha256": "126b04e94ebf0a26d21b2d1c02261741ccb0482e86c041c1c3239f93262e0576"
+          },
+          {
+            "mode": "bn-account",
+            "width": 768,
+            "sha256": "2e6d9eceacb08b5edcdb2ce3d6b6e49649601e156b009d0d0fa15aa91b63f16f"
+          },
+          {
+            "mode": "bn-account",
+            "width": 1024,
+            "sha256": "f18c5e92526b5cf49d69ab4ee44c63e47bafb7a37be59a8f02e516b02070391d"
+          },
+          {
+            "mode": "bn-account",
+            "width": 1440,
+            "sha256": "71d39112bb234d29838545eafd77f1d2187ae4392f223f1e1ac16e5730226aa5"
+          }
+        ],
+        "reportSha256": "d966d391633e11da181bc4ed811642cd861e83cd465a439b4b8feeb3957c7102"
+      }
+    ],
+    "visualReportSha256": "e73b5a05d46d103355ec62a1f76445bb4a6faffd3a30b99c463751a58252e3fd",
+    "references": [
+      "screens/corner-shop/C02 · Owner — Put ৳245 on whose khata (credit, with limits).png",
+      "screens/corner-shop/C04 · Owner — Khata · who owes what, and who to remind.png",
+      "screens/corner-shop/C05 · Owner — Karim bhai · khata, limit, reminders, history.png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Record a credit sale offline and check the bilingual receipt. Collect cash, count the cash box, save the closing and reopen in English. Check the unchanged customer, note, payment method and balances.",
+      "Check the credit sheet, account and Khata list at five widths with accessibility scans. Exercise the English counter, closing and handoff flows."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Other workspaces, some errors and the exported day summary still use English."
+  }
+}

@@ -10,6 +10,14 @@ The Bangla interface is an opt-in preview. Open the shop app with `?flags=bangla
 
 Setup, market labels, settings, shop navigation, Today, the counter, receipt controls and the catalogue use the shared Bangla copy and translated labels. The app keeps names, typed notes, item descriptions, payment references and receipt content as recorded. Latin and Bengali numerals can appear together.
 
-Some tools, nested forms, error messages, public links and the change history still use English. The full interface milestone remains open. This preview does not translate user content with an online service.
+Some tools, nested forms, error messages, public links, exported day summaries and the change history still use English. The full interface milestone remains open. This preview does not translate user content with an online service.
 
 [Verification](interface-language-verification.json) checks the shared text keys, preserved substitutions, offline sales, customer preferences, switch back to English and responsive layouts.
+
+## Khata and day closing
+
+Open **খাতা** to create a customer, set a limit and review reminders. At the counter, choose **বাকি** and check the proposed balance. A receipt follows the shop’s customer language preference. Copying or opening it leaves confirmation to the person sending it.
+
+Use **টাকা পেয়েছি** to record a payment. The cash and card labels are translated while wallet names and payment records stay intact. Under **আজ**, choose **ক্যাশবাক্সের টাকা গুনুন** to reconcile the day. A cash collection contributes to the cash count even after the interface is changed back to English.
+
+[Ledger verification](interface-ledger-verification.json) covers the offline sale, receipt, collection, saved closing and the return to English. It also records responsive checks against C02, C04 and C05.
