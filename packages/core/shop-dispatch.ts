@@ -163,7 +163,11 @@ export function orderRequest(
     .filter(Boolean)
     .join('\n\n');
 }
-export function shopOrderCsv(records: Order[], outlet: string) {
+export function shopOrderCsv(
+  records: Order[],
+  outlet: string,
+  personal = false,
+) {
   const field = (v: string | number | null | undefined) => {
     const value = String(v ?? '').replace(/[\r\n]+/g, ' ');
     return (
@@ -195,8 +199,8 @@ export function shopOrderCsv(records: Order[], outlet: string) {
         r.number,
         shopStages[shopStage(r)!],
         r.customer.name,
-        r.customer.phone,
-        r.address,
+        personal ? r.customer.phone : '',
+        personal ? r.address : '',
         r.currency,
         r.total === null ? '' : formatMoney(r.total, r.currency),
         isCod(r) ? 'COD' : r.payment.status,

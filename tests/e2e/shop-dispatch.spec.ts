@@ -125,6 +125,101 @@ test('shows previous returns at five widths, reviews a bKash request and packs o
   await expect(card).toBeVisible();
   await expect(card).toContainText('COD');
 });
+test('books selected parcels by hand using the shop template and keeps consignment IDs offline', async ({
+  page,
+  context,
+}, info) => {
+  await open(page);
+  const steps = ['to confirm', 'confirmed', 'packed'];
+  await delivery(page, 1, 'Rumana', steps);
+  await delivery(page, 2, 'Farhan', steps);
+  await page.goto('app/orders?stage=ship');
+  await field(page, 'Select all visible orders').check();
+  await btn(page, 'Ship selected · 2').click();
+  await btn(page, 'Steadfast').click();
+  const dialog = page.getByRole('dialog', { name: 'Ship 2 orders' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByText('Advance, fee and parcel details').click();
+  await field(page, 'Advance already received (BDT)').fill('20.50');
+  await field(page, 'Weight (kg)').fill('0.550');
+  await field(page, 'Quoted fee (BDT)').fill('80');
+  await expect(dialog.getByText(/COD ৳174.50/)).toBeVisible();
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          throw Error('Denied');
+        },
+      },
+    }),
+  );
+  await btn(page, 'Copy details for A-0002').click();
+  await expect(
+    dialog.getByRole('textbox', { name: 'Manual copy', exact: true }),
+  ).toHaveValue(/Collect \(BDT\) · 174.50/);
+  await field(page, 'Consignment ID for A-0002').fill('SF-0019');
+  await expect(btn(page, 'Save 1 booking')).toBeEnabled();
+  await btn(page, 'RedX').click();
+  await expect(dialog.getByRole('alert')).toContainText('Clear');
+  await dialog.getByRole('button', { name: /A-0001/ }).click();
+  await field(page, 'Consignment ID for A-0001').fill('SF-0018');
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      document
+        .querySelector('dialog')
+        ?.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    expect(
+      await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+    ).toBe(true);
+    const audit = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    ).toEqual([]);
+    await info.attach('book-parcels-' + width, {
+      body: await page.screenshot({ animations: 'disabled' }),
+      contentType: 'image/png',
+    });
+  }
+  await dialog.getByText('Prepare Steadfast CSV').click();
+  await field(page, 'Merchant template').setInputFiles({
+    name: 'sample.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      'Invoice,Recipient,Phone,Address,COD,Instructions\r\nold,Example,011,Address,200,Sample\r\n',
+    ),
+  });
+  await btn(page, 'Download Steadfast CSV').click();
+  await expect(dialog.getByRole('alert')).toContainText('Choose');
+  await dialog
+    .getByRole('combobox', { name: 'Instructions', exact: true })
+    .selectOption('empty');
+  const output = page.waitForEvent('download');
+  await btn(page, 'Download Steadfast CSV').click();
+  const csv = await readFile(await (await output).path(), 'utf8');
+  expect(csv).not.toContain('Example');
+  expect(csv).toContain('"174.50"');
+  expect(csv).toContain('"01712345482"');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await btn(page, 'Save 2 bookings').click();
+  await expect(dialog).toHaveCount(0);
+  await btn(page, 'Booked 2').click();
+  await page.reload();
+  await expect(page.getByRole('article', { name: 'A-0002' })).toContainText(
+    'Steadfast · SF-0019',
+  );
+  await expect(page.getByRole('article', { name: 'A-0001' })).toContainText(
+    'Steadfast · SF-0018',
+  );
+});
 test('reviews selected customers individually and exports only the checked orders', async ({
   page,
 }) => {
@@ -135,8 +230,11 @@ test('reviews selected customers individually and exports only the checked order
   await field(page, 'Select A-0002').check();
   const saved = page.waitForEvent('download');
   await btn(page, 'Export 1').click();
+  await btn(page, 'Download order CSV').click();
   const download = await saved;
   const csv = await readFile(await download.path(), 'utf8');
+  expect(csv).not.toContain('88018');
+  expect(csv).not.toContain('Mirpur');
   expect(csv).toContain('Farhan');
   expect(csv).not.toContain('Rumana');
   await field(page, 'Select all visible orders').check();

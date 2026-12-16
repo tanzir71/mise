@@ -1,0 +1,236 @@
+{
+  "milestone": "M60",
+  "complete": false,
+  "scope": "Merchant template mapping, by-hand booking, export controls and active consignments",
+  "base": "4865d98cd4fcaab4d129a7a12263209f5cf4ddb0",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "305eb5ae6bc1004a8448cddc360fa5aad73466d7255ca32dfee162eb309f0fd1"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c691a0792faaf13d83bfd8e17837f23515f08b1e241a5391ee64aac30a0f5e11"
+    },
+    {
+      "path": "apps/web/src/BookParcels.tsx",
+      "sha256": "f345c69610201a0372cc2fc7f821fbc582cf93eabba178ae877bfbdb58d01925"
+    },
+    {
+      "path": "apps/web/src/ShopDispatch.tsx",
+      "sha256": "a9395a2b0a4ab16bb3c3771437059329d62b303a2876c0c9325607136e297f3a"
+    },
+    {
+      "path": "apps/web/src/book-parcels.css",
+      "sha256": "ee85c659edc7f579e0ee1007db5ffb80437c34a341019a6a88cdd5c7518021f1"
+    },
+    {
+      "path": "apps/web/src/data/parcels.ts",
+      "sha256": "24bc1d13246f5bb0ae864c4dcbc390fda71f63e470f9b7feace154a439d60b0d"
+    },
+    {
+      "path": "apps/web/src/shop-dispatch.css",
+      "sha256": "04d6033fd2b084c43f2d0f0d52a377d954fccb06d404b24d589d96879216744e"
+    },
+    {
+      "path": "docs/courier-booking.md",
+      "sha256": "8e09638247653a4c1406c0bd551ac20ed3153b848ea5d459e7bd62490e833329"
+    },
+    {
+      "path": "docs/shop-dispatch.md",
+      "sha256": "18e2cfba23882731bbd4b2b2b2ded086f7f06e50e1c4c22c43bf77b50d531678"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "1359b5dc52b3dabeacd88250f168e9cfc6e1930a843e6bb8149e2c2f533afbfb"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "b4e51c21c821d3d081befa9bd9171f91b1aad0bb611bdc56c3e766ddc2ad1893"
+    },
+    {
+      "path": "packages/core/carrier-csv.ts",
+      "sha256": "d3bfd47ddec331aaf2382f9d6dbe28cfcfd696f65e17fcb1e3aece5a3744615d"
+    },
+    {
+      "path": "packages/core/parcels.ts",
+      "sha256": "d199095ed6908b9b795c7b89653ee1be5b5983f27a9b1aac7d6bd6115573a616"
+    },
+    {
+      "path": "packages/core/shop-dispatch.ts",
+      "sha256": "bcad83282564cb020d0471a0ca267d9a14fdb971ff6481ec75dd893f70f6e474"
+    },
+    {
+      "path": "tests/e2e/shop-dispatch.spec.ts",
+      "sha256": "d19b48652f5c43c6f6565957c9d9c1fc25cd439018c83f16157b438616505154"
+    },
+    {
+      "path": "tests/parcels.test.ts",
+      "sha256": "934a785b3f927fdc6e642a28949936a0043b523fa6001b6be0974afaabcc0531"
+    },
+    {
+      "path": "tests/shop-dispatch.test.ts",
+      "sha256": "f38b21ea6f59cb3d25583d37ef33225ca5d07bfb7543e6ae24e8bc23d1f0c928"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 530,
+      "files": [
+        "tests/backup-db.test.ts",
+        "tests/export-audit.test.ts",
+        "tests/export-files.test.ts",
+        "tests/export-period.test.ts",
+        "tests/exports.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff-command-bundle.test.ts",
+        "tests/handoff-commands.test.ts",
+        "tests/handoff-db.test.ts",
+        "tests/handoff-outbox-adapters.test.ts",
+        "tests/handoff-parts.test.ts",
+        "tests/handoff-progress.test.ts",
+        "tests/handoff.test.ts",
+        "tests/order-command-bundle.test.ts",
+        "tests/order-commands.test.ts",
+        "tests/order-confirmation.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-identity.test.ts",
+        "tests/order-money-db.test.ts",
+        "tests/order-outbox-adapters.test.ts",
+        "tests/order-payments.test.ts",
+        "tests/orderMessage.test.ts",
+        "tests/orders.test.ts",
+        "tests/parcels.test.ts",
+        "tests/pwa-control.test.ts",
+        "tests/shop-dispatch.test.ts",
+        "tests/shop-records.test.ts"
+      ],
+      "reportSha256": "21280d00eba22565dafe25c5ee0d4f14402d3ead0b3e54c16182df901c529af8",
+      "dispatch": [
+        "keeps dispatch opt-in, apart from cancelled and other businesses’ orders",
+        "uses only previous completed delivery outcomes and shows the recent return ratio",
+        "uses saved identity first, with exact phone fallback for guests and no cross-outlet history",
+        "scopes confirmations to the priced order and saved customer languages",
+        "prepares an exact bKash request without assuming payment or the receiving number",
+        "exports a single outlet with explicit quoting and neutralizes spreadsheet formulas"
+      ],
+      "booking": [
+        "prepares a Bangladesh parcel with exact weight and subtracts a verified advance once",
+        "rejects crossed shops, unknown wallet outcomes, pickups and incomplete deliveries",
+        "round-trips strings without treating identifiers as numbers or sample buyers as real orders",
+        "fails closed on malformed and executable CSV cells",
+        "records Pathao Courier IDs in order history, survives reload and removes a reversed booking from tracking",
+        "records Steadfast IDs in order history, survives reload and removes a reversed booking from tracking",
+        "records RedX IDs in order history, survives reload and removes a reversed booking from tracking",
+        "a duplicate or stale final row rolls back the entire group, preserving notes and payment history",
+        "preserves booking history in the backup and captures the booking and note in the original order outbox"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "exports.spec.ts",
+          "order-outbox.spec.ts",
+          "orders.spec.ts",
+          "shop-dispatch.spec.ts"
+        ],
+        "shopCases": 6,
+        "screenshots": [
+          {
+            "mode": "book-parcels",
+            "width": 360,
+            "sha256": "00472d43f046292daba2d85a70828b1d3798b1f52ad29f1fb744ecc78feea191"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 390,
+            "sha256": "c66b1d9367b7e95bd99454cb1cef96f6e300c0ae8eac54baf36005e9379a3da8"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 768,
+            "sha256": "ba77bad9ea3c06f0998e62d9e301584909332e273d0fcf64ace98a0761fbcd9b"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 1024,
+            "sha256": "46a3963d000e20154d6ba8f8152da5fc0953cc3807ae63b435372b5359efebf2"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 1440,
+            "sha256": "93d895c5bd0241985e5903959f701b9eedb76dc575f60b5f77ca2edaf3503165"
+          }
+        ],
+        "reportSha256": "790972cb9f6c2e92f263f22d06442677db590d374b8d8edeb5895da983250ab4"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "exports.spec.ts",
+          "order-outbox.spec.ts",
+          "orders.spec.ts",
+          "shop-dispatch.spec.ts"
+        ],
+        "shopCases": 6,
+        "screenshots": [
+          {
+            "mode": "book-parcels",
+            "width": 360,
+            "sha256": "00472d43f046292daba2d85a70828b1d3798b1f52ad29f1fb744ecc78feea191"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 390,
+            "sha256": "c66b1d9367b7e95bd99454cb1cef96f6e300c0ae8eac54baf36005e9379a3da8"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 768,
+            "sha256": "ba77bad9ea3c06f0998e62d9e301584909332e273d0fcf64ace98a0761fbcd9b"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 1024,
+            "sha256": "46a3963d000e20154d6ba8f8152da5fc0953cc3807ae63b435372b5359efebf2"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 1440,
+            "sha256": "93d895c5bd0241985e5903959f701b9eedb76dc575f60b5f77ca2edaf3503165"
+          }
+        ],
+        "reportSha256": "52462f8cce0a47fb83796e316ecfc4568aa86464f3d46d773c4d79dcc68a3fa9"
+      }
+    ],
+    "visualReportSha256": "f14b6d04cb8de22246223408e5e28ab146740291b4a148798ab882ba03ab2dc4",
+    "references": [
+      "screens/online-shop/SM02 · Shop phone — Book couriers for 6 parcels.png"
+    ],
+    "checks": [
+      "Fill the current courier headings from test orders, validate required fields, reject malformed data and subtract a verified advance. Keep personal contact columns private on general exports unless selected.",
+      "Record distinct IDs, reject stale and duplicate groups atomically, undo bookings, restore the backup and verify the pending local outbox.",
+      "Exercise clipboard denial, manual copying, a mapped sample CSV, a carrier switch with entered IDs and offline reload on both base paths. Check five widths and WCAG rules."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Local synthetic orders and templates only. No live merchant account, submission, payment or delivery. Extension filling, automatic readback, carrier updates, reconciliation, return inventory and variants remain open."
+  }
+}

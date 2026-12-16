@@ -18,6 +18,9 @@ import {
 import { HandOff } from './HandOff';
 import { errorText } from './khata-data';
 import { db } from './data/db';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { BookParcels, downloadOrderFile } from './BookParcels';
+import { readParcels } from './data/parcels';
 import './shop-dispatch.css';
 
 const stages = Object.keys(shopStages) as ShopStage[];
@@ -181,17 +184,61 @@ function Contact({
   );
 }
 
-function download(records: Order[], outletId: string) {
-  const data = shopOrderCsv(records, outletId);
-  const url = URL.createObjectURL(
-    new Blob([data], { type: 'text/csv;charset=utf-8' }),
+function ExportOrders({
+  orders,
+  setup,
+  close,
+}: {
+  orders: Order[];
+  setup: SetupSnapshot;
+  close: () => void;
+}) {
+  const [personal, setPersonal] = useState(false),
+    [error, setError] = useState(''),
+    [busy, setBusy] = useState(false);
+  async function save() {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await downloadOrderFile(
+        shopOrderCsv(orders, setup.outlet.id, personal),
+        'mise-orders.csv',
+        orders.length,
+        setup,
+        personal,
+      );
+      close();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <Modal open title="Export orders" closeLabel="Close export" onClose={close}>
+      <div className="dispatch-contact">
+        <p>
+          Prepare a private CSV for {orders.length}{' '}
+          {orders.length === 1 ? 'order' : 'orders'}. The activity log records
+          the file details.
+        </p>
+        <label>
+          <input
+            type="checkbox"
+            checked={personal}
+            onChange={(e) => setPersonal(e.target.checked)}
+          />{' '}
+          Include phone numbers and delivery addresses
+        </label>
+        {error && <p role="alert">{error}</p>}
+        <Button disabled={busy} onClick={() => void save()}>
+          Download order CSV
+        </Button>
+      </div>
+    </Modal>
   );
-  const a = document.createElement('a');
-  a.download = 'mise-orders.csv';
-  a.href = url;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
+
 export default function ShopDispatch({
   records,
   setup,
@@ -223,6 +270,12 @@ export default function ShopDispatch({
       ? (current as ShopStage)
       : initialStage;
   const visible = grouped.get(stage)!;
+  const [booking, setBooking] = useState<Order[] | null>(null),
+    [exportRows, setExportRows] = useState<Order[] | null>(null);
+  const shipments = useLiveQuery(
+    () => readParcels(db, setup.outlet.id),
+    [setup.outlet.id],
+  );
   const [expanded, setExpanded] = useState('');
   const [active, setActive] = useState(''),
     [checked, setChecked] = useState<string[]>([]),
@@ -237,6 +290,29 @@ export default function ShopDispatch({
   );
   const selected = visible.find((o) => o.id === active) ?? visible[0];
   const marked = visible.filter((o) => checked.includes(o.id));
+  const eligible = (o: Order) =>
+    setup.business.marketCode === 'BD' &&
+    o.type === 'delivery' &&
+    o.currency === 'BDT' &&
+    o.status === 'packed';
+  const changed = (group: Order[]) =>
+    group.some(
+      (r) =>
+        !visible.some(
+          (o) =>
+            o.id === r.id &&
+            o.eventId === r.eventId &&
+            o.revision === r.revision,
+        ),
+    );
+  const shippingLabel = (order: Order) => {
+    const record = shipments?.get(order.id);
+    return record ? (
+      <span className="dispatch-tracking">
+        {record.carrier} · {record.tracking}
+      </span>
+    ) : null;
+  };
   function choose(s: ShopStage) {
     const next = new URLSearchParams(params);
     next.set('stage', s);
@@ -363,12 +439,19 @@ export default function ShopDispatch({
         </Button>
       );
     return (
-      <Link
-        className="button button-secondary button-small"
-        to={'/orders/' + o.id}
-      >
-        Manage order
-      </Link>
+      <>
+        {eligible(o) && (
+          <Button small onClick={() => setBooking([o])}>
+            {icon('package')}Ship parcel
+          </Button>
+        )}
+        <Link
+          className="button button-secondary button-small"
+          to={'/orders/' + o.id}
+        >
+          Manage order
+        </Link>
+      </>
     );
   }
 
@@ -394,9 +477,7 @@ export default function ShopDispatch({
             small
             kind="secondary"
             disabled={!visible.length}
-            onClick={() =>
-              download(marked.length ? marked : visible, setup.outlet.id)
-            }
+            onClick={() => setExportRows(marked.length ? marked : visible)}
           >
             {icon('download')}Export {marked.length || ''}
           </Button>
@@ -442,6 +523,13 @@ export default function ShopDispatch({
                 />
                 {marked.length ? marked.length + ' selected' : 'Select all'}
               </label>
+              {stage === 'ship' &&
+                marked.length > 0 &&
+                marked.every(eligible) && (
+                  <Button small onClick={() => setBooking(marked)}>
+                    Ship selected · {marked.length}
+                  </Button>
+                )}
               {stage === 'confirm' && marked.length > 0 && (
                 <>
                   <Button small onClick={() => contact('confirm', marked)}>
@@ -516,6 +604,7 @@ export default function ShopDispatch({
                     <span className="dispatch-location">
                       {' '}
                       · {o.address || 'Pickup'}
+                      {shippingLabel(o)}
                     </span>
                     {phone && (
                       <span>
@@ -532,7 +621,10 @@ export default function ShopDispatch({
                     {amount(o)}
                     <small>{isCod(o) ? 'COD' : o.payment.status}</small>
                   </strong>
-                  <span className="dispatch-area">{o.address || 'Pickup'}</span>
+                  <span className="dispatch-area">
+                    {o.address || 'Pickup'}
+                    {shippingLabel(o)}
+                  </span>
                   <span
                     className={
                       'dispatch-history' + (stats.flag ? ' dispatch-risk' : '')
@@ -569,8 +661,8 @@ export default function ShopDispatch({
             })}
             <footer>
               History uses completed deliveries and returns at this outlet.
-              Export includes customer contact details for the selected orders
-              or this stage.
+              Export this stage or select specific orders. Choose whether to
+              include contact details before downloading.
             </footer>
           </section>
           <Card className="dispatch-detail">
@@ -588,6 +680,7 @@ export default function ShopDispatch({
                 {items(selected)} · {amount(selected)}
               </p>
               <p>{selected.address || 'Pickup'}</p>
+              {shippingLabel(selected)}
             </div>
             <div>
               <h3>Delivery history</h3>
@@ -633,6 +726,41 @@ export default function ShopDispatch({
           <p>No orders at this stage.</p>
           <Link to="/orders?view=all">Search all orders</Link>
         </Card>
+      )}
+      {booking && !changed(booking) && (
+        <BookParcels
+          orders={booking}
+          setup={setup}
+          close={() => setBooking(null)}
+          complete={(count) => {
+            setBooking(null);
+            setChecked([]);
+            setNotice(
+              count === 1 ? 'One parcel booked.' : count + ' parcels booked.',
+            );
+          }}
+        />
+      )}
+      {exportRows && !changed(exportRows) && (
+        <ExportOrders
+          setup={setup}
+          orders={exportRows}
+          close={() => setExportRows(null)}
+        />
+      )}
+      {((booking && changed(booking)) ||
+        (exportRows && changed(exportRows))) && (
+        <Modal
+          open
+          title="Selection changed"
+          closeLabel="Close review"
+          onClose={() => {
+            setBooking(null);
+            setExportRows(null);
+          }}
+        >
+          <p>Review the latest orders before continuing.</p>
+        </Modal>
       )}
       {batch &&
         preview &&

@@ -116,7 +116,17 @@
 .dispatch-contact label {
   gap: 6px;
 }
-.dispatch-contact input {
+.dispatch-contact input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+.dispatch-tracking {
+  display: block;
+  font-weight: 500;
+  color: var(--positive-text);
+}
+.dispatch-contact input:not([type='checkbox']) {
   min-width: 0;
   border-radius: var(--r-sm);
   font: inherit;

@@ -180,7 +180,10 @@ test('exports a single outlet with explicit quoting and neutralizes spreadsheet 
     customer: { name: '  =1+1', phone: '+8801711222482' },
     address: '"A", House 3\nRoad 1',
   });
-  const csv = shopOrderCsv([o], setup.outlet.id);
+  const masked = shopOrderCsv([o], setup.outlet.id);
+  expect(masked).not.toContain('88017');
+  expect(masked).not.toContain('House 3');
+  const csv = shopOrderCsv([o], setup.outlet.id, true);
   expect(csv).toContain('"\'  =1+1"');
   expect(csv).toContain('"\'+8801711222482"');
   expect(csv).toContain('"""A"", House 3 Road 1"');

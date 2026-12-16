@@ -15,6 +15,6 @@ For a flagged Bangladesh order in taka, **Ask for advance** starts with the deli
 
 ## Export and privacy
 
-**Export** saves the selected orders, or the current stage if nothing is selected. The CSV includes names, phone numbers and delivery addresses. Only share it with someone authorized to handle these orders. This is a general order list. Carrier templates, extension booking, parcel tracking, statement matching, return inventory and variants remain separate M60 work.
+**Export** saves the selected orders, or the current stage if nothing is selected. The CSV includes names. Phone numbers and delivery addresses are omitted unless you select them. Mise logs the export details. Only share it with someone authorized to handle these orders. This is a general order list. Use [courier booking](courier-booking.md) to fill a merchant CSV and record consignment IDs.
 
 The [local verification record](shop-dispatch-verification.json) covers both base paths, the phone and desktop order designs, offline progression, stale requests and the manual paths. It uses test buyers. No real calls, external messages, payments, deployments or workflow runs are required.

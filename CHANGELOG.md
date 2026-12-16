@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Shops in Bangladesh can [prepare courier files](docs/courier-booking.md), copy parcel details and record consignment IDs offline. General order exports now omit phone numbers and addresses by default.
 - Online shops can preview [order stages and cash-on-delivery confirmation](docs/shop-dispatch.md), review prior returns and request a bKash advance. A contact attempt leaves the order pending until staff confirm it.
 - Twelve opt-in [built-in checks](docs/builtin-checks.md) feed the Inbox from outlet records and scheduled sweeps. Managers can set local thresholds and review alerts without a connected agent. Existing kitchen, payment, portal and agent tasks keep their own resolution controls.
 - [Connect an agent](docs/agent-setup.md) guides shops through Claude, Codex and browser setup. Owners and managers can test an assigned shift and enable a 15-minute Inbox alert during local opening hours. A separate server job can wake the agent for urgent events.
