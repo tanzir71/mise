@@ -339,3 +339,62 @@ button.money-row > span:last-child::before {
     padding-block: 12px;
   }
 }
+.return-row {
+  cursor: default;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.return-row > a {
+  display: grid;
+  gap: 4px;
+  color: var(--text);
+  text-decoration: none;
+  min-width: 0;
+  flex: 1 1 120px;
+}
+.return-row > a strong {
+  font-weight: 500;
+}
+.return-row > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.return-row button {
+  padding-inline: 10px;
+}
+.return-history {
+  border-top: 1px solid var(--border);
+}
+.return-history summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 14px 16px;
+  min-height: 44px;
+}
+.payout-import label.return-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  line-height: 20px;
+  padding-block: 8px;
+}
+.payout-import .return-confirm input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--ink);
+  margin: 0;
+  padding: 0;
+}
+.payout-import p > a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+@media (max-width: 400px) {
+  .return-row > div {
+    flex-basis: 100%;
+  }
+}

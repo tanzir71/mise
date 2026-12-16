@@ -23,6 +23,7 @@ import { dayKey, safeTotal } from '@mise/core/today';
 import { db } from './data/db';
 import { readLedger, recordStatement, reviewPayout } from './data/payouts';
 import { errorText } from './khata-data';
+import { ShopReturns } from './ShopReturns';
 import './shop-money.css';
 
 const money = (amount: number | null) =>
@@ -646,26 +647,10 @@ export default function ShopMoney({ setup }: { setup: SetupSnapshot }) {
         )}
       </Card>
       <div className="money-columns">
-        <Card className="money-card">
-          <header>
-            <h2>Returns</h2>
-            <p>Check the parcel when it arrives at the shop.</p>
-          </header>
-          {returning.length ? (
-            returning.map((o) => (
-              <Link className="money-line" key={o.id} to={'/orders/' + o.id}>
-                <span>
-                  {o.number} · {o.customer.name}
-                </span>
-                <span>
-                  {o.status === 'returning' ? 'On the way' : 'Returned'}
-                </span>
-              </Link>
-            ))
-          ) : (
-            <p>No returns to check.</p>
-          )}
-        </Card>
+        <ShopReturns
+          outletId={setup.outlet.id}
+          transit={returning.filter((o) => o.status === 'returning')}
+        />
         <Card className="money-card">
           <header>
             <h2>Claims to review</h2>

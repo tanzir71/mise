@@ -1,0 +1,260 @@
+{
+  "milestone": "M60",
+  "complete": false,
+  "scope": "Line-by-line inspection of returns, explicit restock, write-off and reversal",
+  "base": "9438d5a4b9c6ffddfc5ccbc58aa650e03a0dd415",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "50566900c862fed4b9fc60a87096c7a5f60265d0c3f3b47db8d0801cb48c1fc9"
+    },
+    {
+      "path": "README.md",
+      "sha256": "f4d300ed63e8466fbe457ad02284c79cc0046a8a495c63c60deee44b5355616f"
+    },
+    {
+      "path": "apps/web/src/ShopMoney.tsx",
+      "sha256": "3e081fd116ac27b8c40539a489206495ad96a9d2056378fcac20084f16e73469"
+    },
+    {
+      "path": "apps/web/src/ShopReturns.tsx",
+      "sha256": "e10c465c4927d44cecad00c83003b42105cdc0a866bd443bfdf36c09c09b76ac"
+    },
+    {
+      "path": "apps/web/src/data/db.ts",
+      "sha256": "60967017847533a893a2bcf48b857a5b68d0c73c09c2cbb8a08ca766b7cb15d9"
+    },
+    {
+      "path": "apps/web/src/data/shop-returns.ts",
+      "sha256": "c3c2456aec2ef9c4888868be3eb1929b5eceb3c81985889ed7050890b602ba11"
+    },
+    {
+      "path": "apps/web/src/shop-money.css",
+      "sha256": "cdd1951630eea15ee6e2350591d8cb3d351644e1175b25c831dcdddc55d79c4a"
+    },
+    {
+      "path": "docs/courier-booking.md",
+      "sha256": "6e0e4598742fd30ad721f8e7f76156425da1a562968ff16a91bda09766dc12e5"
+    },
+    {
+      "path": "docs/shop-returns.md",
+      "sha256": "b3455e22c16e09c99134358eeca0914013844135df38b4778de809aff028c42b"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "fb31af137eb64c4f6fd7ec6e8c3877bb4c488ce19ea2be32144f6e805c71d12e"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "cecac67540430dbe1a2463eb616e1b5a5646ebc2607eb90f3ab8f368ba0ba286"
+    },
+    {
+      "path": "packages/core/shop-returns.ts",
+      "sha256": "716437a30295dfceadafbfd9230f4900d95721a9c1cb2dfcb8714e25b0b26452"
+    },
+    {
+      "path": "tests/e2e/shop-dispatch.spec.ts",
+      "sha256": "b4f8d31e9779e46176dda5bc33f484585ba3fb127fe2cf8542931281bb651aa7"
+    },
+    {
+      "path": "tests/shop-returns.test.ts",
+      "sha256": "02717a1d11448f41cc7ce2f03d384e5b7c8f0a56e1e4744d3e1fcc0780bac2e6"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 673,
+      "files": [
+        "tests/backup-db.test.ts",
+        "tests/export-audit.test.ts",
+        "tests/export-files.test.ts",
+        "tests/export-period.test.ts",
+        "tests/exports.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff-command-bundle.test.ts",
+        "tests/handoff-commands.test.ts",
+        "tests/handoff-db.test.ts",
+        "tests/handoff-outbox-adapters.test.ts",
+        "tests/handoff-parts.test.ts",
+        "tests/handoff-progress.test.ts",
+        "tests/handoff.test.ts",
+        "tests/order-command-bundle.test.ts",
+        "tests/order-commands.test.ts",
+        "tests/order-confirmation.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-identity.test.ts",
+        "tests/order-money-db.test.ts",
+        "tests/order-outbox-adapters.test.ts",
+        "tests/order-payments.test.ts",
+        "tests/orderMessage.test.ts",
+        "tests/orders.test.ts",
+        "tests/parcels.test.ts",
+        "tests/payouts.test.ts",
+        "tests/pwa-control.test.ts",
+        "tests/shop-dispatch.test.ts",
+        "tests/shop-records.test.ts",
+        "tests/shop-returns.test.ts",
+        "tests/stock-command-bundle.test.ts",
+        "tests/stock-command-codec.test.ts",
+        "tests/stock-commands.test.ts",
+        "tests/stock-db.test.ts",
+        "tests/stock-metadata-db.test.ts",
+        "tests/stock.test.ts"
+      ],
+      "reportSha256": "3f5729c4e805218324730eba0e4746570338d5f8306409ffb6c89dabe975aa16",
+      "dispatch": [
+        "keeps dispatch opt-in, apart from cancelled and other businesses’ orders",
+        "uses only previous completed delivery outcomes and shows the recent return ratio",
+        "uses saved identity first, with exact phone fallback for guests and no cross-outlet history",
+        "scopes confirmations to the priced order and saved customer languages",
+        "prepares an exact bKash request without assuming payment or the receiving number",
+        "exports a single outlet with explicit quoting and neutralizes spreadsheet formulas"
+      ],
+      "booking": [
+        "prepares a Bangladesh parcel with exact weight and subtracts a verified advance once",
+        "rejects crossed shops, unknown wallet outcomes, pickups and incomplete deliveries",
+        "round-trips strings without treating identifiers as numbers or sample buyers as real orders",
+        "fails closed on malformed and executable CSV cells",
+        "records Pathao Courier IDs in order history, survives reload and removes a reversed booking from tracking",
+        "records Steadfast IDs in order history, survives reload and removes a reversed booking from tracking",
+        "records RedX IDs in order history, survives reload and removes a reversed booking from tracking",
+        "a duplicate or stale final row rolls back the entire group, preserving notes and payment history",
+        "preserves booking history in the backup and captures the booking and note in the original order outbox"
+      ],
+      "payouts": [
+        "reads decimal taka, quoted lakh grouping, signed deductions, leading zeroes and explicitly omitted columns",
+        "rejects unsupported net =1+2",
+        "rejects unsupported net 1e3",
+        "rejects unsupported net 12.345",
+        "rejects unsupported net 0.2.3",
+        "rejects unsupported net -+2",
+        "rejects unsupported net ",
+        "rejects unsupported net NaN",
+        "rejects unsupported net 1000000000000",
+        "rejects ambiguous columns, reused IDs, negative fees and oversized statements",
+        "checks dates and references before saving",
+        "uses the carrier, booking and outlet and never reconciles a parcel that is still travelling",
+        "compares COD and fee separately, preserves an unknown quote and keeps buyer details out of claims",
+        "checks every reviewed revision and rolls back a stale or unmatched final row",
+        "preserves a return deduction and a delivered shortfall, rejects duplicate statements, permits explicit review and withdrawal",
+        "restores only a valid booking review and records an ordinary order note in the sync queue",
+        "a corrected delivery does not silently reinstate an old statement"
+      ],
+      "returns": [
+        "only the correct outlet and actually returned, available lines are eligible",
+        "receives exactly one order line, guards against concurrent double restock and reopens with the original stock undo",
+        "prevents a stale stock write, a stale order and an unconfirmed physical receipt",
+        "writes off damaged goods without deducting stock again, retains a reason and allows a fresh review",
+        "keeps receipt and review in one queued group and restores the disposition from a backup",
+        "later physical counts prevent reopening a stock receipt without leaving a partial order change"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "order-outbox.spec.ts",
+          "orders.spec.ts",
+          "shop-dispatch.spec.ts",
+          "stock.spec.ts"
+        ],
+        "shopCases": 8,
+        "screenshots": [
+          {
+            "mode": "shop-return",
+            "width": 360,
+            "sha256": "843c9000d6831f4568e8eb9cb3b86ce73e2f7bb0d49106007af0b638e19bf0b9"
+          },
+          {
+            "mode": "shop-return",
+            "width": 390,
+            "sha256": "9f48a2ee03f8b9de656602e5a4307e654186f568c7ff3a1c44d027f21751487f"
+          },
+          {
+            "mode": "shop-return",
+            "width": 768,
+            "sha256": "73fb31279c8a56b09d92177444b9b9262a707722f8af24820f71ad949d0d9065"
+          },
+          {
+            "mode": "shop-return",
+            "width": 1024,
+            "sha256": "e0c8bcd1fa87618647af6da273afce05457ae1711c6f82b27a47287dc5557cd5"
+          },
+          {
+            "mode": "shop-return",
+            "width": 1440,
+            "sha256": "096fcb1a3ecfd33581dce2a454677abaa700ae09781e8677ac21238e0dc86804"
+          }
+        ],
+        "reportSha256": "0866983350aa0cf77d187cabc42c252b09cd0a4e1a14fd505ef947fb18979341"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "order-outbox.spec.ts",
+          "orders.spec.ts",
+          "shop-dispatch.spec.ts",
+          "stock.spec.ts"
+        ],
+        "shopCases": 8,
+        "screenshots": [
+          {
+            "mode": "shop-return",
+            "width": 360,
+            "sha256": "843c9000d6831f4568e8eb9cb3b86ce73e2f7bb0d49106007af0b638e19bf0b9"
+          },
+          {
+            "mode": "shop-return",
+            "width": 390,
+            "sha256": "9f48a2ee03f8b9de656602e5a4307e654186f568c7ff3a1c44d027f21751487f"
+          },
+          {
+            "mode": "shop-return",
+            "width": 768,
+            "sha256": "73fb31279c8a56b09d92177444b9b9262a707722f8af24820f71ad949d0d9065"
+          },
+          {
+            "mode": "shop-return",
+            "width": 1024,
+            "sha256": "e0c8bcd1fa87618647af6da273afce05457ae1711c6f82b27a47287dc5557cd5"
+          },
+          {
+            "mode": "shop-return",
+            "width": 1440,
+            "sha256": "096fcb1a3ecfd33581dce2a454677abaa700ae09781e8677ac21238e0dc86804"
+          }
+        ],
+        "reportSha256": "96e6f3a53a56dac546549fb4369572bbe0117730aacc4cf139e992a43c8a9bb7"
+      }
+    ],
+    "visualReportSha256": "e171b85d5043a94a243df291fc6838aa7ada39afc4443c373c317dbdf36f3d61",
+    "references": [
+      "screens/online-shop/SM03 · Shop phone — Money · courier cash, payouts, returns.png",
+      "screens/online-shop/S04 · Shop — Money · courier cash and returns.png"
+    ],
+    "checks": [
+      "Match the shop, order line and physical stock unit. Reject concurrent duplicate decisions and stale reviews.",
+      "Add stock and the order note together, keep write-offs separate from stock and payment changes, undo receipts, and restore a reviewed return from a backup.",
+      "Inspect an offline returned parcel, match stock, confirm its receipt and reopen a damage report at both base paths. Check the dialog at five widths and run WCAG rules."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Synthetic orders and selected stock items only. No hosted sync, courier login or refund. Each decision covers one full order line. Live layouts, carrier updates and variant availability remain open."
+  }
+}

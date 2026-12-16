@@ -419,3 +419,92 @@ test('reviews a short payout offline at five widths, drafts the claim and withdr
   await expect(row).toHaveCount(0);
   await expect(stats).toContainText('৳195');
 });
+test('reviews returned goods at five widths, restocks offline and reopens a write-off', async ({
+  page,
+  context,
+}, info) => {
+  await open(page);
+  await page.goto('app/stock');
+  await page
+    .locator('.stock-heading')
+    .getByRole('button', { name: 'Add stock item', exact: true })
+    .click();
+  const dialog = page.getByRole('dialog');
+  for (const [name, value] of [
+    ['Name', 'Cotton T-shirt'],
+    ['Unit', 'pc'],
+    ['On hand', '3'],
+    ['Target (par)', '10'],
+    ['Pack size', '1'],
+  ])
+    await dialog.getByLabel(name, { exact: true }).fill(value);
+  await btn(page, 'Save stock item').click();
+  await expect(dialog).toHaveCount(0);
+  await delivery(page, 1, 'Rumana', [
+    'to confirm',
+    'confirmed',
+    'packed',
+    'booked',
+    'with courier',
+    'returning',
+    'returned',
+  ]);
+  await page.goto('app/money');
+  const row = page.locator('.return-row');
+  await expect(row).toContainText('T-shirt');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await btn(page, 'Restock').click();
+  await dialog
+    .getByRole('combobox', { name: 'Stock item' })
+    .selectOption({ index: 1 });
+  await expect(btn(page, 'Confirm restock')).toBeDisabled();
+  await dialog.getByRole('checkbox').check();
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const audit = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    ).toEqual([]);
+    await info.attach('shop-return-' + width, {
+      body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+      contentType: 'image/png',
+    });
+  }
+
+  await btn(page, 'Confirm restock').click();
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await page.getByText('Reviewed items · 1').click();
+  await expect(row).toContainText('Restocked · Cotton T-shirt');
+  await btn(page, 'Reopen').click();
+  await btn(page, 'Confirm reopen').click();
+  await expect(btn(page, 'Write off')).toBeVisible();
+  await btn(page, 'Write off').click();
+  await expect(btn(page, 'Confirm write-off')).toBeDisabled();
+  await dialog
+    .getByRole('textbox', { name: 'Reason for write-off' })
+    .fill('Torn at the seam');
+  await btn(page, 'Confirm write-off').click();
+  await page.getByText('Reviewed items · 1').click();
+  await expect(row).toContainText('Written off · Torn at the seam');
+  await btn(page, 'Reopen').click();
+  await btn(page, 'Confirm reopen').click();
+  await btn(page, 'Restock').click();
+  await expect(
+    dialog.getByRole('combobox', { name: 'Stock item' }),
+  ).toContainText('3 pcs on hand');
+});

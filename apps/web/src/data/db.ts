@@ -6,6 +6,7 @@ import type { SharedInboxInput,StoredInboxItem,InboxDestination } from './inbox'
 import { claimDatabaseInbox } from './inbox';
 import type { HandoffChoice } from '@mise/core/handoff-progress';
 import { LocalStore } from './local-store';
+import { reviewReturns } from './shop-returns';
 import {withOutboxIntent,withOutboxIntents} from './outbox-capture';
 import {stockSaveIntent,stockAdjustmentIntent,stockBatchIntent,supplierSaveIntent,closingIntent} from './outbox-intents';
 import {customerSaveIntent,creditTermsIntent} from '@mise/core/customer-intent';
@@ -242,6 +243,10 @@ export class MiseDatabase extends LocalStore {
     return this.transaction('rw',this.tables,async () => {
       const {setup,order} = await this.orderContext(id), event = await this.events.get(order.statusEventId);
       if (!event) throw new Error('Status history not found.');
+      if (order.status === 'returned' && order.businessType === 'online_shop') {
+        const {rows} = await reviewReturns(this,order.outletId);
+        if (rows.some(row=>row.order.id===order.id && row.decision)) throw new Error('Reopen the reviewed items in Money before undoing this return.');
+      }
       const plan=reserveOrderFinance();
       if (order.status === 'cancelled') {
         const sale = order.payment.saleId ? await this.sales.get(order.payment.saleId) : undefined;
