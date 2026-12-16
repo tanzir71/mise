@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (courier payouts). Compare each shop-provided statement with the courier, consignment, collection and quote saved at booking. Tie review notes to the specific booking and delivery or return event. Recheck every order revision in one local transaction. Keep the original file out of the database and keep payout review separate from sales, payment and inventory commands. Use the existing backup and sync path for order notes.
+
 - 2026-12-16 (courier forms). Use the shop’s reviewed merchant CSV to transfer parcels to the paired PC. Check active device access and the exact merchant page before a requested fill or read. Limit this preview to matching native tables and direct human submission. Require unique invoice and consignment matches, followed by review in the booking sheet. Keep the manual and upload paths for other layouts. The unpacked preview and local fixtures do not certify a live merchant portal.
 
 - 2026-12-16 (parcel booking). Treat each merchant panel’s current template as the authority for CSV headings. Keep mapping and credentials local to the installation. Require the courier’s real ID before saving. Store a human-readable order note bound to its booking event in the existing order transaction. Undo removes a booking from active tracking without erasing the original note. Subtract only a manually verified advance when calculating collection. Neither the quoted fee nor the collection instruction is a payment.

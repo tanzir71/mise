@@ -1,0 +1,341 @@
+.shop-money {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.shop-money .app-page-heading,
+.payout-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.shop-money .app-page-heading {
+  margin: 0;
+}
+.shop-money p,
+.shop-money small,
+.money-stats span {
+  margin: 0;
+  color: var(--text-secondary);
+  font: 400 12px/18px var(--font-sans);
+}
+.shop-money .money-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 0;
+}
+.money-stats > div {
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  padding: 16px;
+}
+.money-stats > div + div {
+  border-left: 1px solid var(--border);
+}
+.money-stats strong {
+  font: 600 24px/30px var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.shop-money .money-card {
+  min-width: 0;
+  padding: 0;
+}
+.money-card > header,
+.money-card > p {
+  padding: 16px 20px;
+}
+.money-card > header > p {
+  margin-top: 4px;
+}
+.money-card > p {
+  border-top: 1px solid var(--border);
+}
+.money-card a:not(.money-line) {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.money-row,
+.money-line {
+  display: grid;
+  grid-template-columns:
+    minmax(150px, 3.3fr) 0.75fr repeat(4, minmax(0, 1fr))
+    1.1fr;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  padding: 12px 20px;
+  font: 400 12px/18px var(--font-sans);
+  color: var(--text-700);
+  background: transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+.money-row strong,
+.money-row small {
+  display: block;
+}
+.money-row strong,
+.money-line span:first-child {
+  font-weight: 500;
+  color: var(--ink);
+}
+.money-row strong:first-child {
+  font-size: 14px;
+}
+.money-heading {
+  background: var(--subtle);
+  color: var(--text-secondary);
+  padding-block: 8px;
+  cursor: default;
+}
+.money-row .phone-label {
+  display: none;
+}
+.money-line {
+  display: flex;
+  min-height: 52px;
+  justify-content: space-between;
+}
+.money-line span + span {
+  text-align: right;
+}
+button.money-row:hover,
+.money-line:hover {
+  background: var(--subtle);
+}
+.money-columns {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  gap: 16px;
+  align-items: stretch;
+}
+.payout-ok,
+.payout-alert {
+  font-weight: 500;
+  color: var(--positive-text);
+}
+.payout-alert {
+  color: var(--warning);
+}
+button.money-row > span:last-child::before {
+  content: '';
+  display: inline-block;
+  margin-right: 6px;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.payout-import,
+.payout-import label,
+.payout-check {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.payout-import label,
+.payout-check {
+  gap: 8px;
+}
+.payout-import label {
+  font: 500 13px/18px var(--font-sans);
+}
+.payout-import :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 44px;
+  border: 1px solid var(--muted);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  padding: 8px 12px;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--text);
+}
+.payout-import textarea {
+  height: auto;
+}
+.payout-import :is(p, h3) {
+  margin: 0;
+}
+.payout-check {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+}
+.payout-check p {
+  font-size: 13px;
+  color: var(--text-700);
+}
+.payout-check > button {
+  justify-self: start;
+}
+.payout-import [role='alert'] {
+  color: var(--negative);
+}
+@media (max-width: 1150px) {
+  .money-row {
+    grid-template-columns: 1.8fr 0.7fr repeat(4, 1fr) 1.1fr;
+    padding-inline: 12px;
+  }
+  .money-stats > div {
+    padding: 12px;
+  }
+  .money-stats strong {
+    font-size: 20px;
+  }
+}
+@media (max-width: 940px) {
+  .money-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .money-row {
+    grid-template-columns: 1fr 1fr;
+    padding: 16px;
+  }
+  .money-row > :first-child {
+    grid-column: 1/-1;
+  }
+  .money-row .phone-label {
+    display: inline;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+  .money-heading {
+    display: none;
+  }
+  .money-row > :nth-child(odd):not(:first-child) {
+    text-align: right;
+  }
+  .money-row > :last-child {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: right;
+    align-self: start;
+  }
+  .money-row > :first-child {
+    grid-column: 1;
+  }
+}
+@media (max-width: 680px) {
+  .shop-money .money-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    background: none;
+    box-shadow: none;
+    border: none;
+  }
+  .money-stats > div {
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    padding: 12px 10px;
+    gap: 6px;
+  }
+  .money-stats strong {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .money-stats > div:nth-child(n + 4),
+  .shop-money .app-page-heading p {
+    display: none;
+  }
+  .money-stats span,
+  .money-stats small {
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .money-card > header,
+  .money-card > p,
+  .money-line {
+    padding: 12px 16px;
+  }
+  .money-columns {
+    gap: 16px;
+  }
+  .shop-money .app-page-heading {
+    align-items: center;
+  }
+  .shop-money .app-page-heading button {
+    min-height: 36px;
+  }
+  .payout-import :is(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+.money-claim {
+  display: none;
+}
+.payout-actions > :is(label, p) {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.payout-actions textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  box-sizing: border-box;
+  font: 400 14px/20px var(--font-sans);
+}
+@media (max-width: 680px) {
+  .money-payouts > header p {
+    display: none;
+  }
+  .money-payouts > header h2 {
+    font-size: 14px;
+  }
+  .money-claim {
+    display: grid;
+    gap: 8px;
+    margin: 0 16px 16px;
+    padding: 12px;
+    border-radius: var(--r-md);
+    background: var(--subtle);
+    font-size: 12px;
+  }
+  .money-claim .payout-actions {
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  .money-claim .payout-actions button {
+    padding-inline: 8px;
+  }
+  .money-claim .payout-alert {
+    font-weight: 500;
+  }
+  .money-claim label {
+    font-size: 13px;
+  }
+  .money-row > :nth-child(n + 2):nth-child(-n + 5) {
+    display: none;
+  }
+  .money-row > :nth-child(6) {
+    grid-column: 1 / -1;
+  }
+  .money-row {
+    grid-template-columns: 1.6fr 1fr;
+    gap: 4px;
+  }
+  .money-row small {
+    font-size: 11px;
+  }
+  .money-row > span:first-child {
+    grid-column: 1;
+  }
+  .money-row > span:last-child {
+    grid-column: 2;
+  }
+  .money-card .money-row {
+    padding-block: 12px;
+  }
+}

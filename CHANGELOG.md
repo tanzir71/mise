@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Shop owners and managers can [review courier payouts](docs/courier-payouts.md) offline, compare each parcel with the amount due and copy a claim for a discrepancy.
 - [Mise Capture courier tools](docs/courier-extension.md) fill matching bulk tables for Pathao Courier, Steadfast and RedX and return issued IDs for review. The operator submits on the courier site.
 - Shops in Bangladesh can [prepare courier files](docs/courier-booking.md), copy parcel details and record consignment IDs offline. General order exports now omit phone numbers and addresses by default.
 - Online shops can preview [order stages and cash-on-delivery confirmation](docs/shop-dispatch.md), review prior returns and request a bKash advance. A contact attempt leaves the order pending until staff confirm it.

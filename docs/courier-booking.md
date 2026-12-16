@@ -24,4 +24,4 @@ The booked order shows its carrier and consignment ID. Open the order to update 
 
 A duplicate ID for the same carrier or a stale order stops the entire local save. Correct it before retrying. The booking and order note use the existing order history, offline queue and JSON backup. Neither the advance nor the courier fee posts a payment.
 
-[Verification](courier-booking-verification.json) uses synthetic merchant templates and test parcels. The [Mise Capture preview](courier-extension.md) fills compatible merchant tables and reads issued IDs back by invoice. Automatic carrier status updates, payout matching and return inventory remain separate work.
+[Verification](courier-booking-verification.json) uses synthetic merchant templates and test parcels. The [Mise Capture preview](courier-extension.md) fills compatible merchant tables and reads issued IDs back by invoice. Once a parcel is delivered or returned, [check its payout](courier-payouts.md). Automatic carrier status updates and return inventory remain separate work.

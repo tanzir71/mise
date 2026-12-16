@@ -315,3 +315,107 @@ for (const [shop, flag] of [
       await expect(page.locator('.shop-dispatch')).toHaveCount(0);
     },
   );
+test('reviews a short payout offline at five widths, drafts the claim and withdraws only the review', async ({
+  page,
+  context,
+}, info) => {
+  await open(page);
+  await delivery(page, 1, 'Rumana', ['to confirm', 'confirmed', 'packed']);
+  await page.goto('app/orders?stage=ship');
+  await btn(page, 'Ship parcel').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByText('Advance, fee and parcel details').click();
+  await field(page, 'Quoted fee (BDT)').fill('20');
+  await field(page, 'Consignment ID for A-0001').fill('PT-01');
+  await btn(page, 'Save 1 booking').click();
+  await expect(dialog).toHaveCount(0);
+  await btn(page, 'Booked 1').click();
+  await page.getByRole('link', { name: 'Manage order' }).click();
+  await btn(page, 'Mark with courier').click();
+  await btn(page, 'Mark delivered').click();
+  await expect(page.locator('.order-detail-heading')).toContainText(
+    'Delivered',
+  );
+  await page.goto('app/more');
+  await page.getByRole('link', { name: /Money.*Reconcile courier/ }).click();
+  const stats = page.locator('.money-stats');
+  await expect(stats).toContainText('৳195');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await context.setOffline(true);
+  await btn(page, 'Import payout').click();
+  await field(page, 'Payout reference').fill('DEC-1');
+  const upload = (line: string) =>
+    field(page, 'Statement CSV').setInputFiles({
+      name: 'Payout.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Consignment ID,Net Payout,Fees,COD\r\n' + line),
+    });
+  await upload('PT-01,155,20,195\r\nPT-01,155,20,195');
+  await btn(page, 'Review parcels').click();
+  await expect(dialog.getByRole('alert')).toContainText('Repeated consignment');
+  await upload('PT-01,155,20,195\r\nPT-02,12,10,22');
+  await btn(page, 'Review parcels').click();
+  await expect(btn(page, 'Record payout')).toBeDisabled();
+  await btn(page, 'Edit statement').click();
+  await upload('PT-01,155,20,195');
+  await btn(page, 'Review parcels').click();
+  await expect(dialog).toContainText('Received ৳155 · Expected ৳175');
+  await expect(dialog).toContainText('Short payout');
+  await btn(page, 'Record payout').click();
+  await expect(dialog).toHaveCount(0);
+  await page.reload();
+  await expect(stats).toContainText('৳155');
+  const row = page.locator('button.money-row');
+  await expect(row).toContainText('1 to review');
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const audit = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+    ).toEqual([]);
+    await info.attach('shop-money-' + width, {
+      body: await page.screenshot({ fullPage: true, animations: 'disabled' }),
+      contentType: 'image/png',
+    });
+  }
+
+  await page.setViewportSize({ width: 390, height: 900 });
+  await row.click();
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async () => {
+          throw Error('Denied');
+        },
+      },
+    }),
+  );
+  await btn(page, 'Copy claim message').click();
+  await expect(
+    page.getByRole('textbox', { name: 'Copy claim by hand', exact: true }),
+  ).toHaveValue(/PT-01.*DEC-1.*৳175.*৳155/);
+  await expect(
+    page.getByRole('textbox', { name: 'Copy claim by hand', exact: true }),
+  ).not.toHaveValue(/Rumana|01712345482/);
+  await btn(page, 'Accept difference').click();
+  await expect(row).toContainText('Reviewed');
+  await row.click();
+  await btn(page, 'Remove from statement').click();
+  await btn(page, 'Confirm removal').click();
+  await expect(row).toHaveCount(0);
+  await expect(stats).toContainText('৳195');
+});
