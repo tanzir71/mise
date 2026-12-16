@@ -9,6 +9,7 @@ import type { UpdateCheck } from './updates';
 
 export type Action =
   | { action: 'view' | 'disconnect' | 'refresh' | 'approval' | 'toggle' }
+  | { action: 'courier-access' }
   | { action: 'pair'; connection: CloudConnection; code: string }
   | { action: 'allow'; target: PortalTarget }
   | { action: 'imports'; enabled: boolean }
@@ -26,6 +27,7 @@ export interface PanelState {
   comparison?: string;
   sources?: OrderPortal[];
   targets?: Partial<Record<OrderPortal, PortalTarget>>;
+  courierAllowed?: boolean;
   paused?: boolean;
   imports?: boolean;
   updates?: UpdateCheck;

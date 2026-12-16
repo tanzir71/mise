@@ -56,7 +56,7 @@ The [Operator preview](docs/operator-permissions.md) lets a shop choose when an 
 
 [Built-in checks](docs/builtin-checks.md) keep working when the agent is off. Choose which of twelve problems to watch at each outlet, from an overdue pickup or missed arrival to a cash surplus. Each alert leads back to the Inbox for review.
 
-[Online shop orders](docs/shop-dispatch.md) let staff check a buyer’s previous deliveries, request confirmation and pack accepted orders. In the opt-in preview, a repeat return can prompt a bKash advance request. Staff review each message before sharing it. After packing, [prepare a courier CSV or copy the parcel details](docs/courier-booking.md) and save the returned tracking IDs.
+[Online shop orders](docs/shop-dispatch.md) let staff check a buyer’s previous deliveries, request confirmation and pack accepted orders. In the opt-in preview, a repeat return can prompt a bKash advance request. Staff review each message before sharing it. After packing, [prepare a courier CSV or copy the parcel details](docs/courier-booking.md) and save the returned tracking IDs. On a paired PC, [Mise Capture](docs/courier-extension.md) can fill matching bulk forms and return a file of IDs for staff to review.
 
 ## Where the build stands
 

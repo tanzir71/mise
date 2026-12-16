@@ -205,6 +205,23 @@ test('books selected parcels by hand using the shop template and keeps consignme
   expect(csv).not.toContain('Example');
   expect(csv).toContain('"174.50"');
   expect(csv).toContain('"01712345482"');
+  await dialog.getByText('Import IDs from Mise Capture').click();
+  const file = field(page, 'Consignment CSV');
+  const downloadIds = (contents: string) =>
+    file.setInputFiles({
+      name: 'mise-consignments.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Courier,Invoice,Consignment ID\r\n' + contents),
+    });
+  await downloadIds('Steadfast,A-0001,WRONG');
+  await expect(dialog.getByRole('alert')).toContainText('conflicting ID');
+  await field(page, 'Consignment ID for A-0001').fill('');
+  await downloadIds('Steadfast,A-0002,SF-0019\r\nSteadfast,A-0001,SF-0018');
+  await expect(dialog.getByRole('status')).toContainText(
+    '2 consignment IDs ready',
+  );
+  await expect(field(page, 'Consignment ID for A-0001')).toHaveValue('SF-0018');
+  await expect(btn(page, 'Save 2 bookings')).toBeEnabled();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });

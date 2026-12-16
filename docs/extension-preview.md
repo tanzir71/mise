@@ -11,6 +11,10 @@ This Chrome preview opens the shop’s selected order boards and reports sign-in
 5. Choose **Check requests** in Mise, compare all four groups on both screens, then approve the matching PC. Choose **Check approval** in the extension. The approved connection replaces the one-time code.
 6. For each assigned channel, enter its exact HTTPS orders page and allow that site in Chrome. Chrome grants access by host. The installed reader also checks the full approved board address against the private recipe. Sign in directly on the vendor site.
 
+## Courier forms
+
+On a paired PC, [fill merchant tables and return tracking IDs](courier-extension.md) from a reviewed file. This flow runs only when requested. Food ordering and courier booking are separate.
+
 ## Use the panel
 
 **Start service** on the manager’s device requests the paired PC to open its boards. The PC checks about every 30 seconds while Chrome is running. Chrome may delay checks during sleep. A request expires after 90 seconds. **Check portals** opens or checks the boards immediately. If a tab has moved to another page, the reader leaves it there.

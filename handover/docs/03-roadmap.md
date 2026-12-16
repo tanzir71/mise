@@ -249,7 +249,7 @@ Spec: `phases/phase-5-ai-operator.md`
 Spec: `phases/phase-6-advanced.md`
 
 - [ ] **M60** Online shop: COD confirm, courier booking (extension fills forms), parcel tracking, payout reconciliation, returns · L · T3
-  - [Order confirmation preview](../../docs/shop-dispatch.md) and [local checks](../../docs/shop-dispatch-verification.json) cover stages, buyer history, manual contact and advance requests. [Manual courier booking](../../docs/courier-booking.md) and [booking checks](../../docs/courier-booking-verification.json) cover shop-provided CSV templates, saved consignment IDs, status history, undo and backup. Extension form filling and readback, automated tracking, statements, returns accounting and variants remain open.
+  - [Order confirmation preview](../../docs/shop-dispatch.md) and [local checks](../../docs/shop-dispatch-verification.json) cover stages, buyer history, manual contact and advance requests. [Manual courier booking](../../docs/courier-booking.md) and [booking checks](../../docs/courier-booking-verification.json) cover shop-provided CSV templates, saved consignment IDs, status history, undo and backup. [Extension form filling and readback](../../docs/courier-extension.md) are [verified with three merchant fixtures](../../docs/courier-extension-verification.json). Live layout validation, automated tracking, statements, returns accounting and variants remain open.
 - [ ] **M61** Plan: need vs have per hour, prep lists, events calendar · M · T2
 - [ ] **M62** Performance (role-based, from recorded taps) · S · T2
 - [ ] **M63** Guests: identity merge, segments, win-back sender · M · T2

@@ -17,6 +17,158 @@ import pathao from '../fixtures/portals/pathao.json';
 
 test.describe.configure({ timeout: 90000 });
 const folder = resolve('apps/extension');
+import type { TestInfo } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { reviewConsignments } from '../../packages/core/courier-forms';
+const courierExamples = [
+  [
+    'Pathao Courier',
+    'merchant.pathao.com',
+    'Merchant order ID',
+    'Consignment ID',
+  ],
+  ['Steadfast', 'steadfast.com.bd', 'Invoice', 'Tracking code'],
+  ['RedX', 'redx.com.bd', 'Merchant invoice ID', 'Tracking ID'],
+] as const;
+async function testCourierTables(
+  context: BrowserContext,
+  page: Page,
+  info: TestInfo,
+) {
+  await page.locator('#courier summary').click();
+  const status = page.locator('#parcel-notice');
+  try {
+    for (const [name, host, invoice, tracking] of courierExamples) {
+      const root = 'https://' + host,
+        form = root + '/mise-fixture/bulk',
+        results = root + '/mise-fixture/results';
+      const headers = [
+        invoice,
+        'Recipient',
+        'Phone',
+        'Address',
+        'COD',
+        'Weight (kg)',
+      ];
+      const table =
+        '<table><thead><tr>' +
+        headers.map((h) => '<th>' + h + '</th>').join('') +
+        '</tr></thead><tbody>' +
+        [1, 2]
+          .map(
+            (n) =>
+              '<tr>' +
+              headers
+                .map((k) => '<td><input aria-label="' + k + ' ' + n + '"></td>')
+                .join('') +
+              '</tr>',
+          )
+          .join('') +
+        '</tbody></table>';
+      const slip =
+        '<table><thead><tr><th>' +
+        invoice +
+        '</th><th>' +
+        tracking +
+        '</th></tr></thead><tbody><tr><td>A-0002</td><td>TR-002</td></tr><tr><td>A-0001</td><td>TR-001</td></tr></tbody></table>';
+      await context.route(root + '/**', (route) => {
+        const url = route.request().url();
+        if (url !== form && url !== results) return route.abort();
+        return route.fulfill({
+          contentType: 'text/html; charset=utf-8',
+          body:
+            '<!doctype html><html lang="en"><title>Test courier</title><body><form onsubmit="document.body.dataset.submitted=1;return false">' +
+            (url === form ? table : slip) +
+            '<button>Submit</button></form></body></html>',
+        });
+      });
+      const tab = await context.newPage();
+      try {
+        await tab.goto(form);
+        await page.locator('#parcel-carrier').selectOption(name);
+        await page.locator('#parcel-csv').setInputFiles({
+          name: 'synthetic.csv',
+          mimeType: 'text/csv',
+          buffer: Buffer.from(
+            headers.join(',') +
+              '\nA-0001,Rumana,01712345482,Dhaka,120,0.25\nA-0002,Rima,01812345482,Sylhet,0,1',
+          ),
+        });
+        await expect(page.locator('#parcel-preview')).toContainText(
+          '2 parcels',
+        );
+        await page.locator('#parcel-page').fill(form);
+        const fields = tab.locator('input');
+        await fields.last().fill('needs review');
+        await exact(page, 'Fill the form').click();
+        await expect(status).toContainText('unchanged table');
+        await expect(fields.first()).toHaveValue('');
+        await fields.last().fill('');
+        await exact(page, 'Fill the form').click();
+        await expect(status).toContainText('2 parcels filled');
+        await expect(fields.first()).toHaveValue('A-0001');
+        await expect(fields.nth(2)).toHaveValue('01712345482');
+        await expect(fields.nth(10)).toHaveValue('0');
+        await expect(tab.locator('body')).not.toHaveAttribute(
+          'data-submitted',
+          '1',
+        );
+        if (name === 'Pathao Courier') {
+          for (const width of [360, 390, 768, 1024, 1440]) {
+            await page.setViewportSize({ width, height: 1000 });
+            await page.evaluate(async () => {
+              await document.fonts.ready;
+              document
+                .querySelector('#courier')
+                ?.scrollIntoView({ block: 'start' });
+            });
+            expect(
+              await page.evaluate(
+                () => document.documentElement.scrollWidth <= innerWidth,
+              ),
+            ).toBe(true);
+            const audit = await new AxeBuilder({ page })
+              .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+              .analyze();
+            expect(
+              audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+            ).toEqual([]);
+            await info.attach('courier-panel-' + width, {
+              body: await page.screenshot({ animations: 'disabled' }),
+              contentType: 'image/png',
+            });
+          }
+        }
+        await tab.goto(results);
+        await page.locator('#parcel-results').fill(results);
+        await exact(page, 'Read consignment IDs').click();
+        await expect(status).toContainText('2 IDs matched by invoice');
+        const pending = page.waitForEvent('download');
+        await exact(page, 'Download consignment IDs').click();
+        const data = await readFile(await (await pending).path(), 'utf8');
+        expect(data).not.toContain('01712345482');
+        expect(
+          reviewConsignments(name, ['A-0001', 'A-0002'], data).get('A-0001'),
+        ).toBe('TR-001');
+        await tab
+          .locator('tbody tr')
+          .last()
+          .locator('td')
+          .first()
+          .evaluate((el) => {
+            el.textContent = 'A-0002';
+          });
+        await exact(page, 'Read consignment IDs').click();
+        await expect(status).toContainText('unchanged table');
+        await expect(exact(page, 'Download consignment IDs')).toHaveCount(0);
+      } finally {
+        await tab.close();
+      }
+    }
+  } finally {
+    await page.locator('#courier summary').click();
+  }
+}
 const names = ['foodpanda', 'pathao'];
 const exact = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
@@ -155,11 +307,12 @@ test('a shop authorizes its own PC, opens grouped portal tabs, compares orders a
     writeFileSync(output, data);
   }
   // Native browser consent cannot be granted by a headless user. Only this
-  // temporary profile's copy declares the three synthetic fixture hosts.
+  // temporary profile's copy declares access to the routed fixture pages.
   const file = resolve(target, 'manifest.json');
   const manifest = JSON.parse(readFileSync(file, 'utf8'));
   manifest.host_permissions = [
     'http://127.0.0.1/*',
+    ...courierExamples.map(([, host]) => 'https://' + host + '/*'),
     ...[foodpanda, pathao].map((r) => new URL(r.url).origin + '/*'),
   ];
   writeFileSync(file, JSON.stringify(manifest));
@@ -223,6 +376,7 @@ test('a shop authorizes its own PC, opens grouped portal tabs, compares orders a
       verification: claim.verification,
     });
     await exact(page, 'Check approval').click();
+    await testCourierTables(context, page, info);
     for (const [name, recipe] of [
       ['Foodpanda', foodpanda],
       ['Pathao Food', pathao],

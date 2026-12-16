@@ -1,0 +1,1 @@
+44e8825c4c71f2db04ca751248664b00405a3e09b4f77ee68c7c58f7fb585b9c  mise-extension-0.7.0-preview.1.zip

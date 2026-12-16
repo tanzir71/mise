@@ -79,6 +79,67 @@
         <p id="summary"></p>
         <div id="orders"></div>
       </section>
+      <details id="courier" hidden>
+        <summary>Book courier parcels</summary>
+        <div class="parcel-panel">
+          <h2 id="parcel-title">Book parcels</h2>
+          <p>
+            Open one merchant tab. Select the CSV you prepared in Mise. Review
+            the destination before filling.
+          </p>
+          <fieldset id="parcel-inputs">
+            <label
+              >Courier<select id="parcel-carrier">
+                <option>Pathao Courier</option>
+                <option>Steadfast</option>
+                <option>RedX</option>
+              </select></label
+            >
+            <label
+              >Merchant CSV<input
+                id="parcel-csv"
+                type="file"
+                accept=".csv,text/csv"
+            /></label>
+            <div id="parcel-mapping" hidden>
+              <h3 id="parcel-preview"></h3>
+              <p id="parcel-fields"></p>
+              <p>
+                Match these headings to the courier’s form. Leave existing
+                entries untouched.
+              </p>
+            </div>
+            <label
+              >Bulk form address<input
+                type="url"
+                id="parcel-page"
+                autocomplete="off"
+                placeholder="https://"
+            /></label>
+            <button type="button" id="parcel-fill" class="primary">
+              Fill the form
+            </button>
+            <p>
+              Review each row, then submit in the merchant panel yourself. The
+              extension never submits it.
+            </p>
+            <h3>After you submit</h3>
+            <label
+              >Results page address<input
+                type="url"
+                id="parcel-results"
+                autocomplete="off"
+                placeholder="https://"
+            /></label>
+            <button type="button" id="parcel-read">Read consignment IDs</button>
+          </fieldset>
+          <p role="status" id="parcel-notice"></p>
+          <button type="button" id="parcel-save" hidden>
+            Download consignment IDs
+          </button>
+          <button type="button" id="parcel-clear">Clear courier details</button>
+        </div>
+      </details>
       <details id="device" hidden>
         <summary>Device settings</summary>
         <div id="delivery" hidden>

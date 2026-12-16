@@ -329,6 +329,12 @@ async function dispatch(
     }
     const current = await live(pc);
     switch (message.action) {
+      case 'courier-access': {
+        if (pc.paused || !(await allowed(pc.connection.apiUrl)))
+          return describe(pc, current);
+        await visitDesk(pc, null);
+        return { ...describe(pc, current), courierAllowed: true };
+      }
       case 'allow': {
         const target = portalTarget(message.target);
         if (
@@ -461,7 +467,7 @@ async function dispatch(
       current.reports = [];
       delete current.checkedAt;
       await chrome.storage.session.set({ live: current });
-      return describe(pc, current, problem);
+      return { ...describe(pc, current, problem), courierAllowed: false };
     }
     return pc
       ? {

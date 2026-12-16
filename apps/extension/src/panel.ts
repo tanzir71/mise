@@ -8,6 +8,7 @@ import {
 } from '../../../packages/core/portal-recipe';
 import type { Action, PanelState, PortalStatus } from './protocol';
 import './panel.css';
+import { setupCouriers } from './courier-panel';
 import { setupAddress } from './updates';
 
 const node = (id: string) => document.getElementById(id)!;
@@ -193,7 +194,12 @@ function clearPreview() {
   node('orders').replaceChildren();
   node('summary').textContent = '';
 }
+const setCourierAccess = setupCouriers();
 function render(view: PanelState, background = false) {
+  setCourierAccess(
+    view.state === 'paired' && !view.paused && view.courierAllowed !== false,
+    view.expiresAt,
+  );
   const paired = view.state === 'paired';
   for (const id of ['setup', 'compare', 'paired'])
     node(id).hidden =
@@ -306,6 +312,7 @@ async function run(action: Action) {
     render(view, action.action === 'view');
   } catch {
     clearPreview();
+    setCourierAccess(false);
     feedback(
       'Couldn’t check this PC. Reopen the panel and check orders by hand.',
     );
@@ -385,6 +392,18 @@ chrome.storage.onChanged.addListener((changes, area) => {
       message: 'PC access ended. Pair again to continue.',
     });
   } else if (area === 'local' && changes.account) {
+    const { oldValue: prior, newValue: current } = changes.account;
+    if (
+      !current ||
+      typeof current !== 'object' ||
+      !('id' in current) ||
+      !prior ||
+      typeof prior !== 'object' ||
+      !('id' in prior) ||
+      prior.id !== current.id ||
+      ('paused' in current && current.paused)
+    )
+      setCourierAccess(false);
     refreshVisible();
   } else if (area === 'session' && changes.live) {
     const record = changes.live.newValue;

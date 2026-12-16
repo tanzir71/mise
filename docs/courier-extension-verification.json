@@ -1,0 +1,330 @@
+{
+  "milestone": "M60",
+  "complete": false,
+  "scope": "Paired Chrome bulk form filling and invoice-based consignment readback with manual merchant submission",
+  "base": "9239b79274e55b30a61bd2c25c7a3df49a9a7b95",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "69da046a2cb4b6107dfccae8706da750b791df132af17a6e24eb55277a4a39d2"
+    },
+    {
+      "path": "README.md",
+      "sha256": "ac042cd0f2239f29a159d57af5c0cb76d2bf83cb374e6f9e1478b970bb1706dd"
+    },
+    {
+      "path": "apps/extension/manifest.json",
+      "sha256": "0d2aad569c76e2b4485a997f761b168e6b59cb7499a32308971d09935043a738"
+    },
+    {
+      "path": "apps/extension/package.json",
+      "sha256": "4548461b9e449eb7328b66237cb6e45992109e64cf910a116072cdc8a0e55047"
+    },
+    {
+      "path": "apps/extension/panel.html",
+      "sha256": "7b57ca9f48f35d152b3c731e9b444aab5dc85b857a939e8c162183cc842736d9"
+    },
+    {
+      "path": "apps/extension/src/courier-grid.ts",
+      "sha256": "e3e63803f819c81d46a24c0bfbe21f2d96284e3ab9206a838aca9381f001dbe8"
+    },
+    {
+      "path": "apps/extension/src/courier-panel.ts",
+      "sha256": "4b47c0dac51d5361d7f957ba3690232ed2231b0344ef8c68acaa8474d4d96ebf"
+    },
+    {
+      "path": "apps/extension/src/panel.css",
+      "sha256": "7a299d8fd8afb6eb135465ee0c59b5fe76707d96e551323d0114067ec316ddd1"
+    },
+    {
+      "path": "apps/extension/src/panel.ts",
+      "sha256": "bd4b6cc633e895b8c3d0c421f30ba868d3488e12fe01ad983ebf18f1beea47cf"
+    },
+    {
+      "path": "apps/extension/src/protocol.ts",
+      "sha256": "f02f3cda979208cccf1231945efca56afa6dc9500757a32cfd1323552cf8cc07"
+    },
+    {
+      "path": "apps/extension/src/worker.ts",
+      "sha256": "47b376b15370132713a9ed8af465d05002664f909884e7cfee296f2238879834"
+    },
+    {
+      "path": "apps/web/src/BookParcels.tsx",
+      "sha256": "2190e85fafffb8d361e4a9de1b8af968aaa585ea91f17df847be07e451dba176"
+    },
+    {
+      "path": "docs/courier-booking.md",
+      "sha256": "2d06646ee813b43b277c7413918bb98cbd57c66c8f5e7a89b249bc32c813d798"
+    },
+    {
+      "path": "docs/courier-extension.md",
+      "sha256": "7e6aa768a1ea5cb4c1b14d0da91ca6c2be3b7d30967c32de30e99876f2ce32da"
+    },
+    {
+      "path": "docs/extension-preview.md",
+      "sha256": "b3bc623442f60d33a506c42f238d384c208b748a66dd9f00b40044eed886777f"
+    },
+    {
+      "path": "downloads/0.7.0-preview.1/SHA256SUMS.txt",
+      "sha256": "b2873dd7b0495fe480876e7c928eedb46bb302ac18b5d500d85ddea4c6846b41"
+    },
+    {
+      "path": "downloads/0.7.0-preview.1/mise-extension-0.7.0-preview.1.zip",
+      "sha256": "44e8825c4c71f2db04ca751248664b00405a3e09b4f77ee68c7c58f7fb585b9c"
+    },
+    {
+      "path": "downloads/README.md",
+      "sha256": "0750fecb329231569245d165620ba89933dacf892d181cfdb167c28a8eff9340"
+    },
+    {
+      "path": "downloads/latest/mise-extension.zip",
+      "sha256": "44e8825c4c71f2db04ca751248664b00405a3e09b4f77ee68c7c58f7fb585b9c"
+    },
+    {
+      "path": "downloads/manifest.json",
+      "sha256": "ff6b984259c6f9c6ca53bcb0839ca30b8581d5ff9512f1975447ed0710af9254"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "95667657207c42d42a6a8e90d48145320b1f5345b09198ec000df7a417b97af2"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "c3746ac326f9ddb9a64302b6046ec711166b12dd6d74bd51fc3ed427333bd3c2"
+    },
+    {
+      "path": "packages/core/courier-forms.ts",
+      "sha256": "5ec897161651a52474def08f36643bd370cc7c0956f7dbf8110ce0e42c4ba25c"
+    },
+    {
+      "path": "tests/courier-forms.test.ts",
+      "sha256": "53405f9627edacd178d4c99b7a6c36c8d9075e3f1fc85fd18fa5d4a2ca9bc2b5"
+    },
+    {
+      "path": "tests/e2e/extension-client.spec.ts",
+      "sha256": "fedfb10e2de3fa18f7dab400c062582ff6243ae86fc659c1e51637fbbf328244"
+    },
+    {
+      "path": "tests/e2e/shop-dispatch.spec.ts",
+      "sha256": "f0116a01d063dbf311425ee7c370d4e9e35adcd202504d7139a26032f5a5ed79"
+    }
+  ],
+  "verification": {
+    "device": {
+      "id": "extension",
+      "name": "Chrome extension",
+      "version": "0.7.0-preview.1",
+      "file": "0.7.0-preview.1/mise-extension-0.7.0-preview.1.zip",
+      "latest": "latest/mise-extension.zip",
+      "bytes": 77412,
+      "sha256": "44e8825c4c71f2db04ca751248664b00405a3e09b4f77ee68c7c58f7fb585b9c",
+      "minApp": "0.7.0-preview.1"
+    },
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 176,
+      "files": [
+        "tests/backup-db.test.ts",
+        "tests/courier-forms.test.ts",
+        "tests/downloads.test.ts",
+        "tests/export-audit.test.ts",
+        "tests/exports.test.ts",
+        "tests/extension-companion.test.ts",
+        "tests/extension-updates.test.ts",
+        "tests/flags.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-outbox-adapters.test.ts",
+        "tests/order-payments.test.ts",
+        "tests/parcels.test.ts",
+        "tests/portal-coverage.test.ts",
+        "tests/portal-delivery.test.ts",
+        "tests/portal-recipe-access.test.ts",
+        "tests/portal-recipe.test.ts",
+        "tests/service-companion.test.ts",
+        "tests/service-health.test.ts",
+        "tests/service-pairing.test.ts",
+        "tests/shop-dispatch.test.ts"
+      ],
+      "reportSha256": "7b0bb6a07501cdd3d55fecbd8e39aef793138cfa067a0f51b724e8e6ad50e76c",
+      "dispatch": [
+        "keeps dispatch opt-in, apart from cancelled and other businesses’ orders",
+        "uses only previous completed delivery outcomes and shows the recent return ratio",
+        "uses saved identity first, with exact phone fallback for guests and no cross-outlet history",
+        "scopes confirmations to the priced order and saved customer languages",
+        "prepares an exact bKash request without assuming payment or the receiving number",
+        "exports a single outlet with explicit quoting and neutralizes spreadsheet formulas"
+      ],
+      "booking": [
+        "prepares a Bangladesh parcel with exact weight and subtracts a verified advance once",
+        "rejects crossed shops, unknown wallet outcomes, pickups and incomplete deliveries",
+        "round-trips strings without treating identifiers as numbers or sample buyers as real orders",
+        "fails closed on malformed and executable CSV cells",
+        "records Pathao Courier IDs in order history, survives reload and removes a reversed booking from tracking",
+        "records Steadfast IDs in order history, survives reload and removes a reversed booking from tracking",
+        "records RedX IDs in order history, survives reload and removes a reversed booking from tracking",
+        "a duplicate or stale final row rolls back the entire group, preserving notes and payment history",
+        "preserves booking history in the backup and captures the booking and note in the original order outbox"
+      ],
+      "forms": [
+        "limits courier tools to the chosen provider and an exact secure page",
+        "keeps names, phones and addresses out of the result page",
+        "rejects sensitive headings, formula cells, ambiguous and repeated invoices",
+        "matches by invoice and carrier, never row position"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "extension-client.spec.ts",
+          "shop-dispatch.spec.ts"
+        ],
+        "shopCases": 6,
+        "extensionCases": 2,
+        "screenshots": [
+          {
+            "mode": "courier-panel",
+            "width": 360,
+            "sha256": "ed06bd2c624576354973de1e765a4a011b251ac51b9017e36ba321932960978c"
+          },
+          {
+            "mode": "courier-panel",
+            "width": 390,
+            "sha256": "7d20b2908a767dcbaadc24200605ddc8f259d7f328e67053d05b7d143f1d6adb"
+          },
+          {
+            "mode": "courier-panel",
+            "width": 768,
+            "sha256": "84e4e5eaf0384da51db346cf774d9849f060477699b653b0e6a63a986a94b871"
+          },
+          {
+            "mode": "courier-panel",
+            "width": 1024,
+            "sha256": "1f5092cc6c9b2b555f9f8baf8ca792fa8b96e510a730460930383bf4e0f507e8"
+          },
+          {
+            "mode": "courier-panel",
+            "width": 1440,
+            "sha256": "f8fb06d9129c681fb54ae5c6be61047a6a144d53ee276e128ae6f576d6957cc3"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 360,
+            "sha256": "c28e2a7b44631509bc22f89c52d9f5d572ff2e12626359652fba53ff9f756bd3"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 390,
+            "sha256": "374547071558153d378ab6d7cdc7578bcdd825b4e072854dfe27ed6f15f1bc19"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 768,
+            "sha256": "14ee079111ff45268d8db5ebdc1679c8c49026830e4a50fd35462705cf669912"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 1024,
+            "sha256": "d9ddbf34aa1994184e08676da50b420fa4353e419b9692a96afe2f2f3e044149"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 1440,
+            "sha256": "45e174791df82dbcc15ace782bf2b86e657dd33e8d249c589124469159b56479"
+          }
+        ],
+        "reportSha256": "f231892493f6cc28929750f12abca3647e4d2484d67a56d50f09a497671a948e"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "extension-client.spec.ts",
+          "shop-dispatch.spec.ts"
+        ],
+        "shopCases": 6,
+        "extensionCases": 2,
+        "screenshots": [
+          {
+            "mode": "courier-panel",
+            "width": 360,
+            "sha256": "ed06bd2c624576354973de1e765a4a011b251ac51b9017e36ba321932960978c"
+          },
+          {
+            "mode": "courier-panel",
+            "width": 390,
+            "sha256": "7d20b2908a767dcbaadc24200605ddc8f259d7f328e67053d05b7d143f1d6adb"
+          },
+          {
+            "mode": "courier-panel",
+            "width": 768,
+            "sha256": "84e4e5eaf0384da51db346cf774d9849f060477699b653b0e6a63a986a94b871"
+          },
+          {
+            "mode": "courier-panel",
+            "width": 1024,
+            "sha256": "1f5092cc6c9b2b555f9f8baf8ca792fa8b96e510a730460930383bf4e0f507e8"
+          },
+          {
+            "mode": "courier-panel",
+            "width": 1440,
+            "sha256": "f8fb06d9129c681fb54ae5c6be61047a6a144d53ee276e128ae6f576d6957cc3"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 360,
+            "sha256": "c28e2a7b44631509bc22f89c52d9f5d572ff2e12626359652fba53ff9f756bd3"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 390,
+            "sha256": "374547071558153d378ab6d7cdc7578bcdd825b4e072854dfe27ed6f15f1bc19"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 768,
+            "sha256": "14ee079111ff45268d8db5ebdc1679c8c49026830e4a50fd35462705cf669912"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 1024,
+            "sha256": "d9ddbf34aa1994184e08676da50b420fa4353e419b9692a96afe2f2f3e044149"
+          },
+          {
+            "mode": "book-parcels",
+            "width": 1440,
+            "sha256": "45e174791df82dbcc15ace782bf2b86e657dd33e8d249c589124469159b56479"
+          }
+        ],
+        "reportSha256": "ad37ef68487e8ec6530d272fd7f78d9f2f49437235f4460183b344b959a7b70a"
+      }
+    ],
+    "visualReportSha256": "8b761f4dee036244d6f28090cf92c2dc5fe78f728cb075a773c97aab9d6f00cd",
+    "references": [
+      "screens/online-shop/S03 · Shop — Book courier without an API (extension fills the merchant panel).png",
+      "screens/online-shop/SM02 · Shop phone — Book couriers for 6 parcels.png"
+    ],
+    "checks": [
+      "Build and open the unpacked archive, verify no blanket host access and approve a fixture PC. Request a fresh access check before filling and reading.",
+      "On routed Pathao Courier, Steadfast and RedX tables, stop on a conflict in the final field, fill empty controls without submitting, match reordered results, reject duplicates and download IDs without buyer data.",
+      "Import the consignment file, refuse an overwrite, save after human review and confirm offline persistence. Run accessibility checks and compare both screens at five widths on both base paths."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Local test profiles pregrant fixture routes. No live courier account, real submission, payment or shipment. Native tables only. Live layout validation, tracking updates, reconciliation, return inventory and variants remain open."
+  }
+}

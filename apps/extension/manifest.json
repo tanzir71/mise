@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Mise Capture",
   "description": "Check delivery orders on the portal boards this shop selects.",
-  "version": "0.5.0",
-  "version_name": "0.5.0-preview.3",
+  "version": "0.7.0",
+  "version_name": "0.7.0-preview.1",
   "minimum_chrome_version": "120",
   "icons": {
     "16": "icons/icon-16.png",
@@ -21,13 +21,7 @@
     "service_worker": "worker.js",
     "type": "module"
   },
-  "permissions": [
-    "storage",
-    "sidePanel",
-    "alarms",
-    "scripting",
-    "tabGroups"
-  ],
+  "permissions": ["storage", "sidePanel", "alarms", "scripting", "tabGroups"],
   "optional_host_permissions": [
     "https://*/*",
     "http://127.0.0.1/*",

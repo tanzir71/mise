@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (courier forms). Use the shop’s reviewed merchant CSV to transfer parcels to the paired PC. Check active device access and the exact merchant page before a requested fill or read. Limit this preview to matching native tables and direct human submission. Require unique invoice and consignment matches, followed by review in the booking sheet. Keep the manual and upload paths for other layouts. The unpacked preview and local fixtures do not certify a live merchant portal.
+
 - 2026-12-16 (parcel booking). Treat each merchant panel’s current template as the authority for CSV headings. Keep mapping and credentials local to the installation. Require the courier’s real ID before saving. Store a human-readable order note bound to its booking event in the existing order transaction. Undo removes a booking from active tracking without erasing the original note. Subtract only a manually verified advance when calculating collection. Neither the quoted fee nor the collection instruction is a payment.
 
 - 2026-12-16 (shop confirmation). Use the existing order, revision and HandOff records for the offline shop queue. Count two returns among the last three earlier completed deliveries, matching the initial built-in warning threshold. A saved customer ID takes precedence over the exact phone fallback. Keep request, customer acceptance and payment separate. The shop enters its customer-facing bKash destination at review. No account or payment provider is preselected for the installation.

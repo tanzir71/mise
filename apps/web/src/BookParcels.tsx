@@ -21,6 +21,7 @@ import { db } from './data/db';
 import { saveBookings } from './data/parcels';
 import { errorText } from './khata-data';
 import './book-parcels.css';
+import { reviewConsignments } from '@mise/core/courier-forms';
 
 type Entry = { order: Order; options: ShippingInput; tracking: string };
 type Props = {
@@ -152,6 +153,40 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
         setManual(text);
         setNotice('Select and copy these details by hand.');
       }
+    }
+  }
+  async function importIds(file: File) {
+    clear();
+    const token = revision.current;
+    try {
+      if (file.size > 2_000_000)
+        throw Error('Use a consignment CSV under 2 MB.');
+      const text = new TextDecoder('utf-8', { fatal: true }).decode(
+        await file.arrayBuffer(),
+      );
+      if (token !== revision.current || locked.current) return;
+      const matched = reviewConsignments(
+        carrier,
+        rows.map((r) => r.order.number),
+        text,
+      );
+      const next = rows.map((row) => {
+        const id = matched.get(row.order.number);
+        if (id && row.tracking.trim() && row.tracking.trim() !== id)
+          throw Error('Clear any conflicting ID before loading the file.');
+        return id ? { ...row, tracking: id } : row;
+      });
+      const ids = next
+        .filter((row) => row.tracking.trim())
+        .map((r) => r.tracking.trim().toUpperCase());
+      if (new Set(ids).size !== ids.length)
+        throw Error('Review duplicate IDs before loading the file.');
+      setRows(next);
+      setNotice(
+        matched.size + ' consignment IDs ready. Check them before saving.',
+      );
+    } catch (e) {
+      if (token === revision.current) setError(errorText(e));
     }
   }
   async function template(file: File) {
@@ -438,6 +473,25 @@ export function BookParcels({ orders, setup, close, complete }: Props) {
                 </Button>
               </>
             )}
+          </details>
+          <details className="parcel-file">
+            <summary>Import IDs from Mise Capture</summary>
+            <p>
+              Use the courier CSV in the paired Chrome extension. After you
+              submit there, download the matched IDs and review them here.
+            </p>
+            <label>
+              Consignment CSV
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  e.currentTarget.value = '';
+                  if (file) void importIds(file);
+                }}
+              />
+            </label>
           </details>
         </fieldset>
         {notice && <p role="status">{notice}</p>}
