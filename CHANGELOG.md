@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Guests](docs/guests.md) groups orders by exact phone number, records contact choices and saves one-at-a-time win-back progress.
 - [Performance](docs/performance.md) shows recorded activity by role, marks rush hours and checks staff permissions on each personal report.
 - [Plan](docs/plan.md) estimates hourly demand from four matching weekdays, accounts for local events and helps managers assign cover and publish daily kitchen prep.
 - Shops can [review a courier status report](docs/shop-tracking.md), map their own status labels and advance matching parcels together offline.

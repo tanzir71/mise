@@ -1,0 +1,307 @@
+.guest-page,
+.guest-form,
+.guest-metrics,
+.guest-layout,
+.guest-results,
+.guest-sources,
+.guest-page .guest-list {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.guest-page,
+.guest-results,
+.guest-form {
+  grid-template-columns: minmax(0, 1fr);
+}
+.guest-form {
+  font: 400 14px/20px var(--font-sans);
+}
+.guest-page .app-page-heading,
+.guest-results > header,
+.guest-search,
+.guest-meter,
+.guest-languages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.guest-page .app-page-heading {
+  margin-bottom: 0;
+}
+.guest-page :is(p, small, .guest-list button > span:last-child),
+.guest-form p {
+  color: var(--text-secondary);
+  font: 400 12px/18px var(--font-sans);
+  margin: 0;
+}
+.guest-page h2,
+.guest-page h3,
+.guest-form h3 {
+  font: 500 16px/22px var(--font-sans);
+  margin: 0;
+}
+.guest-page h3 {
+  font-size: 13px;
+}
+.guest-search {
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  border-radius: var(--r-md);
+  height: 44px;
+  width: min(100%, 344px);
+  flex-wrap: nowrap;
+}
+.guest-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  width: 100%;
+  height: 40px;
+  background: none;
+  color: var(--text);
+  font: 400 14px var(--font-sans);
+}
+.guest-search input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+.guest-metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.guest-metrics button {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  align-content: space-between;
+  text-align: left;
+  cursor: pointer;
+  padding: 16px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  font: 400 13px/18px var(--font-sans);
+}
+.guest-metrics button[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.guest-metrics strong {
+  font: 500 28px/34px var(--font-sans);
+}
+.guest-layout {
+  grid-template-columns: minmax(0, 1.8fr) minmax(288px, 1fr);
+  grid-template-areas: 'know know' 'people bring';
+  align-items: start;
+}
+.guest-layout .guest-knowing,
+.guest-layout .guest-bring {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px;
+}
+.guest-knowing {
+  grid-area: know;
+}
+.guest-sources {
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+.guest-sources > div {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.guest-sources > div + div {
+  border-left: 1px solid var(--border);
+  padding-left: 16px;
+}
+.guest-bring {
+  grid-area: bring;
+}
+.guest-meter {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 26px;
+  font: 400 13px/18px var(--font-sans);
+}
+.guest-meter strong {
+  font-weight: 500;
+  text-align: end;
+}
+.guest-track,
+.guest-track i {
+  background: var(--fill);
+  border-radius: 50px;
+  height: 6px;
+  display: block;
+}
+.guest-track i {
+  background: var(--ink);
+}
+.guest-results {
+  grid-area: people;
+  gap: 10px;
+}
+.guest-results > header {
+  min-height: 36px;
+}
+.guest-layout .guest-list {
+  padding: 0 20px;
+  gap: 0;
+}
+.guest-list > p {
+  padding: 20px 0;
+}
+.guest-list > button:not(.button) {
+  width: 100%;
+  padding: 14px 0;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) minmax(60px, auto);
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--text);
+  font: 400 14px/21px var(--font-sans);
+}
+.guest-list > button:not(.button) + button {
+  border-top: 1px solid var(--border);
+}
+.guest-list > button > span:last-child {
+  max-width: 110px;
+  text-align: end;
+}
+.guest-list strong {
+  font-weight: 500;
+}
+.guest-list small {
+  display: block;
+}
+.guest-page .guest-list button > span.guest-risk {
+  color: var(--warning);
+}
+.guest-avatar {
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+.guest-form .shared-handoff .sheet-actions {
+  position: static;
+  margin: 0;
+  padding: 16px 0 0;
+}
+.guest-form > label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.guest-form > label :is(input:not([type='checkbox']), select, textarea) {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  border: 1px solid var(--muted);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  min-height: 44px;
+  padding: 10px 12px;
+  font: 400 16px/22px var(--font-sans);
+}
+.guest-form > label.guest-check {
+  grid-template-columns: 20px 1fr;
+  gap: 8px;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+}
+.guest-check input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+.guest-languages {
+  justify-content: flex-start;
+}
+.guest-languages button {
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  color: var(--text);
+  min-height: 36px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font: 500 13px var(--font-sans);
+}
+.guest-languages button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--surface);
+  border-color: var(--ink);
+}
+@media (max-width: 1090px) {
+  .guest-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'bring' 'people' 'know';
+  }
+  .guest-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guest-search {
+    width: 100%;
+  }
+}
+@media (max-width: 680px) {
+  .guest-metrics {
+    gap: 8px;
+  }
+  .guest-metrics button {
+    padding: 14px;
+  }
+  .guest-metrics strong {
+    font-size: 24px;
+    line-height: 28px;
+  }
+  .guest-sources {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guest-sources > div + div {
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .guest-search input {
+    font-size: 16px;
+  }
+  .guest-layout .guest-list {
+    padding-inline: 14px;
+  }
+  .guest-list > button:not(.button) {
+    gap: 8px;
+  }
+  .guest-list button > span:last-child {
+    max-width: 82px;
+  }
+  .guest-layout .guest-bring,
+  .guest-layout .guest-knowing {
+    padding: 16px;
+  }
+  .guest-meter {
+    grid-template-columns: 1.6fr 1fr 26px;
+  }
+}

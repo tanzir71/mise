@@ -62,6 +62,8 @@ The [Operator preview](docs/operator-permissions.md) lets a shop choose when an 
 
 [Review team performance](docs/performance.md) from recorded actions. Managers can inspect outlet results, and each enabled staff member can open only their own.
 
+[Review guest groups](docs/guests.md) and prepare a personal message for each guest who agreed to offers.
+
 ## Where the build stands
 
 The landing pages and the app for one device are implemented, along with public shop links and paste-to-order review. The default-off [Inbox preview](docs/urgent-inbox-ui.md) adds human task controls, observed-payment review, explicit urgent alerts and original-account recovery; real provider/device commissioning remains open. Android sharing into a local Inbox and printable QR tools are staged behind feature flags while their device checks remain open.

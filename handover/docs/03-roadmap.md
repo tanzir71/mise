@@ -254,7 +254,8 @@ Spec: `phases/phase-6-advanced.md`
   - [Plan people and prep](../../docs/plan.md) and [local checks](../../docs/plan-verification.json) cover demand, the event calendar, staff assignments, a reviewed group reminder and the paired kitchen prep list. The opt-in preview stores plans in the browser. Another screen receives a reviewed prep file.
 - [x] **M62** Performance (role-based, from recorded taps) · S · T2
   - [Team performance](../../docs/performance.md) and [local checks](../../docs/performance-verification.json) cover recorded times, attendance, rush-hour context, manager summaries and permission-checked staff reads. The preview needs the installation’s own matching service and migration.
-- [ ] **M63** Guests: identity merge, segments, win-back sender · M · T2
+- [x] **M63** Guests: identity merge, segments, win-back sender · M · T2
+  - [Guests and win-back](../../docs/guests.md) and [local checks](../../docs/guests-verification.json) cover exact-number grouping, regulars, first visits, drifting guests and missing contacts. Staff review a single recipient and confirm each handoff. The saved queue is device-local.
 - [ ] **M64** Teach-a-website (extension point-and-click recipes) · L · T3
 - [ ] **M65** More market packs + full Bangla UI option · M · T1
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3

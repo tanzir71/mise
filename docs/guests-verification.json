@@ -1,0 +1,257 @@
+{
+  "milestone": "M63",
+  "complete": true,
+  "scope": "Guest groups, reviewed contact choices, saved outreach and confirmed sends",
+  "base": "a00f7137310c65e110d75eaa3a26ed8674960880",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "f8fff2bc2119e70c3bfc1c5311b45b5f5f4d92c8be92c26a3b4c74c9af430445"
+    },
+    {
+      "path": "README.md",
+      "sha256": "0b47c1b20d27448db2e8f2cfc9bb6fb03c368cbb6f8d7cc92f38a744659bab95"
+    },
+    {
+      "path": "apps/web/src/Guests.tsx",
+      "sha256": "d134401a9b89658524cf049497bccfc6d486d478d3b42105423674b17afdc176"
+    },
+    {
+      "path": "apps/web/src/LocalApp.tsx",
+      "sha256": "92f523e6f896b7ac42b4fde8f7f22d57530d9eb94ed32efd07d2a15bba126475"
+    },
+    {
+      "path": "apps/web/src/data/guest-review.ts",
+      "sha256": "7093c4489be1a21e9cd2b6e5795fcdfac3baa94c04a278d2fe67e8bab04b9b65"
+    },
+    {
+      "path": "apps/web/src/guests.css",
+      "sha256": "5b3af9efe6eca58d2d2b2ac89d1219b0b226446ba22a7f8330136af0e822801b"
+    },
+    {
+      "path": "apps/web/src/handoff-context.ts",
+      "sha256": "f6522d29f5ac41f5bb981eaa2b37713130da4ba9936b82a54d89cbae266284f5"
+    },
+    {
+      "path": "apps/web/src/main.tsx",
+      "sha256": "6863a5066420c94814e74bab6142f0843cbab097e56862fd7dcbb0cfc88b883e"
+    },
+    {
+      "path": "docs/guests.md",
+      "sha256": "22f75276175376c0cacf289a210df99950ee1e13f7ed8bb9532a5015d8b8d467"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "6c2c2803647a585273d1bf82cf0e501553ec440182b65c48a7bf0f9adb302fe2"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "b15c0e95637394b7ec6627a36b2da44931496df48b852fda3e59de4fc0d99ca4"
+    },
+    {
+      "path": "packages/core/flags.ts",
+      "sha256": "48fed47be620812787470ce788d65c197a8ccbf958537a21ca36018a0c83b873"
+    },
+    {
+      "path": "packages/core/guests.ts",
+      "sha256": "27975fbf21256ea8c1812f58c476c6edb802967b00dccd2fcbb43e980cbe6c54"
+    },
+    {
+      "path": "tests/e2e/guests.spec.ts",
+      "sha256": "279184ed572d87da6bf1bca12ff56e98123b352b587eafe562521a401e64ccf3"
+    },
+    {
+      "path": "tests/guests.test.ts",
+      "sha256": "0bdc2fed62949696134fb9733a4aea2eccaef28f8e84909245cb13601caf1e9b"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 440,
+      "files": [
+        "tests/customer-command-bundle.test.ts",
+        "tests/customer-command-codec.test.ts",
+        "tests/customer-commands.test.ts",
+        "tests/customer-khata.test.ts",
+        "tests/customer-review-boundary.test.ts",
+        "tests/flags.test.ts",
+        "tests/guests.test.ts",
+        "tests/handoff-commands.test.ts",
+        "tests/handoff-db.test.ts",
+        "tests/handoff-outbox-adapters.test.ts",
+        "tests/handoff-parts.test.ts",
+        "tests/handoff-progress.test.ts",
+        "tests/handoff.test.ts",
+        "tests/order-db.test.ts",
+        "tests/order-identity.test.ts",
+        "tests/orders.test.ts",
+        "tests/pwa-control.test.ts",
+        "tests/shop-records.test.ts"
+      ],
+      "reportSha256": "e2c04c7a8fd8c0cdad99a1b3a6cafa609385b7d592e9f2c8c8fbc61719d90442",
+      "guests": [
+        "joins exact phone numbers across channels and never joins names or table numbers",
+        "uses the outlet date for seven and thirty day boundaries including midnight",
+        "excludes archived profiles and blocks reassigned numbers and withdrawn offers",
+        "saves a reviewed profile, checks the actual opt-in and never counts Copy or an undone send",
+        "resumes the reviewed list, blocks stale changes and respects the 14-day gap and quiet hours"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "guests.spec.ts",
+          "handoff-messages.spec.ts",
+          "orders.spec.ts"
+        ],
+        "guestCases": 2,
+        "screenshots": [
+          {
+            "mode": "guests",
+            "width": 360,
+            "sha256": "6dce1d2dd47315b63feb95f6f955be6eea0494adc3d3cfc4f42dbe5dcc764191"
+          },
+          {
+            "mode": "guests",
+            "width": 390,
+            "sha256": "a844b0bc22a809269c02319abec90ab457c083fabdd058c0a48025a644a16aee"
+          },
+          {
+            "mode": "guests",
+            "width": 768,
+            "sha256": "7be5140b89770c08db96a9367246188f08c5be2900de517a0bc28725922e410d"
+          },
+          {
+            "mode": "guests",
+            "width": 1024,
+            "sha256": "d0ada6cc926e5c005fe677a325385f678162683f667587b5c039126241fe0074"
+          },
+          {
+            "mode": "guests",
+            "width": 1440,
+            "sha256": "7dfb9d5d829eec893e53740622878aed92255bd12cc10a7ff68842b3fd3ece52"
+          },
+          {
+            "mode": "winback",
+            "width": 360,
+            "sha256": "f5da454612f42f1450822936eb9f9e628172ec2c364460b32de1a910d39154f0"
+          },
+          {
+            "mode": "winback",
+            "width": 390,
+            "sha256": "14c1239de3b46130fdfcfa3229fbfd995692c826344dff4784d218a19fead887"
+          },
+          {
+            "mode": "winback",
+            "width": 768,
+            "sha256": "62109ba7b22595d0e553e5b128529886d845c11637528fe51874281d6ed39b59"
+          },
+          {
+            "mode": "winback",
+            "width": 1024,
+            "sha256": "68888444fd18ed0a1a731cbe28152c2c86039fc1bcd4b095483185e2779283e5"
+          },
+          {
+            "mode": "winback",
+            "width": 1440,
+            "sha256": "a6b99b467feb03080d61c53dfbba26a1943ad2112ad2076cbdccf296dadc818a"
+          }
+        ],
+        "reportSha256": "8904cfe2b7649d440712b767650895364d6e0397cde29fe9289d49d19a960f93"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "guests.spec.ts",
+          "handoff-messages.spec.ts",
+          "orders.spec.ts"
+        ],
+        "guestCases": 2,
+        "screenshots": [
+          {
+            "mode": "guests",
+            "width": 360,
+            "sha256": "6dce1d2dd47315b63feb95f6f955be6eea0494adc3d3cfc4f42dbe5dcc764191"
+          },
+          {
+            "mode": "guests",
+            "width": 390,
+            "sha256": "a844b0bc22a809269c02319abec90ab457c083fabdd058c0a48025a644a16aee"
+          },
+          {
+            "mode": "guests",
+            "width": 768,
+            "sha256": "7be5140b89770c08db96a9367246188f08c5be2900de517a0bc28725922e410d"
+          },
+          {
+            "mode": "guests",
+            "width": 1024,
+            "sha256": "d0ada6cc926e5c005fe677a325385f678162683f667587b5c039126241fe0074"
+          },
+          {
+            "mode": "guests",
+            "width": 1440,
+            "sha256": "7dfb9d5d829eec893e53740622878aed92255bd12cc10a7ff68842b3fd3ece52"
+          },
+          {
+            "mode": "winback",
+            "width": 360,
+            "sha256": "f5da454612f42f1450822936eb9f9e628172ec2c364460b32de1a910d39154f0"
+          },
+          {
+            "mode": "winback",
+            "width": 390,
+            "sha256": "14c1239de3b46130fdfcfa3229fbfd995692c826344dff4784d218a19fead887"
+          },
+          {
+            "mode": "winback",
+            "width": 768,
+            "sha256": "62109ba7b22595d0e553e5b128529886d845c11637528fe51874281d6ed39b59"
+          },
+          {
+            "mode": "winback",
+            "width": 1024,
+            "sha256": "68888444fd18ed0a1a731cbe28152c2c86039fc1bcd4b095483185e2779283e5"
+          },
+          {
+            "mode": "winback",
+            "width": 1440,
+            "sha256": "a6b99b467feb03080d61c53dfbba26a1943ad2112ad2076cbdccf296dadc818a"
+          }
+        ],
+        "reportSha256": "863c0d5a56af39e13778c227ba3973b840521b106b848606a607b99b5224f4a1"
+      }
+    ],
+    "visualReportSha256": "ba83026587c19365f5c490ba5333a63d0678c75a6ff7c7e2943819f5e31b52f5",
+    "references": [
+      "screens/mobile/M21 · Manager — Guests (groups, win-back, knowing who’s who).png",
+      "screens/desktop/Desktop 11 · Mise — Guests & loyalty.png",
+      "screens/mobile/M22 · Manager — Send win-back (one tap each, copy if an app won’t open).png"
+    ],
+    "checks": [
+      "Group by exact numbers, keep ambiguous contacts apart, flag missing contact details and check explicit permission.",
+      "Save each reviewed message, preserve skips and distinguish copy from confirmed delivery and undo.",
+      "Exercise the manager guest list and sender offline at five widths with WCAG checks on both hosting paths."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Progress and consent choices stay on the local installation. Customer and handoff commands use existing records. No real messages or hosted updates."
+  }
+}
