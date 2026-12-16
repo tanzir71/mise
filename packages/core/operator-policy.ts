@@ -8,6 +8,7 @@ export const operatorTasks = {
   order: 'New orders from chats',
   status: 'Confirm and update orders',
   stock: 'Update stock counts',
+  payment: 'Match recorded payments',
   courier: 'Book riders and couriers',
   refund: 'Refunds and discounts',
   supplier: 'Supplier orders',
@@ -40,7 +41,7 @@ export const workStates = {
 };
 export interface OperatorWork {
   id: string;
-  subject: 'order' | 'chat' | 'supplier' | 'member' | 'stock';
+  subject: 'order' | 'chat' | 'supplier' | 'member' | 'stock' | 'payment';
   subjectId: string;
   label: string;
   agentJson: string;
@@ -88,8 +89,20 @@ export function parseOperatorPage(v: unknown, scope: LiveScope): OperatorPage {
   const raw = v.settings;
   const s =
     fields(raw, 'modes,paused,cap,refundCap,discountBps,quietStart,quietEnd') &&
-    fields(raw.modes, 'reply,order,courier,refund,supplier,staff')
-      ? { ...raw, modes: { ...raw.modes, status: 'watch', stock: 'watch' } }
+    (fields(raw.modes, 'reply,order,courier,refund,supplier,staff') ||
+      fields(
+        raw.modes,
+        'reply,order,courier,refund,supplier,staff,status,stock',
+      ))
+      ? {
+          ...raw,
+          modes: {
+            status: 'watch',
+            stock: 'watch',
+            payment: 'watch',
+            ...raw.modes,
+          },
+        }
       : raw;
   if (
     !fields(s, 'modes,paused,cap,refundCap,discountBps,quietStart,quietEnd') ||
@@ -118,7 +131,7 @@ export function parseOperatorPage(v: unknown, scope: LiveScope): OperatorPage {
       (w.kind !== 'discount' && !Object.hasOwn(operatorTasks, w.kind)) ||
       typeof w.state !== 'string' ||
       !Object.hasOwn(workStates, w.state) ||
-      !['order', 'chat', 'member', 'supplier', 'stock'].includes(
+      !['order', 'chat', 'member', 'supplier', 'stock', 'payment'].includes(
         String(w.subject),
       ) ||
       typeof w.subject !== 'string' ||

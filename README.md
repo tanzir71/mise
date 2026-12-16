@@ -52,7 +52,7 @@ The design stays calm: monochrome surfaces, clear amounts, visible status and co
 
 Sending a message is a hand-off you control: open the other app, copy the message, or mark it done yourself. Opening WhatsApp does not pretend a message was sent. Financial actions need an explicit confirmation, and recorded history keeps corrections traceable.
 
-The [Operator preview](docs/operator-permissions.md) lets a shop choose when an agent must ask for permission, how much it can spend and when it must stay quiet. A person can take over any held chat or order. The optional [remote MCP server](docs/mcp-server.md) can read chats, prepare replies for a person to send, turn chats into orders and record stock changes. Each outlet chooses which actions need approval.
+The [Operator preview](docs/operator-permissions.md) lets a shop choose when an agent must ask for permission, how much it can spend and when it must stay quiet. A person can take over any held chat or order. The optional [remote MCP server](docs/mcp-server.md) can read chats, prepare replies for a person to send, turn chats into orders, record stock changes, match receipts and prepare courier and supplier requests. Each outlet chooses which actions need approval.
 
 ## Where the build stands
 

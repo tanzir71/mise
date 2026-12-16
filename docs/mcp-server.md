@@ -1,6 +1,6 @@
 # Connect a remote operator
 
-The optional M52 preview connects one operator to one outlet. It can read chats, ask for help, prepare replies, create and advance orders, and record stock movements. A person sends prepared replies. Courier booking, payment matching and supplier drafts are still in development.
+The optional remote operator connects one agent to one outlet. It can read chats, ask for help, prepare replies, manage orders and stock, match observed payments and prepare courier requests and supplier drafts. A person sends messages and confirms bookings with the carrier.
 
 The service runs on a Node host chosen by the installation. The static site and the offline app do not contain this server or its credentials. Use a separate installation for testing.
 
@@ -37,6 +37,9 @@ Choose allowed tool names in `MISE_MCP_TOOLS`, separated by commas. Include the 
 | `mise:inbox` | `ask_human`, `hand_over`, `note` |
 | `mise:orders` | `create_order`, `confirm_order`, `update_order_status` |
 | `mise:stock` | `update_stock` |
+| `mise:courier` | `book_courier` |
+| `mise:payments` | `match_payment` |
+| `mise:suppliers` | `draft_supplier_order` |
 | `mise:undo` | `undo` |
 
 Run `pnpm --filter @mise/mcp operator add`. Each new key lasts 30 days. The shop database receives its SHA-256 fingerprint. Only the private grants file stores the original key. A pending assignment cannot authorize a request. If the enrollment response is lost, retry the same command with the same private file. Use `pnpm --filter @mise/mcp operator revoke` with the same identity and outlet to disable it. Revoke before changing outlet, issuer or scope. Stop the server if the private file is lost and disable the affected agent in the installation’s backend.
@@ -70,6 +73,14 @@ The shop controls new orders, order progress and stock independently. Older inst
 3. Use the stock item ID, revision and unit from the queue. Choose `count` to set a balance, `received` to add, or `used` or `waste` to subtract. Quantities allow up to three decimal places. No stock change records a payment.
 4. In Ask mode, wait for an Inbox decision and repeat the approved request unchanged. A new permission, a human edit or a changed source can invalidate it. To reverse an untouched action, call `undo` with a fresh request ID and the original request ID. Reversing creation cancels the unpaid order. Stock undo is limited to 24 hours. The history retains both events.
 
+## Match a payment or prepare a handoff
+
+**Match recorded payments** starts in Watch. A shop can allow matching independently of refunds. With permission, `next_tasks` returns up to 20 unmatched observations with up to five candidate receipts each. Compare the timing, amount, currency and method. If the match is unclear, ask a person. Use `match_payment` with the observation and receipt IDs, observation revision, receipt kind and both fingerprints. The operation links an existing paid order, counter sale or khata payment. Undo reopens the source task. Neither operation changes a financial posting.
+
+**Supplier orders** uses the linked item and supplier revisions from `supplierItems`. Call `draft_supplier_order` with the quantity and quoted unit price. The shop limit covers the whole quote. A person can edit or copy the resulting Inbox message and confirm sending it. This creates no purchase or stock movement.
+
+**Book riders and couriers** accepts a delivery order, current revision, carrier name, currency and quoted fee. The result `manual_booking` means one request is ready in Inbox. A person checks the order, copies the details, sends them to the chosen courier and verifies the consignment. The order stays at its current stage until the shop confirms progress. Carrier form automation and consignment readback belong to M60. The operator can withdraw either unsent handoff until a person acts.
+
 ## Reproduce the local Inspector check
 
 The [official Inspector](https://modelcontextprotocol.io/docs/tools/inspector) check uses synthetic accounts, a temporary loopback OAuth issuer, one-use PKCE codes, the real HTTP service, the shared command handler and the PostgreSQL migrations. Its OAuth state is separate from personal logins. The installed Inspector version requires a compatible Node release such as 24.22.1 or later in the 24 series. Install the test tools in an ignored directory on a supported platform.
@@ -78,7 +89,7 @@ The [official Inspector](https://modelcontextprotocol.io/docs/tools/inspector) c
 New-Item -ItemType Directory -Force .private/m52-inspector
 pnpm --dir .private/m52-inspector add --ignore-workspace @modelcontextprotocol/inspector@2.19.0 node-pty@1.1.0
 $env:MISE_INSPECTOR_CLI = (Resolve-Path .private/m52-inspector/node_modules/@modelcontextprotocol/inspector/clients/launcher/build/index.js).Path
-pnpm test tests/remote-mcp.test.ts tests/remote-operator.test.ts tests/remote-shop.test.ts
+pnpm test tests/remote-mcp.test.ts tests/remote-operator.test.ts tests/remote-shop.test.ts tests/remote-dispatch.test.ts
 ```
 
-Without that environment variable, the direct HTTP and database tests still run. [Transport verification](mcp-transport-verification.json) and [order and stock verification](mcp-shop-verification.json) record the Inspector runs. Real client accounts, public hosting, an installation’s OAuth provider and its message delivery channel remain installation-specific.
+Without that environment variable, the direct HTTP and database tests still run. [All 18 tools](mcp-verification.json), [orders and stock](mcp-shop-verification.json) and [transport](mcp-transport-verification.json) have separate Inspector records. Real client accounts, public hosting, an installation’s OAuth provider and its message delivery channel remain installation-specific.

@@ -19,6 +19,9 @@ export const actions = [
   'confirm_order',
   'update_order_status',
   'update_stock',
+  'book_courier',
+  'draft_supplier_order',
+  'match_payment',
 ];
 export const fingerprint = (value: string) =>
   createHash('sha256').update(value).digest('hex');
@@ -68,7 +71,12 @@ export async function remoteOperatorFixture() {
             refund: 'watch',
             supplier: 'watch',
             staff: 'watch',
-            ...(grants && { status: 'watch', stock: 'watch', ...grants }),
+            ...(grants && {
+              status: 'watch',
+              stock: 'watch',
+              payment: 'watch',
+              ...grants,
+            }),
           },
           paused: false,
           cap: 1000,

@@ -1,5 +1,10 @@
 import { beforeAll, beforeEach, afterAll, expect, it } from 'vitest';
 import { mcpFixture } from './remote-mcp-fixture';
+import {
+  paymentArgs,
+  supplierArgs,
+  bookingArgs,
+} from './remote-dispatch-fixture';
 import { shopData, stockArgs, orderArgs } from './remote-shop-fixture';
 import { actions, request } from './remote-operator-fixture';
 import { readFile } from 'node:fs/promises';
@@ -159,8 +164,15 @@ it('returns literal chat data and wakes a bounded poll on changes, timeout or re
 }, 20000);
 
 if (process.env.MISE_INSPECTOR_CLI)
-  it('MCP Inspector authenticates with PKCE, lists tools, completes chat, order and stock actions and refuses limit violations', async () => {
-    await shopData(host.f);
+  it('MCP Inspector authenticates with PKCE, lists tools, completes the outlet cycle with all 18 tools listed and refuses limit violations', async () => {
+    await shopData(host.f, {
+      order: 'alone',
+      status: 'alone',
+      stock: 'alone',
+      payment: 'alone',
+      supplier: 'alone',
+      courier: 'alone',
+    });
     const list = await host.inspect();
     expect(host.issued).toBe(1);
     expect(list.tools.map((t: { name: string }) => t.name).sort()).toEqual(
@@ -193,7 +205,7 @@ if (process.env.MISE_INSPECTOR_CLI)
         })
       ).isError,
     ).toBe(true);
-    const args = orderArgs(host.f.chat);
+    const args = { ...orderArgs(host.f.chat), phone: '+8801712345678' };
     const over = { ...args, deliveryFee: 301 };
     expect((await host.inspect('create_order', over)).isError).toBe(true);
     const order = (await host.inspect('create_order', args)).structuredContent;
@@ -212,6 +224,26 @@ if (process.env.MISE_INSPECTOR_CLI)
         })
       ).structuredContent,
     ).toMatchObject({ revision: 3, status: 'kitchen_seen' });
+    const draft = supplierArgs();
+    expect(
+      (await host.inspect('draft_supplier_order', draft)).structuredContent,
+    ).toMatchObject({ state: 'draft' });
+    expect(
+      (await host.inspect('book_courier', bookingArgs(order.recordId, 3)))
+        .structuredContent,
+    ).toMatchObject({ state: 'manual_booking' });
+    const pay = await paymentArgs(host.f);
+    const inbox = await host.inspect('next_tasks');
+    expect(inbox.structuredContent.payments).toMatchObject([
+      { id: pay.paymentId, targets: [{ id: pay.targetId }] },
+    ]);
+    expect(
+      (await host.inspect('match_payment', pay)).structuredContent,
+    ).toMatchObject({ state: 'matched' });
+    expect(
+      (await host.inspect('undo', { ...request(), originalId: pay.requestId }))
+        .structuredContent,
+    ).toMatchObject({ state: 'undone' });
     const move = stockArgs();
     expect(
       (await host.inspect('update_stock', move)).structuredContent,
@@ -220,6 +252,44 @@ if (process.env.MISE_INSPECTOR_CLI)
       (await host.inspect('undo', { ...request(), originalId: move.requestId }))
         .structuredContent,
     ).toMatchObject({ onHand: 2 });
+    expect((await host.inspect('ping')).structuredContent).toMatchObject({
+      paused: false,
+    });
+    const changed = await host.inspect('wait_for_work', {
+      cursor: queue.structuredContent.cursor,
+      timeout: 5,
+    });
+    expect(changed.structuredContent.cursor).not.toBe(
+      queue.structuredContent.cursor,
+    );
+    const another = request().requestId;
+    await host.f.addChat(another);
+    const hold = await host.inspect('reply', {
+      ...host.f.reply(),
+      chatId: another,
+    });
+    expect(hold.structuredContent.state).toBe('waiting');
+    expect(
+      (
+        await host.inspect('hand_over', {
+          ...request(),
+          holdId: hold.structuredContent.id,
+          note: 'Please check the chat.',
+        })
+      ).structuredContent.state,
+    ).toBe('in_inbox');
+    expect(
+      (
+        await host.inspect('ask_human', {
+          ...request(),
+          question: 'Is the shop open?',
+        })
+      ).structuredContent.state,
+    ).toBe('in_inbox');
+    expect(
+      (await host.inspect('note', { ...request(), note: 'Handover recorded.' }))
+        .structuredContent.state,
+    ).toBe('in_inbox');
     const m = (
       await host.f.db.query<{ m: number }>(
         "select extract(hour from t)::int*60+extract(minute from t)::int m from (select now() at time zone 'Asia/Dhaka' t) z",
@@ -231,4 +301,5 @@ if (process.env.MISE_INSPECTOR_CLI)
       (await host.inspect('end_shift', request())).structuredContent.state,
     ).toBe('ended');
     expect(host.issued).toBe(1);
+    expect([...host.inspected].sort()).toEqual([...actions].sort());
   }, 90000);

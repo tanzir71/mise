@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- The [MCP server](docs/mcp-server.md) now exposes all 18 operator tools. Payment matching links an existing receipt and leaves balances unchanged. Supplier drafts and manual courier requests go to Inbox for a person to send.
 - The [remote operator](docs/mcp-server.md) can turn chats into unpaid orders, confirm orders, advance fulfilment and adjust stock. Shops control each permission and can review or reverse changes. Existing installations start with order progress and stock in Watch.
 - The opt-in [remote operator server](docs/mcp-server.md) supports OAuth sign-in, outlet-specific keys, shifts, bounded waiting, chat review, prepared replies, Inbox questions, handover and undo. Owners can revoke a connector without restarting the server.
 - [Operator permissions](docs/operator-permissions.md) add Watch, Ask and Alone for each task. An owner or assigned manager can set outlet limits, review proposals in Inbox and take over a chat or order. The preview starts paused and requires an installation’s own backend.

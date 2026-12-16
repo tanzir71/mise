@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (operator payments and handoffs). Give matching its own Watch permission. Require current source and receipt fingerprints, exact method, amount and currency, and a unique link to a recorded payment. Undo removes only the link. Prepare supplier messages and courier requests through the existing Inbox delivery controls. A manual request stays unconfirmed until a person checks with the courier. Reserve carrier form automation and consignment readback for M60.
+
 - 2026-12-16 (remote shop changes). Use separate grants for creating orders, progressing orders and adjusting stock. Older permissions imply Watch for the two added controls. Derive prices, units and status transitions from the scoped shop snapshot with the app’s command functions. Under lock, check the snapshot again, consume one exact Inbox decision and commit the agent event and receipt together. A repeated request returns that receipt. An untouched unpaid order can be cancelled through undo. Each installation chooses its own connector and permissions.
 
 - 2026-12-16 (remote operator transport). Host the official TypeScript MCP SDK on a separate Node service behind HTTPS. Each installation supplies an OAuth 2.1 issuer, validates access tokens for the specific resource and binds each subject and client to a revocable outlet key. Keep owner sessions in the enrollment process and privileged API credentials in the commands function. A prepared reply goes to the owner’s Inbox for manual delivery. M52 remains open for order, courier, payment, stock and supplier commands.

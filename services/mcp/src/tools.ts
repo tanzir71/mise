@@ -127,6 +127,43 @@ export const tools = {
       note: z.string().max(500),
     },
   ),
+  book_courier: tool(
+    'mise:courier',
+    'Request manual courier booking for a confirmed delivery. Provide the carrier and quoted fee in minor units. A person must send the request and verify the consignment. The result never confirms a carrier booking.',
+    {
+      ...orderRef,
+      carrier: z.string().trim().min(1).max(80),
+      currency: z.string().regex(/^[A-Z]{3}$/),
+      fee: z.number().int().nonnegative().safe(),
+    },
+  ),
+  match_payment: tool(
+    'mise:payments',
+    'Link one unmatched observation to an existing recorded order, counter or credit receipt from the current queue. Check both fingerprints. This cannot post or settle money.',
+    {
+      ...receipt,
+      paymentId: id,
+      revision: z.number().int().nonnegative().safe(),
+      fingerprint: cursor,
+      targetKind: z.enum(['order', 'sale', 'credit']),
+      targetId: id,
+      targetFingerprint: cursor,
+    },
+  ),
+  draft_supplier_order: tool(
+    'mise:suppliers',
+    'Prepare a supplier message for human review and delivery using a linked stock item and quoted unit price in minor units. No purchase is posted.',
+    {
+      ...receipt,
+      supplierId: id,
+      supplierRevision: revision,
+      itemId: id,
+      itemRevision: revision,
+      currency: z.string().regex(/^[A-Z]{3}$/),
+      quantity: z.number().int().min(1).max(10000),
+      unitPrice: z.number().int().positive().safe(),
+    },
+  ),
   ask_human: tool(
     'mise:inbox',
     'Ask a person a question in Inbox. The answer grants no command authority.',
@@ -143,7 +180,7 @@ export const tools = {
   }),
   undo: tool(
     'mise:undo',
-    'Withdraw an open reply, question or note. Reverse your unchanged order or stock action under the current shop permissions.',
+    'Withdraw your untouched message, question, note or booking request. Reverse your unchanged order, stock or payment match under the current shop permissions.',
     { ...receipt, originalId: id },
   ),
 };

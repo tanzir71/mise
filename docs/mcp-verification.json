@@ -1,0 +1,260 @@
+{
+  "milestone": "M52",
+  "complete": true,
+  "scope": "18 operator tools with installation-owned OAuth, per-outlet controls, manual courier requests, supplier drafts and payment matching",
+  "base": "943c1315c1bd8e9f7c7b3bdb9fe41ec059b39c4c",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "271bf8f75638098048eef234be52ad554702cd92d662ffc74bca782550f7cc7b"
+    },
+    {
+      "path": "README.md",
+      "sha256": "284c041a750edbc1d56817ee85fb0dccc2c38bef28fff10b17d745bf51b019d6"
+    },
+    {
+      "path": "docs/mcp-server.md",
+      "sha256": "00b2ae772acf6387bfa94bff2d11698e720b17b190f7eaf59e2a7bc1546d552d"
+    },
+    {
+      "path": "docs/operator-permissions.md",
+      "sha256": "842d5240d918b70a5fcdff38ffd07438f5842c5043b091a99d8e2c9179ac7d16"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "a281c86ef6b0ba9f32d8d1aa4372ac5e2ead4de9d53f762105fe9959745f02d1"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "5e594f2c1ff5d35e947102d816025e1f9ad9cbf983c432051c5e46f8d90777e6"
+    },
+    {
+      "path": "packages/core/operator-policy.ts",
+      "sha256": "21a161ec11ae1dd421d13133279c092208b97606864157c9dbce640e2325d0e5"
+    },
+    {
+      "path": "services/mcp/src/access.ts",
+      "sha256": "6c6b436c77498edfaaf83687d486bf82d69f2761a888f2b7219b3d86b2e3908a"
+    },
+    {
+      "path": "services/mcp/src/tools.ts",
+      "sha256": "cdad47e24a37ff76acbd320a44386a903d699f8975a758fc440a9424e278b3f7"
+    },
+    {
+      "path": "supabase/migrations/20261216001842_operator_dispatch_and_matching.sql",
+      "sha256": "56bbbf1e3878c1a263e6c519621050a84404b876772fb6bfae92a089108a00a9"
+    },
+    {
+      "path": "tests/e2e/operator-permissions.spec.ts",
+      "sha256": "c144441af910a06b498662cb4451c9d4a02d2df5ce138d1cf8db63b8476144d4"
+    },
+    {
+      "path": "tests/remote-dispatch-fixture.ts",
+      "sha256": "ca5ac551939f9c0a515210bcec90c7e8ad99d1a37be563fc6545f13a992fee2f"
+    },
+    {
+      "path": "tests/remote-dispatch.test.ts",
+      "sha256": "7d217c119493bea9dd41e37a793eaf1fb4b4ee7959679ebdecd68422859e87c8"
+    },
+    {
+      "path": "tests/remote-mcp-fixture.ts",
+      "sha256": "3aae2dcb1740af8888958fed601e34a3979e217d3bbdf611c16ac5f8be14646d"
+    },
+    {
+      "path": "tests/remote-mcp.test.ts",
+      "sha256": "e4b7c2e8dafd2a070511c342a63db4ae32bf9afaf8caeaef96434d8f8cd64e97"
+    },
+    {
+      "path": "tests/remote-operator-fixture.ts",
+      "sha256": "c38c47ad0308463afc79357cb6de329cad2dedb48e64165c63f980aaddb70e9e"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "serverBuild": true,
+    "artifactScan": true,
+    "sdk": "1.32.2",
+    "inspector": "2.19.0",
+    "tools": [
+      "start_shift",
+      "end_shift",
+      "ping",
+      "next_tasks",
+      "wait_for_work",
+      "read_chat",
+      "reply",
+      "create_order",
+      "confirm_order",
+      "update_order_status",
+      "update_stock",
+      "book_courier",
+      "match_payment",
+      "draft_supplier_order",
+      "ask_human",
+      "hand_over",
+      "note",
+      "undo"
+    ],
+    "unit": {
+      "passed": 510,
+      "files": [
+        "tests/activity.test.ts",
+        "tests/cloud-command-remote.test.ts",
+        "tests/cloud-commands.test.ts",
+        "tests/command-account.test.ts",
+        "tests/command-audit.test.ts",
+        "tests/commands-handler.test.ts",
+        "tests/desk-task-pages.test.ts",
+        "tests/flags.test.ts",
+        "tests/inbox-commands.test.ts",
+        "tests/operator-permissions.test.ts",
+        "tests/orders.test.ts",
+        "tests/owner-task-session.test.ts",
+        "tests/owner-tasks.test.ts",
+        "tests/payment-source-recovery.test.ts",
+        "tests/payment-source-session.test.ts",
+        "tests/payment-sources.test.ts",
+        "tests/remote-dispatch.test.ts",
+        "tests/remote-mcp.test.ts",
+        "tests/remote-operator.test.ts",
+        "tests/remote-shop.test.ts",
+        "tests/shop-records.test.ts",
+        "tests/stock.test.ts",
+        "tests/tenant-foundation.test.ts"
+      ],
+      "reportSha256": "ccfb3a63abf96c000c501455545be1605fb589ceedd7bf4b94ea003af6bf01cd",
+      "permissions": 8,
+      "remote": [
+        "binds a supplier draft to the quote, stock link and recipient and withdraws an untouched task",
+        "queues one manual booking for a confirmed delivery without claiming dispatch or overwriting status",
+        "links an observation once, never posts money, and reopens the original task on undo",
+        "rejects a voided receipt even after review, and does not offer a wrong amount",
+        "keeps legacy settings, limited keys and paused outlets from performing new work",
+        "rejects a changed supplier link and a stale handover without consuming approval",
+        "uses resource metadata, verifies the access token audience and scopes, and fails closed on key removal",
+        "keeps pending credentials inactive and retries lost enrollment and revocation results without issuing a second key",
+        "returns literal chat data and wakes a bounded poll on changes, timeout or revocation",
+        "MCP Inspector authenticates with PKCE, lists tools, completes the outlet cycle with all 18 tools listed and refuses limit violations",
+        "allows only the verified owner to issue a scoped key and never stores or returns its raw value",
+        "starts, reads only its chats, awaits an exact human decision and queues one manual reply",
+        "withdraws open notes once, preserves handover and rejects key use after revocation",
+        "respects live quiet hours, checks timeout bounds and rolls a failed reply back with the approval",
+        "the server-only command route transmits a hash and hides backend details",
+        "follows restaurant status rules without skipping a step",
+        "follows online_shop status rules without skipping a step",
+        "follows corner_shop status rules without skipping a step",
+        "follows food_stall status rules without skipping a step",
+        "rechecks exact Ask details and rejects changed requests, limits, prices and other outlets",
+        "cancels an untouched operator order without deleting its audit trail",
+        "blocks concurrent edits, negative stock, stale snapshots and revoked keys",
+        "treats a manual edit as a handover and respects a declined stock review",
+        "creates a scoped cash order once and reverses only the newest unchanged status",
+        "records a fractional stock movement, replays it safely and restores the count exactly once"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "operatorCases": 4,
+        "screenshots": [
+          {
+            "mode": "operator-permissions",
+            "width": 360,
+            "sha256": "af3c40c11214c541d0c779750e1415fa0772042828e62ad1d05f56d838a921e9"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 390,
+            "sha256": "99a75179b990e17767b605423b773fcea819f2182a42ed09c8cf00c5eb60e28a"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 768,
+            "sha256": "aa7c33ba46c3c9b8046f7f6e154e28c1b4915e8b985c6b1a5d9b5b634d68308d"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1024,
+            "sha256": "ef54b751b8653b4ba2e71df4c880737dc7d572087e02d61b2137854a7c9fbf41"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1440,
+            "sha256": "160cda9e56cfd19b269dbb2ad85caec6a7b556ec017f5cf8c9939bd5240bfec5"
+          }
+        ],
+        "reportSha256": "c923c0316f6e668a272a35c2b9304f6bbe5a9e490d170bf6c8ffcfd6b06f62a0"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "activity.spec.ts",
+          "operator-permissions.spec.ts",
+          "owner-tasks.spec.ts"
+        ],
+        "operatorCases": 4,
+        "screenshots": [
+          {
+            "mode": "operator-permissions",
+            "width": 360,
+            "sha256": "7216c12c7409a4db2c1d1b68718255d51674ad164cbc781e9fbe5c5815ef7f88"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 390,
+            "sha256": "3ec90a4e7353f72c93a11e036ff864bbfc6890a3929fb9c8383d78c4d983a84a"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 768,
+            "sha256": "fd167bacd563c8d2870955e88fd30f7d9894351667625151b41c92ac2ebae85e"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1024,
+            "sha256": "cae5c1bf202243e465ba7aa281e17dabb514381d638a2c414a995e276c6f7057"
+          },
+          {
+            "mode": "operator-permissions",
+            "width": 1440,
+            "sha256": "eab20fa8bfcdd25e76eba0fb7e87be1b906dbc92afe1580744ec67f1d0419da9"
+          }
+        ],
+        "reportSha256": "8d31ee1483981768b197ec27573be585a5967bb5a1d56168171c96b8d519882f"
+      }
+    ],
+    "visualReportSha256": "f766b500278760b05c5bc1e9429ddb44f2f9c1b5c3d7066bdd2b6e3cdbdbf91b",
+    "references": [
+      "screens/mobile/M31 · Manager — Operator mode (Claude or Codex).png",
+      "screens/operator/Operator mode · AI agent runs service, people work alongside.png"
+    ],
+    "checks": [
+      "Invoke the official Inspector CLI against the real MCP transport with isolated OAuth state and a loopback authorization server. Verify S256 PKCE, a single token exchange and the full permitted tool list. Compare the actual successful calls with every allowed tool.",
+      "Read one chat, request an exact reply, allow it through the owner Inbox and prepare it once. Refuse quiet hours and a poll longer than 300 seconds. Create, confirm and advance an order. Reject a quote one minor unit above the cap. Adjust and undo a fractional stock change. Prepare a courier request and supplier draft. Match and undo a payment. Check the shift, wake the poll, hand over a hold, post a question and note, and end the shift.",
+      "Exercise all four order flows and exact reviews in local PostgreSQL. Reject stale snapshots, quote changes, negative stock, denied approvals and cross-outlet operations. Revoke access during polling, retry lost enrollment and revocation responses, reject changes and cross-outlet reads, roll back approval consumption with a failed receipt.",
+      "Verify payment matching leaves sales, credit entries and balances unchanged. Reject reused and voided receipts. Run existing app regressions on both hosting paths, including five Operator widths and automated accessibility checks."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Local test issuer, synthetic users, isolated PostgreSQL, Node and Chromium. No real client, hosted backend, customer delivery or provider changes. A person must send supplier messages and book with the courier. Automated carrier forms and consignment confirmation belong to M60."
+  }
+}

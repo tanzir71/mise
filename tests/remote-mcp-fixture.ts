@@ -237,6 +237,7 @@ export async function mcpFixture() {
       body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
     });
   }
+  const inspected = new Set<string>();
   async function inspect(name?: string, args: Record<string, unknown> = {}) {
     const cli = process.env.MISE_INSPECTOR_CLI;
     if (!cli) throw Error('Set the local Inspector CLI path for this check.');
@@ -338,6 +339,7 @@ export async function mcpFixture() {
           Object.keys(result).join(',') +
           ').',
       );
+    if (name && !result.isError) inspected.add(name);
     return result;
   }
   return {
@@ -350,6 +352,7 @@ export async function mcpFixture() {
     issuer,
     rpc,
     inspect,
+    inspected,
     oauthRequests,
     get issued() {
       return issued;

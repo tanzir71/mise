@@ -10,6 +10,9 @@ export const scopes = [
   'mise:undo',
   'mise:orders',
   'mise:stock',
+  'mise:courier',
+  'mise:payments',
+  'mise:suppliers',
 ] as const;
 export type Scope = (typeof scopes)[number];
 const secret = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
