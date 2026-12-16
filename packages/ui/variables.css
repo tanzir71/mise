@@ -17,7 +17,7 @@
   --positive:var(--positive-600); --warning:var(--warning-600); --negative:var(--negative-600); --info:var(--info-600);
 
   /* type */
-  --font-sans: "Geist", "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Geist", "Hind Siliguri", "Hind", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-bangla: "Hind Siliguri", "Geist", system-ui, sans-serif;
 

@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-16 (market packs). Use the supplied four market definitions and a neutral Other option. Treat named providers as setup examples, preserve the device’s Indonesian time zone on first setup and keep user-facing language separate from customer messages. Bundle Hind for Devanagari alongside Hind Siliguri for Bangla.
+
 - 2026-12-16 (website teaching). Limit the paired PC to one locally taught HTTPS board. Save structural paths after three distinct documents with new orders and a manual review of each page. Only the owner-selected fields are read. Keep the original site in view, check access on each read, and use Copy for manual entry. A three-field reading cannot safely invent item lines or supplier-specific status rules.
 
 - 2026-12-16 (guests). Follow the M21 definitions where the desktop and mobile illustrations differ. Join exact phones or saved profiles in the outlet view without changing orders or account balances. Keep affirmative outreach choices local and record stops in customer tags. Use the existing WhatsApp and Copy handoff. Confirm one recipient at a time and keep skips and pending work on the same device.

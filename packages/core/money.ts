@@ -3,7 +3,7 @@ const symbols: Record<string, string> = { BDT: '৳', INR: '₹', IDR: 'Rp', KES
 const minorDigits: Record<string, number> = { BDT: 2, INR: 2, IDR: 2, KES: 2, USD: 2 };
 export const currencyDigits = (currency: string): number => minorDigits[currency] ?? new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
 export function parseMoney(input: string, currency: string): number | null {
-  let value = input.trim().replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 0x09e6));
+  let value = input.trim().replace(/[০-৯०-९]/g, digit => String(digit.charCodeAt(0) - (digit.charCodeAt(0) >= 0x09e6 ? 0x09e6 : 0x0966)));
   for (const prefix of [symbols[currency], currency].filter(Boolean)) if (value.startsWith(prefix)) { value = value.slice(prefix.length).trim(); break; }
   if (currency === 'IDR') {
     const parts = value.split(',');

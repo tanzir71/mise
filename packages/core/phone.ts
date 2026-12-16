@@ -2,7 +2,7 @@ import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js'
 import type { MarketCode } from './packs';
 
 export function normalisePhone(input: string, market: MarketCode = 'BD'): string | null {
-  const text = input.replace(/[০-৯]/g, digit => String(digit.charCodeAt(0) - 0x09e6)).trim().replace(/^00/, '+');
+  const text = input.replace(/[০-৯०-९]/g, digit => String(digit.charCodeAt(0) - (digit.charCodeAt(0) >= 0x09e6 ? 0x09e6 : 0x0966))).trim().replace(/^00/, '+');
   try {
     const phone = parsePhoneNumberFromString(text, { defaultCountry: market === 'OTHER' ? undefined : market as CountryCode, extract: false });
     return phone?.isPossible() ? phone.number : null;

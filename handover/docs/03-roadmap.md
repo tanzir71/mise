@@ -259,6 +259,7 @@ Spec: `phases/phase-6-advanced.md`
 - [x] **M64** Teach-a-website (extension point-and-click recipes) · L · T3
   - [Teach a website](../../docs/website-reader.md) and [local checks](../../docs/website-reader-verification.json) cover three reviewed sample pages, a saved PC layout and reading each card on the visible page. The extension starts with automatic reads off. Hand-enter orders on unsupported sites.
 - [ ] **M65** More market packs + full Bangla UI option · M · T1
+  - [Market setup](../../docs/market-guide.md) and [local checks](../../docs/market-guide-verification.json) cover Bangladesh, Indonesia, India, Kenya and Other, including offline script fonts and regional number input. Full Bangla interface coverage remains open.
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 
 ## Rollout cadence

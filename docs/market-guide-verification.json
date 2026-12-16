@@ -1,0 +1,270 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Market selection, regional numerals, script fonts and local settings",
+  "base": "00f8144f0de4fb5067a814225547aec612477c90",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "41e70e7ec5f7469a4ccddab5bb6548e624d8499194842a75942f914e23fd90ff"
+    },
+    {
+      "path": "README.md",
+      "sha256": "b1b3bb7239a9f91a7d0cae0e61907610630c17a27426c56edde42c1349ee8760"
+    },
+    {
+      "path": "apps/web/src/MarketGuide.tsx",
+      "sha256": "51c5ad0ed600f68174e5710645ef2c15e116aaef9b1ce2e9184da60124a53522"
+    },
+    {
+      "path": "apps/web/src/Onboarding.tsx",
+      "sha256": "73b6d3bb071f07b97426025b94c55d0d1f117bbdd1bb5609de4832d61488f542"
+    },
+    {
+      "path": "apps/web/src/Settings.tsx",
+      "sha256": "91603eff4b7cef6eab95ed3a66d262da59ab5b5495a20ffcfa7d301d5661b92a"
+    },
+    {
+      "path": "apps/web/src/market-guide.css",
+      "sha256": "85cd352c512f08491c63dcbdca4fd13e918367f1a3d1e3e76c8020160e0c1b67"
+    },
+    {
+      "path": "docs/market-guide.md",
+      "sha256": "1b9ebe316fd6c85a4c9651214c7dcc3cf788a7d35e2303b2e35be0f8a296c9bb"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "cb1b20d7180c9bf92e427f76eb83847edbfc3f8fb94ba890d42559db35be202a"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "b07429a78b9e338306372e971be462c20f5dfab0ff45a544fe60c65ef3871fbb"
+    },
+    {
+      "path": "packages/core/market-guide.ts",
+      "sha256": "8e26ee87788fe743a7a7537bab6c735f30e2079b08469ca00a018c36f7025551"
+    },
+    {
+      "path": "packages/core/money.ts",
+      "sha256": "e6ebf513c849a81d7c9fca1dc8a04feec5b6ea0ffce52e27ab3b4b6c19599222"
+    },
+    {
+      "path": "packages/core/packs.ts",
+      "sha256": "dee7314bdc307b67df43e145cb403b2cd035983ba54504962211cb5db80461c6"
+    },
+    {
+      "path": "packages/core/phone.ts",
+      "sha256": "1e5ed4b514c3780b4c3f29814dce84f4fec6af201597527165531e179abaaee3"
+    },
+    {
+      "path": "packages/ui/fonts.css",
+      "sha256": "23996ad227b4ffdff56c7736f99459f6f525058ad671275bb9d316bc55464b3e"
+    },
+    {
+      "path": "packages/ui/package.json",
+      "sha256": "c60a48d35d9ea7a8f0d61e067f5d9201d1011f7005eacc8b8cce89945cf95d00"
+    },
+    {
+      "path": "packages/ui/variables.css",
+      "sha256": "6daef6b5c53042ffb3e31768868dfb944347d98274ebf48be61cfce97b2db855"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "43d4ea78e3eceaa7128dc84f1d8efeca2d42da094b1dcb9512ef9aa03c07eb83"
+    },
+    {
+      "path": "tests/e2e/markets.spec.ts",
+      "sha256": "3a27b71d2d5e0a61ca91616db10851a910d7f66456c025808a3d7fcd4eecd7f7"
+    },
+    {
+      "path": "tests/market-guide.test.ts",
+      "sha256": "db8e1420ef17ab0414f12539a1c0df9dbf2abd0155cdc4ed73163be7bf07f990"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 166,
+      "files": [
+        "tests/catalogue.test.ts",
+        "tests/customer-khata.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff.test.ts",
+        "tests/market-guide.test.ts",
+        "tests/order-db.test.ts",
+        "tests/orders.test.ts",
+        "tests/portal-recipe.test.ts",
+        "tests/public-phone.test.ts",
+        "tests/pwa-control.test.ts",
+        "tests/sales.test.ts",
+        "tests/setup-core.test.ts",
+        "tests/site-recipe.test.ts"
+      ],
+      "reportSha256": "2e5ea02d8f46af66aed93045691e43bb0d0263024e81dcd2dc9743917b4e50d0",
+      "markets": [
+        "BD previews the same currency, local item and phone defaults the shop saves",
+        "ID previews the same currency, local item and phone defaults the shop saves",
+        "IN previews the same currency, local item and phone defaults the shop saves",
+        "KE previews the same currency, local item and phone defaults the shop saves",
+        "keeps the detected Indonesian region and avoids carrying it to other markets",
+        "other markets have neutral examples and no Kenya-specific channels",
+        "reads Devanagari and Bangla numerals without changing stored amounts or numbers"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "catalogue.spec.ts",
+          "counter.spec.ts",
+          "markets.spec.ts"
+        ],
+        "marketCases": 5,
+        "screenshots": [
+          {
+            "mode": "markets",
+            "width": 360,
+            "sha256": "8e0bc280e9275d6e39f5eb601961a4da3066a7eaab671a5c8b18a678062e9202"
+          },
+          {
+            "mode": "markets",
+            "width": 390,
+            "sha256": "6751f9a52494ddbec8afb7feb4d8e45b1fac5c69003e425974e4c84675f7c180"
+          },
+          {
+            "mode": "markets",
+            "width": 768,
+            "sha256": "6f34ccfb1680fb110c99cc252717ebfeddb610c5ec111fbe000e3532f8bb76b7"
+          },
+          {
+            "mode": "markets",
+            "width": 1024,
+            "sha256": "3aa4e9d595fe154b5ddbf05fb14506053912ba62261eab34e1f8a0474f28b7df"
+          },
+          {
+            "mode": "markets",
+            "width": 1440,
+            "sha256": "403ec9024c141bad6de43e2b69041789720e8226aea37aa96af156e4bddecd0e"
+          },
+          {
+            "mode": "market-details",
+            "width": 360,
+            "sha256": "c0cbafb614ec2bf85115beb684cc1b78ebb8b642ae5de56806373d565e60f573"
+          },
+          {
+            "mode": "market-details",
+            "width": 390,
+            "sha256": "b072147bfdb141a9b091a65c77e42051b7769472096383b0e2fde952a7559f78"
+          },
+          {
+            "mode": "market-details",
+            "width": 768,
+            "sha256": "2ac4ecd0858f6a87d38488f57f44497e04315cac46682c63938d9f475af8048f"
+          },
+          {
+            "mode": "market-details",
+            "width": 1024,
+            "sha256": "39c6449242e479a5374e1008f636eae6efe9047bf317dd3bedc8486e94ad89f7"
+          },
+          {
+            "mode": "market-details",
+            "width": 1440,
+            "sha256": "ac87ec17a50d4cdcd33e003681aeedaf57e6eb5f8e3b826bba8c8a6db5f1800d"
+          }
+        ],
+        "reportSha256": "45c329812c5775ed850fd420d69491a60a50fb5bdd1a28c92083063885f60418"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "catalogue.spec.ts",
+          "counter.spec.ts",
+          "markets.spec.ts"
+        ],
+        "marketCases": 5,
+        "screenshots": [
+          {
+            "mode": "markets",
+            "width": 360,
+            "sha256": "8e0bc280e9275d6e39f5eb601961a4da3066a7eaab671a5c8b18a678062e9202"
+          },
+          {
+            "mode": "markets",
+            "width": 390,
+            "sha256": "6751f9a52494ddbec8afb7feb4d8e45b1fac5c69003e425974e4c84675f7c180"
+          },
+          {
+            "mode": "markets",
+            "width": 768,
+            "sha256": "6f34ccfb1680fb110c99cc252717ebfeddb610c5ec111fbe000e3532f8bb76b7"
+          },
+          {
+            "mode": "markets",
+            "width": 1024,
+            "sha256": "3aa4e9d595fe154b5ddbf05fb14506053912ba62261eab34e1f8a0474f28b7df"
+          },
+          {
+            "mode": "markets",
+            "width": 1440,
+            "sha256": "403ec9024c141bad6de43e2b69041789720e8226aea37aa96af156e4bddecd0e"
+          },
+          {
+            "mode": "market-details",
+            "width": 360,
+            "sha256": "c0cbafb614ec2bf85115beb684cc1b78ebb8b642ae5de56806373d565e60f573"
+          },
+          {
+            "mode": "market-details",
+            "width": 390,
+            "sha256": "b072147bfdb141a9b091a65c77e42051b7769472096383b0e2fde952a7559f78"
+          },
+          {
+            "mode": "market-details",
+            "width": 768,
+            "sha256": "2ac4ecd0858f6a87d38488f57f44497e04315cac46682c63938d9f475af8048f"
+          },
+          {
+            "mode": "market-details",
+            "width": 1024,
+            "sha256": "39c6449242e479a5374e1008f636eae6efe9047bf317dd3bedc8486e94ad89f7"
+          },
+          {
+            "mode": "market-details",
+            "width": 1440,
+            "sha256": "ac87ec17a50d4cdcd33e003681aeedaf57e6eb5f8e3b826bba8c8a6db5f1800d"
+          }
+        ],
+        "reportSha256": "a0a11cb6d74f4695a16b7192f7aa26221b7829b6d7fd3df512271e5655dd3c68"
+      }
+    ],
+    "visualReportSha256": "df47af600cd267e1647058f06a1a24b7b9c141c82e29c677e0e1ffe1e207fe93",
+    "references": [
+      "portfolio/Behance · 15 Markets.png",
+      "screens/mobile/M33 · Owner — Getting started (onboarding on a phone).png"
+    ],
+    "checks": [
+      "Test all five choices with localized currency examples, regional times and normalized owner numbers.",
+      "Reopen market details offline, confirm the local script fonts load, and verify the generic scan prompt.",
+      "Check the setup cards and details at five widths with automated accessibility checks on both base paths."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "limits": "Pack names are setup examples. No providers were connected. The full Bangla interface is a separate part of M65."
+  }
+}

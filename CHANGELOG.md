@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Market setup](docs/market-guide.md) previews local currency formats and services, keeps the shop’s Indonesian time zone, and supports Devanagari phone and money input.
 - [Teach a website](docs/website-reader.md) lets a paired shop PC learn an order board from three reviewed samples and read future orders on that page.
 - [Guests](docs/guests.md) groups orders by exact phone number, records contact choices and saves one-at-a-time win-back progress.
 - [Performance](docs/performance.md) shows recorded activity by role, marks rush hours and checks staff permissions on each personal report.

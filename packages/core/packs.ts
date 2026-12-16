@@ -6,7 +6,7 @@ export type MessageLanguage = 'en' | 'bn' | 'both';
 export const businessPacks = source.business;
 export const marketPacks = {
   ...source.market,
-  OTHER: { ...source.market.KE, 'market/name': 'Other', 'market/city': '', 'currency/code': 'USD', 'currency/symbol': '$', 'money/grouping': 'thousands', 'lang/secondary': 'English', 'lang/code': 'en', 'lang/sample-item': 'Sample item', 'font/secondary': 'Geist', 'phone/cc': '', 'phone/format': '+ country code and number', timezone: 'UTC', 'pay/wallets': ['Cash'], 'pay/qr': 'Payment QR', 'address/style': 'Address and landmark', 'tax/name': 'Tax', 'delivery/aggregators': [], 'chat/apps': ['WhatsApp', 'calls'], 'courier/parcel': [], marketplace: [], 'calendar/events': [] },
+  OTHER: { ...source.market.KE, 'market/name': 'Other', 'market/city': '', 'currency/code': 'USD', 'currency/symbol': '$', 'money/grouping': 'thousands', 'lang/secondary': 'English', 'lang/code': 'en', 'lang/sample-item': 'Sample item', 'lang/scan-cta': 'Scan to order', 'font/secondary': 'Geist', 'phone/cc': '', 'phone/format': '+ country code and number', timezone: 'UTC', 'pay/wallets': ['Cash'], 'pay/qr': 'Payment QR', 'address/style': 'Address and landmark', 'tax/name': 'Tax', 'delivery/aggregators': [], 'chat/apps': ['WhatsApp', 'calls'], 'courier/parcel': [], marketplace: [], 'calendar/events': [] },
 };
 export function defaultMarket(timezone: string): MarketCode {
   if (timezone === 'Asia/Dhaka') return 'BD';
