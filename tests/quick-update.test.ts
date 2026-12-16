@@ -21,3 +21,25 @@ test('ambiguity, duplicate items, unsupported conversions and malformed or instr
   const ambiguous = quickUpdate('used 1 kg chick',[...context.items,duplicate],context.setup.outlet.id);expect(ambiguous.issues[0].candidates).toHaveLength(2);
   expect(quickUpdate('used 1 kg chicken',context.items,'other').issues[0].message).toContain('No active');expect(quickUpdate('used 1 kg chicken',[{...context.items[0],archivedAt:1}],context.setup.outlet.id).issues[0].message).toContain('No active');
 });
+
+test('Bangla quick updates show the reviewed quantities without changing the outlet', () => {
+  const { setup, items } = stockFixture();
+  const before = structuredClone(items);
+  const preview = quickUpdate('২ কেজি মুরগি ব্যবহার করেছি, ১০ লিটার তেল এসেছে', items, setup.outlet.id);
+  expect(preview.issues).toEqual([]);
+  expect(preview.changes.map(({name,reason,quantity,after})=>({name,reason,quantity,after}))).toEqual([
+    {name:'Chicken',reason:'used',quantity:2,after:18},
+    {name:'Oil',reason:'received',quantity:10,after:19},
+  ]);
+  expect(items).toEqual(before);
+});
+test('Bangla units convert exactly and invalid or ambiguous updates stay reviewable', () => {
+  const { setup, items } = stockFixture();
+  const preview = (text:string) => quickUpdate(text, items, setup.outlet.id);
+  expect(preview('মুরগি ৫০০ গ্রাম নষ্ট হয়েছে').changes[0]).toMatchObject({reason:'waste',after:19.5});
+  expect(preview('ডিম ২ হালি আছে').changes[0]).toMatchObject({reason:'count',after:8});
+  expect(preview('১ ডজন ডিম পেয়েছি').changes[0]).toMatchObject({reason:'received',after:60});
+  for (const text of ['৫ লিটার মুরগি এসেছে','মুরগি ৪০ কেজি ব্যবহার করেছি','তেল ২ লিটার এসেছে, তেল ১ লিটার নষ্ট','৫ কেজি মুরগি এসেছে ব্যবহার করেছি']) {
+    expect(preview(text).issues.length,text).toBeGreaterThan(0);
+  }
+});

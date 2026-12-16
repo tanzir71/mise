@@ -1,0 +1,295 @@
+{
+  "milestone": "M65",
+  "complete": false,
+  "scope": "Bangla stock controls, quick update phrases, supplier and backup controls",
+  "base": "f4c1dbe1e01b1924f1a186f1c6e829b693ebebe8",
+  "files": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "c9ca47c1e57250798ff0e5fd72b65468206a4e714b322c60d0128148f4178df7"
+    },
+    {
+      "path": "apps/web/src/BackupTools.tsx",
+      "sha256": "0a62ae1e6a7289b442941840a2219f50842952caa447a15b1c51f668e4426ae2"
+    },
+    {
+      "path": "apps/web/src/CustomerMessage.tsx",
+      "sha256": "fb1d0edcb3b040017938737239017b3acb343454a3419ba3b26db7e60c6ef7b6"
+    },
+    {
+      "path": "apps/web/src/ExportPrint.tsx",
+      "sha256": "3f3d70a441c134ab3498b96fe1ae1e766486680d34804ef044471c4bfb994858"
+    },
+    {
+      "path": "apps/web/src/Exports.tsx",
+      "sha256": "7ad71f64c90eb243d2b9f2d6442870ea55bae6a74f34b9d554ad678b584380c1"
+    },
+    {
+      "path": "apps/web/src/MessageHandoff.tsx",
+      "sha256": "d89eb53f91fe368ed66de247d53de9568c62334152ee0a803f771506f9d39ed2"
+    },
+    {
+      "path": "apps/web/src/PurchaseActionReview.tsx",
+      "sha256": "bcf23ea5e4c82ab716455d47fee9b865270747fefd2390d84e20d19296177ac4"
+    },
+    {
+      "path": "apps/web/src/Stock.tsx",
+      "sha256": "312b3959cfbefa5102c6fcaa1d77df4c925294220b819948b4106bd1d6526ad1"
+    },
+    {
+      "path": "apps/web/src/StockActionReview.tsx",
+      "sha256": "33f436d3d96f395a77547a0a418a0143fe418f7b301926cb3a0b242077ebf383"
+    },
+    {
+      "path": "apps/web/src/StockAdjustment.tsx",
+      "sha256": "b9fd8e587f04e2830b17a3741c0ffadd614afd9ebc5283cff0b58f7c8c2b75e4"
+    },
+    {
+      "path": "apps/web/src/StockCount.tsx",
+      "sha256": "0a94b0d184841f788ca44904938ac073c253fb2cecbc25b2f937fd329c5aba16"
+    },
+    {
+      "path": "apps/web/src/StockHistory.tsx",
+      "sha256": "9f534d7178666f3fd70db826e44000e78f69d085d872c8fa9f1824779b42a866"
+    },
+    {
+      "path": "apps/web/src/StockItemForm.tsx",
+      "sha256": "6461cb072a1f41cca8312c64006e2d8e5b9ecbd51924f89829caf057e583423e"
+    },
+    {
+      "path": "apps/web/src/StockQuickUpdate.tsx",
+      "sha256": "618a4d0ef969141601ac69836f2953df26c59776fff9384f069ce50d1dd9f1a8"
+    },
+    {
+      "path": "apps/web/src/StockReviewFacts.tsx",
+      "sha256": "827f3a19db5344a5ef187631c70cf84725c46ee8f8291d35044e20d8ab14261c"
+    },
+    {
+      "path": "apps/web/src/SupplierForm.tsx",
+      "sha256": "04fa27b76ae73613738187fa6d30ab414b49342875b7eab344642ce93e05eec3"
+    },
+    {
+      "path": "apps/web/src/SupplierHandoff.tsx",
+      "sha256": "389155143f1b44edc51cf7c1b2b1778e86af34471c7d82f7602c9740c4ef93a1"
+    },
+    {
+      "path": "apps/web/src/export-data.ts",
+      "sha256": "a5690fcf01e52c37735f62effcf16a5a8568d69fda895f95ab96f8159033cff9"
+    },
+    {
+      "path": "apps/web/src/i18n/labels.bn.json",
+      "sha256": "9cd1a38744372e94d67bd8c0aff9b359564c41ef06c52e2338c6d0dd3ab109e0"
+    },
+    {
+      "path": "docs/interface-language.md",
+      "sha256": "0d2947e90ed9c81a51da15d1251e3d140230997a6a224b2bdf3e1547eba6f248"
+    },
+    {
+      "path": "handover/DECISIONS.md",
+      "sha256": "bb8467ad9c74d83737936d197cc62dfd990fc9ea710373f0c6f013a07f083c25"
+    },
+    {
+      "path": "handover/docs/03-roadmap.md",
+      "sha256": "b8087628204a61159c34134ba5127cc2cffe3147890bcbd76e0755c12a510b7f"
+    },
+    {
+      "path": "packages/core/quickUpdate.ts",
+      "sha256": "37d74dafbf02f57732f51b747395ff69c6c1fc56e1cc64f173109e542b59c4c7"
+    },
+    {
+      "path": "tests/e2e/interface-language.spec.ts",
+      "sha256": "7e7627794f76465dbd8875fa685fa0fb106af0439f382cd16bd4c35589b85c0a"
+    },
+    {
+      "path": "tests/quick-update.test.ts",
+      "sha256": "3de40714fb48e7fe2668be33abdbc47f70c8a43b8f4bdee2e9251ca64a2bef32"
+    }
+  ],
+  "verification": {
+    "lint": true,
+    "types": true,
+    "artifactScan": true,
+    "unit": {
+      "passed": 149,
+      "files": [
+        "tests/backup-db.test.ts",
+        "tests/flags.test.ts",
+        "tests/handoff.test.ts",
+        "tests/interface-language.test.ts",
+        "tests/quick-update.test.ts",
+        "tests/stock-db.test.ts",
+        "tests/stock-metadata-db.test.ts",
+        "tests/stock-review-display.test.ts",
+        "tests/stock-review-view.test.ts",
+        "tests/stock.test.ts",
+        "tests/supplier-drafts.test.ts",
+        "tests/supplier-message-outbox.test.ts",
+        "tests/today.test.ts"
+      ],
+      "reportSha256": "1b031f906e48a59da30e337885d11defce12fde8fa9221d2ea21dfc21671ed42",
+      "translations": [
+        "keeps the Bangla interface opt-in and distinct from customer message preferences",
+        "matches every shared English key and substitution with Bangla",
+        "keeps predefined UI translations non-empty and script-specific"
+      ]
+    },
+    "browser": [
+      {
+        "basePath": "/",
+        "passed": 70,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "exports.spec.ts",
+          "handoff.spec.ts",
+          "interface-language.spec.ts",
+          "stock.spec.ts",
+          "today.spec.ts"
+        ],
+        "languageCases": 5,
+        "screenshots": [
+          {
+            "mode": "bn-stock",
+            "width": 360,
+            "sha256": "b7ab426989fa95d3323bee707f0b004ffbae99debfc2b88d7e631bfc11f993af"
+          },
+          {
+            "mode": "bn-stock",
+            "width": 390,
+            "sha256": "a7f641b6ec6fd78b3fd41ad36541569e3172ad86a37dab29278eeec7124ce265"
+          },
+          {
+            "mode": "bn-stock",
+            "width": 768,
+            "sha256": "67c2903d679433f5524d0f9eff97cb86bb1bc63f8dc8961492918ec85a8c49bc"
+          },
+          {
+            "mode": "bn-stock",
+            "width": 1024,
+            "sha256": "6cd8db0a893dce4bae0448f161e529ad82f3706f26648e0591288da8ec7567b3"
+          },
+          {
+            "mode": "bn-stock",
+            "width": 1440,
+            "sha256": "b6a5a07a2b3cea416e81aada4291ccca3c39b6ff8d9238932d2ca0771a23b79b"
+          },
+          {
+            "mode": "bn-stock-review",
+            "width": 360,
+            "sha256": "b3797fe884563aa3638c74bac09d77c54b548d8592b94c572ae1cd16daa806d7"
+          },
+          {
+            "mode": "bn-stock-review",
+            "width": 390,
+            "sha256": "36cf31b09c2f70769c81209c2739c075910966241060f6283725c876e715cf9a"
+          },
+          {
+            "mode": "bn-stock-review",
+            "width": 768,
+            "sha256": "9c72e0f472fd885ee63f7af18ee9e764edb08f67454365c9bbcd491bd526bec1"
+          },
+          {
+            "mode": "bn-stock-review",
+            "width": 1024,
+            "sha256": "e1ead516feed5a68632b3c82742e7d8b503f354cb7024c2572694fc0c2b091ff"
+          },
+          {
+            "mode": "bn-stock-review",
+            "width": 1440,
+            "sha256": "79fcdf45134105994c8b7d9c371f03a890227025d704769898638fe1c9ee3c11"
+          }
+        ],
+        "reportSha256": "c8886588e403df6487eaefd5671ad651ac61b4dce18139a1cfb84fe310906851"
+      },
+      {
+        "basePath": "/mise/",
+        "passed": 70,
+        "failed": 0,
+        "skipped": 0,
+        "retries": 0,
+        "specs": [
+          "app-shell.spec.ts",
+          "exports.spec.ts",
+          "handoff.spec.ts",
+          "interface-language.spec.ts",
+          "stock.spec.ts",
+          "today.spec.ts"
+        ],
+        "languageCases": 5,
+        "screenshots": [
+          {
+            "mode": "bn-stock",
+            "width": 360,
+            "sha256": "b7ab426989fa95d3323bee707f0b004ffbae99debfc2b88d7e631bfc11f993af"
+          },
+          {
+            "mode": "bn-stock",
+            "width": 390,
+            "sha256": "a7f641b6ec6fd78b3fd41ad36541569e3172ad86a37dab29278eeec7124ce265"
+          },
+          {
+            "mode": "bn-stock",
+            "width": 768,
+            "sha256": "67c2903d679433f5524d0f9eff97cb86bb1bc63f8dc8961492918ec85a8c49bc"
+          },
+          {
+            "mode": "bn-stock",
+            "width": 1024,
+            "sha256": "6cd8db0a893dce4bae0448f161e529ad82f3706f26648e0591288da8ec7567b3"
+          },
+          {
+            "mode": "bn-stock",
+            "width": 1440,
+            "sha256": "b6a5a07a2b3cea416e81aada4291ccca3c39b6ff8d9238932d2ca0771a23b79b"
+          },
+          {
+            "mode": "bn-stock-review",
+            "width": 360,
+            "sha256": "b3797fe884563aa3638c74bac09d77c54b548d8592b94c572ae1cd16daa806d7"
+          },
+          {
+            "mode": "bn-stock-review",
+            "width": 390,
+            "sha256": "36cf31b09c2f70769c81209c2739c075910966241060f6283725c876e715cf9a"
+          },
+          {
+            "mode": "bn-stock-review",
+            "width": 768,
+            "sha256": "9c72e0f472fd885ee63f7af18ee9e764edb08f67454365c9bbcd491bd526bec1"
+          },
+          {
+            "mode": "bn-stock-review",
+            "width": 1024,
+            "sha256": "e1ead516feed5a68632b3c82742e7d8b503f354cb7024c2572694fc0c2b091ff"
+          },
+          {
+            "mode": "bn-stock-review",
+            "width": 1440,
+            "sha256": "79fcdf45134105994c8b7d9c371f03a890227025d704769898638fe1c9ee3c11"
+          }
+        ],
+        "reportSha256": "fd558be3d88ff392a45cf832cdab8ff5c3a48e16a90c2e064cd8f6ca0e7b53cb"
+      }
+    ],
+    "visualReportSha256": "e5cae638da6823109809c83333df4a499743d25100555d93cc39bcabf1a4579d",
+    "references": [
+      "screens/mobile/M16 · Manager — Stock (quick update, on hand, target, to order).png",
+      "screens/desktop/Desktop 04 · Mise — Stock & purchasing.png"
+    ],
+    "checks": [
+      "Match every shared copy key, language identifier and substitution. Keep the interface preview off by default.",
+      "Review two Bangla stock movements offline. Verify that quantities stay unchanged before saving. Check saved values after reload and check English history for received and used stock.",
+      "Check stock and the reviewed quantities at five widths. Exercise the stock form, count, supplier draft, backup and undo flows."
+    ]
+  },
+  "delivery": {
+    "actions": false,
+    "pages": false,
+    "release": false,
+    "hostedChange": false,
+    "defaultOn": false,
+    "limits": "Only the supported shop surfaces are translated. Remaining workspaces and some dialogs still use English."
+  }
+}

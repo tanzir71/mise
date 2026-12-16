@@ -7,6 +7,19 @@ export interface QuickStockIssue {clause:string;message:string;candidates:string
 export interface QuickStockPreview {changes:QuickStockChange[];issues:QuickStockIssue[]}
 export type QuickStockItem=Pick<StockItem,'id'|'outletId'|'archivedAt'|'name'|'nameLocal'|'aliases'|'unit'|'packSize'|'onHand'|'revision'>;
 const actions:Record<string,StockAdjustment['reason']> = {used:'used',consumed:'used',sold:'used',got:'received',received:'received',bought:'received',added:'received',wasted:'waste',waste:'waste',spoiled:'waste',counted:'count',count:'count',have:'count',set:'count',left:'count'};
+// Bangla verbs can also follow the item and quantity. Keep the original
+// clause for review and restrict suffix matching to whole words.
+const banglaActions:Record<string,StockAdjustment['reason']> = {
+  'ব্যবহার করেছি':'used','ব্যবহার':'used','খরচ':'used','বিক্রি':'used',
+  'এসেছে':'received','পেয়েছি':'received','কিনেছি':'received',
+  'নষ্ট হয়েছে':'waste','নষ্ট':'waste','গুনেছি':'count','আছে':'count',
+};
+const suffix = new RegExp(`\\s+(${Object.keys(banglaActions).join('|')})$`,'u');
+const banglaUnits:Record<string,string> = {
+  'কেজি':'kg','কিলোগ্রাম':'kg','গ্রাম':'g','লিটার':'L','মিলি':'ml','মিলিলিটার':'ml',
+  'পিস':'pcs','টি':'pcs','হালি':'hali','ডজন':'dozen','স্ট্রিপ':'strip','প্যাক':'pack',
+};
+const inputUnit = (raw:string) => Object.hasOwn(banglaUnits,raw) ? banglaUnits[raw] : raw;
 const verbs = Object.keys(actions).join('|'), prefix = new RegExp(`^(${verbs})\\s+`,'i'), infix = new RegExp(`\\s+(${verbs})\\s+`,'i');
 const knownUnits = new Set(['kg','g','L','ml','pcs','hali','dozen','strip','pack']);
 const errorText = (error:unknown) => error instanceof Error ? error.message : 'Edit this stock update.';
@@ -21,16 +34,17 @@ export function quickUpdate(input:string,items:readonly QuickStockItem[],outletI
     let candidates:QuickStockItem[] = [];
     try {
       let body = clause, reason:StockAdjustment['reason'] = 'count';
-      const start = body.match(prefix), middle = body.match(infix);
+      const start = body.match(prefix), middle = body.match(infix), ending = body.match(suffix);
       if (start) {reason = actions[start[1].toLowerCase()];body = body.slice(start[0].length);}
       else if (middle) {reason = actions[middle[1].toLowerCase()];body = `${body.slice(0,middle.index)} ${body.slice(middle.index!+middle[0].length)}`;}
+      else if (ending) {reason = banglaActions[ending[1]];body = body.slice(0,ending.index).trim();}
       else if (/^[a-z]+\s+\d/i.test(body) && !active.some(item => [item.name,item.nameLocal,...item.aliases].some(name => name && stockNameKey(body).startsWith(`${stockNameKey(name)} `)))) throw new Error('Use used, got, wasted or counted, followed by an item and quantity.');
       let quantityText:string, unit = '', name:string;
       const front = body.match(/^(\d+(?:\.\d+)?|\.\d+)\s*(.*)$/);
       if (front) {
         quantityText = front[1];name = front[2].trim();
         const first = name.match(/^(\S+)\s+(.+)$/);
-        if (first && (knownUnits.has(stockUnit(first[1])) || active.some(item => stockNameKey(item.unit) === stockNameKey(first[1])))) {unit = first[1];name = first[2].replace(/^of\s+/i,'');}
+        if (first && (knownUnits.has(stockUnit(inputUnit(first[1]))) || active.some(item => stockNameKey(item.unit) === stockNameKey(first[1])))) {unit = first[1];name = first[2].replace(/^of\s+/i,'');}
       } else {
         const end = body.match(/^(.+?)\s+(\d+(?:\.\d+)?|\.\d+)\s*([^\d]*)$/);
         if (!end) throw new Error('Enter an item and a positive quantity, such as used 2 kg chicken.');
@@ -41,7 +55,7 @@ export function quickUpdate(input:string,items:readonly QuickStockItem[],outletI
       if (!candidates.length && key.length >= 2) candidates = active.filter(item => names(item).some(name => name.includes(key)));
       if (!candidates.length) throw new Error(`No active stock item matches “${name}”. Choose an item or edit its name.`);
       if (candidates.length > 1) throw new Error(`More than one stock item matches “${name}”. Use its full name.`);
-      const item = candidates[0], quantity = convertStockQuantity(stockNumber(stockAtoms(quantityText)),unit || item.unit,item.unit,item.packSize), amount = stockAtoms(quantity);
+      const item = candidates[0], quantity = convertStockQuantity(stockNumber(stockAtoms(quantityText)),inputUnit(unit || item.unit),inputUnit(item.unit),item.packSize), amount = stockAtoms(quantity);
       if (!amount && reason !== 'count') throw new Error('Use a quantity greater than zero.');
       const after = reason === 'count' ? amount : stockAtoms(item.onHand)+(reason === 'received' ? amount : -amount);
       if (after < 0n) throw new Error(`There is not enough ${item.name}. Edit the amount or record a physical count.`);

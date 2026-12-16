@@ -1,3 +1,4 @@
+import {bangla, ui} from './interface-language';
 import { useEffect,useMemo,useRef,useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { buildExportReport,exportDatasets,type ExportDataset,type ExportOptions,type ExportReport } from '@mise/core/exports';
@@ -54,11 +55,11 @@ export function useExportController(setup:SetupSnapshot) {
         await db.recordPreparedExport({outletId:data.tables.outlets[0].id,actorId:data.tables.members.find(member=>member.active)!.id,format:'pdf',datasets:selected.datasets,rows:report.rowCount,filename:exportFilename('report',report.createdAt,'pdf'),capturedAt:report.createdAt,from:report.period.from,to:report.period.to,includePhones});setPrintReport(report);
       } else {
         const file=await reportFile(report,kind);await db.recordPreparedExport({outletId:data.tables.outlets[0].id,actorId:data.tables.members.find(member=>member.active)!.id,format:file.name.endsWith('.zip')?'zip':kind,datasets:selected.datasets,rows:report.rowCount,filename:file.name,capturedAt:report.createdAt,from:report.period.from,to:report.period.to,includePhones});setReady(file);
-        if(!all && destination==='share'){if(await shareFile(file))setMessage('File handed to the share sheet.');}
-        else {downloadFile(file);setMessage(`Download started: ${report.rowCount} ${report.rowCount===1?'row':'rows'}.`);}
+        if(!all && destination==='share'){if(await shareFile(file))setMessage(ui('File handed to the share sheet.'));}
+        else {downloadFile(file);setMessage(bangla ? `ডাউনলোড শুরু হয়েছে। ${report.rowCount}টি সারি।` : `Download started: ${report.rowCount} ${report.rowCount===1?'row':'rows'}.`);}
       }
     }catch(error){setError(errorText(error));}finally{busy.current=false;setSaving(false);}
   }
-  async function shareReady(){if(!ready)return;setError('');try{if(await shareFile(ready))setMessage('File handed to the share sheet.');}catch(error){setError(errorText(error));}}
+  async function shareReady(){if(!ready)return;setError('');try{if(await shareFile(ready))setMessage(ui('File handed to the share sheet.'));}catch(error){setError(errorText(error));}}
   return {datasets,preset,from,to,format,destination,includePhones,columns,saving,error,message,ready,printReport,setPrintReport,view,loading:snapshot===undefined,busy,toggleDataset,selectAll,changePeriod,changeFrom,changeTo,changeFormat,changeDestination,changePhones,toggleColumn,prepare,shareReady};
 }

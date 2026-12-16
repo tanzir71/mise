@@ -29,3 +29,13 @@ In **অর্ডার**, choose **নতুন অর্ডার**. Add an it
 The order list, progress labels, forms and payment controls use the shop interface preference. A product called `Ready` stays `Ready` even when the corresponding order status is displayed in Bangla. Pasted text and customer notes are kept as entered. Some linked tools, validation errors and imported warnings still use English.
 
 [Order verification](interface-orders-verification.json) covers a two-line pickup order, Bangla price input, moving to the next line, the order queue and a switch back to English while offline. The layout references are C06, C07 and Desktop 09.
+
+## Stock and suppliers
+
+Choose **মজুত** and enter a phrase under **দ্রুত পরিবর্তন**. The names must match your stock names, local names or aliases. For example, if you use `মুরগি` for chicken and `তেল` for oil, try `২ কেজি মুরগি ব্যবহার করেছি, ১০ লিটার তেল এসেছে`. Select **যাচাই করুন** and check that 2 kg will be deducted and 10 litres added. The stock list keeps its old values until you save. You can always enter the quantities by hand.
+
+- End an update with `ব্যবহার করেছি` for use, `এসেছে` for a delivery, `নষ্ট হয়েছে` for waste or `আছে` for a count. Separate changes with a comma or new line.
+- Units include `কেজি`, `গ্রাম`, `লিটার`, `মিলিলিটার`, `পিস`, `হালি` and `ডজন`. Keep the original item units in the catalogue.
+- Stock counts, supplier drafts, report options and backup controls follow the interface language. Supplier messages and backup data keep their original content. CSV and Excel downloads keep English headers for calculations. The phone number option starts unchecked. Some validation messages still use English.
+
+[Stock verification](interface-stock-verification.json) checks the proposed and saved quantities, offline reload, a switch back to English and the recorded movement types against the original stock entries. Layout references are M16 and Desktop 04.

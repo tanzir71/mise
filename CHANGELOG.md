@@ -6,6 +6,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- [Bangla stock updates](docs/interface-language.md#stock-and-suppliers) accept Bangla quantities and units for reviewed changes and translate stock, supplier, export and backup controls.
 - [Bangla order screens](docs/interface-language.md#orders-and-prices) cover taking a request, pricing each item, following progress and recording payments.
 - [Bangla Khata and day closing](docs/interface-language.md#khata-and-day-closing) covers credit limits, collection methods, receipt handoffs and cash counts offline.
 - [Bangla interface preview](docs/interface-language.md) adds a device language switch and translates setup, navigation, Today, counter and catalogue controls.

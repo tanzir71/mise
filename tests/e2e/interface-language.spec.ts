@@ -294,3 +294,83 @@ test('prices two offline order lines in Bangla without changing the saved Englis
   await expect(page.locator('.order-detail')).toContainText('Ready');
   await expect(page.locator('.order-detail')).toContainText('Cash');
 });
+
+test('previews Bangla stock commands and saves only reviewed quantities offline', async ({
+  page,
+  context,
+}, info) => {
+  test.setTimeout(90000);
+  page.setDefaultTimeout(12000);
+  await openBanglaShop(page);
+  await context.setOffline(true);
+  await page.goto('app/stock');
+  const onHand = (name: string) =>
+    page.getByRole('button', { name: 'হাতে থাকা মজুত বদলান ' + name + ',' });
+  for (const [name, local, unit, amount] of [
+    ['Chicken', 'মুরগি', 'kg', '20'],
+    ['Oil', 'তেল', 'L', '9'],
+  ]) {
+    await page
+      .locator('.stock-heading')
+      .getByRole('button', { name: 'মজুতে পণ্য যোগ করুন', exact: true })
+      .click();
+    const dialog = page.getByRole('dialog', {
+      name: 'মজুতের নতুন পণ্য',
+      exact: true,
+    });
+    await dialog.getByLabel('নাম', { exact: true }).fill(name);
+    await dialog.getByLabel('স্থানীয় নাম (ঐচ্ছিক)', { exact: true }).fill(local);
+    await dialog.getByLabel('একক', { exact: true }).fill(unit);
+    await dialog.getByLabel('হাতে আছে', { exact: true }).fill(amount);
+    await dialog.getByLabel('লক্ষ্য', { exact: true }).fill('25');
+    await dialog.getByLabel('প্যাকের আকার', { exact: true }).fill('2');
+    await button(page, 'পণ্য মজুতে রাখুন').click();
+    await expect(onHand(name)).toHaveText(amount);
+  }
+  await expect(page.locator('.stock-draft-summary h2')).toHaveText(
+    '1টি সরবরাহকারী দল থেকে 2টি পণ্য অর্ডার করতে হবে',
+  );
+  await capture(page, info, 'bn-stock');
+  const input = page.getByLabel('দ্রুত পরিবর্তন', { exact: true });
+  const sample = '২ কেজি মুরগি ব্যবহার করেছি, ১০ লিটার তেল এসেছে';
+  await expect(input).toHaveAttribute('placeholder', sample);
+  await input.fill(sample);
+  await button(page, 'যাচাই করুন').click();
+  const preview = page.locator('.stock-quick-preview');
+  await expect(preview).toContainText('Chicken 20 → 18 kg');
+  await expect(preview).toContainText('Oil 9 → 19 L');
+  await expect(onHand('Chicken')).toHaveText('20');
+  await expect(onHand('Oil')).toHaveText('9');
+  await capture(page, info, 'bn-stock-review');
+  await button(page, 'পরিবর্তন সংরক্ষণ করুন').click();
+  await expect(onHand('Chicken')).toHaveText('18');
+  await expect(onHand('Oil')).toHaveText('19');
+  await page.reload();
+  await expect(onHand('Chicken')).toHaveText('18');
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.goto('app/settings/exports');
+  await expect(page.locator('.exports-page')).toHaveAttribute(
+    'aria-busy',
+    'false',
+  );
+  await expect(
+    page.getByRole('heading', { name: 'সেটিংস › রপ্তানি', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('checkbox', { name: 'পুরো ফোন নম্বর রাখুন' }),
+  ).not.toBeChecked();
+  await expect(button(page, 'জেসন ব্যাকআপ নামান')).toBeEnabled();
+  await page.goto('app/settings/business');
+  await button(page, 'Use English').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('app/stock');
+  await expect(
+    page.getByRole('button', { name: 'Edit on hand Chicken,' }),
+  ).toHaveText('18');
+  await expect(
+    page.getByRole('button', { name: 'Edit on hand Oil,' }),
+  ).toHaveText('19');
+  await page.goto('app/stock/history');
+  await expect(button(page, 'Undo used Chicken')).toBeVisible();
+  await expect(button(page, 'Undo received Oil')).toBeVisible();
+});
