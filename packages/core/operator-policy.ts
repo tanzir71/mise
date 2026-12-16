@@ -6,6 +6,8 @@ import { ownerTaskText } from './owner-tasks';
 export const operatorTasks = {
   reply: 'Reply to guests',
   order: 'New orders from chats',
+  status: 'Confirm and update orders',
+  stock: 'Update stock counts',
   courier: 'Book riders and couriers',
   refund: 'Refunds and discounts',
   supplier: 'Supplier orders',
@@ -38,7 +40,7 @@ export const workStates = {
 };
 export interface OperatorWork {
   id: string;
-  subject: 'order' | 'chat' | 'supplier' | 'member';
+  subject: 'order' | 'chat' | 'supplier' | 'member' | 'stock';
   subjectId: string;
   label: string;
   agentJson: string;
@@ -83,7 +85,12 @@ export function parseOperatorPage(v: unknown, scope: LiveScope): OperatorPage {
   )
     throw bad();
   new Intl.DateTimeFormat('en', { timeZone: v.timezone });
-  const s = v.settings;
+  const raw = v.settings;
+  const s =
+    fields(raw, 'modes,paused,cap,refundCap,discountBps,quietStart,quietEnd') &&
+    fields(raw.modes, 'reply,order,courier,refund,supplier,staff')
+      ? { ...raw, modes: { ...raw.modes, status: 'watch', stock: 'watch' } }
+      : raw;
   if (
     !fields(s, 'modes,paused,cap,refundCap,discountBps,quietStart,quietEnd') ||
     typeof s.paused !== 'boolean' ||
@@ -111,7 +118,9 @@ export function parseOperatorPage(v: unknown, scope: LiveScope): OperatorPage {
       (w.kind !== 'discount' && !Object.hasOwn(operatorTasks, w.kind)) ||
       typeof w.state !== 'string' ||
       !Object.hasOwn(workStates, w.state) ||
-      !['order', 'chat', 'member', 'supplier'].includes(String(w.subject)) ||
+      !['order', 'chat', 'member', 'supplier', 'stock'].includes(
+        String(w.subject),
+      ) ||
       typeof w.subject !== 'string' ||
       !integer(w.at, 8640000000000000)
     )

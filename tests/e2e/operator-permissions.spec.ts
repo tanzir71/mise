@@ -46,6 +46,14 @@ async function enable(page: Page) {
     .getByRole('group', { name: 'Book riders and couriers' })
     .getByRole('button', { name: 'Ask' })
     .click();
+  for (const label of ['Confirm and update orders', 'Update stock counts']) {
+    const group = page.getByRole('group', { name: label });
+    await expect(group.getByRole('button', { name: 'Watch' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await group.getByRole('button', { name: 'Ask' }).click();
+  }
   await page.getByLabel('Per action (BDT)').fill('5000');
   await page.getByLabel('Refund per order (BDT)').fill('500');
   await page.getByLabel('Discount up to (%)').fill('10');
@@ -69,6 +77,12 @@ test('saves outlet limits, presents one chat in Inbox and withdraws it on takeov
       .getByRole('group', { name: 'Reply to guests' })
       .getByRole('button', { name: 'Ask' }),
   ).toHaveAttribute('aria-pressed', 'true');
+  for (const label of ['Confirm and update orders', 'Update stock counts'])
+    await expect(
+      page
+        .getByRole('group', { name: label })
+        .getByRole('button', { name: 'Ask' }),
+    ).toHaveAttribute('aria-pressed', 'true');
   for (const width of [360, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width < 768 ? 850 : 1050 });
     await page.evaluate(async () => {

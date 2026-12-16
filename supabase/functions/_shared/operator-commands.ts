@@ -1,6 +1,13 @@
+import { projectShopChange } from './operator-shop.ts';
 import { readAuthBody } from './auth-http.ts';
 
 export interface OperatorBackend {
+  finish?(
+    hash: string,
+    op: string,
+    args: Record<string, unknown>,
+    plan: Record<string, unknown>,
+  ): Promise<unknown>;
   execute(
     hash: string,
     op: string,
@@ -55,14 +62,19 @@ export function createOperatorHandler(store: OperatorBackend) {
       const hash = Array.from(new Uint8Array(digest), (b) =>
         b.toString(16).padStart(2, '0'),
       ).join('');
-      return reply(
-        200,
-        await store.execute(
-          hash,
-          data.op,
-          data.args as Record<string, unknown>,
-        ),
-      );
+      const args = data.args as Record<string, unknown>;
+      const result = await store.execute(hash, data.op, args);
+      if (
+        result &&
+        typeof result === 'object' &&
+        'state' in result &&
+        result.state === 'project'
+      ) {
+        if (!store.finish) throw Error();
+        const plan = projectShopChange(result as Record<string, unknown>);
+        return reply(200, await store.finish(hash, data.op, args, plan));
+      }
+      return reply(200, result);
     } catch {
       return reply(403, {
         error: 'Check current operator access, limits and the original action.',
@@ -90,17 +102,21 @@ export function operatorBackend(
       ))
   )
     throw Error('Configure the operator backend.');
+  async function rpc(name: string, body: Record<string, unknown>) {
+    const r = await send(new URL('rest/v1/rpc/' + name, root), {
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000),
+      headers: { apikey: serviceKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) throw Error('Command declined.');
+    return r.json();
+  }
   return {
-    async execute(hash, op, args) {
-      const r = await send(new URL('rest/v1/rpc/operator_command', root), {
-        method: 'POST',
-        redirect: 'error',
-        signal: AbortSignal.timeout(8000),
-        headers: { apikey: serviceKey, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_hash: hash, p_op: op, p_args: args }),
-      });
-      if (!r.ok) throw Error('Command declined.');
-      return r.json();
-    },
+    execute: (p_hash, p_op, p_args) =>
+      rpc('operator_command', { p_hash, p_op, p_args }),
+    finish: (p_hash, p_op, p_args, p_plan) =>
+      rpc('finish_operator_shop', { p_hash, p_op, p_args, p_plan }),
   };
 }

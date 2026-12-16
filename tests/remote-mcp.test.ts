@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, afterAll, expect, it } from 'vitest';
 import { mcpFixture } from './remote-mcp-fixture';
+import { shopData, stockArgs, orderArgs } from './remote-shop-fixture';
 import { actions, request } from './remote-operator-fixture';
 import { readFile } from 'node:fs/promises';
 import { enroll } from '../services/mcp/src/enrollment';
@@ -158,7 +159,8 @@ it('returns literal chat data and wakes a bounded poll on changes, timeout or re
 }, 20000);
 
 if (process.env.MISE_INSPECTOR_CLI)
-  it('MCP Inspector authenticates with PKCE, lists tools, completes an approved chat and refuses a limit violation', async () => {
+  it('MCP Inspector authenticates with PKCE, lists tools, completes chat, order and stock actions and refuses limit violations', async () => {
+    await shopData(host.f);
     const list = await host.inspect();
     expect(host.issued).toBe(1);
     expect(list.tools.map((t: { name: string }) => t.name).sort()).toEqual(
@@ -191,12 +193,39 @@ if (process.env.MISE_INSPECTOR_CLI)
         })
       ).isError,
     ).toBe(true);
+    const args = orderArgs(host.f.chat);
+    const over = { ...args, deliveryFee: 301 };
+    expect((await host.inspect('create_order', over)).isError).toBe(true);
+    const order = (await host.inspect('create_order', args)).structuredContent;
+    expect(order).toMatchObject({ total: 800, status: 'new' });
+    const update = { ...request(), orderId: order.recordId, revision: 1 };
+    expect(
+      (await host.inspect('confirm_order', update)).structuredContent,
+    ).toMatchObject({ revision: 2, status: 'confirmed' });
+    expect(
+      (
+        await host.inspect('update_order_status', {
+          ...update,
+          ...request(),
+          revision: 2,
+          status: 'kitchen_seen',
+        })
+      ).structuredContent,
+    ).toMatchObject({ revision: 3, status: 'kitchen_seen' });
+    const move = stockArgs();
+    expect(
+      (await host.inspect('update_stock', move)).structuredContent,
+    ).toMatchObject({ onHand: 1.75 });
+    expect(
+      (await host.inspect('undo', { ...request(), originalId: move.requestId }))
+        .structuredContent,
+    ).toMatchObject({ onHand: 2 });
     const m = (
       await host.f.db.query<{ m: number }>(
         "select extract(hour from t)::int*60+extract(minute from t)::int m from (select now() at time zone 'Asia/Dhaka' t) z",
       )
     ).rows[0].m;
-    await host.f.manage(1, 'alone', (m + 1438) % 1440, (m + 3) % 1440);
+    await host.f.manage(2, 'alone', (m + 1438) % 1440, (m + 3) % 1440);
     expect((await host.inspect('reply', host.f.reply())).isError).toBe(true);
     expect(
       (await host.inspect('end_shift', request())).structuredContent.state,

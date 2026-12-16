@@ -16,7 +16,7 @@ An owner or assigned manager can choose what an operator may do at one outlet. T
 | Ask | One Inbox question with the exact text, recipient or record, revision and applicable amount. A person can choose Allow or No. They can undo the choice until the request closes. |
 | Alone | A request within the same limits can proceed without a question. |
 
-Quiet hours block all six task types. The per-action cap covers orders, supplier drafts, courier fees, refunds and discounts. A zero cap blocks positive amounts. Quantities and money use integers. A chat order must match the available catalogue price. An order must already be paid for a refund. Existing discounts count toward the discount percentage. Cancelling paid orders and changing prices are outside the allowed command set.
+Quiet hours block all task types. New orders, changes to existing orders and stock counts each have a separate control. The per-action cap covers orders, supplier drafts, courier fees, refunds and discounts. A zero cap blocks positive amounts. Order quantities and money in minor units use integers. Stock allows up to three decimal places. A chat order must match the available catalogue price. An order must already be paid for a refund. Existing discounts count toward the discount percentage. Cancelling paid orders and changing prices are outside the allowed command set.
 
 ## What happens to an approval
 

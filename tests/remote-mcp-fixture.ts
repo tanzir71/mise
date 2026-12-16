@@ -96,7 +96,10 @@ export async function mcpFixture() {
       }).toString('base64url')
     );
   }
-  const handler = createOperatorHandler({ execute: f.execute });
+  const handler = createOperatorHandler({
+    execute: f.execute,
+    finish: f.finish,
+  });
   const backend = createServer(async (req, res) => {
     const url = new URL(req.url || '/', issuer);
     const query = url.searchParams;
@@ -253,7 +256,12 @@ export async function mcpFixture() {
     ];
     if (name) params.push('--tool-name', name);
     for (const [key, value] of Object.entries(args))
-      params.push('--tool-arg', key + '=' + String(value));
+      params.push(
+        '--tool-arg',
+        key +
+          '=' +
+          (typeof value === 'object' ? JSON.stringify(value) : String(value)),
+      );
     const output = join(dir, randomBytes(12).toString('hex') + '.json');
     params.push('--output', output);
     const pty = createRequire(cli)('node-pty');

@@ -15,6 +15,10 @@ export const actions = [
   'hand_over',
   'note',
   'undo',
+  'create_order',
+  'confirm_order',
+  'update_order_status',
+  'update_stock',
 ];
 export const fingerprint = (value: string) =>
   createHash('sha256').update(value).digest('hex');
@@ -32,9 +36,22 @@ export async function remoteOperatorFixture() {
       'select public.operator_command($1,$2,$3) data',
       [hash, op, JSON.stringify(args)],
     );
+  const finish = (hash: string, op: string, args: unknown, plan: unknown) =>
+    f.asRole<Record<string, unknown>>(
+      null,
+      'service_role',
+      'select public.finish_operator_shop($1,$2,$3,$4) data',
+      [hash, op, JSON.stringify(args), JSON.stringify(plan)],
+    );
   const call = (op: string, args: unknown = {}) =>
     execute(fingerprint(key), op, args);
-  const manage = (revision = 0, reply = 'ask', quietStart = 0, quietEnd = 0) =>
+  const manage = (
+    revision = 0,
+    reply = 'ask',
+    quietStart = 0,
+    quietEnd = 0,
+    grants?: Record<string, string>,
+  ) =>
     f.asRole(
       1,
       'authenticated',
@@ -51,6 +68,7 @@ export async function remoteOperatorFixture() {
             refund: 'watch',
             supplier: 'watch',
             staff: 'watch',
+            ...(grants && { status: 'watch', stock: 'watch', ...grants }),
           },
           paused: false,
           cap: 1000,
@@ -105,6 +123,7 @@ export async function remoteOperatorFixture() {
     reset,
     call,
     execute,
+    finish,
     manage,
     issue,
     revoke,

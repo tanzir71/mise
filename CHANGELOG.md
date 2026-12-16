@@ -6,8 +6,9 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- The [remote operator](docs/mcp-server.md) can turn chats into unpaid orders, confirm orders, advance fulfilment and adjust stock. Shops control each permission and can review or reverse changes. Existing installations start with order progress and stock in Watch.
 - The opt-in [remote operator server](docs/mcp-server.md) supports OAuth sign-in, outlet-specific keys, shifts, bounded waiting, chat review, prepared replies, Inbox questions, handover and undo. Owners can revoke a connector without restarting the server.
-- [Operator permissions](docs/operator-permissions.md) add Watch, Ask and Alone for six tasks. An owner or assigned manager can set outlet limits, review proposals in Inbox and take over a chat or order. The preview starts paused and requires an installation’s own backend.
+- [Operator permissions](docs/operator-permissions.md) add Watch, Ask and Alone for each task. An owner or assigned manager can set outlet limits, review proposals in Inbox and take over a chat or order. The preview starts paused and requires an installation’s own backend.
 - [Operator and Live activity](docs/command-audit.md) show who made each change and whether it can be undone. Owners and managers can review a correction before confirming it. The local feed works offline. Enable `activityLog` to try it.
 - [Shop command history](docs/command-audit.md) now checks each local write against its audit record. If an event is missing or mismatched, the entire change rolls back, including its sync queue entry.
 - [Optional online image reading](docs/vision-read.md) lets an owner or manager check the cost and remaining outlet budget before sharing one image. Failed reads fall back to the device or preserve an open draft. Each installation chooses its provider and limits.
