@@ -12,6 +12,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Planned [six hardening milestones](handover/docs/10-hardening.md) in two 24-hour blocks, with separate time for integrated testing after hardening.
 - Search restored payments by reference or ID and compare the saved amount at the time of the action. Bangla guidance now covers courier imports, customer records, planning and payment review. The [feature handover](docs/feature-status.md) maps the remaining acceptance items to their controls.
 - Carry settled payments and withdrawals through an outlet access change after reviewing the new scope and payment count.
 - See device and channel reports in Live, turn a WhatsApp task into a reviewed order, call back from the Inbox and share a parcel’s tracking reference in the shop’s customer languages.

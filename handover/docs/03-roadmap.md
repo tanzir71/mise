@@ -2,9 +2,18 @@
 
 ## Current delivery plan
 
-**19 December 2026 · Build all remaining features first.** Then harden the whole product and run [integrated testing](06-release-process.md#testing). Publication stays on hold. This order supersedes instructions to test, release or wait for sign-off at each milestone.
+**Next up · [Two 24-hour hardening blocks](10-hardening.md).** The feature pass is complete in source. Follow hardening with [integrated testing](06-release-process.md#testing). Publication stays on hold. This order supersedes instructions to test, release or wait for sign-off at each milestone.
 
 The numbered checkboxes below record acceptance. On 19 December, 28 of 49 were checked. Of the other 21, 20 have implementation paths in source and await verification. M66 is conditional. The [feature handover](../../docs/feature-status.md) lists the entry points, dependencies and payment transfer limits.
+
+### Hardening schedule
+
+The [six GitHub milestones](https://github.com/tanzir71/mise/milestones) share a **48-hour budget**. The first-pass estimate is 32–52 active hours. Start with [H01](10-hardening.md#h01). Record actual hours and carry unfinished work forward at each checkpoint.
+
+| Block | Allocation | Checkpoint |
+| --- | --- | --- |
+| [1 · Hours 0–24](10-hardening.md#h01) | Access and privacy 6 h · Offline data and backups 6 h · Sync and payments 12 h | Record outstanding risks to access, records and money. |
+| [2 · Hours 24–48](10-hardening.md#h04) | Devices and services 7 h · Commerce and operators 5 h · Performance and accessibility 8 h · Shared reserve 4 h | Record remaining work before moving to integrated testing. |
 
 ### Feature queue
 
@@ -24,7 +33,7 @@ The numbered checkboxes below record acceptance. On 19 December, 28 of 49 were c
 
 ### After the feature queue
 
-1. **Harden the complete product.** Address reliability, access boundaries, data integrity, recovery, performance, accessibility and visual polish across features.
+1. **Harden the complete product.** Follow [H01–H06](10-hardening.md#schedule). Track source changes separately from the original acceptance checkboxes.
 2. **Test the integrated product.** Add missing coverage, run the [verification checklist](06-release-process.md#testing), fix failures and repeat affected checks. Record results per milestone. Keep unavailable hardware and hosted checks explicitly pending.
 3. **Release only when enabled.** Keep GitHub Actions, Pages, hosted deployments, device publication and releases stopped. Finishing a stage never enables them automatically.
 

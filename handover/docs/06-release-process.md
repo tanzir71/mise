@@ -1,6 +1,6 @@
 # 06 · Delivery and release process
 
-Follow the [current delivery plan](03-roadmap.md#current-delivery-plan). The team is building features. Hardening, testing and publication are separate stages. There is no per-feature QA or release gate.
+Follow the [current delivery plan](03-roadmap.md#current-delivery-plan). The feature pass is complete in source. The [hardening plan](10-hardening.md) is next. Hardening, testing and publication are separate stages. There is no per-feature QA or release gate.
 
 ## Feature development
 
@@ -13,7 +13,7 @@ Follow the [current delivery plan](03-roadmap.md#current-delivery-plan). The tea
 
 ## Hardening
 
-Start once every applicable Build requirement is implemented. Address these together across the complete product.
+Work through [two 24-hour blocks](10-hardening.md#schedule). Record changes, actual hours and outstanding risks at hours 24 and 48. Keep any unfinished work open. Address these areas across the complete product.
 
 - Durability and recovery across upgrades, offline edits, backups, sync conflicts, retries and interrupted payments.
 - Access boundaries across roles, outlets, customer links and devices, including lost permissions, private data and agent actions.
