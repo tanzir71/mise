@@ -274,12 +274,12 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
       const current = runtime.current,
         source = snapshot.current;
       if (!current || !current.active || !source || busy.current) return;
-      if (inflight || observer.current !== reader) return;
+      if (document.hidden || inflight || observer.current !== reader) return;
       inflight = true;
       try {
         const value = await reader.access(source);
         if (
-          active &&
+          active && !document.hidden &&
           current.active &&
           observer.current === reader &&
           snapshot.current?.revision === source.revision
@@ -299,12 +299,15 @@ export function SharedScreen({ setupHash = '', kitchenEnabled = false,staffEnabl
       }
     };
     void read();
-    const visible=()=>{if(document.visibilityState==='visible')void read();else reporting?.hidden();};
-    if(reporting)document.addEventListener('visibilitychange',visible);
+    const visible=()=>{
+      if(document.visibilityState==='visible')void read();
+      else {setAccess(null);reporting?.hidden();}
+    };
+    document.addEventListener('visibilitychange',visible);
     const timer = setInterval(() => void read(), 10000);
     return () => {
       active = false;
-      if(reporting)document.removeEventListener('visibilitychange',visible);
+      document.removeEventListener('visibilitychange',visible);
       reporting?.stop();
       reader.dispose();
       if (observer.current === reader) observer.current = null;

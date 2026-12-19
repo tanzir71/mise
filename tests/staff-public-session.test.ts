@@ -31,7 +31,11 @@ it('lets only one native tab hold the original and never replaces an unfinished 
  const b=boot(),s=await b.session(),view=await s.read();b.held=true;await expect(s.prepare(view,'in')).rejects.toThrow();b.held=false;const i=await s.prepare(view,'in'),other=await b.session();await expect(other.prepare(view,'in')).rejects.toThrow();expect(other.saved().actions[0].intent).toEqual(i);expect(b.calls.map(c=>c.operation)).toEqual(['read']);
 });
 it('keeps its own saved action after revocation but offers no fresh records or another person’s context',async()=>{
- const b=boot(),s=await b.session(),view=await s.read(),i=await s.prepare(view,'in');await s.call(i.id,'submit');await f.db.exec('update private.staff_links set revoked_at=created_at');await expect(s.read()).rejects.toMatchObject({kind:'missing'});expect(s.saved().actions[0].intent).toEqual(i);expect((await s.call(i.id,'inspect')).state).toBe('applied');
+ const b=boot(),s=await b.session(),view=await s.read(),i=await s.prepare(view,'in');await s.call(i.id,'submit');await f.db.exec('update private.staff_links set revoked_at=created_at');await expect(s.read()).rejects.toMatchObject({kind:'missing'});
+ expect(s.saved().view).toBeNull();
+ expect((await b.session()).saved().view).toBeNull();
+ await expect(s.prepare(view,'out')).rejects.toMatchObject({kind:'missing'});
+ expect(s.saved().actions[0].intent).toEqual(i);expect((await s.call(i.id,'inspect')).state).toBe('applied');
  s.stop();await expect(s.read()).rejects.toThrow();
 });
 it('retains a stale original for explicit closure when a newer departure already exists',async()=>{

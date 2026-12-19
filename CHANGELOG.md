@@ -10,6 +10,10 @@ All notable changes are documented here. Milestone completion is recorded after 
 - Check stock updates and pasted prices in Bangla before saving. Item names stay as you entered them.
 - Choose the language for this device separately from the language of customer messages.
 
+### Hardening
+
+- [H01](docs/hardening-block-1.md#h01) clears stale customer, staff and device views and binds pending phone verification to the original session.
+
 ### Added
 
 - Planned [six hardening milestones](handover/docs/10-hardening.md) in two 24-hour blocks, with separate time for integrated testing after hardening.

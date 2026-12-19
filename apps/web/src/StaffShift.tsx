@@ -45,7 +45,7 @@ export function StaffShift({createSession,mode='link'}:{createSession:()=>Promis
     if(!expanded.current)setNext(data.next);
     setHistory(expanded.current?[...data.entries,...previous.filter(old=>!data.entries.some(entry=>entry.checkIn.id===old.checkIn.id))]:data.entries);
     if(!chosenLanguage.current)setLanguage(data.language);
-   }catch(e){if(active){setConnected(false);setError(localizedIssue(e,words.en.manual));if(e instanceof Error&&'kind' in e&&(e.kind==='missing'||mode==='device'&&e.kind==='auth')){setView(null);setHistory([]);setNext(null);}if(e instanceof Error&&'retryAfter' in e&&typeof e.retryAfter==='number')retryAt=Date.now()+e.retryAfter*1000;else if(e instanceof Error&&'retryAt' in e&&typeof e.retryAt==='number')retryAt=e.retryAt;}}
+   }catch(e){if(active){setConnected(false);setError(localizedIssue(e,words.en.manual));if(e instanceof Error&&'kind' in e&&(e.kind==='missing'||mode==='device'&&e.kind==='auth')){setView(null);setHistory([]);setNext(null);setManual('');setNotice('');expanded.current=false;}if(e instanceof Error&&'retryAfter' in e&&typeof e.retryAfter==='number')retryAt=Date.now()+e.retryAfter*1000;else if(e instanceof Error&&'retryAt' in e&&typeof e.retryAt==='number')retryAt=e.retryAt;}}
    finally{reading=false;}
   };
   void(async()=>{
@@ -60,7 +60,12 @@ export function StaffShift({createSession,mode='link'}:{createSession:()=>Promis
  const description=(type:CheckInType)=>language==='bn'?type==='in'?'আমি এসেছি':type==='out'?'বের হচ্ছি':'বিরতি নিচ্ছি':type==='in'?'I’m here':type==='out'?'Leaving':'Taking a break';
  const originalText=(row:SavedStaffCheckIn)=>[language==='bn'?(row.nameLocal||row.name):row.name,description(row.intent.type),new Date(row.intent.occurredAt).toISOString(),`${w.reference}: ${row.intent.id}`].join('\n');
  async function work(run:(captured:StaffShiftSession)=>Promise<void>){if(!session||running.current)return;const captured=session;running.current=true;setBusy(true);setError(null);setNotice('');
-  try{await run(captured);}catch(e){if(mounted.current&&current.current===captured)setError(localizedIssue(e,w.manual));}
+  try{await run(captured);}catch(e){if(mounted.current&&current.current===captured){
+    if(e instanceof Error&&'kind' in e&&(e.kind==='missing'||e.kind==='auth')){
+     setView(null);setConnected(false);setHistory([]);setNext(null);setManual('');expanded.current=false;
+    }
+    setError(localizedIssue(e,w.manual));
+   }}
   finally{if(mounted.current&&current.current===captured){try{setOriginal(captured.saved().actions.at(-1)??null);}catch{setStorageReady(false);}running.current=false;setBusy(false);}}
  }
  async function send(captured:StaffShiftSession,id:string,operation:'submit'|'inspect'|'close'){

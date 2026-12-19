@@ -1,6 +1,6 @@
 # 10 · Hardening plan
 
-**Two 24-hour blocks, 48 active hours in total.** The first pass starts from [the feature handover](../../docs/feature-status.md) at [ff6b299](https://github.com/tanzir71/mise/commit/ff6b2992012caf47e8fca7c01bb7b562fc31e32d). All six [GitHub milestones](https://github.com/tanzir71/mise/milestones) are open. Start with H01.
+**Two 24-hour blocks, 48 active hours in total.** The first pass starts from [the feature handover](../../docs/feature-status.md) at [ff6b299](https://github.com/tanzir71/mise/commit/ff6b2992012caf47e8fca7c01bb7b562fc31e32d). Follow the [GitHub milestones](https://github.com/tanzir71/mise/milestones) and the [Block 1 work log](../../docs/hardening-block-1.md).
 
 The estimates sum to **32–52 hours**, with a midpoint of **42 hours**. The schedule assigns 44 hours to specific work and holds four hours for overruns across either block. A high-end pass could take another four hours beyond the budget. The largest uncertainty is reconciling interrupted payments with offline edits and changed outlet access.
 
@@ -10,7 +10,7 @@ Hours measure active work from the start of H01. No calendar dates or automated 
 
 | Block | Elapsed hours | Budget | Work | Status |
 | --- | ---: | ---: | --- | --- |
-| 1 | 0–6 | 6 h | [H01 · Access and privacy](#h01) | Open |
+| 1 | 0–6 | 6 h | [H01 · Access and privacy](#h01) | [Source complete · ~7 min](../../docs/hardening-block-1.md#h01) |
 | 1 | 6–12 | 6 h | [H02 · Offline data and backup recovery](#h02) | Open |
 | 1 | 12–24 | 12 h | [H03 · Sync and payment integrity](#h03) | Open |
 | 2 | 24–31 | 7 h | [H04 · Device and service interruptions](#h04) | Open |

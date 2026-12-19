@@ -8,7 +8,7 @@ The numbered checkboxes below record acceptance. On 19 December, 28 of 49 were c
 
 ### Hardening schedule
 
-The [six GitHub milestones](https://github.com/tanzir71/mise/milestones) share a **48-hour budget**. The first-pass estimate is 32–52 active hours. Start with [H01](10-hardening.md#h01). Record actual hours and carry unfinished work forward at each checkpoint.
+The [six GitHub milestones](https://github.com/tanzir71/mise/milestones) share a **48-hour budget**. The first-pass estimate is 32–52 active hours. [H01](../../docs/hardening-block-1.md#h01) is complete in source. Continue with [H02](10-hardening.md#h02). Record actual hours and carry unfinished work forward at each checkpoint.
 
 | Block | Allocation | Checkpoint |
 | --- | --- | --- |

@@ -13,18 +13,55 @@ const words={en:{title:'Your khata',due:'due',credit:'credit',clear:'All settled
 export function CustomerKhataView(){
  const route=useLocation(),[language,setLanguage]=useState(visitorLanguage),[view,setView]=useState<KhataView|null>(null),[entries,setEntries]=useState<KhataEntry[]>([]),[original,setOriginal]=useState<KhataOriginal|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[manual,setManual]=useState(''),[draft,setDraft]=useState<{kind:'more-time'|'question';entryId:string|null;message:string}|null>(null),[wallet,setWallet]=useState<{id:string;phone:string;url:string;name:string}|null>(null),[updateReady,applyUpdate]=useAppUpdate();
  const session=useRef<CustomerKhataSession|null>(null),active=useRef(true),working=useRef(false),expanded=useRef(false),next=useRef<number|null>(null),reload=useRef<()=>Promise<void>>(async()=>{}),field=useRef<HTMLTextAreaElement>(null),[storageReady,setStorageReady]=useState(true),[connected,setConnected]=useState(false);
+ const viewVersion=useRef(0);
  const w=words[language],date=(at:number,zone:string)=>new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{timeZone:zone,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(at),money=(n:number,c:string)=>formatMoney(n,c);
  useEffect(()=>{active.current=true;let live=true,reader:CustomerKhataSession|null=null,reading=false,retryAt=0;expanded.current=false;
-  async function read(more=false){if(!live||!reader||reading||working.current||Date.now()<retryAt||document.visibilityState==='hidden')return;reading=true;try{const v=await reader.read(more?next.current??0:0);if(!live)return;setView(v);setWallet(old=>old&&v.balance>0&&v.wallets.some(w=>JSON.stringify(w)===JSON.stringify(old))?old:v.balance>0?v.wallets[0]??null:null);setConnected(true);setError('');setStorageReady(reader.storageReady);if(more)setEntries(old=>[...old,...v.entries.filter(e=>!old.some(p=>p.id===e.id))]);else setEntries(v.entries);next.current=v.next;}catch(e){if(live){setConnected(false);setView(null);setEntries([]);setWallet(null);setError(e instanceof KhataVisitError?e.kind:'unavailable');if(e instanceof KhataVisitError&&e.kind==='limited')retryAt=Date.now()+e.retryAfter*1000;}}finally{reading=false;}}
+  // Keep validating the link even when the customer has expanded older pages.
+  // Reuse the tail only while this is still the same first page and account.
+  let firstPage = '';
+  async function read(more=false){
+    if(!live||!reader||reading||working.current||Date.now()<retryAt||document.visibilityState==='hidden')return;
+    reading=true;
+    const version=viewVersion.current;
+    try{
+      const v=await reader.read(more?next.current??0:0);
+      if(!live||working.current||version!==viewVersion.current)return;
+      const page=JSON.stringify([v.linkId,v.accountId,v.entries,v.next]);
+      setView(v);
+      setWallet(old=>old&&v.balance>0&&v.wallets.some(w=>JSON.stringify(w)===JSON.stringify(old))?old:v.balance>0?v.wallets[0]??null:null);
+      setConnected(true);setError('');setStorageReady(reader.storageReady);
+      if(more){
+        setEntries(old=>[...old,...v.entries.filter(e=>!old.some(p=>p.id===e.id))]);
+        next.current=v.next;
+      }else if(!expanded.current||firstPage!==page){
+        firstPage=page;
+        expanded.current=false;
+        next.current=v.next;
+        setEntries(v.entries);
+      }
+    }catch(e){
+      if(live&&(version===viewVersion.current||e instanceof KhataVisitError&&e.kind==='missing')){
+        firstPage='';expanded.current=false;next.current=null;
+        clearView(e);
+        if(e instanceof KhataVisitError&&e.kind==='limited')retryAt=Date.now()+e.retryAfter*1000;
+      }
+    }finally{reading=false;}
+  }
   reload.current=()=>{expanded.current=false;return read();};loadMore.current=()=>read(true);
   void(async()=>{const source=decodeCustomerViewer(location.pathname,route.hash,import.meta.env.BASE_URL);if(!source||source.kind!=='khata')throw Error(words.en.unavailable);reader=await createCustomerKhataSession(source,{storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),removeItem:key=>localStorage.removeItem(key)}});if(!live){reader.stop();return;}session.current=reader;try{setOriginal(reader.saved().actions.at(-1)??null);setStorageReady(reader.storageReady);}catch{setStorageReady(false);}await read();})().catch(e=>{if(live)setError(e instanceof Error?e.message:words.en.unavailable);});
-  const timer=setInterval(()=>{if(!expanded.current)void read();},10000),wake=()=>{if(!expanded.current)void read();};window.addEventListener('online',wake);document.addEventListener('visibilitychange',wake);
-  return()=>{live=false;active.current=false;reader?.stop();session.current=null;clearInterval(timer);window.removeEventListener('online',wake);document.removeEventListener('visibilitychange',wake);};
+  const wake=()=>void read(),timer=setInterval(wake,10000);window.addEventListener('pageshow',wake);window.addEventListener('online',wake);document.addEventListener('visibilitychange',wake);
+  return()=>{live=false;active.current=false;reader?.stop();session.current=null;clearInterval(timer);window.removeEventListener('pageshow',wake);window.removeEventListener('online',wake);document.removeEventListener('visibilitychange',wake);};
  },[route.pathname,route.hash]);
  const loadMore=useRef<()=>Promise<void>>(async()=>{});
  useEffect(()=>{if(manual){field.current?.focus();field.current?.select();}},[manual]);
- const copy=useCallback(async(text:string)=>{setManual('');try{await navigator.clipboard.writeText(text);if(active.current)setNotice(words[language].copied);}catch{if(active.current){setManual(text);setNotice(words[language].select);}}},[language]);
- async function work(run:(value:CustomerKhataSession)=>Promise<void>){const s=session.current;if(!s||working.current)return;working.current=true;setBusy(true);setError('');try{await run(s);}catch(e){if(active.current&&session.current===s){setError(e instanceof KhataVisitError?e.kind:'unavailable');setConnected(false);setView(null);setEntries([]);setWallet(null);}}finally{if(active.current&&session.current===s){try{setOriginal(s.saved().actions.at(-1)??null);setStorageReady(s.storageReady);}catch{setStorageReady(false);}setBusy(false);}working.current=false;}}
+ const copy=useCallback(async(text:string)=>{const version=viewVersion.current;setManual('');try{await navigator.clipboard.writeText(text);if(active.current&&version===viewVersion.current)setNotice(words[language].copied);}catch{if(active.current&&version===viewVersion.current){setManual(text);setNotice(words[language].select);}}},[language]);
+ function clearView(e:unknown){
+   viewVersion.current++;
+   setError(e instanceof KhataVisitError?e.kind:'unavailable');
+   setConnected(false);setView(null);setEntries([]);setWallet(null);setManual('');setNotice('');
+   if(e instanceof KhataVisitError&&e.kind==='missing')setDraft(null);
+ }
+ async function work(run:(value:CustomerKhataSession)=>Promise<void>){const s=session.current;if(!s||working.current)return;viewVersion.current++;working.current=true;setBusy(true);setError('');try{await run(s);}catch(e){if(active.current&&session.current===s){clearView(e);}}finally{if(active.current&&session.current===s){try{setOriginal(s.saved().actions.at(-1)??null);setStorageReady(s.storageReady);}catch{setStorageReady(false);}setBusy(false);}working.current=false;}}
  async function send(id:string,operation:'submit'|'inspect'|'close'){await work(async s=>{const r=await s.call(id,operation);if(active.current&&session.current===s)setNotice(r.state==='created'?w.created:r.state==='closed'?w.closed:w.pending);});}
  async function submit(){if(!draft)return;const proposal={...draft};await work(async s=>{const i=await s.prepare(proposal.kind,proposal.entryId,proposal.message);if(active.current&&session.current===s){setOriginal(s.saved().actions.at(-1)??null);setDraft(null);}const r=await s.call(i.id,'submit');if(active.current&&session.current===s)setNotice(r.state==='created'?w.created:w.pending);});}
  async function openWallet(id:string){setWallet(null);await work(async s=>{const current=await s.read();if(!active.current||session.current!==s)return;setView(current);setEntries(current.entries);next.current=current.next;expanded.current=false;const chosen=current.wallets.find(w=>w.id===id);if(!chosen||current.balance<=0)throw Error(w.noWallet);setWallet(chosen);location.assign(chosen.url);});}

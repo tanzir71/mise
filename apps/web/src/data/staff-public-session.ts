@@ -14,7 +14,28 @@ export async function createStaffPublicSession(source:StaffViewerLink,deps:{stor
  const apiUrl=customerApiOrigin(source.apiUrl);if(source.v!==1||!staffToken(source.token))throw bad();
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(apiUrl+'\n'+source.token))),b=>b.toString(16).padStart(2,'0')).join('');
  const key='mise.staff-public.v1:'+digest;let active=true,storageReady=true,latestView:StaffView|null=null;
+ const lifetimeController=new AbortController();
+ const revokedKey=key+'.revoked';
+ let denied=false;
  const current=()=>{if(!active)throw bad();};
+ function revoked(){
+  if(!denied)try{denied=deps.storage.getItem(revokedKey)==='1';}catch{/* A fresh server view can still be used by hand. */}
+  return denied;
+ }
+ function requireViewAccess(){
+  current();
+  if(revoked())throw new StaffVisitError('missing');
+ }
+ async function revokeView(){
+  denied=true;latestView=null;
+  // The separate marker fences delayed reads in other tabs. Keep the original
+  // attendance journal for inspection or closure under its original link.
+  try{deps.storage.setItem(revokedKey,'1');}catch{storageReady=false;}
+  try{await exclusive(async()=>{
+    const before=saved();
+    persist(before,{...before,view:null});
+  });}catch{storageReady=false;}
+ }
  function saved():Journal {
   try{const raw=deps.storage.getItem(key);if(raw===null)return {v:1,view:null,actions:[]};if(bytes(raw)>maximum)throw bad();const value=JSON.parse(raw);
    if(!value||Object.keys(value).sort().join(',')!=='actions,v,view'||value.v!==1||!Array.isArray(value.actions)||value.actions.length>200)throw bad();
@@ -24,20 +45,20 @@ export async function createStaffPublicSession(source:StaffViewerLink,deps:{stor
     return {intent,name:row.name,nameLocal:row.nameLocal,language:row.language as 'en'|'bn',closeRequested:row.closeRequested,outcome:row.outcome===null?null:parseStaffPublicOutcome(row.outcome,intent)};
    });
    if(new Set(actions.map(row=>row.intent.id)).size!==actions.length||actions.slice(0,-1).some(row=>!row.outcome||row.outcome.state==='pending')||actions.some(row=>row.intent.memberId!==actions[0].intent.memberId||row.intent.outletId!==actions[0].intent.outletId))throw bad();
-   return {v:1,view,actions};
+   return {v:1,view:revoked()?null:view,actions};
   }catch{throw bad();}
  }
  const exclusive=<T>(run:()=>Promise<T>)=>{const locks=deps.locks??globalThis.navigator?.locks;if(!locks)throw bad();return locks.request(key,{mode:'exclusive',ifAvailable:true},async lock=>{if(!lock)throw new StaffVisitError('unavailable');current();return run();});};
- function persist(before:Journal,next:Journal){current();const raw=JSON.stringify(next);if(bytes(raw)>maximum||JSON.stringify(saved())!==JSON.stringify(before))throw bad();
+ function persist(before:Journal,next:Journal){current();const raw=JSON.stringify(revoked()?{...next,view:null}:next);if(bytes(raw)>maximum||JSON.stringify(saved())!==JSON.stringify(before))throw bad();
   try{deps.storage.setItem(key,raw);if(deps.storage.getItem(key)!==raw)throw bad();}catch{throw bad();}current();
  }
  async function request(operation:'read'|'performance'|'submit'|'inspect'|'close',intent:AttendanceIntent|null,after:StaffHistoryCursor|null=null,signal?:AbortSignal):Promise<unknown>{
-  current();const controller=new AbortController(),lifetime=signal?AbortSignal.any([signal,controller.signal]):controller.signal;let timer:ReturnType<typeof setTimeout>|undefined,response:Response|undefined;
+  current();const controller=new AbortController(),lifetime=AbortSignal.any([lifetimeController.signal,controller.signal,...(signal?[signal]:[])]);let timer:ReturnType<typeof setTimeout>|undefined,response:Response|undefined;
   const deadline=new Promise<never>((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(new StaffVisitError('unavailable'));},20000);});
   try{
    response=await Promise.race([(deps.send??fetch)(new URL('functions/v1/public/staff',apiUrl+'/'),{method:'POST',body:JSON.stringify({token:source.token,operation,intent,after}),
     headers:{'Content-Type':'application/json'},credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:lifetime}),deadline]);current();
-   if(response.status===404)throw new StaffVisitError('missing');if(response.status===409)throw bad();
+   if([401,403,404,410].includes(response.status)){if(operation==='read'||operation==='performance')await revokeView();throw new StaffVisitError('missing');}if(response.status===409)throw bad();
    if(response.status===429){const raw=response.headers.get('Retry-After');throw new StaffVisitError('limited',raw&&/^\d+$/.test(raw)&&Number(raw)>=1&&Number(raw)<=60?Number(raw):60);}
    if(!response.ok)throw new StaffVisitError('unavailable');const declared=response.headers.get('Content-Length');if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)>2097152))throw bad();
    const reader=response.body?.getReader();if(!reader)throw bad();const chunks:Uint8Array[]=[];let length=0;
@@ -48,7 +69,7 @@ export async function createStaffPublicSession(source:StaffViewerLink,deps:{stor
   }catch(error){if(error instanceof StaffVisitError)throw error;throw new StaffVisitError('unavailable');}
   finally{clearTimeout(timer);controller.abort();void response?.body?.cancel().catch(()=>{});}
  }
- async function read(after:StaffHistoryCursor|null=null,signal?:AbortSignal){const raw=await request('read',null,after,signal);current();
+ async function read(after:StaffHistoryCursor|null=null,signal?:AbortSignal){requireViewAccess();const raw=await request('read',null,after,signal);requireViewAccess();
   if(!raw||typeof raw!=='object'||Object.keys(raw).sort().join(',')!=='state,v,view'||(raw as Record<string,unknown>).v!==1||(raw as Record<string,unknown>).state!=='view')throw bad();
   const view=parseStaffView((raw as Record<string,unknown>).view,after);
   if(latestView&&(view.memberId!==latestView.memberId||view.outletId!==latestView.outletId))throw bad();
@@ -59,10 +80,10 @@ export async function createStaffPublicSession(source:StaffViewerLink,deps:{stor
    // Every actual tap still requires a complete original and readback first.
    try{await exclusive(async()=>{const before=saved();if(before.view&&(view.memberId!==before.view.memberId||view.outletId!==before.view.outletId)||before.actions.some(row=>row.intent.memberId!==view.memberId||row.intent.outletId!==view.outletId))throw bad();
     if(before.view&&before.view.serverAt>view.serverAt)return;persist(before,{...before,view});});storageReady=true;}catch{storageReady=false;}
-  }return view;
+  }requireViewAccess();return view;
  }
  async function prepare(view:StaffView,type:CheckInType,occurredAt=Date.now()){return exclusive(async()=>{
-  const before=saved(),currentView=parseStaffView(view,null),known=latestView??before.view;if(!known||known.memberId!==view.memberId||known.outletId!==view.outletId||JSON.stringify(known.latest)!==JSON.stringify(currentView.latest)||
+  requireViewAccess();const before=saved(),currentView=parseStaffView(view,null),known=latestView??before.view;if(!known||known.memberId!==view.memberId||known.outletId!==view.outletId||JSON.stringify(known.latest)!==JSON.stringify(currentView.latest)||
    before.actions.length>=200||before.actions.some(row=>!row.outcome||row.outcome.state==='pending'))throw bad();
   const state=currentView.latest?.type??'out';if(state===type||type==='break'&&state!=='in')throw bad();
   const intent=parseAttendanceIntent({v:1,id:newInboxId(),eventId:newInboxId(),memberId:view.memberId,outletId:view.outletId,type,occurredAt,expectedLastId:view.latest?.id??null});
@@ -75,10 +96,10 @@ export async function createStaffPublicSession(source:StaffViewerLink,deps:{stor
   if(original.outcome&&original.outcome.state!=='pending'&&JSON.stringify(original.outcome)!==JSON.stringify(outcome))throw bad();const next=structuredClone(before);next.actions.at(-1)!.outcome=outcome;persist(before,next);return outcome;
  });}
  async function performance(signal?:AbortSignal){
-  current();const view=latestView;if(!view)throw bad();
-  const raw=await request('performance',null,null,signal);current();
+  requireViewAccess();const view=latestView;if(!view)throw bad();
+  const raw=await request('performance',null,null,signal);requireViewAccess();
   return readPersonalReport(raw,view);
  }
- return {key,saved,read,performance,prepare,call,get storageReady(){return storageReady;},stop(){active=false;}};
+ return {key,saved,read,performance,prepare,call,get storageReady(){return storageReady;},stop(){active=false;latestView=null;lifetimeController.abort();}};
 }
 export type StaffPublicSession=Awaited<ReturnType<typeof createStaffPublicSession>>;

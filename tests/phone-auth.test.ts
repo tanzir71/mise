@@ -72,3 +72,20 @@ it('the real task-account bridge keeps offline originals scoped to the native ac
  for(const wrong of [{...expected,authKey:'another'},{...expected,accountHash:'0'.repeat(64)},{...expected,targetHash:'0'.repeat(64)}])await expect(createOwnerTaskAccount(config,scope,next,wrong,check)).rejects.toMatchObject({kind:'auth'});
  active=false;expect(()=>bridge.assertDraftAccount()).toThrow('native scope');await expect(bridge.account.getAuth()).rejects.toThrow('native scope');expect(w.calls.filter(c=>c.path==='otp')).toHaveLength(1);
 });
+
+it('does not restore a verified account if its stored session was removed during verification',async()=>{
+ const {auth,storage}=await boot();
+ await auth.sendCode(p);
+ await auth.verifyCode('123456');
+ await auth.dispose();
+ const w=wire();
+ const reopened=await createPhoneAuth(config,scope,{storage,send:async (url,init)=>{
+   const response=await w.send(url,init);
+   if(new URL(String(url)).pathname.endsWith('/user'))storage.removeItem(auth.key);
+   return response;
+ }});
+ clients.push(reopened);
+ await reopened.check();
+ expect(reopened.getSnapshot().userId).toBeNull();
+ await expect(reopened.commandAuthorization()).rejects.toThrow();
+});

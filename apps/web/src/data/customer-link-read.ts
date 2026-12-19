@@ -147,7 +147,7 @@ export async function readCustomerLink(
     );
     if (signal.aborted || response.redirected)
       throw new CustomerReadError('unavailable');
-    if (response.status === 404) throw new CustomerReadError('missing');
+    if ([401, 403, 404, 410].includes(response.status)) throw new CustomerReadError('missing');
     if (response.status === 429) {
       const raw = response.headers.get('Retry-After');
       throw new CustomerReadError(

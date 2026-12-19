@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-19 (H01). Keep saved original requests separate from current read access. Denial removes the staff shift or customer view. A local request can support recovery but cannot grant a fresh action.
+
 - 2026-12-19 (hardening schedule). Use two 24-hour blocks for access, recovery, payments, integrations and usability. Reserve the last four hours for overruns across both blocks. Track source work in H01–H06 and leave acceptance, integrated testing and publication separate.
 
 - 2026-12-19 (receipt comparison). Show only the checked amount and reference from the selected action or its saved input. Never substitute the latest edited payment for an earlier receipt. Keep search on the device and send only the original identity and hash for outcome lookup.

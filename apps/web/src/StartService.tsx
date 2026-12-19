@@ -85,7 +85,7 @@ function Row({ check, device }: { check: ServiceCheck; device: string }) {
       </span>
       <div>
         <h3>
-          {check.source === 'calls' ? ui("Missed calls") : check.source === 'staff-group' ? ui("Staff group") : check.source === 'calls' ? ui("Missed calls") : check.name}
+          {check.source === 'calls' ? ui("Missed calls") : check.source === 'staff-group' ? ui("Staff group") : check.name}
           {check.source && check.kind === 'extension' ? ' '+ui('tab') : ''}
         </h3>
         <p>{detail(check, device)}</p>

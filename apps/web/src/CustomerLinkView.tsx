@@ -229,6 +229,7 @@ function LegacyCustomerLinkView() {
     }),
     [notice, setNotice] = useState(''),
     [manual, setManual] = useState('');
+  const copyVersion = useRef(0);
   const readRef = useRef<{
       key: string;
       read: (more?: boolean, background?: boolean) => Promise<void>;
@@ -352,6 +353,11 @@ function LegacyCustomerLinkView() {
           retryAt = Date.now() + failure.retryAfter * 1000;
           missing = failure.kind === 'missing';
           currentData = null;
+          // A revoked link cannot fall back to a previous checkout or contact.
+          if (missing) lastReadOrder = null;
+          copyVersion.current++;
+          setManual('');
+          setNotice('');
           expanded = false;
           setState({
             key,
@@ -375,12 +381,14 @@ function LegacyCustomerLinkView() {
       wake = () => {
         if (!document.hidden && navigator.onLine) void read(false, true);
       };
+    window.addEventListener('pageshow', wake);
     window.addEventListener('online', wake);
     document.addEventListener('visibilitychange', wake);
     return () => {
       active = false;
       controller.abort();
       clearInterval(interval);
+      window.removeEventListener('pageshow', wake);
       window.removeEventListener('online', wake);
       document.removeEventListener('visibilitychange', wake);
       if (readRef.current?.key === key) readRef.current = null;
@@ -412,12 +420,14 @@ function LegacyCustomerLinkView() {
           : `${data.account.customerName} · I have a question about my khata entries.`
         : '';
   async function copy(value: string) {
+    const version=++copyVersion.current;
     try {
       await navigator.clipboard.writeText(value);
+      if(version!==copyVersion.current)return;
       setNotice(c.copied);
       setManual('');
     } catch {
-      setManual(value);
+      if(version===copyVersion.current)setManual(value);
     }
   }
   const refresh = (more = false) => {
@@ -724,7 +734,7 @@ function LegacyCustomerLinkView() {
           )}
         </>
       )}
-      {manual ? (
+      {data && manual ? (
         <label className="customer-view-manual">
           {language === 'bn' ? 'বেছে কপি করুন' : 'Select and copy'}
           <textarea
@@ -744,4 +754,4 @@ function LegacyCustomerLinkView() {
 }
 
 const ModernCustomerKhata=lazy(()=>import('./CustomerKhataView').then(m=>({default:m.CustomerKhataView})));
-export function CustomerLinkView(){const route=useLocation(),khata=useCustomerKhata();return khata&&route.pathname.startsWith('/k/')?<Suspense fallback={<VisitorMessage kind="khata"/>}><ModernCustomerKhata key={route.pathname+route.hash}/></Suspense>:<LegacyCustomerLinkView/>;}
+export function CustomerLinkView(){const route=useLocation(),khata=useCustomerKhata();return khata&&route.pathname.startsWith('/k/')?<Suspense fallback={<VisitorMessage kind="khata"/>}><ModernCustomerKhata key={route.pathname+route.hash}/></Suspense>:<LegacyCustomerLinkView key={route.pathname+route.hash}/>;}
