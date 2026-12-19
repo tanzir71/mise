@@ -24,6 +24,7 @@ import type { MiseDatabase } from './db';
 import type { SetupSnapshot } from '@mise/core/models';
 import {
   backupTableNames,
+  MAX_BACKUP_BYTES,
   emptyBackupTables,
   type MiseBackup,
 } from '@mise/core/backup-tables';
@@ -95,10 +96,21 @@ async function completeBackup(input: unknown) {
   // The existing parsers enforce the complete encoded/expanded bounds.
   if (
     typeof raw === 'string' &&
-    new TextEncoder().encode(raw).length > 50 * 1024 * 1024
+    (raw.length > MAX_BACKUP_BYTES ||
+      new TextEncoder().encode(raw).length > MAX_BACKUP_BYTES)
   )
     throw Error('Use a backup smaller than 50 MB.');
-  const value: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  let value: unknown = raw;
+  if (typeof raw === 'string') {
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      // Some parsers include fragments of the original shop in SyntaxError.
+      throw Error(
+        'This JSON file is incomplete or unreadable. Choose a complete backup.',
+      );
+    }
+  }
   if (
     value &&
     typeof value === 'object' &&
@@ -248,11 +260,19 @@ export async function previewDatabaseRestore(
     });
   return preview;
 }
+export interface RestoreGuard {
+  emptyDevice: boolean;
+  assertCurrent(): void;
+}
+
 export async function restoreDatabaseBackup(
   db: MiseDatabase,
   input: unknown,
   review: RestoreReview,
+  guard?: RestoreGuard,
 ): Promise<SetupSnapshot | null> {
+  guard?.assertCurrent();
+  const { sourceToken, currentToken } = review;
   const checked = reviewedFiles.get(review),
     source =
       checked?.db === db && checked.input === input
@@ -260,10 +280,46 @@ export async function restoreDatabaseBackup(
         : await completeBackup(input),
     images = storedInboxItems(source.current.tables.inboxItems);
   return db.transaction('rw', db.tables, async () => {
+    guard?.assertCurrent();
     const binding = await db.cloudState.get('binding');
     if (binding && parseLocalCloudState(binding).phase !== 'cancelled')
       throw new Error(
         'Finish or cancel cloud setup before replacing the local shop. Keep a JSON backup.',
+      );
+    // Join and sync state is not in a portable backup. Recheck inside the
+    // replacement transaction, after any download and operator confirmation.
+    const join = await db.joinSessions.get('active');
+    if (
+      (join && join.phase !== 'cancelled') ||
+      (await db.syncSessions.count()) ||
+      (await db.nativePaymentActions
+        .filter(
+          (action) =>
+            action.state === 'pending' ||
+            action.state === 'review' ||
+            (!!action.withdrawalRequested && !action.withdrawalReceipt),
+        )
+        .first())
+    )
+      throw Error(
+        'Finish the outlet join or resolve pending sync actions before restoring.',
+      );
+    if (
+      guard?.emptyDevice &&
+      ((await db.operatorState.count()) ||
+        (await db.nativePaymentActions.count()) ||
+        (await db.nativePaymentState.count()) ||
+        (await db.paymentObservations.count()) ||
+        (await db.paymentOriginalBases.count()) ||
+        (await db.outbox.count()) ||
+        (
+          await Promise.all(
+            backupTableNames.map((name) => db.table(name).count()),
+          )
+        ).some(Boolean))
+    )
+      throw Error(
+        'There is saved work on this device. Download the copy and review a local restore.',
       );
     const actor = (await readLocalWorkspace(db)).setup,
       current = await snapshot(db),
@@ -276,9 +332,9 @@ export async function restoreDatabaseBackup(
         await currentNativeRestoreToken(db, native),
         source.nativePaymentCount,
       );
-    if (review.sourceToken !== latest.sourceToken)
+    if (sourceToken !== latest.sourceToken)
       throw Error('The selected backup changed. Preview it again.');
-    if (review.currentToken !== latest.currentToken)
+    if (currentToken !== latest.currentToken)
       throw Error(
         'This browser’s data changed after the preview. Review the latest data before restoring.',
       );
@@ -289,6 +345,7 @@ export async function restoreDatabaseBackup(
       Date.now(),
       actor ? { id: actor.owner.id, name: actor.owner.name } : null,
     );
+    guard?.assertCurrent();
     await Promise.all(backupTableNames.map((name) => db.table(name).clear()));
     await Promise.all(
       backupTableNames.map((name) =>
@@ -317,6 +374,9 @@ export async function restoreDatabaseBackup(
     if (source.workingFacts && restored)
       await readPaymentWorkingRecords(db, restored);
     if (source.observations) await readPaymentObservations(db);
+    // A cancelled transfer or changed account must roll back every table,
+    // including media, journal evidence and the restore event.
+    guard?.assertCurrent();
     return restored;
   });
 }

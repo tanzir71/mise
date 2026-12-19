@@ -5020,5 +5020,9 @@
   "Mark this option unavailable in Catalogue before archiving stock.": "মজুত আর্কাইভ করার আগে ক্যাটালগে এই ধরনটি অনুপলব্ধ করুন।",
   "Repeated consignment ID on row {row}. Check the statement.": "{row} নম্বর সারির কনসাইনমেন্ট আইডি আগে এসেছে। বিবরণী দেখুন।",
   "Each consignment must appear once. Check {id}.": "প্রতিটি কনসাইনমেন্ট একবার থাকা চাই। {id} দেখুন।",
-  "Not enough {name} available. Review held orders or count stock.": "পর্যাপ্ত {name} নেই। ধরে রাখা অর্ডার দেখুন অথবা মজুত গুনুন।"
+  "Not enough {name} available. Review held orders or count stock.": "পর্যাপ্ত {name} নেই। ধরে রাখা অর্ডার দেখুন অথবা মজুত গুনুন।",
+  "This JSON file is incomplete or unreadable. Choose a complete backup.": "এই JSON ফাইলটি অসম্পূর্ণ বা পড়া যাচ্ছে না। একটি সম্পূর্ণ ব্যাকআপ বেছে নিন।",
+  "Storage is full. Your shop was not replaced. Keep the backup, free space and try again.": "জায়গা নেই। দোকানের তথ্য বদলায়নি। ব্যাকআপ রেখে জায়গা খালি করুন ও আবার চেষ্টা করুন।",
+  "Finish the outlet join or resolve pending sync actions before restoring.": "তথ্য ফিরিয়ে আনার আগে শাখায় যোগ দেওয়া শেষ করুন বা সিঙ্কের বাকি কাজ মিটিয়ে নিন।",
+  "There is saved work on this device. Download the copy and review a local restore.": "এই ডিভাইসে কাজ সংরক্ষিত আছে। কপিটি ডাউনলোড করে স্থানীয়ভাবে তথ্য ফেরানোর আগে মিলিয়ে দেখুন।"
 }

@@ -6,7 +6,7 @@ import type { BackupPreview } from '@mise/core/backup';
 import { MAX_BACKUP_BYTES } from '@mise/core/backup-tables';
 import type { PhoneAuth } from './data/phone-auth';
 import { db } from './data/db';
-import { backupFile, downloadFile } from './data/export-files';
+import { backupFile, downloadFile, readBackupText } from './data/export-files';
 import { openArchive, type ArchiveEntry } from './data/owner-archive';
 import { bangla } from './interface-language';
 
@@ -32,6 +32,7 @@ export function OwnerArchive({
   const [message, setMessage] = useState('');
   const [progress, setProgress] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+  const [full, setFull] = useState(false);
   const active = useRef<AbortController | null>(null);
   const blocked = disabled || progress !== null;
   useEffect(
@@ -54,6 +55,7 @@ export function OwnerArchive({
     setProgress(0);
     setMessage('');
     setFailed(false);
+    setFull(false);
     setRemove('');
     try {
       const session = await openArchive(config, auth, request.signal);
@@ -65,8 +67,22 @@ export function OwnerArchive({
           },
           request.signal,
         );
-    } catch {
-      if (active.current === request) setFailed(true);
+    } catch (error) {
+      if (active.current === request) {
+        if (request.signal.aborted) {
+          setMessage(
+            t(
+              'Stopped. Keep the original file to resume.',
+              'থামানো হয়েছে। আবার শুরু করতে মূল ফাইলটি রাখুন।',
+            ),
+          );
+        } else if (
+          error instanceof Error &&
+          error.name === 'QuotaExceededError'
+        ) {
+          setFull(true);
+        } else setFailed(true);
+      }
     } finally {
       if (active.current === request) {
         active.current = null;
@@ -90,12 +106,16 @@ export function OwnerArchive({
       throw Error();
   }
   function prepare(file?: File) {
-    void run(async (_session, _update, signal) => {
+    setReview(null);
+    setRestore(null);
+    void run(async (session, _update, signal) => {
       await owner();
       const source =
         file ?? backupFile((await db.readCompleteBackup()).portable);
       if (!source.size || source.size > MAX_BACKUP_BYTES) throw Error();
-      const preview = await db.previewRestore(await source.text());
+      const preview = await db.previewRestore(await readBackupText(source));
+      await owner();
+      session.assertCurrent();
       if (!signal.aborted)
         setReview({ file: source, preview, fromCloud: false });
     });
@@ -108,8 +128,9 @@ export function OwnerArchive({
       review.preview.replacesShopName !== null
     )
       return;
-    void run(async (_session, _update, signal) => {
-      const text = await review.file.text();
+    setRestore(null);
+    void run(async (session, _update, signal) => {
+      const text = await readBackupText(review.file);
       if (
         (await db.setup()) ||
         (await db.inboxItems.count()) ||
@@ -117,7 +138,10 @@ export function OwnerArchive({
         signal.aborted
       )
         throw Error();
-      await db.restoreBackup(text, review.preview);
+      await db.restoreBackup(text, review.preview, {
+        emptyDevice: true,
+        assertCurrent: session.assertCurrent,
+      });
       location.assign(import.meta.env.BASE_URL);
     });
   }
@@ -209,6 +233,14 @@ export function OwnerArchive({
             {t('Stop', 'থামুন')}
           </Button>
         </div>
+      )}
+      {full && (
+        <p role="alert">
+          {t(
+            'Storage is full. Your shop was not replaced. Download the copy, free space and try again.',
+            'জায়গা নেই। দোকানের তথ্য বদলায়নি। কপিটি ডাউনলোড করে জায়গা খালি করুন ও আবার চেষ্টা করুন।',
+          )}
+        </p>
       )}
       {failed && (
         <p role="alert">
@@ -308,6 +340,8 @@ export function OwnerArchive({
                 disabled={blocked}
                 onClick={() =>
                   void run(async (session, update) => {
+                    setRestore(null);
+                    setReview(null);
                     const result = await session.download(row, update);
                     setReview({ ...result, fromCloud: true });
                   })

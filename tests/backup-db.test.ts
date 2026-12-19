@@ -180,3 +180,44 @@ test('schema 7 records upgrade to the current local schema and portable schema 1
   for (const table of Object.keys(stores).filter(t => t !== 'events')) expect(await target.table(table).toArray(),table).toEqual(JSON.parse(JSON.stringify(records[table])));
   expect(todayOverview(await target.readToday())).toEqual(todayOverview(await upgraded.readToday()));
 });
+
+test('a cancelled private restore rolls back an imported sale and image even after the restore event',async()=>{
+ const source=await boot(),target=await boot(false);
+ await source.recordSale({expression:'19',method:'cash'});
+ await source.captureInbox({text:'a shared item',files:[inboxImageFile()]});
+ const file=JSON.stringify(await source.readBackup()),preview=await target.previewRestore(file);
+ let active=true;
+ target.events.hook('creating',(_key,event)=>{if(event.command==='backup.restore')active=false;});
+ await expect(target.restoreBackup(file,preview,{emptyDevice:true,assertCurrent(){if(!active)throw Error('cancelled');}})).rejects.toThrow('cancelled');
+ expect(await target.setup()).toBeNull();
+ expect(await target.sales.count()).toBe(0);
+ expect(await target.inboxItems.count()).toBe(0);
+ expect(await target.events.count()).toBe(0);
+});
+
+test('a saved share and a concurrent outlet join both block an empty-device restore',async()=>{
+ const source=await boot(),target=await boot(false),backup=await source.readBackup();
+ const guard={emptyDevice:true,assertCurrent(){}};
+ const preview=await target.previewRestore(backup);
+ await target.table('joinSessions').put({id:'active',phase:'paused'});
+ await expect(target.restoreBackup(backup,preview,guard)).rejects.toThrow('outlet join');
+ await target.joinSessions.clear();
+ await target.captureInbox({text:'Unassigned',files:[inboxImageFile()]});
+ const updated=await target.previewRestore(backup);
+ await expect(target.restoreBackup(backup,updated,guard)).rejects.toThrow('saved work');
+ expect(await target.inboxItems.count()).toBe(1);
+});
+
+test('a quota failure on the last restore write preserves the previous ledger, sale and image',async()=>{
+ const {db:target}=await fullFixture(),source=await boot();
+ const file=await source.readBackup(),snapshot=backupToken(await target.readBackup());
+ const review=await target.previewRestore(file);
+ target.events.hook('creating',(_key,event)=>{if(event.command==='backup.restore')throw new DOMException('Storage full','QuotaExceededError');});
+ await expect(target.restoreBackup(file,review)).rejects.toMatchObject({name:'QuotaExceededError'});
+ expect(backupToken(await target.readBackup())).toBe(snapshot);
+});
+
+test('a broken backup cannot expose raw shop text in the parse error',async()=>{
+ const db=await boot();
+ await expect(db.previewRestore('{"shop":PRIVATE_NOTE}')).rejects.toThrow('incomplete or unreadable');
+});

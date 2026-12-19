@@ -6,6 +6,7 @@ import { MAX_BACKUP_BYTES } from '@mise/core/backup-tables';
 import { cloudUploadHash } from '@mise/core/cloud-upload';
 import type { PhoneAuth } from './phone-auth';
 import { db } from './db';
+import { readBackupText } from './export-files';
 
 export interface ArchiveEntry {
   digest: string;
@@ -28,7 +29,10 @@ export async function openArchive(
   auth: PhoneAuth,
   signal: AbortSignal,
 ) {
+  if (signal.aborted) throw fail();
+  const account = auth.getSnapshot().userId;
   const access = await auth.commandAuthorization();
+  if (!account || access.userId !== account) throw fail();
   function current() {
     const connection = readCloudConnection(localStorage);
     if (
@@ -43,7 +47,7 @@ export async function openArchive(
     current();
     const response = await fetch(config.apiUrl + '/rest/v1/rpc/owner_archive', {
       method: 'POST',
-      signal,
+      signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
       cache: 'no-store',
       credentials: 'omit',
       redirect: 'error',
@@ -55,24 +59,49 @@ export async function openArchive(
       },
       body: JSON.stringify({ p_action: action, p_body: body }),
     });
-    if (!response.ok) throw fail();
-    const data = await response.json();
+    if (!response.ok || response.redirected) throw fail();
+    const limit = action === 'get' ? 370000 : 16384;
+    const reader = response.body?.getReader();
+    if (!reader) throw fail();
+    let raw = '';
+    try {
+      const decoder = new TextDecoder('utf-8', { fatal: true });
+      let size = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        current();
+        if (done) break;
+        size += value.byteLength;
+        if (size > limit) throw fail();
+        raw += decoder.decode(value, { stream: true });
+      }
+      raw += decoder.decode();
+    } finally {
+      void reader.cancel().catch(() => {});
+    }
+    const data = JSON.parse(raw);
     current();
     return data;
   }
+  current();
   return {
+    assertCurrent: current,
     async list(): Promise<ArchiveEntry[]> {
       const rows = await call('list', {});
       if (
         !Array.isArray(rows) ||
         rows.length > 10 ||
+        new Set(rows.map((row) => row?.digest)).size !== rows.length ||
         rows.some(
           (row) =>
             typeof row?.digest !== 'string' ||
             !/^[0-9a-f]{64}$/.test(row.digest) ||
             !validSize(row.bytes) ||
+            typeof row.started !== 'string' ||
             !Number.isFinite(Date.parse(row.started)) ||
-            (row.saved !== null && !Number.isFinite(Date.parse(row.saved))),
+            (row.saved !== null &&
+              (typeof row.saved !== 'string' ||
+                !Number.isFinite(Date.parse(row.saved)))),
         )
       )
         throw fail();
@@ -83,10 +112,27 @@ export async function openArchive(
       const data = new Uint8Array(await file.arrayBuffer());
       const digest = await cloudUploadHash(data);
       const start = await call('begin', { digest, bytes: file.size });
-      if (start?.complete === true) return;
-      if (!Array.isArray(start?.received)) throw fail();
-      const have = new Set(start.received);
       const count = Math.ceil(file.size / chunkSize);
+      if (
+        typeof start?.complete !== 'boolean' ||
+        !Array.isArray(start.received) ||
+        start.received.length > count ||
+        start.received.some(
+          (index: unknown) =>
+            typeof index !== 'number' ||
+            !Number.isSafeInteger(index) ||
+            index < 0 ||
+            index >= count,
+        )
+      )
+        throw fail();
+      const have = new Set<number>(start.received);
+      if (
+        have.size !== start.received.length ||
+        (start.complete && have.size !== count)
+      )
+        throw fail();
+      if (start.complete) return;
       for (let part = 0; part < count; part++) {
         if (!have.has(part)) {
           const payload = encode(
@@ -103,7 +149,13 @@ export async function openArchive(
       { bytes, digest, saved }: ArchiveEntry,
       progress: (n: number) => void,
     ) {
-      if (!saved || !validSize(bytes)) throw fail();
+      if (
+        !saved ||
+        !Number.isFinite(Date.parse(saved)) ||
+        !/^[0-9a-f]{64}$/.test(digest) ||
+        !validSize(bytes)
+      )
+        throw fail();
       const full = new Uint8Array(bytes);
       for (let part = 0; part * chunkSize < bytes; part++) {
         const reply = await call('get', { digest, part });
@@ -128,7 +180,8 @@ export async function openArchive(
         'mise-backup-' + digest.slice(0, 12) + '.json',
         { type: 'application/json' },
       );
-      const preview = await db.previewRestore(await file.text());
+      current();
+      const preview = await db.previewRestore(await readBackupText(file));
       current();
       return { file, preview };
     },

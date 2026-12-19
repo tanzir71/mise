@@ -11,7 +11,7 @@ Hours measure active work from the start of H01. No calendar dates or automated 
 | Block | Elapsed hours | Budget | Work | Status |
 | --- | ---: | ---: | --- | --- |
 | 1 | 0–6 | 6 h | [H01 · Access and privacy](#h01) | [Source complete · ~7 min](../../docs/hardening-block-1.md#h01) |
-| 1 | 6–12 | 6 h | [H02 · Offline data and backup recovery](#h02) | Open |
+| 1 | 6–12 | 6 h | [H02 · Offline data and backup recovery](#h02) | [Source complete · ~5 min](../../docs/hardening-block-1.md#h02) |
 | 1 | 12–24 | 12 h | [H03 · Sync and payment integrity](#h03) | Open |
 | 2 | 24–31 | 7 h | [H04 · Device and service interruptions](#h04) | Open |
 | 2 | 31–36 | 5 h | [H05 · Commerce and operator controls](#h05) | Open |

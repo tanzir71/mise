@@ -12,6 +12,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Hardening
 
+- [H02](docs/hardening-block-1.md#h02) keeps existing work intact during interrupted restores and checks private backup parts before resuming a transfer.
 - [H01](docs/hardening-block-1.md#h01) clears stale customer, staff and device views and binds pending phone verification to the original session.
 
 ### Added

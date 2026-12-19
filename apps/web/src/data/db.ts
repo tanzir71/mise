@@ -448,8 +448,8 @@ export class MiseDatabase extends LocalStore {
   async previewRestore(input:unknown):Promise<BackupPreview> {
     return (await import('./backup')).previewDatabaseRestore(this,input);
   }
-  async restoreBackup(input:unknown,review:RestoreReview):Promise<SetupSnapshot|null> {
-    return (await import('./backup')).restoreDatabaseBackup(this,input,review);
+  async restoreBackup(input:unknown,review:RestoreReview,guard?:import('./backup').RestoreGuard):Promise<SetupSnapshot|null> {
+    return (await import('./backup')).restoreDatabaseBackup(this,input,review,guard);
   }
 }
 export const db = new MiseDatabase(`mise-local:${import.meta.env.BASE_URL}`);

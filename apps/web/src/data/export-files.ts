@@ -19,6 +19,14 @@ export async function reportFile(report:ExportReport,format:DownloadFormat):Prom
   const bytes = zipSync(entries,{level:1});
   return new File([bytes],exportFilename('export',report.createdAt,'zip'),{type:'application/zip'});
 }
+export async function readBackupText(file:Blob){
+  if (!file.size || file.size>MAX_BACKUP_BYTES) throw Error('Choose a backup smaller than 50 MB.');
+  try{
+    return new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  }catch{
+    throw Error('This JSON file is incomplete or unreadable. Choose a complete backup.');
+  }
+}
 export function backupFile(backup:PortableBackup|NativePaymentBackup|NativePaymentWorkingBackup|PaymentObservationBackup):File {let text=JSON.stringify(backup,null,backup.formatVersion>=2?undefined:2);if(new TextEncoder().encode(text).length>MAX_BACKUP_BYTES)text=JSON.stringify(backup);if(new TextEncoder().encode(text).length>MAX_BACKUP_BYTES)throw Error('Keep a complete backup within the 50 MB limit.');return new File([text],exportFilename('backup',backup.exportedAt,'json'),{type:'application/json'});}
 export function downloadFile(file:File):void {
   const url = URL.createObjectURL(file),link = document.createElement('a');link.href = url;link.download = file.name;link.click();setTimeout(() => URL.revokeObjectURL(url),60000);
