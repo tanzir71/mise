@@ -12,6 +12,8 @@ Start on the phone or computer you already have. The app works offline after its
 
 ## Device previews
 
+[Choose features on this device](docs/feature-choices.md) in setup or from **More → Business and outlet**. See the [feature guide](docs/feature-status.md) for the current workflows, the difference between a private backup and live sync, and what still needs verification.
+
 [Download the Android order phone](https://github.com/tanzir71/mise/raw/refs/heads/main/downloads/latest/mise-order-phone.apk) · [Install the Chrome extension](docs/extension-preview.md) · [Verify the checksums](downloads/manifest.json)
 
 Use the [Android setup guide](docs/order-phone-preview.md) with a dedicated test phone. Both previews use your own backend and start with listening or imports off. The repository includes newer features than the public Pages site.

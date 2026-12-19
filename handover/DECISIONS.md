@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-19 (receipt comparison). Show only the checked amount and reference from the selected action or its saved input. Never substitute the latest edited payment for an earlier receipt. Keep search on the device and send only the original identity and hash for outcome lookup.
+
 - 2026-12-19 (payment access recovery). Rebuild settled payment evidence using a new authorized read. Preserve every original action and withdrawal across the change of access. Unsettled approvals need their own resolution and never become new commands through recovery.
 
 - 2026-12-19 (device reports and order messages). Live uses the active outlet’s service monitor without sending a start request. Keep phone messages in operator review until a person saves an order. A parcel handoff records an order message with the consignment reference and status, without marking anything delivered or paid.

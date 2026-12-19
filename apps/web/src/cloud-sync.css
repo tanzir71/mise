@@ -176,6 +176,8 @@
 .native-payment-queue h3 { font-size: 16px; line-height: 24px; font-weight: 500; }
 .native-payment-queue ol { display: grid; gap: 16px; padding-left: 24px; margin: 0; }
 .native-payment-queue li > * { display: block; overflow-wrap: anywhere; }
+.restored-payment-search { display: grid; gap: 8px; }
+.restored-payment-search input { min-width: 0; width: 100%; height: 44px; border: 1px solid var(--border); border-radius: 8px; padding-inline: 12px; background: transparent; color: inherit; font: inherit; }
 .native-payment-queue strong { font-weight: 500; }
 
 .archive-panel section, .archive-panel details { border-top: 1px solid var(--border); padding-top: 16px; }

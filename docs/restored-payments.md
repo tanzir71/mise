@@ -2,7 +2,7 @@
 
 In **Settings → Sync this outlet → Restored payments**, use the signed-in operator who originally handled the payment. The payment and sync previews must be enabled. The installation’s backend needs the restored payment register migration. An offline shop can still read its saved actions and export a complete backup.
 
-1. Compare the date, payment ID and action ID against the original. Choose **Check original outcome**. This is a lookup only.
+1. Search by payment reference, payment ID or action ID. A partial value works offline. Compare the outlet time, amount and reference against the original receipt. Mise shows the values from that specific action when available. A withdrawal without an original amount keeps its identifiers. Choose **Check original outcome** for a lookup only.
 2. If the connected shop confirms that exact action was applied or withdrawn, choose **Link historical reference** to register it. The backend stores the original action ID and request hash under that operator and outlet. Repeating the step keeps the same reference.
 3. If access changed, reconnect with the original account and check again. If results differ or remain unconfirmed, compare the source and receipts manually. Keep the backup and do not enter the payment twice.
 

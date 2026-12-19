@@ -14,6 +14,6 @@ Open **Settings → Market and language → Market details** to review the phone
 
 Mise stores amounts as integer minor units and phone numbers in international format. The phone and amount parsers understand Bangla and Devanagari numerals. Bengali, including the taka sign, uses Hind Siliguri. The app bundles the [Hind Devanagari font](https://fontsource.org/fonts/hind/install) for Hindi labels. Both scripts are available offline after the first load.
 
-Customer message language is separate from the language of the app. This part of M65 covers markets and fonts. The full Bangla interface remains in progress.
+Customer message language is separate from the language of the app. Choose the [Bangla interface](interface-language.md) for this device independently. Market and language acceptance checks remain pending.
 
 [Local verification](market-guide-verification.json) covers all five setup choices, offline settings, local fonts and accessible layouts on both hosting paths.

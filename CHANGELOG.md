@@ -12,6 +12,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Search restored payments by reference or ID and compare the saved amount at the time of the action. Bangla guidance now covers courier imports, customer records, planning and payment review. The [feature handover](docs/feature-status.md) maps the remaining acceptance items to their controls.
 - Carry settled payments and withdrawals through an outlet access change after reviewing the new scope and payment count.
 - See device and channel reports in Live, turn a WhatsApp task into a reviewed order, call back from the Inbox and share a parcel’s tracking reference in the shop’s customer languages.
 - Move a shop with payment history through a private account backup. Resume interrupted transfers and review the complete file before restoring to an empty device.

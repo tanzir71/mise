@@ -2,7 +2,7 @@ import {
   readCloudConnection,
   type CloudConnection,
 } from '@mise/core/cloud-connection';
-import type { SetupSnapshot } from '@mise/core/models';
+import type { Payment, SetupSnapshot } from '@mise/core/models';
 import {
   nativePaymentId,
   paymentInvocationHash,
@@ -25,7 +25,36 @@ export type HistoricalPayment = {
   at: number;
   type: string;
   saved: PaymentOutcome;
+  details?: Pick<Payment, 'amount' | 'currency' | 'reference'>;
 };
+
+function originalDetails(invocation: NativePaymentInvocation, after: unknown) {
+  const c = invocation.command;
+  // An earlier action can have a different amount or reference from today's
+  // payment. Use only this action's checked image or its explicit input.
+  if (after && paymentInvocationHash(after) === invocation.paymentHash) {
+    const payment = after as Payment;
+    if (payment.id === c.paymentId && payment.outletId === c.outletId) {
+      const { amount, currency, reference } = payment;
+      return { amount, currency, reference };
+    }
+  }
+  if (c.type === 'payment.capture' || c.type === 'payment.edit') {
+    const { amount, currency, reference } = c.input;
+    return { amount, currency, reference };
+  }
+}
+
+function paymentImage(
+  invocation: NativePaymentInvocation,
+  changes: readonly { table: string; key: string; after: unknown }[],
+) {
+  return changes.find(
+    (change) =>
+      change.table === 'payments' &&
+      change.key === invocation.command.paymentId,
+  )?.after;
+}
 
 export async function historicalPayments(
   db: MiseDatabase,
@@ -47,6 +76,7 @@ export async function historicalPayments(
     const add = (
       invocation: NativePaymentInvocation,
       saved: PaymentOutcome,
+      after?: unknown,
     ) => {
       const c = invocation.command;
       if (
@@ -58,19 +88,28 @@ export async function historicalPayments(
       const hash = paymentInvocationHash(invocation);
       const old = result.get(c.id);
       if (old && old.hash !== hash) throw Error('Review the original payment.');
-      if (!old || saved !== 'unconfirmed')
+      const details = old?.details ?? originalDetails(invocation, after);
+      if (!old || saved !== 'unconfirmed' || (!old.details && details))
         result.set(c.id, {
           id: c.id,
           paymentId: c.paymentId,
           at: c.occurredAt,
           type: c.type,
           hash,
-          saved,
+          saved: old && saved === 'unconfirmed' ? old.saved : saved,
+          ...(details && { details }),
         });
     };
     if (native) {
+      const images = new Map(
+        native.projection.events.map((event) => [event.id, event.after]),
+      );
       for (const action of native.projection.actions)
-        add(action.invocation, 'applied');
+        add(
+          action.invocation,
+          'applied',
+          images.get(action.invocation.command.id),
+        );
       for (const action of native.projection.withdrawals ?? [])
         add(action.invocation, 'withdrawn');
       const history = await readNativePaymentHistoricalFacts(db, native);
@@ -82,6 +121,7 @@ export async function historicalPayments(
             : fact.observed.nativeReceipt
               ? 'applied'
               : 'unconfirmed',
+          paymentImage(fact.invocation, fact.changes),
         );
       }
     }
@@ -96,11 +136,17 @@ export async function historicalPayments(
           : fact.observed.nativeReceipt
             ? 'applied'
             : 'unconfirmed',
+        paymentImage(fact.invocation, fact.changes),
       );
     }
     for (const entry of await db.nativePaymentActions.toArray()) {
       const row = parseNativePaymentOutbox(entry);
-      if (!row.original.marker) add(row.original.invocation, 'unconfirmed');
+      if (!row.original.marker)
+        add(
+          row.original.invocation,
+          'unconfirmed',
+          paymentImage(row.original.invocation, row.original.changes),
+        );
     }
     // Ordinary backups keep the invocation in a companion event. No new
     // approval may be inferred from an amount, reference or payment ID.
@@ -115,7 +161,7 @@ export async function historicalPayments(
         const receipt = byId.get(nativePaymentId(event.id, 'invocation'));
         if (!receipt) continue;
         const invocation = readNativePaymentInvocation(event, [receipt]);
-        if (invocation) add(invocation, 'unconfirmed');
+        if (invocation) add(invocation, 'unconfirmed', event.after);
       }
     }
     return [...result.values()].sort(

@@ -57,6 +57,23 @@ export const productLabel = (key: string) =>
   bangla && Object.hasOwn(labels, key)
     ? labels[key as keyof typeof labels]
     : key;
+// Translate only known messages. Preserve the exact consignment ID and item
+// name even when the value includes punctuation or replacement characters.
+export function operationIssueText(message: string) {
+  if (!bangla) return message;
+  const duplicate = /^Repeated consignment ID on row ([0-9]+)\. Check the statement\.$/.exec(message);
+  if (duplicate)
+    return ui('Repeated consignment ID on row {row}. Check the statement.').replace(
+      '{row}', () => new Intl.NumberFormat('bn-BD').format(Number(duplicate[1])),
+    );
+  const parcel = /^Each consignment must appear once\. Check (.+)\.$/.exec(message);
+  if (parcel)
+    return ui('Each consignment must appear once. Check {id}.').replace('{id}', () => parcel[1]);
+  const stock = /^Not enough (.+) available\. Review held orders or count stock\.$/.exec(message);
+  if (stock)
+    return ui('Not enough {name} available. Review held orders or count stock.').replace('{name}', () => stock[1]);
+  return productLabel(message);
+}
 const copy: typeof en = bangla ? bn : en;
 export default copy;
 export const stepText = (step: number) =>

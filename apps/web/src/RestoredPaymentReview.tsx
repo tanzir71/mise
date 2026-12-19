@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router-dom';
+import { formatMoney } from '@mise/core/money';
 import { Button } from '@mise/ui/primitives.tsx';
 import type { SetupSnapshot } from '@mise/core/models';
 import type { CloudConnection } from '@mise/core/cloud-connection';
@@ -43,6 +44,7 @@ export function RestoredPaymentReview({
     () => historicalPayments(db, setup).catch(() => null),
     [setup.business.id, setup.outlet.id, setup.owner.id],
   );
+  const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(8);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState('');
@@ -55,6 +57,8 @@ export function RestoredPaymentReview({
   const active = useRef<AbortController | null>(null);
   useEffect(() => {
     setResult(null);
+    setSearch('');
+    setLimit(8);
     setError(false);
     setBusy('');
     return () => {
@@ -108,6 +112,14 @@ export function RestoredPaymentReview({
       </p>
     );
   if (!source?.length) return null;
+  const query = search.trim().toLowerCase();
+  const visible = query
+    ? source.filter((row) =>
+        [row.id, row.paymentId, row.details?.reference].some((value) =>
+          value?.toLowerCase().includes(query),
+        ),
+      )
+    : source;
   return (
     <section
       className="native-payment-queue"
@@ -126,8 +138,23 @@ export function RestoredPaymentReview({
           )}
         </p>
       )}
+      <label className="restored-payment-search">
+        {ui('Find by reference, payment ID or action ID')}
+        <input
+          type="search"
+          autoComplete="off"
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            setLimit(8);
+          }}
+        />
+      </label>
+      {!visible.length && (
+        <p role="status">{ui('No saved actions match your search.')}</p>
+      )}
       <ol>
-        {source.slice(0, limit).map((row) => {
+        {visible.slice(0, limit).map((row) => {
           const checked =
             result?.id === row.id && result.hash === row.hash ? result : null;
           const mismatch =
@@ -137,8 +164,21 @@ export function RestoredPaymentReview({
           return (
             <li key={row.id}>
               <strong>{productLabel(paymentActionLabels[row.type])}</strong>
+              {row.details && (
+                <span>
+                  {formatMoney(row.details.amount, row.details.currency)}
+                  {row.details.reference && (
+                    <>
+                      {' '}
+                      · {ui('Reference')} <bdi>{row.details.reference}</bdi>
+                    </>
+                  )}
+                </span>
+              )}
               <span>
-                {new Date(row.at).toLocaleString(bangla ? 'bn-BD' : 'en-GB')}
+                {new Date(row.at).toLocaleString(bangla ? 'bn-BD' : 'en-GB', {
+                  timeZone: setup.outlet.timezone,
+                })}
               </span>
               <span>
                 {ui('Payment')} {row.paymentId.slice(-8)} {ui('· Action')}{' '}
@@ -196,7 +236,7 @@ export function RestoredPaymentReview({
           )}
         </p>
       )}
-      {limit < source.length && (
+      {limit < visible.length && (
         <Button kind="secondary" onClick={() => setLimit((n) => n + 8)}>
           {ui('Show more original actions')}
         </Button>
