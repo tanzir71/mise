@@ -13,6 +13,7 @@ import {cloudUploadManifestHash,readCloudUpload,type CloudUploadPlan} from '@mis
 import {parseLocalOperatorState,parseOperatorContext,type LocalOperatorState,type OperatorContext} from '@mise/core/operators';
 import {canonicalSnapshotHash,reconstructCanonicalSnapshot,reconstructNativeCanonicalArchive,type NativeCanonicalRead,type CanonicalSnapshot,type LocalCanonicalSnapshot} from '@mise/core/sync-canonical';
 import {syncDownloadToken,type SyncDownloadTarget} from '@mise/core/sync-download';
+import {parseScopeRecoverySession,type ScopeRecoverySession} from '@mise/core/scope-recovery';
 import {parseSyncScope,type SyncScope} from '@mise/core/sync-read';
 import {parseSyncUploadCoverageSource,assertVisibleUploadCoverage,ownerUploadAdmissionHash,type SyncUploadCoverageSource,type SyncUploadCoveragePage,type LocalOwnerUploadAdmission} from '@mise/core/sync-upload-admission';
 import {applicationHash,materializationHash,materializedRows,ReconciliationError,replayPendingIntent,restoreMaterialization,workingSnapshotHash,type CanonicalApplication,type LocalCanonicalApplication} from '@mise/core/sync-materialize';
@@ -89,11 +90,21 @@ function mergeNativeLegacy(saved:Awaited<ReturnType<typeof readNativePaymentStat
 }
 function response(base:LocalCanonicalSnapshot,application:LocalCanonicalApplication):AppliedCanonical{return {readId:base.snapshot.readId,canonicalHash:base.hash,applicationHash:application.hash,covered:application.covered.length,pending:application.pending.length,sequence:application.throughSequence};}
 /** Scope recovery reads original work without activating a cached or newly selected role. */
-export async function readRecoveryWorkingSource(db:MiseDatabase,installed:CanonicalState,expectedRevision:number):Promise<Source>{
+export async function readRecoveryWorkingSource(db:MiseDatabase,installed:CanonicalState,expectedRevision:number,recovery?:ScopeRecoverySession):Promise<Source>{
  return db.transaction('r',db.tables,async()=>{
   await assertCanonicalState(db,installed);
   const binding=parseLocalCloudState(await db.cloudState.get('binding')),operator=parseLocalOperatorState(await db.operatorState.get('active')),scope=installed.base.snapshot.scope,c=operator.connection;
   if(operator.revision!==expectedRevision||operator.businessId!==scope.businessId||operator.outletId!==scope.outletId||operator.actorId!==scope.actorId||c?.accountHash!==scope.accountHash||c.targetHash!==binding.targetHash)throw fail();
+  // Only a pending, authenticated outlet review can carry native history.
+  // A generic owner-resume read has no authority to reopen payment records.
+  if(installed.native){
+   if(!recovery)throw fail('retained');
+   const saved=parseScopeRecoverySession(await db.scopeRecoveries.get('active'));
+   if(saved.phase!=='pending'||saved.id!=='active'||saved.expectedOperatorRevision!==expectedRevision||
+      saved.originalBaseHash!==installed.base.hash||saved.authKey!==c.authKey||
+      syncDownloadToken(saved.originalScope)!==syncDownloadToken(scope)||
+      syncDownloadToken(saved)!==syncDownloadToken(recovery))throw fail('retained');
+  }
   const queue=(await db.outbox.where('uploadId').equals(binding.uploadId).toArray()).sort((a,b)=>a.sequence-b.sequence);
   if(queue.length!==binding.sequence||queue.some((row,i)=>row.sequence!==i+1)||await db.outbox.count()!==queue.length)throw fail('integrity');
   const parsed=queue.map(row=>parseLocalOutboxEntry(row,binding)),portable=await Dexie.waitFor(portableQueue(parsed)),working=await readDatabaseBackup(db);

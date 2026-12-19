@@ -849,6 +849,37 @@ it('rejects a different private target before the first network call', async () 
   ).rejects.toThrow();
   expect(calls).toBe(0);
 });
+it('groups known original keys, completing partial server reads before verifying a receipt', async () => {
+  const f = await fixture();
+  await f.journal.deliver(f.id, f.identity, f.remote, current);
+  const requests: string[][] = [];
+  const received = new Set<string>();
+  const remote: OriginalCopyRemote = {
+    scope: f.scope,
+    async call(op,id,body) {
+      if (op !== 'read') return f.remote.call(op,id,body);
+      const keys = body.digests as string[];
+      expect(keys.length).toBeLessThanOrEqual(128);
+      expect(keys.every(key => !received.has(key))).toBe(true);
+      requests.push([...keys]);
+      // A server may return less than the request at its response byte cap.
+      const subset = requests.length === 1 ? keys.slice(0,1) : keys;
+      const result = await f.remote.call(op,id,{digests:subset}) as {
+        nodes: {digest:string}[]; large: {digest:string}[];
+      };
+      for (const n of [...result.nodes,...result.large]) received.add(n.digest);
+      return result;
+    },
+  };
+  const copy = await f.journal.readback(f.id,f.identity,remote,current);
+  expect(requests[0].length).toBe(Math.min(f.manifest.nodeCount,128));
+  expect(requests[0].length).toBeGreaterThan(1);
+  expect(requests.length).toBeGreaterThan(1);
+  expect(received.size).toBe(f.manifest.nodeCount);
+  expect(copy.current.tables).toEqual(f.source.tables);
+  expect((await f.journal.copies.get(f.id))!.verified).toBe(true);
+  await assertSourceUnchanged(f);
+}, 30000);
 it('never confirms a corrupt download or allocates a node beyond the declared complete graph', async () => {
   const f = await fixture();
   await f.journal.deliver(f.id, f.identity, f.remote, current);

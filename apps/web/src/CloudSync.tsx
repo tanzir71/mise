@@ -1,5 +1,6 @@
 import {ui,productLabel,bangla} from './interface-language';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { liveQuery } from 'dexie';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link,useNavigate } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -43,27 +44,80 @@ import {NativePaymentQueueReview} from './NativePaymentQueueReview';
 import {usePaymentTextEnabled} from './payment-text-context';
 import {hasSavedClosingReview} from './data/closing-review-session';
 
+async function readSyncView(business: string, outlet: string, actor: string, role: string) {
+  const [raw,binding,unsent,canonical] = await Promise.all([
+    db.syncSessions.get('active'),
+    db.cloudState.get('binding'),
+    syncWaitingCount(db),
+    db.syncCanonical.where('id').equals('active').count(),
+  ]);
+  const state = raw ? parseSyncSession(raw) : null;
+  const forThisOutlet = !!state && state.target.businessId === business &&
+    state.target.outletId === outlet && state.target.actorId === actor &&
+    state.target.role === role && await syncBindingMatches(db,state);
+  return {state, unsent, binding, forThisOutlet, canRecover:canonical > 0};
+}
+
+// Review panels are only mounted on the setup screen. A session heartbeat
+// must not read six copies of the outbox just to update the header.
+function useSavedReviews(uploadId: string | undefined) {
+  const result = useLiveQuery(async () => {
+    if (!uploadId) return null;
+    const [hasOrderReview, hasMoneyReview, hasPurchaseReview, hasStockReview, hasCustomerReview, hasClosingReview] = await Promise.all([
+      hasSavedOrderReview(db,uploadId),
+      hasSavedMoneyReview(db,uploadId),
+      hasSavedPurchaseReview(db,uploadId),
+      hasSavedStockReview(db,uploadId),
+      hasSavedCustomerReview(db,uploadId),
+      hasSavedClosingReview(db,uploadId),
+    ]);
+    return {uploadId, hasOrderReview, hasMoneyReview, hasPurchaseReview, hasStockReview, hasCustomerReview, hasClosingReview};
+  }, [uploadId]);
+  return result?.uploadId === uploadId ? result : null;
+}
+
+// The header and settings screen observe the same proof. Keep one Dexie
+// subscription per mounted workspace. Authentication remains per consumer.
+type Snapshot = {value:Awaited<ReturnType<typeof readSyncView>>} | {error:unknown};
+type View = {listeners:Set<() => void>; snapshot?:Snapshot; stop:() => void};
+const views = new Map<string,View>();
+function observeSyncView(...scope: Parameters<typeof readSyncView>) {
+  const key = JSON.stringify(scope);
+  function subscribe(listener: () => void) {
+    let view = views.get(key);
+    if (!view) {
+      const created: View = {listeners:new Set(),stop:() => {}};
+      const publish = (snapshot:Snapshot) => {
+        created.snapshot = snapshot;
+        for (const notify of created.listeners) notify();
+      };
+      const subscription = liveQuery(() => readSyncView(...scope)).subscribe({
+        next: value => publish({value}),
+        error: (error:unknown) => publish({error}),
+      });
+      created.stop = () => subscription.unsubscribe();
+      views.set(key,created);
+      view = created;
+    }
+    const current = view;
+    current.listeners.add(listener);
+    return () => {
+      current.listeners.delete(listener);
+      if (!current.listeners.size && views.get(key) === current) {
+        views.delete(key);
+        current.stop();
+      }
+    };
+  }
+  return { subscribe, snapshot: () => views.get(key)?.snapshot };
+}
+
 function useSyncView(setup: SetupSnapshot) {
-  return useLiveQuery(async () => {
-    const raw = await db.syncSessions.get('active'),
-      state = raw ? parseSyncSession(raw) : null,
-      unsent = await syncWaitingCount(db),
-      binding = await db.cloudState.get('binding'),
-      forThisOutlet = !!state &&
-        state.target.businessId === setup.business.id &&
-        state.target.outletId === setup.outlet.id &&
-        state.target.actorId === setup.owner.id &&
-        state.target.role === setup.owner.role &&
-        await syncBindingMatches(db, state),
-      hasOrderReview = binding ? await hasSavedOrderReview(db,binding.uploadId) : false,
-      hasMoneyReview = binding ? await hasSavedMoneyReview(db,binding.uploadId) : false,
-      hasPurchaseReview = binding ? await hasSavedPurchaseReview(db,binding.uploadId) : false,
-      hasStockReview = binding ? await hasSavedStockReview(db,binding.uploadId) : false,
-      hasCustomerReview = binding ? await hasSavedCustomerReview(db,binding.uploadId) : false,
-      hasClosingReview = binding ? await hasSavedClosingReview(db,binding.uploadId) : false,
-      canRecover = await db.syncCanonical.where('id').equals('active').count() > 0;
-    return { state, unsent, binding, forThisOutlet, canRecover, hasOrderReview, hasMoneyReview, hasPurchaseReview, hasStockReview, hasCustomerReview, hasClosingReview };
-  }, [setup.business.id, setup.outlet.id, setup.owner.id, setup.owner.role]);
+  const business = setup.business.id, outlet = setup.outlet.id, actor = setup.owner.id, role = setup.owner.role;
+  const view = useMemo(() => observeSyncView(business,outlet,actor,role),[business,outlet,actor,role]);
+  const snapshot = useSyncExternalStore(view.subscribe,view.snapshot);
+  if (snapshot && 'error' in snapshot) throw snapshot.error;
+  return snapshot?.value;
 }
 function sameConnection(config: CloudConnection) {
   try {
@@ -245,6 +299,7 @@ export function CloudSyncControls({
     };
   }, []);
   const state = view?.state,
+    reviews = useSavedReviews(state ? view?.binding?.uploadId : undefined),
     transferOnly = hasHistory && !state && (!view?.binding || view.binding.phase==='cancelled'),
     needsRebind = !!state && !view?.forThisOutlet,
     verified = useSyncAccess(state, scope, auth, config),
@@ -333,12 +388,12 @@ export function CloudSyncControls({
       <footer>
         {view&&!state&&paymentTextEnabled?<RestoredPaymentReview setup={setup} config={config} auth={auth} online={online}/>:null}
         {state&&paymentTextEnabled?<NativePaymentQueueReview setup={setup} config={config} auth={auth} online={online}/>:null}
-        {state&&view?.hasOrderReview?<OrderActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
-        {state&&view?.hasMoneyReview?<MoneyActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
-        {state&&view?.hasPurchaseReview?<PurchaseActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
-        {state&&view?.hasStockReview?<StockActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
-        {state&&view?.hasCustomerReview?<CustomerActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
-        {state&&view?.hasClosingReview?<ClosingActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
+        {state&&reviews?.hasOrderReview?<OrderActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
+        {state&&reviews?.hasMoneyReview?<MoneyActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
+        {state&&reviews?.hasPurchaseReview?<PurchaseActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
+        {state&&reviews?.hasStockReview?<StockActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
+        {state&&reviews?.hasCustomerReview?<CustomerActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
+        {state&&reviews?.hasClosingReview?<ClosingActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
         {view?.binding&&view.canRecover&&state?.problem==='review'?<Button kind="secondary" disabled={busy} onClick={()=>navigate('/settings/recovery')}>{ui("Review outlet access")}</Button>:null}
         {view?.binding?.version===1&&view.binding.phase==='ready'&&!view.canRecover&&(state?.problem==='review'||state?.problem==='auth'||needsRebind)?<Button kind="secondary" disabled={busy} onClick={()=>navigate('/settings/owner-recovery')}>{ui("Review original connection")}</Button>:null}
         {transferOnly ? null : !state || state.problem === 'auth' || needsRebind ? (

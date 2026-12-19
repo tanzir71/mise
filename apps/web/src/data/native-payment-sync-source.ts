@@ -21,7 +21,7 @@ import { isLocalInboxRetention } from '@mise/core/local-inbox';
 import { readRetainedPaymentOriginals } from './payment-original-retention';
 import { readNativePaymentState } from './native-payment-state';
 import {
-  readCanonicalState,
+  readCanonicalWithPayments,
   assertCanonicalState,
   type CanonicalState,
 } from './cloud-canonical-state';
@@ -112,8 +112,9 @@ async function acceptedNativePaymentMarkers(
 ) {
   if (!rows.length || !(await db.nativePaymentState.count()))
     return { markers: new Set<string>(), canonical: null };
-  const accepted = await readCanonicalState(db),
-    saved = await readNativePaymentState(db);
+  // Use exactly the payment projection validated with this base. The final
+  // writer still re-reads the complete evidence in its own transaction.
+  const {canonical: accepted, native: saved} = await readCanonicalWithPayments(db);
   if (!saved) throw new ReconciliationError('retained');
   const scope = accepted.base.snapshot.scope;
   const markers = nativePaymentCanonicalCoverage(
@@ -146,19 +147,19 @@ async function waitingRows(db: LocalStore) {
     db.nativePaymentWorkingFacts,
     db.paymentObservations,
     async () => {
-      if (
-        (await db.nativePaymentWorkingFacts.count()) ||
-        (await db.paymentObservations.count())
-      )
-        throw new ReconciliationError('retained');
+      const [facts, observations, raw, entries, actions] = await Promise.all([
+        db.nativePaymentWorkingFacts.count(),
+        db.paymentObservations.count(),
+        db.cloudState.get('binding'),
+        db.outbox.toArray(),
+        db.nativePaymentActions.toArray(),
+      ]);
+      if (facts || observations) throw new ReconciliationError('retained');
       // A missing command or an 'accepted' row without its original receipts
       // must never turn the status green. Bind even empty queues to their
       // upload identity so an intervening reset invalidates the proof.
-      const raw = await db.cloudState.get('binding');
       const binding = raw ? parseLocalCloudState(raw) : null;
-      const queue = (await db.outbox.toArray()).sort(
-        (a, b) => a.sequence - b.sequence,
-      );
+      const queue = entries.sort((a, b) => a.sequence - b.sequence);
       if (queue.length !== (binding?.sequence ?? 0))
         throw new ReconciliationError('integrity');
       if (binding) {
@@ -171,9 +172,7 @@ async function waitingRows(db: LocalStore) {
       return {
         binding,
         queue,
-        rows: (await db.nativePaymentActions.toArray()).sort((a, b) =>
-          a.id.localeCompare(b.id),
-        ),
+        rows: actions.sort((a, b) => a.id.localeCompare(b.id)),
       };
     },
   );

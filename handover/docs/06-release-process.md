@@ -1,6 +1,6 @@
 # 06 · Delivery and release process
 
-Follow the [current delivery plan](03-roadmap.md#current-delivery-plan). The feature pass is complete in source. The [hardening plan](10-hardening.md) is next. Hardening, testing and publication are separate stages. There is no per-feature QA or release gate.
+Follow the [current delivery plan](03-roadmap.md#current-delivery-plan). The feature pass and [both hardening blocks](10-hardening.md#schedule) are complete in source. [Integrated testing](#testing) is in progress. Keep [local results](../../docs/integration-testing.md) separate from publication.
 
 ## Feature development
 

@@ -57,13 +57,16 @@ export async function readNativePaymentState(db: LocalStore) {
     db.nativePaymentState,
     db.nativePaymentValues,
     async () => {
-      const raw = await db.nativePaymentState.get('active'),
-        values = await db.nativePaymentValues.toArray();
+      const [raw, values, count] = await Promise.all([
+        db.nativePaymentState.get('active'),
+        db.nativePaymentValues.toArray(),
+        db.nativePaymentState.count(),
+      ]);
       if (raw === undefined) {
-        if (values.length) throw fail();
+        if (count || values.length) throw fail();
         return null;
       }
-      if ((await db.nativePaymentState.count()) !== 1) throw fail();
+      if (count !== 1) throw fail();
       const state = parseState(raw),
         token = sharedJsonHash(
           literalToken([

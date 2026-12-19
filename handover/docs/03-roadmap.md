@@ -2,7 +2,7 @@
 
 ## Current delivery plan
 
-**Next up · [Integrated testing](06-release-process.md#testing).** The feature pass and both hardening blocks are complete in source. Start with interrupted writes, payment receipts and recovery on two devices. Publication stays on hold. This order supersedes instructions to test, release or wait for sign-off at each milestone.
+**In progress · [Integrated testing](06-release-process.md#testing).** The feature pass and both hardening blocks are complete in source. The [test log](../../docs/integration-testing.md) records interrupted writes, payment receipts and recovery across devices. Publication stays on hold. This order supersedes instructions to test, release or wait for sign-off at each milestone.
 
 The numbered checkboxes below record acceptance. On 19 December, 28 of 49 were checked. Of the other 21, 20 have implementation paths in source and await verification. M66 is conditional. The [feature handover](../../docs/feature-status.md) lists the entry points, dependencies and payment transfer limits.
 

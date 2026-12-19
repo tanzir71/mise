@@ -25,9 +25,24 @@ const StaffLinkView=lazy(()=>import('./StaffLinkView').then(module=>({default:mo
 const CustomerLinkView=lazy(()=>import('./CustomerLinkView').then(module=>({default:module.CustomerLinkView})));
 const customerPath=location.pathname.startsWith(import.meta.env.BASE_URL)&&/^(?:[tk]|me)(?:\/|$)/i.test(location.pathname.slice(import.meta.env.BASE_URL.length));
 const Gallery = lazy(() => import('./Gallery').then(module => ({ default: module.Gallery })));
-const LocalApp = lazy(() => import('./LocalApp').then(module => ({ default: module.LocalApp })));
+// The normal workspace boundary is inside LocalApp. A failed import happens
+// before it mounts, so keep the recovery UI in the entry bundle.
+function StartupRecovery() {
+  return <main className="coming-soon startup-recovery">
+    <h1>{ui("Mise couldn’t open this screen.")}</h1>
+    <p role="alert">{ui("A file needed to open Mise is unavailable. Reconnect and reload. Keep this browser’s site data so your saved work stays on this device.")}</p>
+    <button type="button" className="button button-primary" onClick={() => location.reload()}>{ui("Reload")}</button>
+  </main>;
+}
+function ownerScreen<Props extends object>(load: () => Promise<React.ComponentType<Props>>) {
+  return lazy(async (): Promise<{default: React.ComponentType<Props>}> => {
+    try { return {default: await load()}; }
+    catch { return {default: StartupRecovery}; }
+  });
+}
+const LocalApp = ownerScreen(() => import('./LocalApp').then(module => module.LocalApp));
 const SharedScreen=lazy(()=>import('./SharedScreen').then(module=>({default:module.SharedScreen})));
-const ScreenProfileGuard=lazy(()=>import('./ScreenProfileGuard').then(module=>({default:module.ScreenProfileGuard})));
+const ScreenProfileGuard = ownerScreen(() => import('./ScreenProfileGuard').then(module => module.ScreenProfileGuard));
 const OwnerTaskRecovery=lazy(()=>import('./OwnerTaskRecovery').then(module=>({default:module.OwnerTaskRecovery})));
 const UrgentInboxCleanup=lazy(()=>import('./UrgentInboxCleanup').then(module=>({default:module.UrgentInboxCleanup})));
 const DeskNotificationCleanup=lazy(()=>import('./DeskNotificationCleanup').then(module=>({default:module.DeskNotificationCleanup})));

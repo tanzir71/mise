@@ -5032,5 +5032,7 @@
   "Use the booking, payout or return review for this record.": "এই রেকর্ডের জন্য বুকিং, পাওনা বা ফেরত পর্যালোচনা খুলুন।",
   "Reopen the reviewed item in Money to reverse a return.": "ফেরত বাতিল করতে টাকা বিভাগে পণ্যটি আবার খুলুন।",
   "Show more items": "আরও পণ্য দেখুন",
-  "Image preview unavailable. You can enter the details by hand.": "ছবির প্রিভিউ দেখা যাচ্ছে না। আপনি নিজে তথ্য লিখতে পারেন।"
+  "Image preview unavailable. You can enter the details by hand.": "ছবির প্রিভিউ দেখা যাচ্ছে না। আপনি নিজে তথ্য লিখতে পারেন।",
+  "Mise couldn’t open this screen.": "Mise এই স্ক্রিনটি খুলতে পারেনি।",
+  "A file needed to open Mise is unavailable. Reconnect and reload. Keep this browser’s site data so your saved work stays on this device.": "Mise খুলতে প্রয়োজনীয় একটি ফাইল পাওয়া যাচ্ছে না। ইন্টারনেটে আবার সংযোগ দিয়ে পেজটি আবার লোড করুন। এই ডিভাইসে আপনার সংরক্ষিত কাজ রাখতে ব্রাউজারের সাইট ডেটা মুছবেন না।"
 }

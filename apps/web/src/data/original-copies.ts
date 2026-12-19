@@ -451,8 +451,12 @@ export class OriginalCopyJournal extends Dexie {
     );
     const receipt = parseOriginalCopyReceipt(state.receipt, manifest),
       nodes = new Map<string, string>(),
-      pending = [manifest.root],
+      // An authenticated readback already has the validated graph for this
+      // exact manifest. Ask for its keys in bounded groups, instead of a
+      // round trip per tree level. A new device still discovers from the root.
+      pending = checked && expected ? Array.from(checked.nodes.keys()) : [manifest.root],
       discovered = new Set(pending);
+    ensure(discovered.has(manifest.root) && discovered.size <= manifest.nodeCount);
     let keptBytes = 0;
     const keep = (digest: string, json: string) => {
       ensure(!nodes.has(digest) && sharedJsonHash(json) === digest);
@@ -525,7 +529,7 @@ export class OriginalCopyJournal extends Dexie {
         keep(n.digest, new TextDecoder('utf-8', { fatal: true }).decode(raw));
       }
       ensure(seen.size > 0);
-      pending.unshift(...keys.filter((k) => !seen.has(k)));
+      pending.push(...keys.filter((k) => !seen.has(k)));
     }
     ensure(
       nodes.size === manifest.nodeCount && keptBytes === manifest.nodeBytes,

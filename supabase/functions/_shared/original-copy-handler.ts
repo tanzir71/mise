@@ -76,12 +76,37 @@ export function originalCopyHandler(
     )
       return reply(415, { error: 'Use JSON.' });
     try {
-      if (
-        (await store.rpc(jwt, 'admit', outlet, id, { operation: op })) !== true
-      )
-        throw new OriginalCopyHttpError(403);
+      const admit = async () => {
+        request.signal.throwIfAborted();
+        if (await store.rpc(jwt, 'admit', outlet, id, {operation: op}) !== true)
+          throw new OriginalCopyHttpError(403);
+      };
+      await admit();
       const body = await readAuthBody(request, 256000, 20000);
-      return reply(200, await store.rpc(jwt, op, outlet, id, body));
+      if (op !== 'verify') return reply(200, await store.rpc(jwt, op, outlet, id, body));
+
+      // Walk several short graph levels in one HTTP response. Each SQL unit
+      // retains its own authorization, transaction, bounds and resume point.
+      // Only a separate, deliberate finish request can issue the receipt.
+      const stopAt = performance.now() + 2000;
+      let checked = 0;
+      for (let step = 1; ; step++) {
+        if (step > 1) await admit();
+        request.signal.throwIfAborted();
+        const progress = await store.rpc(jwt, op, outlet, id, body);
+        if (!progress || typeof progress !== 'object' ||
+            !('done' in progress) || typeof progress.done !== 'boolean' ||
+            !('checked' in progress) || typeof progress.checked !== 'number' ||
+            !Number.isSafeInteger(progress.checked) || progress.checked <= checked ||
+            !('queued' in progress) || typeof progress.queued !== 'number' ||
+            !Number.isSafeInteger(progress.queued) || progress.queued < progress.checked ||
+            progress.done !== (progress.checked === progress.queued) ||
+            !('bytes' in progress) || typeof progress.bytes !== 'number' ||
+            !Number.isSafeInteger(progress.bytes) || progress.bytes < 0)
+          throw new OriginalCopyHttpError(503);
+        if (progress.done || step >= 10 || performance.now() >= stopAt) return reply(200, progress);
+        checked = progress.checked;
+      }
     } catch (e) {
       return reply(
         e instanceof AuthBodyError

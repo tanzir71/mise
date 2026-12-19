@@ -1,5 +1,11 @@
 # Decisions
 
+- 2026-12-19 (outlet recovery check). Allow settled payment history only through a pending recovery session bound to the installed shop, authenticated operator, revision and original snapshot. Match the saved session again in the final write. Ordinary owner resume has no such session and must decline the payment read. Recheck originals with the installation’s account before accepting the new snapshot.
+
+- 2026-12-19 (payment sync). Let one verification request process up to ten short steps. Stop between steps after two seconds, cancellation, lost access or stalled progress. Recheck the caller on every step and retain the separate final request for a receipt. The header and settings share one live status per shop, outlet, operator and role. Only settings loads review panels. Read independent evidence together and recheck it in the final transaction before confirming sync.
+
+- 2026-12-19 (integrated testing). Include integrity values for built workspace assets so Workbox can replace a missing cached module after a successful online read. Keep recovery in the entry script and let the person choose Reload. For a payment on the original device, group already verified copy keys under the existing 128-key request limit. Always read back every remote byte, including partial responses. A new device still discovers the graph from the root.
+
 - 2026-12-19 (H06). Cache the Bangla dictionary with the service worker and parse it only on Bangla launches. If it cannot load, use English for the visit and retry the saved choice next time. Search all local items and display 80 at a time. Move keyboard focus to the first newly visible item when expanding a list. Use the shop timezone for ledger dates in both languages. Only the tab that requests an update can reload in response. If activation stalls, release the listener after 15 seconds and keep the form open for another attempt.
 
 - 2026-12-19 (H05). Reserve structured commerce notes for the reviewed operation that creates them. Keep the current backup and sync formats. Retry an interrupted browser action only by explicit choice on the same assignment. Never persist a customer message or approval in browser storage to enable a retry.

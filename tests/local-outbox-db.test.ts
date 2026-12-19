@@ -4,6 +4,7 @@ import {afterEach,expect,it,vi} from 'vitest';
 import {randomUUID} from 'node:crypto';
 import Dexie,{liveQuery} from 'dexie';
 import {MiseDatabase} from '../apps/web/src/data/db';
+import {readNativePaymentState} from '../apps/web/src/data/native-payment-state';
 import {LocalStore} from '../apps/web/src/data/local-store';
 import {syncWaitingCount,prepareSyncWaitingProof,assertSyncWaitingProof} from '../apps/web/src/data/native-payment-sync-source';
 import {CloudUploadJournal,uploadWithLocalOutbox} from '../apps/web/src/data/cloud-upload';
@@ -100,6 +101,18 @@ it('an expired receipt transaction cannot open an independent writer after its f
 const target='a'.repeat(64),databases:Dexie[]=[];
 afterEach(async()=>{await Promise.all(databases.splice(0).map(db=>db.delete()));});
 async function boot(){const db=new MiseDatabase('mise-local-outbox-test-'+randomUUID()),journal=new CloudUploadJournal('mise-local-outbox-journal-'+randomUUID());databases.push(db,journal);const backup=cloudUploadFixture();await db.restoreBackup(backup,await db.previewRestore(backup));const snapshot=await journal.prepare(db,uploadId());return {db,journal,snapshot};}
+it('distinguishes an empty payment store from a state row without its active key', async () => {
+ const {db}=await boot();
+ expect(await readNativePaymentState(db)).toBeNull();
+ // Simulate a malformed store below the normal command and schema guards.
+ const tx=db.backendDB().transaction('nativePaymentState','readwrite');
+ tx.objectStore('nativePaymentState').put({id:'orphan'});
+ await new Promise<void>((resolve,reject)=>{
+  tx.oncomplete=()=>resolve();
+  tx.onabort=()=>reject(tx.error);
+ });
+ await expect(readNativePaymentState(db)).rejects.toThrow(/complete saved payment originals/);
+});
 async function armed(){const value=await boot();await beginLocalUpload(value.db,value.snapshot,target);return value;}
 async function closingUndoQueue(){
  const {db,journal}=await boot(),preview=closingPreview(await db.readToday());

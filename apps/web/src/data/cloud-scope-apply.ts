@@ -52,7 +52,7 @@ const counts=(backup:MiseBackup)=>Object.fromEntries(backupTableNames.map(table=
  * to this module and is rechecked under native locks before any domain write. */
 export async function prepareScopeRecoveryReview(db:MiseDatabase,value:ScopeRecoverySession,remote:SyncCoverageRemote,access:ScopeRecoveryAccess):Promise<ScopeRecoveryReview>{
  const session=parseScopeRecoverySession(structuredClone(value));if(session.id!=='active'||session.phase!=='pending')throw new ScopeRecoveryError();
- active(access);await originalSession(db,session);const origin=await readCanonicalState(db),source=await readRecoveryWorkingSource(db,origin,session.expectedOperatorRevision);
+ active(access);await originalSession(db,session);const origin=await readCanonicalState(db),source=await readRecoveryWorkingSource(db,origin,session.expectedOperatorRevision,session);
  if(origin.base.hash!==session.originalBaseHash||!equal(origin.base.snapshot.scope,session.originalScope)||await nativeRowHash({...source.binding,sequence:0})!==session.originalBindingHash||source.operator.connection?.authKey!==session.authKey)throw new ScopeRecoveryError();
  await assertRecoveryWorkingCoverage(origin,source);if(source.portable.some(row=>row.status==='retained'&&!isLocalInboxRetention(row)))throw new ScopeRecoveryError();
  const verified=await readVerifiedSyncRecords(db,session.readId,session.target,access.signal),state=verified.context.state;
@@ -125,7 +125,7 @@ export async function applyScopeRecoveryReview(db:MiseDatabase,review:ScopeRecov
  return db.transaction('rw',db.tables,()=>withCanonicalWrites(db,writePlan,async()=>{
   if(await db.paymentOriginalBases.count()||await db.nativePaymentActions.count()||await db.nativePaymentWorkingFacts.count()||await db.paymentObservations.count())throw new ScopeRecoveryError();
   active(access);await assertCanonicalState(db,origin);assertCanonicalTransaction(db,writePlan,'recovery-origin');await originalSession(db,session);
-  const latest=await readRecoveryWorkingSource(db,origin,session.expectedOperatorRevision);assertCanonicalTransaction(db,writePlan,'recovery-source');
+  const latest=await readRecoveryWorkingSource(db,origin,session.expectedOperatorRevision,session);assertCanonicalTransaction(db,writePlan,'recovery-source');
   if(!equal(latest.binding,source.binding)||latest.queueToken!==source.queueToken||backupToken(latest.working)!==backupToken(source.working))throw new ScopeRecoveryError();
   if(!equal(await Dexie.waitFor(assertSyncDownloadContext(db,verified.context)),state)||!equal(await db.syncRecords.where('readId').equals(state.id).sortBy('changeId'),[...verified.records].sort((a,b)=>a.changeId.localeCompare(b.changeId)))||syncDownloadToken(await db.syncPages.where('readId').equals(state.id).sortBy('index'))!==plan.pagesToken||await Dexie.waitFor(nativeRowHash(await db.syncImages.where('readId').equals(state.id).sortBy('imageId')))!==plan.imagesToken)throw new ScopeRecoveryError('integrity');
   for(const proof of plan.proofs)if(!equal(await db.syncCoverage.get([state.id,proof.batchHash]),proof))throw new ScopeRecoveryError('integrity');

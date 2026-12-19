@@ -4,7 +4,7 @@ import {
   resumeCloudJoin,
 } from '../apps/web/src/data/cloud-join';
 import { runSyncCycle } from '../apps/web/src/data/sync-cycle';
-import { reviewScopeRecovery } from '../apps/web/src/data/cloud-scope-recovery';
+import { reviewScopeRecovery, applyReviewedScopeRecovery } from '../apps/web/src/data/cloud-scope-recovery';
 import { CloudUploadJournal } from '../apps/web/src/data/cloud-upload';
 import { discoveryAuthScope } from '../apps/web/src/data/cloud-auth-scope';
 import {
@@ -1162,6 +1162,49 @@ it('real native canonical pulls preserve an absent cash intent, then use actual 
   ).toEqual([{ amount: 1900 }]);
   expect(await d.db.nativePaymentActions.count()).toBe(0);
   expect((await d.db.readCompleteBackup()).portable.formatVersion).toBe(3);
+}, 60000);
+
+it('reviews and reopens settled originals only through the current installation without replaying money', async () => {
+  const f = await fixture();
+  const window = await f.remote.begin({
+    type: 'begin', id: newInboxId(), outletId: f.setup.outlet.id, cursor: null,
+  });
+  const base = '/native-recovery-' + newInboxId() + '/';
+  const sessionId = copySdkSubject(302);
+  await server.sql.query('insert into auth.sessions(id,user_id) values($1,$2)', [
+    sessionId, copySdkSubject(1),
+  ]);
+  const sdk = await createCopySdk(config, discoveryAuthScope(base), f.bridge, 1, undefined, sessionId);
+  sdks.push(sdk);
+  const db = new MiseDatabase('native-recovery-' + newInboxId());
+  stores.push(db);
+  const options = {config, base, auth:sdk.auth, send:f.bridge};
+  await prepareCloudJoin(db, options, {
+    version:1, ...parseSyncScope(window), businessName:null, outletName:null, actorName:null,
+  });
+  expect((await resumeCloudJoin(db, options)).phase).toBe('ready');
+  const before = await readCanonicalState(db);
+  const payment = (await readNativePaymentState(db))!.projection.payments;
+  const sales = await db.sales.toArray();
+  expect(payment).toHaveLength(1);
+  const review = await reviewScopeRecovery(db, options);
+  expect([review.before.payments,review.after.payments]).toEqual([1,1]);
+  expect((await readCanonicalState(db)).token).toBe(before.token);
+  const session = await db.scopeRecoveries.get('active');
+  if (session?.kind !== 'session') throw Error('Missing recovery');
+  await expect(readRecoveryWorkingSource(db,before,session.expectedOperatorRevision,{
+    ...session, operationId:newInboxId(),
+  })).rejects.toThrow();
+  const ready = await applyReviewedScopeRecovery(db,review,options);
+  expect(ready.phase).toBe('ready');
+  const after = await readCanonicalState(db);
+  expect(after.binding.recovery?.id).toBe(review.operationId);
+  expect(after.base.snapshot.readId).toBe(review.readId);
+  expect((await readNativePaymentState(db))!.projection.payments).toEqual(payment);
+  expect(await db.sales.toArray()).toEqual(sales);
+  expect(await db.nativePaymentActions.count()).toBe(0);
+  expect(await db.outbox.count()).toBe(0);
+  expect((await db.readCompleteBackup()).portable.formatVersion).toBe(3);
 }, 60000);
 
 it('the actual product join and sync controllers use a fresh SDK session to install native history and deliver one manual cash entry', async () => {

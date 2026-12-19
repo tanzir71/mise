@@ -10,6 +10,13 @@ All notable changes are documented here. Milestone completion is recorded after 
 - Check stock updates and pasted prices in Bangla before saving. Item names stay as you entered them.
 - Choose the language for this device separately from the language of customer messages.
 
+### Fixed
+
+- [Offline startup](docs/integration-testing.md) offers a reload when a required workspace file is missing. Reconnecting restores the file without clearing the shop’s local data.
+- [Payment review](docs/integration-testing.md) requests known parts of a saved approval together and checks the full original before proceeding. The server rechecks access at each verification step.
+- A signed-in outlet can review settled payments with a fresh download. A missing or mismatched review cannot carry these payments into a new session.
+- The header and settings share one sync status. Updating the header no longer reads the full outbox for each type of review. A misplaced payment record stops verification.
+
 ### Hardening
 
 - [H06](docs/hardening-block-2.md#h06) keeps long catalogues searchable by keyboard, speeds up stock history, adds the year to customer balances and keeps the selected image and download together.
