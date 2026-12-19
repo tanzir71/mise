@@ -4804,5 +4804,21 @@
   "Mise is installed on this device.": "এই ডিভাইসে Mise ইনস্টল হয়েছে।",
   "Installation requested. Finish the steps shown by your browser.": "ইনস্টলের অনুরোধ করা হয়েছে। ব্রাউজারে দেখানো ধাপগুলো শেষ করুন।",
   "You can install later using your browser’s install option.": "পরে ব্রাউজারের ইনস্টল অপশন থেকে ইনস্টল করতে পারবেন।",
-  "Use your browser’s install or Add to Home Screen option.": "ব্রাউজারের Install বা Add to Home Screen অপশন ব্যবহার করুন।"
+  "Use your browser’s install or Add to Home Screen option.": "ব্রাউজারের Install বা Add to Home Screen অপশন ব্যবহার করুন।",
+  "Original action applied": "মূল কাজটি সম্পন্ন হয়েছে",
+  "Outcome unconfirmed": "ফলাফল নিশ্চিত নয়",
+  "Keep your complete backup and reopen the original shop.": "সম্পূর্ণ ব্যাকআপটি রাখুন এবং মূল দোকানটি আবার খুলুন।",
+  "Restored payments": "ব্যাকআপ থেকে ফেরানো পেমেন্ট",
+  "Check the original action before linking its reference. Neither step records money or restarts sync.": "রেফারেন্স যুক্ত করার আগে মূল কাজটি দেখুন। কোনো ধাপেই টাকা রেকর্ড হবে না বা সিঙ্ক আবার শুরু হবে না।",
+  "Connect and sign in as the original operator to check these actions.": "কাজগুলো যাচাই করতে ইন্টারনেটে যুক্ত হয়ে মূল ব্যবহারকারীর অ্যাকাউন্টে প্রবেশ করুন।",
+  "Saved on device": "ডিভাইসে সংরক্ষিত",
+  "Check original outcome": "মূল ফলাফল দেখুন",
+  "Connected shop": "সংযুক্ত দোকান",
+  "Compare the shop receipts by hand. Do not record the payment again.": "দোকানের রসিদগুলো নিজে মিলিয়ে দেখুন। পেমেন্টটি আবার রেকর্ড করবেন না।",
+  "Reference linked": "রেফারেন্স যুক্ত হয়েছে",
+  "Link historical reference": "আগের রেফারেন্স যুক্ত করুন",
+  "Could not confirm the original. Check your connection and outlet access, then check again.": "মূল কাজটি নিশ্চিত করা যায়নি। সংযোগ ও শাখার অনুমতি দেখে আবার চেষ্টা করুন।",
+  "Native payment delivery is not enabled yet. Keep the original journal.": "পেমেন্ট পাঠানোর সুবিধা এখনও চালু নেই। মূল রেকর্ডটি রেখে দিন।",
+  "Native payment archive sync is not enabled yet. Keep a complete JSON backup.": "পেমেন্টের পুরোনো তথ্য সিঙ্ক করার সুবিধা এখনও চালু নেই। সম্পূর্ণ JSON ব্যাকআপ রাখুন।",
+  "Keep a complete JSON backup. Native payment history needs reviewed registration before a new upload.": "সম্পূর্ণ JSON ব্যাকআপ রাখুন। নতুন করে আপলোডের আগে আগের পেমেন্টের তথ্য দেখে নিবন্ধন করতে হবে।"
 }

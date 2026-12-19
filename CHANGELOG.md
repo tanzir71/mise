@@ -12,6 +12,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Read public link guidance in English or Bangla. Review restored payment actions against the connected shop and link matching references without resending payments.
 - [Bangla installation guidance](docs/interface-language.md#installation-guidance) numbers the browser steps, separates the setup buttons and distinguishes a request from a confirmed installation.
 - [Bangla release notes](docs/interface-language.md#release-notes) summarize changes for each shop and keep the full English change history available offline.
 - [Bangla day summaries](docs/interface-language.md#day-summaries) use the saved amounts on screen and in the share preview, including manual copy when the clipboard is unavailable.

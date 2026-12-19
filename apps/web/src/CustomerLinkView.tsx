@@ -1,3 +1,4 @@
+import { VisitorMessage, visitorLanguage } from './VisitorMessage';
 import { lazy,Suspense,useEffect, useMemo, useRef, useState,type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -217,7 +218,7 @@ function LegacyCustomerLinkView() {
       return null;
     }
   }, [route.pathname, route.hash]);
-  const [language, setLanguage] = useState<'en' | 'bn'>('en'),
+  const [language, setLanguage] = useState(visitorLanguage),
     [state, setState] = useState<ViewState>({
       key: '',
       data: null,
@@ -743,4 +744,4 @@ function LegacyCustomerLinkView() {
 }
 
 const ModernCustomerKhata=lazy(()=>import('./CustomerKhataView').then(m=>({default:m.CustomerKhataView})));
-export function CustomerLinkView(){const route=useLocation(),khata=useCustomerKhata();return khata&&route.pathname.startsWith('/k/')?<Suspense fallback={<main className="customer-view" aria-busy="true"><p>Opening your khata…</p></main>}><ModernCustomerKhata key={route.pathname+route.hash}/></Suspense>:<LegacyCustomerLinkView/>;}
+export function CustomerLinkView(){const route=useLocation(),khata=useCustomerKhata();return khata&&route.pathname.startsWith('/k/')?<Suspense fallback={<VisitorMessage kind="khata"/>}><ModernCustomerKhata key={route.pathname+route.hash}/></Suspense>:<LegacyCustomerLinkView/>;}

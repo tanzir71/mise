@@ -16,7 +16,7 @@ import {
   nativePaymentChangesEqual,
 } from './native-payment-outbox';
 
-const labels: Record<string, string> = {
+export const paymentActionLabels: Record<string, string> = {
   'payment.capture': 'Save checked payment',
   'payment.edit': 'Update checked details',
   'payment.match': 'Link an existing receipt',
@@ -208,7 +208,7 @@ export async function readNativePaymentQueue(
           id: row.id,
           paymentId: payment.id,
           itemId: payment.inboxId,
-          label: labels[row.original.invocation.command.type],
+          label: paymentActionLabels[row.original.invocation.command.type],
           reference: payment.reference,
           amount: payment.amount,
           currency: payment.currency,

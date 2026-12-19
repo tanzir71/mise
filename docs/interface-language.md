@@ -136,7 +136,7 @@ In **মজুত**, open **সরবরাহকারী**. An archived contac
 
 ## Staff and customer links
 
-Staff can select **বাংলা** on their shift link to read their role, attendance and saved check-in details. A customer can choose **বাংলা** or **EN** on their tracking or khata link. These choices apply to the open page.
+Staff can select **বাংলা** on their shift link to read their role, attendance and saved check-in details. A customer can choose **বাংলা** or **EN** on their tracking or khata link. These choices apply to the open page. While opening a public link, Mise uses the visitor’s browser language for English or Bangla. A staff member’s saved language takes over once the shift opens unless they already made a choice. Unavailable links have a language switch. None of these changes affect the shop language.
 
 [Local checks](interface-visitors-verification.json) compare the recorded attendance and the original customer balance across language changes and return to the owner’s setting. The comparison frames are M07 and C10.
 

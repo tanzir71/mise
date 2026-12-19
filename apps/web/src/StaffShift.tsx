@@ -1,3 +1,4 @@
+import { visitorLanguage } from './VisitorMessage';
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {usePerformance} from './handoff-context';
 const OwnPerformance=lazy(()=>import('./Performance').then(m=>({default:m.OwnPerformance})));
@@ -29,7 +30,7 @@ export interface StaffShiftSession extends Pick<StaffPublicSession,'saved'|'read
 export function StaffShift({createSession,mode='link'}:{createSession:()=>Promise<StaffShiftSession>;mode?:'link'|'device'}){
  const performance=usePerformance();
  const [session,setSession]=useState<StaffShiftSession|null>(null),[view,setView]=useState<StaffView|null>(null),[original,setOriginal]=useState<SavedStaffCheckIn|null>(null),[history,setHistory]=useState<StaffHistoryEntry[]>([]),[next,setNext]=useState<StaffHistoryCursor|null>(null);
- const [language,setLanguage]=useState<'en'|'bn'>('en'),[busy,setBusy]=useState(false),[connected,setConnected]=useState(false),[error,setError]=useState<{text:string;bn:string}|null>(null),[notice,setNotice]=useState<'copied'|'select'|'applied'|'closed'|'pending'|''>(''),[manual,setManual]=useState(''),[storageReady,setStorageReady]=useState(true);
+ const [language,setLanguage]=useState<'en'|'bn'>(mode==='link'?visitorLanguage:'en'),[busy,setBusy]=useState(false),[connected,setConnected]=useState(false),[error,setError]=useState<{text:string;bn:string}|null>(null),[notice,setNotice]=useState<'copied'|'select'|'applied'|'closed'|'pending'|''>(''),[manual,setManual]=useState(''),[storageReady,setStorageReady]=useState(true);
  const running=useRef(false),reload=useRef<()=>Promise<void>>(async()=>{}),current=useRef(session),previousHistory=useRef(history),copyField=useRef<HTMLTextAreaElement>(null),mounted=useRef(true),chosenLanguage=useRef(false),expanded=useRef(false);current.current=session;previousHistory.current=history;
  const w=mode==='link'?words[language]:{...words[language],...(language==='bn'?{copied:'কপি হয়েছে। ম্যানেজারকে সরাসরি জানান বা দোকানের স্টাফ গ্রুপে পাঠান।',manual:'ফোনে উপস্থিতি লেখা না গেলে বার্তা কপি করে ম্যানেজারকে জানান।',missing:'এই ফোনে উপস্থিতি লেখা যাচ্ছে না।',complete:'নিজের পিন দিয়ে প্রবেশ করুন। ম্যানেজার হাতে উপস্থিতি লিখতে পারেন।'}:{copied:'Copied. Tell the manager in person or use the shop’s staff channel.',manual:'If this screen cannot record your attendance, copy a message or tell the manager in person.',missing:'Attendance is unavailable on this screen.',complete:'Use your own PIN. The manager can log attendance by hand.'})},unfinished=Boolean(original&&(!original.outcome||original.outcome.state==='pending'));
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
