@@ -20,13 +20,13 @@ import './agent-console.css';
 
 type Args = Record<string, unknown>;
 type Issue = (op: AgentRequest['op'], args: Args) => void;
-async function send(op: string, args: Args, status?: AgentView['status']) {
+async function send(op: string, args: Args, signal: AbortSignal, status?: AgentView['status']) {
   const r = await fetch('/agent/commands', {
     method: 'POST',
     cache: 'no-store',
     credentials: 'same-origin',
     redirect: 'error',
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]),
     headers: { 'Content-Type': 'application/json', 'X-Mise-Console': '1' },
     body: JSON.stringify({
       op,
@@ -42,7 +42,7 @@ async function send(op: string, args: Args, status?: AgentView['status']) {
 function action(op: AgentRequest['op'], args: Args): AgentRequest {
   return {
     op,
-    args: op === 'read_chat' ? args : { requestId: newInboxId(), ...args },
+    args: op === 'read_chat' || op === 'resume' ? args : { ...args, requestId: newInboxId() },
   };
 }
 const resultText: Record<string, string> = {
@@ -277,6 +277,7 @@ type Pending = {
   request: AgentRequest;
   taskId: string;
   actor: string;
+  outlet: string;
   shift: string | null;
 };
 function WorkCard({
@@ -314,7 +315,9 @@ function WorkCard({
       : t.subject === 'kitchen'
         ? Math.max(0, Math.floor((Date.now() - t.raisedAt) / 60000)) +
           ' '+ui('min. Ring the order phone or notify the desk.')
-        : candidates.length
+        : candidates.length > 1
+          ? ui("Several receipts match. Check the original reference and time or ask a person.")
+          : candidates.length
           ? ui("Compare the recorded amount and time. Match the receipt or ask a person.")
           : ui("No current receipt matches the amount and method. Ask a person to review it.");
   const help = () =>
@@ -435,12 +438,12 @@ function WorkCard({
             )}
             {t.subject === 'payment' &&
               allowedTo('match_payment', 'payment') &&
-              t.targets.map((target, i) => (
+              t.targets.map((target) => (
                 <Choice
-                  key={target.id}
+                  key={target.kind + '-' + target.id}
                   task={t}
                   code={'match-' + target.id}
-                  primary={i === 0}
+                  primary={t.targets.length === 1}
                   label={
                     ui('Match to')+' ' +
                     target.kind +
@@ -511,6 +514,8 @@ export default function AgentConsole() {
   const [undo, setUndo] = useState<string>();
   const [retry, setRetry] = useState<Pending>();
   const current = useRef<AgentView | null>(null),
+    active = useRef<AbortController>(),
+    pending = useRef<Pending>(),
     version = useRef(0),
     running = useRef(false);
   const clear = useCallback(() => {
@@ -524,6 +529,8 @@ export default function AgentConsole() {
     async (message = '', request?: Pending) => {
       if (running.current) return;
       running.current = true;
+      const controller = new AbortController();
+      active.current = controller;
       setBusy(true);
       const ticket = ++version.current;
       const last = current.current;
@@ -533,11 +540,15 @@ export default function AgentConsole() {
         if (request && last) {
           if (
             request.actor !== last.status.agentId ||
+            request.outlet !== last.status.outletId ||
             request.shift !== last.status.shiftId
           )
             throw Error();
           const { op, args } = request.request;
-          const result = await send(op, args, last.status);
+          // Keep the exact request in memory across a lost response or a
+          // hidden tab. Only an explicit retry can send these arguments again.
+          if (op !== 'read_chat') pending.current = request;
+          const result = await send(op, args, controller.signal, last.status);
           if (!valid()) return;
           if (op === 'read_chat') {
             const source = last.queue?.chats.find(
@@ -558,6 +569,8 @@ export default function AgentConsole() {
           } else {
             const state = String(result.state);
             if (!Object.hasOwn(resultText, state)) throw Error();
+            const held = state === 'waiting' || state === 'declined';
+            if ((held ? result.id : result.requestId) !== args.requestId) throw Error();
             message = resultText[state];
 
             if (
@@ -572,22 +585,26 @@ export default function AgentConsole() {
               setUndo(undefined);
           }
           completed = true;
+          pending.current = undefined;
           setRetry(undefined);
         }
-        const data = parseAgentView(await send('view', {}));
+        const data = parseAgentView(await send('view', {}, controller.signal));
         if (!valid()) return;
-        if (
-          !data.queue ||
+        const changed =
           last?.status.agentId !== data.status.agentId ||
-          last?.status.shiftId !== data.status.shiftId
-        ) {
+          last?.status.outletId !== data.status.outletId ||
+          last?.status.shiftId !== data.status.shiftId;
+        if (!data.queue || changed) {
           clear();
           setRetry((r) =>
-            r?.actor === data.status.agentId && r.shift === data.status.shiftId
+            !data.status.paused && r?.actor === data.status.agentId &&
+              r.outlet === data.status.outletId && r.shift === data.status.shiftId
               ? r
               : undefined,
           );
         }
+        if (changed && last && (last.status.agentId !== data.status.agentId ||
+          last.status.outletId !== data.status.outletId)) message = '';
         current.current = data;
         setView(data);
         setNotice(message);
@@ -601,6 +618,8 @@ export default function AgentConsole() {
         );
       } finally {
         if (valid()) {
+          active.current = undefined;
+          pending.current = undefined;
           running.current = false;
           setBusy(false);
         }
@@ -611,28 +630,34 @@ export default function AgentConsole() {
   useEffect(() => {
     function hide() {
       version.current++;
+      active.current?.abort();
+      if (pending.current) setRetry(pending.current);
+      pending.current = undefined;
       running.current = false;
       setBusy(false);
       clear();
-      setRetry(undefined);
       setNotice(ui("Reconnect and refresh the assigned shift."));
     }
     function changed() {
       if (document.hidden) hide();
       else void load();
     }
-    void load();
+    if (!document.hidden) void load();
     const poll = setInterval(() => {
       if (!document.hidden && navigator.onLine && current.current) void load();
     }, 30000);
     addEventListener('offline', hide);
+    addEventListener('online', changed);
     addEventListener('pagehide', hide);
     document.addEventListener('visibilitychange', changed);
     return () => {
       clearInterval(poll);
       version.current++;
+      active.current?.abort();
+      pending.current = undefined;
       running.current = false;
       removeEventListener('offline', hide);
+      removeEventListener('online', changed);
       removeEventListener('pagehide', hide);
       document.removeEventListener('visibilitychange', changed);
     };
@@ -642,11 +667,12 @@ export default function AgentConsole() {
   const issue =
     (taskId: string): Issue =>
     (op, args) => {
-      if (status)
+      if (status && !retry)
         void load('', {
           taskId,
           request: action(op, args),
           actor: status.agentId,
+          outlet: status.outletId,
           shift: status.shiftId,
         });
     };
@@ -692,22 +718,23 @@ export default function AgentConsole() {
         <div role="status" aria-live="polite">
           {notice}
         </div>
-        <fieldset disabled={busy}>
-          <legend className="agent-hidden">{ui("Assigned shift")}</legend>
           {retry && view && (
             <div className="agent-actions">
-              <Button small onClick={() => void load('', retry)}>
+              <Button small disabled={busy} onClick={() => void load('', retry)}>
                 {ui("Retry original request")}
               </Button>
               <Button
                 small
                 kind="secondary"
+                disabled={busy}
                 onClick={() => setRetry(undefined)}
               >
                 {ui("Dismiss retry")}
               </Button>
             </div>
           )}
+        <fieldset disabled={busy || (!!retry && !!view)}>
+          <legend className="agent-hidden">{ui("Assigned shift")}</legend>
           {q && tasks.length === 0 && q.holds.length === 0 && (
             <p>{ui("No open tasks for this operator.")}</p>
           )}

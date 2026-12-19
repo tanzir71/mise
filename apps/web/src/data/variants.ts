@@ -1,3 +1,4 @@
+import { commerceRecord } from './commerce-records';
 import type { MiseDatabase } from './db';
 import {
   isHeld,
@@ -5,12 +6,14 @@ import {
   variantAlias,
   variantId,
   variantDetails,
+  requirements,
+  variantStock,
   variantRequirements,
   variants,
   type VariantInput,
 } from '@mise/core/variants';
 import type { Order } from '@mise/core/models';
-import { stockNameKey } from '@mise/core/stock-quantity';
+import { stockAtoms, stockNameKey, stockUnit } from '@mise/core/stock-quantity';
 import { activeStockMoves } from '@mise/core/stock';
 
 export async function readVariants(db: MiseDatabase, outletId: string) {
@@ -28,6 +31,7 @@ export async function addVariant(
   outletId: string,
   input: VariantInput,
 ) {
+  input = structuredClone(input);
   return db.transaction('rw', db.tables, async () => {
     const setup = await db.setup();
     if (
@@ -92,19 +96,33 @@ export async function changeVariantHold(
     .equals(outlet)
     .filter((i) => !!variantId(i))
     .toArray();
-  if (!stocks.length) return;
+  if (!stocks.length && !reverse) return;
   if (reverse) {
     const moves = await db.stockMoves
       .where('outletId')
       .equals(outlet)
       .toArray();
-    for (const move of activeStockMoves(moves).filter(
+    const outgoing = activeStockMoves(moves).filter(
       (m) => m.reason === 'used' && m.note === movement(before),
-    )) {
+    );
+    const quantities = requirements([before],outlet);
+    const expected = new Map<string,bigint>();
+    for (const [id,stock] of variantStock(outlet,stocks)) {
+      const qty = quantities.get(id);
+      if (qty) expected.set(stock.id, qty);
+    }
+    // A partially restored dispatch cannot release just some of its sizes.
+    for (const move of outgoing) {
+      if (stockUnit(move.unit) !== 'pcs' || expected.get(move.stockItemId) !== -stockAtoms(move.delta,true))
+        throw Error('Review the original dispatch and its stock movements.');
+      expected.delete(move.stockItemId);
+    }
+    if (expected.size) throw Error('Review the original dispatch and its stock movements.');
+    for (const move of outgoing) {
       const stock = stocks.find((i) => i.id === move.stockItemId);
       if (!stock)
         throw Error('Restore the original variant before undoing dispatch.');
-      const restored = await db.undoStockMove(move.id, stock.revision, before);
+      const restored = await db.undoStockMove(move.id, stock.revision, before, commerceRecord);
       stock.onHand = restored.onHand;
     }
   }
@@ -123,6 +141,8 @@ export async function changeVariantHold(
         reason: 'used',
         note: movement(after),
       })),
+      false,
+      commerceRecord,
     );
   }
 }

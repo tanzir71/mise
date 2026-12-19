@@ -199,7 +199,9 @@ export function commandClient(config: Settings, send: typeof fetch = fetch) {
     args: Record<string, unknown>,
     signal: AbortSignal,
   ) => {
+    signal.throwIfAborted();
     await access.current();
+    signal.throwIfAborted();
     if (op !== 'check' && !access.scopes.includes(tools[op].scope))
       throw Error('Scope required.');
     const response = await send(url, {
@@ -213,13 +215,40 @@ export function commandClient(config: Settings, send: typeof fetch = fetch) {
       },
       body: JSON.stringify({ op, args }),
     });
-    if (!response.ok || Number(response.headers.get('content-length')) > 524288)
+    if (!response.ok || response.redirected || !response.body ||
+        Number(response.headers.get('content-length')) > 524288) {
+      await response.body?.cancel().catch(() => {});
       throw Error('Command refused.');
-    const value: unknown = await response.json();
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder('utf-8', {fatal:true});
+    let text = '', size = 0;
+    try {
+      for (;;) {
+        const part = await reader.read();
+        signal.throwIfAborted();
+        if (part.done) break;
+        size += part.value.byteLength;
+        if (size > 524288) throw Error('Command response too large.');
+        text += decoder.decode(part.value, {stream:true});
+      }
+      text += decoder.decode();
+    } finally {
+      void reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
+    const value: unknown = JSON.parse(text);
     await access.current();
+    signal.throwIfAborted();
     if (!value || typeof value !== 'object' || Array.isArray(value))
       throw Error('Invalid result.');
-    return value as Record<string, unknown>;
+    const result = value as Record<string, unknown>;
+    if (args.requestId !== undefined) {
+      const held = result.state === 'waiting' || result.state === 'declined';
+      if ((held ? result.id : result.requestId) !== args.requestId)
+        throw Error('Check the original action before retrying.');
+    }
+    return result;
   };
 }
 export async function permitted(

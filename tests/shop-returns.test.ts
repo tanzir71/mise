@@ -86,6 +86,21 @@ test('only the correct outlet and actually returned, available lines are eligibl
   expect(() => writeOffText(o, row.line, '   ')).toThrow(/reason/);
   expect(() => writeOffText(o, row.line, 'Broken\nReopen')).toThrow(/reason/);
 });
+test('keeps ordinary notes and generic Stock undo separate from the return decision',async()=>{
+  const {db,row,receipt,o,stock,read}=await fixture();
+  await expect(db.addOrderNote(o.id,writeOffText(o,row.line,'Broken'),o.revision)).rejects.toThrow(/review/);
+  await expect(db.adjustStock({id:stock.id,revision:stock.revision,reason:'received',quantity:1,
+    note:'Mise return · Restocked'})).rejects.toThrow(/review/);
+  expect((await read()).rows[0].decision).toBeUndefined();
+  await decideReturn(db,row,receipt);
+  const saved=(await read()).rows[0];
+  if(saved.decision?.kind!=='restock')throw Error('Expected restock');
+  const after=(await db.stockItems.get(stock.id))!;
+  await expect(db.undoStockMove(saved.decision.move.id,after.revision)).rejects.toThrow(/Money/);
+  expect(await db.stockItems.get(stock.id)).toEqual(after);
+  await decideReturn(db,saved,{kind:'reopen'});
+  expect((await db.stockItems.get(stock.id))!.onHand).toBe(stock.onHand);
+});
 test('receives exactly one order line, guards against concurrent double restock and reopens with the original stock undo', async () => {
   const { db, stock, o, row, read, receipt } = await fixture();
   const settled = await Promise.allSettled([

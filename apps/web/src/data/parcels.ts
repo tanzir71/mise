@@ -1,3 +1,4 @@
+import { commerceRecord } from './commerce-records';
 import type { Order, OrderNote, AuditEvent } from '@mise/core/models';
 import {
   readShipment,
@@ -68,6 +69,7 @@ export async function saveBookings(
     new Set(batch.map((b) => b.order.id)).size !== batch.length
   )
     throw Error('Choose up to 500 distinct orders.');
+  batch = structuredClone(batch);
   await db.transaction('rw', db.tables, async () => {
     const setup = await db.setup();
     if (
@@ -118,6 +120,7 @@ export async function saveBookings(
           booked.statusEventId,
         ),
         booked.revision,
+        commerceRecord,
       );
     }
   });

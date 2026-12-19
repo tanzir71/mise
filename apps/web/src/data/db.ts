@@ -1,3 +1,4 @@
+import { commerceRecord, checkCommerceText } from './commerce-records';
 import {supplierMessageIntent} from '@mise/core/supplier-message-commands';
 import Dexie from 'dexie';
 import type { HandoffCompletion,HandoffDraft,HandoffSession } from '@mise/core/handoff';
@@ -265,9 +266,10 @@ export class MiseDatabase extends LocalStore {
       return withOutboxIntent(this,{...orderIntentBase(order,command.event),type:'order.status-undo',sourceSaleId:order.payment.saleId??null,ids:plan.ids},async()=>{await this.orders.put(command.order);await this.events.add(command.event);return command.order;});
     });
   }
-  async addOrderNote(id: string, text: string, revision: number): Promise<void> {
+  async addOrderNote(id: string, text: string, revision: number, origin?: typeof commerceRecord): Promise<void> {
     await this.transaction('rw',this.tables,async () => {
       const {setup,order} = await this.orderContext(id), command = addOrderNoteCommand(order,text,setup,revision);
+      checkCommerceText(command.note.text,origin);
       await withOutboxIntent(this,{...orderIntentBase(order,command.event),type:'order.note',noteId:command.note.id,text:command.note.text},async()=>{await this.orders.put(command.order);await this.orderNotes.add(command.note);await this.events.add(command.event);});
     });
   }
@@ -349,16 +351,17 @@ export class MiseDatabase extends LocalStore {
       const change = saveStockItemCommand(input,context,before,options.revision);return withOutboxIntent(this,stockSaveIntent(change,before??null),async()=>{await this.writeStock(change);return change.items[0];});
     });
   }
-  async adjustStock(input:StockAdjustment):Promise<StockItem> {
-    return this.transaction('rw',this.tables,async () => {const change = adjustStockCommand(input,await this.stockContext());return withOutboxIntent(this,stockAdjustmentIntent(change),async()=>{await this.writeStock(change);return change.items[0];});});
+  async adjustStock(input:StockAdjustment,origin?:typeof commerceRecord):Promise<StockItem> {
+    return this.transaction('rw',this.tables,async () => {const change = adjustStockCommand(input,await this.stockContext());checkCommerceText(change.moves[0].note,origin);return withOutboxIntent(this,stockAdjustmentIntent(change),async()=>{await this.writeStock(change);return change.items[0];});});
   }
-  async applyStockBatch(inputs:StockAdjustment[],count = false):Promise<StockItem[]> {
-    return this.transaction('rw',this.tables,async () => {const change = stockBatchCommand(inputs,await this.stockContext(),Date.now(),count);return withOutboxIntent(this,stockBatchIntent(change,count),async()=>{await this.writeStock(change);return change.items;});});
+  async applyStockBatch(inputs:StockAdjustment[],count = false,origin?:typeof commerceRecord):Promise<StockItem[]> {
+    return this.transaction('rw',this.tables,async () => {const change = stockBatchCommand(inputs,await this.stockContext(),Date.now(),count);for(const move of change.moves)checkCommerceText(move.note,origin);return withOutboxIntent(this,stockBatchIntent(change,count),async()=>{await this.writeStock(change);return change.items;});});
   }
-  async undoStockMove(id:string,revision:number,dispatch?:Order):Promise<StockItem> {
+  async undoStockMove(id:string,revision:number,dispatch?:Order,origin?:typeof commerceRecord):Promise<StockItem> {
     return this.transaction('rw',this.tables,async () => {
       const context = await this.stockContext(),record = context.moves.find(move => move.id === id);if (!record) throw new Error('Stock movement not found.');
-      if(record.reason==='used'&&record.note.startsWith('Mise dispatch · ')&&(!dispatch||record.note!==movement(dispatch))) throw Error('Undo the dispatch in Orders to release the matching stock movement.');
+      if(record.reason==='received'&&record.note.startsWith('Mise return · ')&&origin!==commerceRecord)throw Error('Reopen the reviewed item in Money to reverse a return.');
+      if(record.reason==='used'&&record.note.startsWith('Mise dispatch · ')&&(origin!==commerceRecord||!dispatch||record.note!==movement(dispatch))) throw Error('Undo the dispatch in Orders to release the matching stock movement.');
       const change = undoStockMoveCommand(record,revision,context);return withOutboxIntent(this,{id:change.events[0].id,type:'stock.undo',outletId:record.outletId,occurredAt:change.events[0].at,stockItemId:record.stockItemId,revision,undoMoveId:record.id,moveId:change.moves[0].id},async()=>{await this.writeStock(change);return change.items[0];});
     });
   }

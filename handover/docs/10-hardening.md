@@ -14,7 +14,7 @@ Hours measure active work from the start of H01. No calendar dates or automated 
 | 1 | 6–12 | 6 h | [H02 · Offline data and backup recovery](#h02) | [Source complete · ~5 min](../../docs/hardening-block-1.md#h02) |
 | 1 | 12–24 | 12 h | [H03 · Sync and payment integrity](#h03) | [Source complete · ~17 min](../../docs/hardening-block-1.md#h03) |
 | 2 | 24–31 | 7 h | [H04 · Device and service interruptions](#h04) | [Source complete · ~7 min](../../docs/hardening-block-2.md#h04) |
-| 2 | 31–36 | 5 h | [H05 · Commerce and operator controls](#h05) | Open |
+| 2 | 31–36 | 5 h | [H05 · Commerce and operator controls](#h05) | [Source complete · ~11 min](../../docs/hardening-block-2.md#h05) |
 | 2 | 36–44 | 8 h | [H06 · Performance, accessibility and language](#h06) | Open |
 | 2 | 44–48 | 4 h | Shared reserve for unfinished work | Unallocated |
 

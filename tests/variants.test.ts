@@ -130,6 +130,19 @@ test('resists concurrent overselling and aggregates repeated lines from one orde
   ).toThrow(/Not enough/);
   expect(variants('other', [stock], [item], [first])).toEqual([]);
 });
+test('does not reverse an order when the original dispatch movement is missing',async()=>{
+  const {db,add,draft,advance,read}=await shop(), {item}=await add('L',5);
+  const order=await advance(await db.saveOrder(draft(item,2)),
+    'to_confirm','confirmed','packed','booked','with_courier');
+  const used=(await db.stockMoves.toArray()).find(m=>m.reason==='used')!;
+  await db.stockMoves.delete(used.id);
+  await expect(db.undoOrderStatus(order.id,order.revision)).rejects.toThrow(/original dispatch/);
+  expect(await db.orders.get(order.id)).toEqual(order);
+  expect((await read())[0]).toMatchObject({held:0,stock:{onHand:3}});
+  await db.stockMoves.add(used);
+  await db.undoOrderStatus(order.id,order.revision);
+  expect((await read())[0]).toMatchObject({held:2,stock:{onHand:5}});
+});
 test('dispatch consumes the hold once and an actual returned unit can be restocked once', async () => {
   const { db, add, read, draft, advance, outlet } = await shop(),
     { item } = await add('L', 3);

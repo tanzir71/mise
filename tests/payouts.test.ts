@@ -277,6 +277,19 @@ test('restores only a valid booking review and records an ordinary order note in
     await journal.delete();
   }
 });
+test('pins reviewed statement inputs and accepts a concurrent duplicate only once',async()=>{
+  const db=await boot(), o=await ship(db), copy={...source};
+  const first=recordStatement(db,o.outletId,copy,exact,columns,[reviewed(o)]);
+  copy.reference='CHANGED';
+  const next=recordStatement(db,o.outletId,source,exact,columns,[reviewed(o)]);
+  const results=await Promise.allSettled([first,next]);
+  expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1);
+  const p=(await readLedger(db,o.outletId)).payouts.get(o.id)!;
+  expect(p.reference).toBe(source.reference);
+  const current=(await db.orders.get(o.id))!;
+  await expect(db.addOrderNote(o.id,'  '+payoutNote(p),current.revision)).rejects.toThrow(/review/);
+  expect(await db.orders.get(o.id)).toEqual(current);
+});
 test('a corrected delivery does not silently reinstate an old statement', async () => {
   const db = await boot(),
     o = await ship(db);

@@ -1,3 +1,4 @@
+import { commerceRecord } from './commerce-records';
 import type { Order } from '@mise/core/models';
 import { bookedParcels } from './parcels';
 import type { MiseDatabase } from './db';
@@ -85,6 +86,8 @@ export async function recordStatement(
   cols: Selection,
   reviewed: Review[],
 ) {
+  source = structuredClone(source);
+  reviewed = structuredClone(reviewed);
   const rows = readStatement(raw, cols);
   await db.transaction('rw', db.tables, async () => {
     const setup = await authorized(db, outletId);
@@ -116,7 +119,7 @@ export async function recordStatement(
         'An order changed or a row is unmatched. Check every parcel before saving.',
       );
     for (const { payout, order } of review)
-      await db.addOrderNote(order!.id, payoutNote(payout!), order!.revision);
+      await db.addOrderNote(order!.id, payoutNote(payout!), order!.revision, commerceRecord);
   });
 }
 export async function reviewPayout(
@@ -125,6 +128,9 @@ export async function reviewPayout(
   source: Payout,
   choice: 'accept' | 'withdraw',
 ) {
+  if (choice !== 'accept' && choice !== 'withdraw') throw Error('Review the current payout first.');
+  order = structuredClone(order);
+  source = structuredClone(source);
   await db.transaction('rw', db.tables, async () => {
     await authorized(db, order.outletId);
     const ledger = await readLedger(db, order.outletId),
@@ -142,6 +148,6 @@ export async function reviewPayout(
       throw Error('Review the current payout first.');
     if (choice === 'accept' && (p.accepted || !payoutIssue(s, p)))
       throw Error('No unresolved difference on this parcel.');
-    await db.addOrderNote(live.id, payoutAction(p, choice), live.revision);
+    await db.addOrderNote(live.id, payoutAction(p, choice), live.revision, commerceRecord);
   });
 }

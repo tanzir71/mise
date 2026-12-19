@@ -1,3 +1,4 @@
+import { commerceRecord } from './commerce-records';
 import type { MiseDatabase } from './db';
 import {
   returnLines,
@@ -51,6 +52,8 @@ export async function decideReturn(
   review: ReturnLine,
   action: Disposition,
 ) {
+  review = structuredClone(review);
+  action = structuredClone(action);
   const outletId = review.order.outletId;
   return db.transaction('rw', db.tables, async () => {
     const setup = await db.setup();
@@ -85,6 +88,7 @@ export async function decideReturn(
           order.id,
           undoWriteOffText(decision.note),
           order.revision,
+          commerceRecord,
         );
         return;
       }
@@ -95,11 +99,12 @@ export async function decideReturn(
       ) {
         const stock = items.find((i) => i.id === decision.move.stockItemId);
         if (!stock) throw Error('Review the original stock item.');
-        await db.undoStockMove(decision.move.id, stock.revision);
+        await db.undoStockMove(decision.move.id, stock.revision, undefined, commerceRecord);
         await db.addOrderNote(
           order.id,
           'Mise return · Reversed stock receipt · ' + decision.move.id,
           order.revision,
+          commerceRecord,
         );
         return;
       }
@@ -111,10 +116,11 @@ export async function decideReturn(
         order.id,
         writeOffText(order, line, action.reason),
         order.revision,
+        commerceRecord,
       );
       return;
     }
-    if (!action.confirmed)
+    if (action.kind !== 'restock' || action.confirmed !== true)
       throw Error(
         'Confirm that these units are back at the shop and excluded from the count.',
       );
@@ -131,7 +137,7 @@ export async function decideReturn(
       reason: 'received',
       quantity: line.qty,
       note: receiptText(order, line),
-    });
+    }, commerceRecord);
     await db.addOrderNote(
       order.id,
       'Mise return · Restocked ' +
@@ -143,6 +149,7 @@ export async function decideReturn(
         '\nStock event ' +
         saved.eventId,
       order.revision,
+      commerceRecord,
     );
   });
 }

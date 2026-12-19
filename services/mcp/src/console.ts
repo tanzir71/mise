@@ -110,6 +110,7 @@ export function registerConsole(
           throw Error();
         if (op === 'resume') {
           const { requestId } = z.strictObject({ requestId: ulid }).parse(args);
+          if (!shiftId || status.paused) throw Error();
           const approved = await command(
             access,
             'check',
@@ -118,6 +119,9 @@ export function registerConsole(
           );
           const original = approved.op as Operation;
           if (
+            !approved.args || typeof approved.args !== 'object' ||
+            !('requestId' in approved.args) ||
+            approved.args.requestId !== requestId ||
             !allowed.includes(original) ||
             !['reply', 'create_order', 'match_payment', 'undo'].includes(
               original,
