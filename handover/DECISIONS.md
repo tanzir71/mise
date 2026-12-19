@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-19 (payment access recovery). Rebuild settled payment evidence using a new authorized read. Preserve every original action and withdrawal across the change of access. Unsettled approvals need their own resolution and never become new commands through recovery.
+
 - 2026-12-19 (device reports and order messages). Live uses the active outlet’s service monitor without sending a start request. Keep phone messages in operator review until a person saves an order. A parcel handoff records an order message with the consignment reference and status, without marking anything delivered or paid.
 
 - 2026-12-19 (complete account transfer). Keep full payment evidence in an authenticated, resumable private backup. The version 1 live uploader cannot represent that history. Restore uses the existing local review and never creates financial approvals or grants a live outlet role.

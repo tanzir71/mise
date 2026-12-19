@@ -17,7 +17,7 @@ import {backupFile,downloadFile} from './data/export-files';
 import './cloud-setup.css';
 
 const initialAuth:PhoneAuthState={phase:'checking',phone:null,userId:null,message:'',busy:false,resendAt:0,persistent:true};
-const labels:Record<string,string>={businesses:ui("Businesses"),outlets:ui("Outlets"),members:ui("Members"),categories:ui("Categories"),items:ui("Items"),events:ui("History"),sales:ui("Sales"),customers:ui("Customers"),creditAccounts:ui("Credit accounts"),creditEntries:ui("Credit history"),orders:ui("Orders"),orderNotes:ui("Order notes"),orderCommunications:ui("Order messages"),orderRefunds:ui("Order refunds"),stockItems:ui("Stock items"),stockMoves:ui("Stock history"),suppliers:ui("Suppliers"),supplierMessages:ui("Supplier messages"),dayClosings:ui("Day closings"),purchases:ui("Purchases"),inboxItems:ui("Inbox sources")};
+const labels:Record<string,string>={payments:ui("Payments"),businesses:ui("Businesses"),outlets:ui("Outlets"),members:ui("Members"),categories:ui("Categories"),items:ui("Items"),events:ui("History"),sales:ui("Sales"),customers:ui("Customers"),creditAccounts:ui("Credit accounts"),creditEntries:ui("Credit history"),orders:ui("Orders"),orderNotes:ui("Order notes"),orderCommunications:ui("Order messages"),orderRefunds:ui("Order refunds"),stockItems:ui("Stock items"),stockMoves:ui("Stock history"),suppliers:ui("Suppliers"),supplierMessages:ui("Supplier messages"),dayClosings:ui("Day closings"),purchases:ui("Purchases"),inboxItems:ui("Inbox sources")};
 const messages={auth:ui("Verify the original phone account and connection for this outlet."),retry:ui("This step is unconfirmed. Your saved shop and downloaded changes are kept."),review:ui("Access or saved work changed. Review the current records again before continuing."),integrity:ui("The saved recovery evidence needs review. Keep your original shop copy and backup.")};
 
 /** Shared by the normal sync controls and the locked-operator recovery screen. */
@@ -28,7 +28,7 @@ export function CloudRecovery({onBack,onRecovered}:{onBack?:()=>void;onRecovered
  const view=useLiveQuery(async()=>{
   const raw=await db.scopeRecoveries.get('active'),session=raw?parseScopeRecoverySession(raw):null,binding=await db.cloudState.get('binding');
   const [business,outlet,read,images]=await Promise.all([binding?db.businesses.get(binding.businessId):undefined,binding?db.outlets.get(binding.outletId):undefined,session?db.syncReads.get(session.readId):undefined,session?db.syncImages.where('readId').equals(session.readId).count():0]);
-  return {session,binding,business,outlet,read,images};
+  return {session,binding,business,outlet,read,images,hasPayments:!!(await db.nativePaymentState.count())};
  });
  const session=view?.session,busy=working!==null||auth.busy,verified=auth.phase==='signed-in',admitted=session?.phase==='admitted',businessId=view?.binding?.businessId;
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;task.current?.abort();};},[]);
@@ -76,7 +76,10 @@ export function CloudRecovery({onBack,onRecovered}:{onBack?:()=>void;onRecovered
    </>}
    {review?<>
     <h3>{ui("Saved here → After review")}</h3>
-    <dl className="cloud-review-counts">{backupTableNames.map(table=><div key={table}><dt>{labels[table]}</dt><dd>{review.before[table].toLocaleString('en')} → {review.after[table].toLocaleString('en')}</dd></div>)}</dl>
+    {review.before.payments || review.after.payments ? <p>{bangla
+      ? 'পেমেন্টের মূল রেকর্ড ও প্রত্যাহারের তথ্য নতুন অনুমতিতে আবার মিলিয়ে দেখা হবে। পর্যালোচনা চালালে কোনো টাকা আবার পাঠানো হবে না।'
+      : 'The new access must cover the original payment records and withdrawals. Continuing will not resend money.'}</p>:null}
+    <dl className="cloud-review-counts">{backupTableNames.map(table=><div key={table}><dt>{labels[table]}</dt><dd>{review.before[table].toLocaleString(bangla?'bn-BD':'en')} → {review.after[table].toLocaleString(bangla?'bn-BD':'en')}</dd></div>)}</dl>
     <p>{review.pending} {ui("saved")} {review.pending===1?ui("action stays"):ui("actions stay")} {ui("pending until confirmed by this outlet. History and complete original images are kept.")}</p>
    </>:null}
    {error?<p role="alert" className="form-error">{error}</p>:null}{notice?<p role="status">{notice}</p>:null}
@@ -87,6 +90,9 @@ export function CloudRecovery({onBack,onRecovered}:{onBack?:()=>void;onRecovered
     {onBack&&!admitted?<Button kind="secondary" disabled={busy} onClick={onBack}>{ui("Back to the shop")}</Button>:null}
    </footer>
   </Card>
+  {view?.hasPayments && <p>{bangla
+    ? 'সম্পূর্ণ পেমেন্ট ইতিহাসের জন্য সংরক্ষিত দোকানের ব্যাকআপ ডাউনলোড করুন। আগের দোকানের সাধারণ কপিতে আলাদা পেমেন্ট প্রমাণ নেই।'
+    : 'Download the saved shop backup for complete payment history. The earlier shop copy covers ordinary records only.'}</p>}
   <div className="cloud-backup-link"><Button kind="ghost" disabled={busy} onClick={()=>backup()}>{ui("Download saved shop backup")}</Button>{view?.binding?.recovery?<Button kind="ghost" disabled={busy} onClick={()=>backup(true)}>{ui("Download original shop copy")}</Button>:null}</div>
  </section>;
 }

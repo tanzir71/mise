@@ -12,6 +12,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Carry settled payments and withdrawals through an outlet access change after reviewing the new scope and payment count.
 - See device and channel reports in Live, turn a WhatsApp task into a reviewed order, call back from the Inbox and share a parcel’s tracking reference in the shop’s customer languages.
 - Move a shop with payment history through a private account backup. Resume interrupted transfers and review the complete file before restoring to an empty device.
 - Choose optional features in setup or owner settings. Bangla guidance now covers payment, stock, account and sync reviews.

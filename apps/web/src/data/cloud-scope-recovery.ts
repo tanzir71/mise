@@ -8,6 +8,7 @@ import {parseSyncScope} from '@mise/core/sync-read';
 import {syncDownloadToken,type SyncDownloadTarget} from '@mise/core/sync-download';
 import {readCanonicalState,assertCanonicalState} from './cloud-canonical-state';
 import {cycleAccount} from './sync-cycle';
+import {createNativeCanonicalOriginals} from './native-canonical-originals';
 import {createOperatorRemote} from './operator-remote';
 import {resolveCloudAuthScope,discoveryAuthScope} from './cloud-auth-scope';
 import {selectCloudOperator} from './operator-state';
@@ -52,7 +53,7 @@ async function access(db:MiseDatabase,options:ScopeRecoveryOptions,signal?:Abort
  const getAuth=async()=>{assertActive();latest=await account.getAuth();assertActive();return latest;};
  const metadata=createOperatorRemote(config,getAuth,options.send);
  const refresh=async(context:OperatorContext)=>{assertActive();const current=await metadata.select(context,signal);await getAuth();assertActive();return current;};
- return {canonical,config,target,scope,refresh,getAuth,assertActive,signal};
+ return {canonical,config,target,scope,refresh,getAuth,assertActive,signal,account};
 }
 function selectedContext(scope:ReturnType<typeof parseSyncScope>):OperatorContext{return parseOperatorContext({...scope,version:1,businessName:null,outletName:null,actorName:null});}
 async function rememberProblem(db:MiseDatabase,operationId:string,error:unknown){
@@ -89,7 +90,11 @@ export async function reviewScopeRecovery(db:MiseDatabase,options:ScopeRecoveryO
   await prepareSyncDownload(db,{id:session.readId,target:session.target,previousCursor:null});
   const read=createCloudSyncRemote(a.config,async()=>(await a.getAuth()).jwt,options.send),images=createCloudImageRemote(a.config,options.base+session.target.businessId,a.getAuth,options.send),coverage=createCloudCoverageRemote(a.config,options.base+session.target.businessId,a.getAuth,options.send);
   await runSyncDownload(db,session.readId,session.target,read,signal);await a.getAuth();await downloadSyncImages(db,session.readId,session.target,images,signal);a.assertActive();
-  return await prepareScopeRecoveryReview(db,session,coverage,a);
+  const originals=createNativeCanonicalOriginals(a.config,a.account,{
+   businessId:session.target.businessId,outletId:session.target.outletId,actorId:session.target.actorId,
+  },options.send,signal,a.assertActive);
+  try {return await prepareScopeRecoveryReview(db,session,coverage,{...a,nativeOriginals:originals.load});}
+  finally {originals.stop();}
  }catch(error){await rememberProblem(db,session.operationId,error);throw error;}
 }
 /** The domain admission is durable before automatic sync is enabled, so a lost

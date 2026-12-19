@@ -8,6 +8,12 @@ In **Settings → Sync this outlet → Restored payments**, use the signed-in op
 
 The lookup compares historical actions. A successful capture, edit or match does not mean money was received. Linking a reference cannot submit a payment, upload a restored shop as a new outlet or start sync. The connection, phone account and credentials must come from this installation. No credentials or customer messages are part of the reference.
 
+## When outlet access changes
+
+In **Sync → Review outlet access**, compare the payment count alongside orders and credit entries. The app uses the original account and requests each source and withdrawal again under current outlet access. Accepted payment history moves with the reviewed shop in the same local transaction. Keep a full backup before continuing. The earlier ordinary shop copy has no separate payment evidence.
+
+A missing original, revoked access or an unsettled payment remains in review. Use the original account and resolve queued approvals before changing the outlet. Recovery cannot invent an approval or transfer payment data to another operator.
+
 ## Deferred acceptance
 
 Cover an ordinary local backup, a complete working backup, matching and conflicting observations, access changes, duplicate registration, interrupted requests and an offline reopen. Confirm both interface languages and both hosting paths.

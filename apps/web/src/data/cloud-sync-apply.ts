@@ -96,7 +96,15 @@ export async function readRecoveryWorkingSource(db:MiseDatabase,installed:Canoni
   if(operator.revision!==expectedRevision||operator.businessId!==scope.businessId||operator.outletId!==scope.outletId||operator.actorId!==scope.actorId||c?.accountHash!==scope.accountHash||c.targetHash!==binding.targetHash)throw fail();
   const queue=(await db.outbox.where('uploadId').equals(binding.uploadId).toArray()).sort((a,b)=>a.sequence-b.sequence);
   if(queue.length!==binding.sequence||queue.some((row,i)=>row.sequence!==i+1)||await db.outbox.count()!==queue.length)throw fail('integrity');
-  const parsed=queue.map(row=>parseLocalOutboxEntry(row,binding)),portable=await Dexie.waitFor(portableQueue(parsed)),working=await readDatabaseBackup(db);if(working.tables.payments.length||await db.paymentOriginalBases.count()||await db.nativePaymentActions.count()||await db.nativePaymentState.count()||await db.nativePaymentValues.count()||await db.nativePaymentWorkingFacts.count()||await db.paymentObservations.count())throw fail('retained');
+  const parsed=queue.map(row=>parseLocalOutboxEntry(row,binding)),portable=await Dexie.waitFor(portableQueue(parsed)),working=await readDatabaseBackup(db);
+  // readCanonicalState and assertCanonicalState bind a settled payment archive
+  // to this exact base. Unresolved local evidence still needs its own review.
+  if(working.tables.payments.length||await db.paymentOriginalBases.count()||
+    await db.nativePaymentActions.count()||await db.nativePaymentWorkingFacts.count()||
+    await db.paymentObservations.count())throw fail('retained');
+  const native=await readNativePaymentState(db);
+  if(installed.native?.token!==native?.token || (native && (native.state.mode!=='canonical' ||
+      native.state.baseHash!==installed.base.hash)))throw fail('integrity');
   return {binding,operator,queue,portable,working,queueToken:syncDownloadToken(portable)};
  });
 }

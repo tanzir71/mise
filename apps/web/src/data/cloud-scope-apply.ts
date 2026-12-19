@@ -3,7 +3,10 @@ import {backupToken,createBackup} from '@mise/core/backup';
 import {backupTableNames,type MiseBackup} from '@mise/core/backup-tables';
 import {originalCloudAdmission,type LocalCloudState,type LocalRowChange} from '@mise/core/local-outbox';
 import {parseOperatorContext,type OperatorContext,type LocalOperatorState} from '@mise/core/operators';
-import {reconstructCanonicalSnapshot,canonicalSnapshotHash,type LocalCanonicalSnapshot} from '@mise/core/sync-canonical';
+import {isNativeSyncTable} from '@mise/core/native-sync-records';
+import type {NativePaymentOriginalLoader} from '@mise/core/native-payment-canonical';
+import {readNativePaymentState,nativePaymentStateChanges} from './native-payment-state';
+import {reconstructCanonicalSnapshot,reconstructNativeCanonicalArchive,canonicalSnapshotHash,type LocalCanonicalSnapshot} from '@mise/core/sync-canonical';
 import {applicationHash,materializationHash,materializedRows,replayPendingIntent,workingSnapshotHash,type CanonicalApplication,type LocalCanonicalApplication} from '@mise/core/sync-materialize';
 import {parseSyncScope} from '@mise/core/sync-read';
 import {syncDownloadToken} from '@mise/core/sync-download';
@@ -29,8 +32,9 @@ import {originalClosingParentReader} from '@mise/core/closing-source';
 export interface ScopeRecoveryReview {
  operationId:string;readId:string;before:Record<string,number>;after:Record<string,number>;pending:number;covered:number;
 }
-export interface ScopeRecoveryAccess {refresh:(context:OperatorContext)=>Promise<OperatorContext>;assertActive:()=>void;signal?:AbortSignal}
+export interface ScopeRecoveryAccess {refresh:(context:OperatorContext)=>Promise<OperatorContext>;assertActive:()=>void;signal?:AbortSignal;nativeOriginals?:NativePaymentOriginalLoader}
 interface Plan {
+ nativePlan:Awaited<ReturnType<typeof nativePaymentStateChanges>>;
  session:ScopeRecoverySession;origin:CanonicalState;source:Source;verified:Awaited<ReturnType<typeof readVerifiedSyncRecords>>;
  working:MiseBackup;application:LocalCanonicalApplication;base:LocalCanonicalSnapshot;admission:ScopeRecoveryAdmission;
  binding:LocalCloudState;operator:LocalOperatorState;proofs:LocalSyncCoverage[];pagesToken:string;imagesToken:string;
@@ -68,7 +72,28 @@ export async function prepareScopeRecoveryReview(db:MiseDatabase,value:ScopeReco
   if(!saved?.result||!saved.resultHash)throw new ScopeRecoveryError('integrity');proofs.push(saved);
  }
  for(const id of committed)if(!covered.has(id))throw new ScopeRecoveryError();
- const images=await readVerifiedSyncImages(db,state.id,session.target,access.signal),snapshot=await reconstructCanonicalSnapshot(state,verified.records,images.images,null);
+ const images=await readVerifiedSyncImages(db,state.id,session.target,access.signal);
+ const previous=await readNativePaymentState(db);
+ if(previous?.token!==origin.native?.token)throw new ScopeRecoveryError('integrity');
+ const hasPayments=verified.records.some(r=>isNativeSyncTable(r.meta.table));
+ if((previous&&!hasPayments)||(hasPayments&&!access.nativeOriginals))throw new ScopeRecoveryError();
+ // This is a new full read under current permissions. Do not merge the old
+ // cursor or use a local copy in place of a fresh server-authorized original.
+ const archive=hasPayments?await reconstructNativeCanonicalArchive(
+  state,verified.records,images.images,access.nativeOriginals!,null,
+  previous?{bases:previous.bases,nodes:previous.nodes}:undefined,
+ ):null;
+ const snapshot=archive?.snapshot??await reconstructCanonicalSnapshot(state,verified.records,images.images,null);
+ const nativePlan=await nativePaymentStateChanges(db,archive?.backup??null,await canonicalSnapshotHash(snapshot));
+ if(previous){
+  const next=nativePlan.projection;
+  if(!next)throw new ScopeRecoveryError();
+  const retained=new Map([...next.actions,...(next.withdrawals??[])].map(a=>[a.invocation.command.id,a] as const));
+  for(const original of [...previous.projection.actions,...(previous.projection.withdrawals??[])]){
+   const saved=retained.get(original.invocation.command.id);
+   if(!saved||!equal(saved,original))throw new ScopeRecoveryError('integrity');
+  }
+ }
  assertCanonicalResolutions(source.portable,snapshot.backup.tables.events,new Set(covered.keys()));
  let working=structuredClone(snapshot.backup);const times=new Map(source.portable.flatMap(row=>row.commands.map(c=>[c.id,row.at] as const))),pending=commands.filter(c=>!covered.has(c.id));
  const currencyFor=originalCurrencyReader(source.portable),parentFor=originalClosingParentReader(source.portable),stockBoundary=await stockReviewBoundary(snapshot.backup.tables.events,session.target.outletId),customerBoundary=await customerReviewBoundary(snapshot.backup.tables.events,session.target.outletId),closingBoundary=await closingReviewBoundary(snapshot.backup.tables.events,session.target.outletId);
@@ -83,8 +108,8 @@ export async function prepareScopeRecoveryReview(db:MiseDatabase,value:ScopeReco
  const operator:LocalOperatorState={...source.operator,revision:source.operator.revision+1,phase:'active',role:snapshot.scope.role,connection:{targetHash:session.target.targetHash,authKey:session.authKey,accountHash:snapshot.scope.accountHash,epoch:snapshot.scope.epoch,scopeVersion:snapshot.scope.scopeVersion}};
  const pagesToken=syncDownloadToken(await db.syncPages.where('readId').equals(state.id).sortBy('index')),imagesToken=await nativeRowHash(await db.syncImages.where('readId').equals(state.id).sortBy('imageId'));
  await fresh(session,access);await originalSession(db,session);active(access);
- const review:ScopeRecoveryReview=Object.freeze({operationId:session.operationId,readId:session.readId,before:Object.freeze(counts(source.working)),after:Object.freeze(counts(working)),pending:pending.length,covered:covered.size});
- plans.set(review,{session,origin,source,verified,working,application,base,admission,binding,operator,proofs,pagesToken,imagesToken});return review;
+ const review:ScopeRecoveryReview=Object.freeze({operationId:session.operationId,readId:session.readId,before:Object.freeze({...counts(source.working),payments:previous?.projection.payments.length??0}),after:Object.freeze({...counts(working),payments:nativePlan.projection?.payments.length??0}),pending:pending.length,covered:covered.size});
+ plans.set(review,{nativePlan,session,origin,source,verified,working,application,base,admission,binding,operator,proofs,pagesToken,imagesToken});return review;
 }
 
 /** Apply one exact reviewed source and new scope, retaining the old shop and fence. */
@@ -96,7 +121,7 @@ export async function applyScopeRecoveryReview(db:MiseDatabase,review:ScopeRecov
  const rootCopy:LocalCanonicalSnapshot|null=origin.admission.id==='active'?{...origin.admission,id:`join:${origin.admission.snapshot.readId}`,version:1}:null,recoveryCopy:LocalCanonicalSnapshot={id:`recovery:${session.operationId}`,version:1,snapshot:base.snapshot,hash:base.hash};
  const next=parseScopeRecoverySession({...session,revision:session.revision+1,phase:'admitted',problem:null,expectedOperatorRevision:operator.revision,admissionHash:admission.hash});
  const controls:CanonicalRowChange[]=[...(rootCopy?[{table:'syncCanonical',key:rootCopy.id,before:null,after:rootCopy}]:[]),{table:'syncCanonical',key:recoveryCopy.id,before:null,after:recoveryCopy},{table:'syncApplications',key:application.id,before:null,after:application},{table:'scopeRecoveries',key:admission.id,before:null,after:admission},{table:'scopeRecoveries',key:'active',before:session,after:next},{table:'syncCanonical',key:'active',before:origin.base,after:base},{table:'operatorState',key:'active',before:source.operator,after:operator},{table:'cloudState',key:'binding',before:source.binding,after:binding}];
- const writePlan=await prepareCanonicalWrites([...operations,...controls],source.binding);await fresh(session,access);
+ const writePlan=await prepareCanonicalWrites([...operations,...plan.nativePlan.changes,...controls],source.binding);await fresh(session,access);
  return db.transaction('rw',db.tables,()=>withCanonicalWrites(db,writePlan,async()=>{
   if(await db.paymentOriginalBases.count()||await db.nativePaymentActions.count()||await db.nativePaymentWorkingFacts.count()||await db.paymentObservations.count())throw new ScopeRecoveryError();
   active(access);await assertCanonicalState(db,origin);assertCanonicalTransaction(db,writePlan,'recovery-origin');await originalSession(db,session);
@@ -104,8 +129,10 @@ export async function applyScopeRecoveryReview(db:MiseDatabase,review:ScopeRecov
   if(!equal(latest.binding,source.binding)||latest.queueToken!==source.queueToken||backupToken(latest.working)!==backupToken(source.working))throw new ScopeRecoveryError();
   if(!equal(await Dexie.waitFor(assertSyncDownloadContext(db,verified.context)),state)||!equal(await db.syncRecords.where('readId').equals(state.id).sortBy('changeId'),[...verified.records].sort((a,b)=>a.changeId.localeCompare(b.changeId)))||syncDownloadToken(await db.syncPages.where('readId').equals(state.id).sortBy('index'))!==plan.pagesToken||await Dexie.waitFor(nativeRowHash(await db.syncImages.where('readId').equals(state.id).sortBy('imageId')))!==plan.imagesToken)throw new ScopeRecoveryError('integrity');
   for(const proof of plan.proofs)if(!equal(await db.syncCoverage.get([state.id,proof.batchHash]),proof))throw new ScopeRecoveryError('integrity');
-  for(const change of [...operations,...controls]){active(access);assertCanonicalTransaction(db,writePlan,'recovery-write');if(change.after===null)await db.table(change.table).delete(change.key);else await db.table(change.table).put(change.after);}
+  for(const change of [...operations,...plan.nativePlan.changes,...controls]){active(access);assertCanonicalTransaction(db,writePlan,'recovery-write');if(change.after===null)await db.table(change.table).delete(change.key);else await db.table(change.table).put(change.after);}
   assertCanonicalTransaction(db,writePlan,'recovery-postflight');
+  const installed=await readNativePaymentState(db);
+  if(!equal(installed?.state??null,plan.nativePlan.state))throw new ScopeRecoveryError('integrity');
   if(backupToken(await readDatabaseBackup(db))!==backupToken(working)||!equal(await db.outbox.where('uploadId').equals(binding.uploadId).sortBy('sequence'),source.queue)||await db.outbox.count()!==source.queue.length||!equal(await db.cloudState.get('binding'),binding)||!equal(await db.operatorState.get('active'),operator)||!equal(await db.scopeRecoveries.get('active'),next)||!equal(await db.scopeRecoveries.get(admission.id),admission)||!equal(await db.syncCanonical.get('active'),base)||!equal(await db.syncApplications.get(application.id),application))throw new ScopeRecoveryError('integrity');
   active(access);return next;
  }));
