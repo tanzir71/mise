@@ -4,16 +4,13 @@ This folder is everything an engineering agent (Codex) needs to build **Mise**: 
 
 Mise is an operations co-pilot for small businesses that sell through chats, delivery apps, counters and their own storefront: restaurants, online shops, food stalls and corner shops. Bangladesh first, reusable in any market.
 
-## How to use this folder
+## Continue work in this repository
 
-1. Create an empty GitHub repo (suggested name: `mise`).
-2. Copy this whole folder into the repo as `/handover`.
-3. Copy `handover/AGENTS.md` to the repo root (Codex reads `AGENTS.md` automatically).
-4. Copy `handover/templates/github` to the repo root and rename it to `.github`, and `handover/templates/vercel.json` to the root. Copy `handover/templates/CHANGELOG.md` to the root, and `handover/downloads-template/` to `/downloads`.
-5. In the repo settings, set **Pages → Source: GitHub Actions**.
-6. Start Codex with the prompt in `prompts/01-kickoff.md`.
-7. After each milestone, continue with `prompts/02-next-milestone.md`.
-8. **Refinement (added 15 Nov 2026):** export the Figma pages into `handover/exports/` (steps in `exports/README.md`), commit, then give Codex `prompts/05-refinement.md`. It does Phase R before M10.
+1. Read [AGENTS.md](../AGENTS.md) and the [current delivery plan](docs/03-roadmap.md#current-delivery-plan).
+2. Use [Prompt 2](prompts/02-next-milestone.md) to finish all applicable features. Follow the feature queue even when earlier milestones have open acceptance checks.
+3. After feature implementation, follow the [release process](docs/06-release-process.md) for hardening and then [integrated review](prompts/03-review.md). Keep workflows and publication stopped.
+
+The repository is already set up. The kickoff and refinement prompts are historical. Do not copy the starter templates over this checkout or enable Actions.
 
 ## What's inside
 
@@ -26,7 +23,7 @@ Mise is an operations co-pilot for small businesses that sell through chats, del
 | `docs/03-roadmap.md` | **The rollout order**: every milestone scored by effort and dependencies, with a checklist |
 | `docs/04-architecture.md` | Monorepo layout, local-first data, later sync, integrations, security |
 | `docs/05-data-model.md` | Entities and fields, money and phone formats |
-| `docs/06-release-process.md` | Branches, PRs, versions, feature flags, deploys |
+| `docs/06-release-process.md` | Feature development, hardening, testing and publication holds |
 | `docs/07-figma-map.md` | Links to every Figma frame by feature |
 | `docs/08-distribution.md` | Unsigned device builds in the repo, `downloads/` manifest, setup page |
 | `docs/09-refinement-appendix.md` | **Phase R**: what's wrong on the live site, the new calm hero, image-first rules, work items R0–R7, visual QA |
@@ -40,9 +37,7 @@ Mise is an operations co-pilot for small businesses that sell through chats, del
 | `downloads-template/` | Starter `downloads/` folder (manifest + README) for unsigned device builds |
 | `prompts/` | Copy-paste prompts to drive Codex (`05-refinement.md` = Phase R), plus `04-deploy-own-vercel.md` for shop owners' agents |
 
-## The rollout rule (short version)
-
-Ship what works with the fewest moving parts first.
+## Original phase scope
 
 1. **Static** (no backend): the landing page.
 2. **On one device** (browser storage): counter, khata (credit), manual orders, stock, exports. These are already useful to a real shop.
@@ -52,7 +47,7 @@ Ship what works with the fewest moving parts first.
 6. **AI operator**: MCP server, agent console, permissions and audit.
 7. **Advanced**: couriers and COD reconciliation, planning, performance, win-back, more markets.
 
-Every milestone is merged to `main` and deployed to GitHub Pages straight away. Unfinished work stays behind a feature flag. Details are in `docs/03-roadmap.md`.
+Commit and push directly to `main`. Unfinished work stays behind a default-off feature flag. Published builds may lag behind source.
 
 ## Source of truth
 

@@ -1,8 +1,8 @@
 # AGENTS.md — instructions for coding agents working on Mise
 
-Read this first, every session. Then read `handover/docs/03-roadmap.md` to find the next unchecked milestone. Its spec is in `handover/docs/phases/`.
+Read this first every session. Follow the **Current delivery plan** in `handover/docs/03-roadmap.md` and the Build requirements in `handover/docs/phases/`.
 
-> **Current priority (15 Nov 2026): Phase R, the refinement pass in `handover/docs/09-refinement-appendix.md`.** Do not start M10 until Phase R is ticked and tagged `v0.1.1`.
+> **Owner priority · 19 December 2026.** Finish all feature implementation before hardening and testing. The roadmap’s feature queue sets the order. An open acceptance checkbox can mean only device testing or publication is pending. This order supersedes earlier per-milestone checks, review prompts and rollout instructions.
 
 ## Mission
 
@@ -11,7 +11,7 @@ Build Mise in small, working increments:
 1. The landing page, live on GitHub Pages.
 2. Then the app, starting with the features that need the fewest moving parts.
 
-Every merged milestone must leave `main` deployable and useful.
+Keep existing functionality usable and isolate unfinished work behind default-off flags.
 
 ## Stack (do not change without writing the reason in `handover/DECISIONS.md`)
 
@@ -73,19 +73,20 @@ pnpm lint && pnpm typecheck
 - Use the 8pt spacing grid. Controls are 36 or 44 px tall.
 - Meet WCAG 2.2 AA.
 - Use the soft shadow token (`--shadow-soft`) for floating things. Avoid heavy shadows.
-- Match the Figma frame listed in each milestone. Check layouts at 360, 390, 768, 1024 and 1440 px wide.
+- Build from the Figma frame listed in each milestone. Reserve five-width visual checks for the testing stage.
 - **Image-first on marketing pages:** every app screen, phone, laptop and product panel on the landing and setup pages is a Figma export (`handover/exports/landing/lp-*.png`, mapped in `landing-assets.json`). Never redraw one in HTML/CSS/SVG.
-- **The exports are the visual reference for the app:** `handover/exports/screens/…` (index: `handover/exports/INDEX.md`). Before a UI milestone, run `node handover/scripts/export-figma.mjs --check`. If files are missing, ask the owner; never guess a design.
+- **The exports are the visual reference for the app.** Use `handover/exports/screens/…` and `handover/exports/INDEX.md` during implementation. Record missing references in `handover/QUESTIONS.md` and continue independent work without inventing a design. Run the export check during testing.
 - **Calm, modest type:** landing hero 56 px Regular, section headlines 40 px Regular, one weight per line, no gradients, no ®.
 
 ## Working style
 
-- **Owner delivery override (15 Nov 2026): commit and push directly to `main`; do not create PRs or request sign-off.** Keep increments small and run the required checks before each push. Confirm CI and Pages deployment afterward.
+- **Commit and push directly to `main`** in small increments. No PRs or sign-off. Keep GitHub Actions, deployments and releases stopped. Preserve the credential guards below.
+- **During feature development** implement the missing behaviour and fix defects that block it. Defer general hardening, test writing, test runs, lint, type checks, verification builds, visual QA and acceptance reports until all applicable features are implemented. Retain existing tests, evidence and acceptance criteria.
 - **Feature flags:** put unfinished user-facing work behind a flag in `packages/core/flags.ts`, default off.
 - **Local preview ownership:** browser tests and visual QA share port 4321. Run them sequentially unless a separately owned preview is kept alive for both; either tool may stop the temporary server it started when it finishes.
 - **Documentation per milestone:**
   - Update `CHANGELOG.md` (Keep a Changelog style).
-  - Tick the milestone in `handover/docs/03-roadmap.md`.
+  - Update the feature queue in `handover/docs/03-roadmap.md` with what works in source and what remains. Leave acceptance boxes open until their criteria are met.
   - Add any decision to `handover/DECISIONS.md`.
 - **When unsure:** write the question in `handover/QUESTIONS.md`, pick the most reasonable option, note it, and keep going. Do not stop for questions that can be decided later.
 - **Never commit secrets.** Keep `.env.example` up to date.
@@ -96,13 +97,9 @@ pnpm lint && pnpm typecheck
 - **Keep the build portable:** it must work under `BASE_PATH=/<repo>/` (GitHub Pages) and `BASE_PATH=/` (Vercel and custom domains). Owners can self-host on their own Vercel with their AI agent (see `handover/docs/08-distribution.md`).
 - **Do not add a backend, paid service or native app before its phase in the roadmap.**
 
-## Definition of done (every milestone)
+## When to advance
 
-- [ ] Acceptance criteria in the phase spec all pass
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm e2e` pass in CI
-- [ ] No critical axe violations on changed pages
-- [ ] Works offline where the phase requires it
-- [ ] Responsive at 360–1440 px, and visually matches the Figma frame(s) named in the spec
-- [ ] Visual QA report (`pnpm qa:visual` → `qa/report.html`) uploaded as a CI artifact, comparing your screens with the exports named in the spec; link the run and three key screenshots in the milestone notes
-- [ ] Deployed to GitHub Pages from `main`, with the live URL in the milestone notes
-- [ ] CHANGELOG, roadmap checkbox and docs updated
+- **Implemented** means the required user flow is wired through to data and any configured service, including manual and offline paths where specified. Record outstanding verification and move to the next feature. A placeholder alone does not qualify.
+- **Hardening** begins once all applicable features are implemented. Address cross-feature reliability, access, recovery, performance and usability.
+- **Testing** follows hardening. Use `handover/docs/06-release-process.md` for the full checklist and milestone evidence. Mark verified work separately from publication.
+- **Publication** stays on hold. Record a release or live URL only after an actual authorized deployment.

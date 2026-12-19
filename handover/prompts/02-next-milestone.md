@@ -1,24 +1,11 @@
-# Prompt 2 — Continue with the next milestone (paste into Codex each time)
+# Prompt 2 — Continue feature development
 
-Continue building Mise.
+Continue building Mise. Read `AGENTS.md` and the current delivery plan in `handover/docs/03-roadmap.md`.
 
-1. Open `handover/docs/03-roadmap.md` and find the **first unchecked milestone**. Read its spec in `handover/docs/phases/`, and re-read `AGENTS.md` if this is a new session.
-2. Check its dependencies: every milestone it relies on must be checked. If one isn't, do that one first.
-3. Implement the milestone on its own branch, in one or more small PRs (each under about 800 changed lines).
-   - Put anything user-facing that isn't finished behind a flag in `packages/core/flags.ts`, default off.
-   - Phases 1–2 must work fully offline on one device, with no backend.
-   - Use the `<HandOff>` pattern (deep link + Copy + "I sent it") for every outbound message.
-4. Meet the acceptance criteria and the definition of done in `AGENTS.md`. Match the Figma frames named in the spec at 390 and 1440 px.
-5. Merge when CI is green. Confirm the Pages deploy. Update `CHANGELOG.md` and tick the roadmap.
-6. At the end of a phase:
-   - tag the version (`v0.2.0` after Phase 1, `v0.3.0` after Phase 2, …)
-   - publish a GitHub Release
-   - if the phase produced device builds, run the artifacts workflow so the unpacked extension zip and the debug-signed APK land in `downloads/` and show up on `/setup/`
-7. Reply with:
-   - what shipped
-   - the live URL(s)
-   - screenshots
-   - new entries in `QUESTIONS.md` / `DECISIONS.md`
-   - the next milestone you'll take
+1. Take the next missing user action from the feature queue. Read the relevant phase’s Build requirements, current code, latest delivery notes and supplied design exports. Skip work already implemented even when the acceptance box is open.
+2. Implement the complete user path. Keep unfinished UI behind default-off flags. Preserve offline operation, permissions, accurate money records, manual fallback and the shared HandOff pattern. Leave all service connections and phone numbers for each installation to configure.
+3. Record what is implemented, what remains and the deferred checks in the roadmap. Update documentation and the changelog. Commit and push directly to `main` with credential guards enabled. No PR, sign-off, workflows, deployment or release.
+4. Continue through the feature queue. Defer hardening, test writing, test runs, verification builds, lint, type checks and visual QA until all applicable features are implemented. If a feature is blocked, record the missing dependency, continue independent work and return to it before hardening.
+5. Once the feature queue is complete, follow `handover/docs/06-release-process.md` for hardening and then integrated testing. Keep publication stopped.
 
-If something in the spec turns out to be impossible or much harder than expected, propose the smallest working alternative in `DECISIONS.md`, implement that, and move the remainder to a later milestone in the roadmap.
+Report the features implemented, anything still missing, the next user action to build and the commit on `main`. Distinguish source changes from verified or published work.

@@ -1,6 +1,6 @@
-# Prompt 3 — Review pass (optional, paste after each phase)
+# Prompt 3 — Integrated review after feature development and hardening
 
-Review the work shipped in the last phase against `handover/` as a strict reviewer who didn't write it.
+Use this prompt during the testing stage in `handover/docs/06-release-process.md`. Review the complete product against all applicable phase specs and the feature queue in `handover/docs/03-roadmap.md`. Keep workflows and publication stopped.
 
 - **Specs:** check every acceptance criterion in the phase file. Mark each one pass or fail, with evidence (test name, screenshot, URL).
 - **Design:** at 360, 390, 768, 1024 and 1440 px, check that:
@@ -12,4 +12,4 @@ Review the work shipped in the last phase against `handover/` as a strict review
 - **Security:** no secrets in the client; public tokens only reveal their own record; customer content is never treated as instructions.
 - **Performance:** landing Lighthouse targets; app first load under 200 KB gzipped for the shell.
 
-Open issues for every failure using the milestone issue template. Fix the critical ones before starting the next phase.
+Record failures and unavailable checks under the affected milestones. Fix failures, rerun affected checks and link the evidence. Leave outstanding acceptance criteria open.

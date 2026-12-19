@@ -1,6 +1,34 @@
 # 03 · Roadmap and rollout order
 
-## How milestones are ordered
+## Current delivery plan
+
+**19 December 2026 · Build all remaining features first.** Then harden the whole product and run [integrated testing](06-release-process.md#testing). Publication stays on hold. This order supersedes instructions to test, release or wait for sign-off at each milestone.
+
+The numbered checkboxes below record acceptance. On 19 December, 28 of 49 were checked. Some of the 21 open items already have an implementation and await hardware checks or publication. Keep existing evidence and use the queue below to choose development work.
+
+### Feature queue
+
+Start with the first missing user action. Compare the **Build** requirements with the current source and linked delivery notes as you reach each row. Where the workflow already exists, move straight on. Record the remaining action or mark the row **implemented, verification pending** with a link to the work. Add any newly identified gaps to the relevant row.
+
+| Order | Scope | Work to finish in source | Save for later |
+| --- | --- | --- | --- |
+| 1 | [M65 · Markets and Bangla](phases/phase-6-advanced.md) | Finish [Bangla interface coverage](../../docs/interface-language.md). Start with messages for unavailable staff links and loading a customer ledger. Respect each link’s language and preserve shop text. Translate new features as they are built. | Language, font, number format and layout checks across markets |
+| 2 | [M30–31 · Accounts and sync](phases/phase-3-backend-sync.md) and [M41 · Payments](phases/phase-4-capture.md) | Complete missing steps for uploading, joining a shop and resolving offline conflicts. Finish [payment handling after restore](../../docs/payment-replacement.md) so the operator can see the original outcome before reconnecting a saved payment. Never replay money automatically. | Hosted phone sign-in, access isolation, large uploads, interrupted transfers, concurrent edits and duplicate prevention |
+| 3 | [M32–37 · Connected shop](phases/phase-3-backend-sync.md) | Complete any missing steps from order link to checkout, kitchen, tracking and customer khata. Connect staff attendance, outlet views, Inbox actions and push preferences to the installation’s settings. | Multi-device timing, permissions, alarms, revocation and real push delivery |
+| 4 | [M40, M42–45, M47 · Capture](phases/phase-4-capture.md) | Finish outstanding paths from image, portal or phone to reviewed records, including Start service, missing-order tasks and manual entry. Keep cloud reading optional and capped. | OCR accuracy, live portals, Android permissions, notification timing, reboot and upgrade |
+| 5 | [M60 · Online shop](phases/phase-6-advanced.md) | Close any gaps between variants, COD confirmation, [courier booking](../../docs/courier-extension.md), tracking, payout claims and returns. Reuse the existing previews and manual paths. | Live merchant forms, consignment IDs and statement reconciliation |
+| Built | [M22–24 · Posters, handoffs and sharing](phases/phase-2-links-no-backend.md) | Reuse the [poster](../../docs/m22-delivery.md), [handoff](../../docs/m23-delivery.md) and [share target](../../docs/m24-delivery.md) implementations. Use the shared handoff for new outbound actions. | A5 print and scan, handoff persistence, installed Android sharing and held publication |
+| Conditional | [M66 · Native shell](phases/phase-6-advanced.md) | Only build a shell if a documented PWA limit blocks a required feature. Record that reason in [Decisions](../DECISIONS.md). Otherwise leave it conditional. | Device-specific acceptance if needed |
+
+**When to move on.** Every applicable Build requirement must have a working path in source, including the intended user controls, storage, integrations and manual fallback. A placeholder or a mock-only path leaves a feature open. An unavailable live account, missing hardware or held release goes in the later queue. Continue independent features while any real implementation dependency is blocked. Revisit all such gaps before hardening.
+
+### After the feature queue
+
+1. **Harden the complete product.** Address reliability, access boundaries, data integrity, recovery, performance, accessibility and visual polish across features.
+2. **Test the integrated product.** Add missing coverage, run the [verification checklist](06-release-process.md#testing), fix failures and repeat affected checks. Record results per milestone. Keep unavailable hardware and hosted checks explicitly pending.
+3. **Release only when enabled.** Keep GitHub Actions, Pages, hosted deployments, device publication and releases stopped. Finishing a stage never enables them automatically.
+
+## Original milestone order
 Each milestone is scored on three things:
 
 - **Dependency tier** (the most important):
@@ -12,9 +40,7 @@ Each milestone is scored on three things:
 - **Effort:** S ≤ 1 day · M 2–4 days · L 1–2 weeks (agent time, roughly)
 - **Value:** how useful it is to a real shop on its own
 
-Rule: **lower tier first; within a tier, smaller effort and higher value first.** A milestone may only use what earlier milestones shipped.
-
-Each milestone is deployed to GitHub Pages when merged, and tagged when a phase completes. Unfinished UI sits behind a flag.
+These tiers explain the original sequence. Follow the current feature queue above and use dependencies in source to break ties. Keep unfinished UI behind default-off flags.
 
 ## Phase 0 — Foundation and landing (T0) → tag `v0.1.0`
 Spec: `phases/phase-0-landing.md`
@@ -27,7 +53,7 @@ Spec: `phases/phase-0-landing.md`
 - [x] **M05** Setup & downloads page (`/setup/`) reading `downloads/manifest.json`; `downloads/` folder + artifacts workflow skeleton · S · T0
 
 ## Phase R — Refinement before the app (T0) → tag `v0.1.1`
-**Blocking: do not start M10 until every item is ticked.** Spec: `09-refinement-appendix.md` (added 15 Nov 2026 after the owner's review of the live site).
+Completed before M10 and tagged `v0.1.1`. See the [refinement appendix](09-refinement-appendix.md).
 
 - [x] **R0** Figma exports in the repo, `pnpm check:exports` in CI, Figma export workflow installed · S · T0
 - [x] **R1** `<Shot>` image pipeline (AVIF/WebP/PNG); delete every hand-drawn mockup; CI guard · M · T0
@@ -287,6 +313,5 @@ Spec: `phases/phase-6-advanced.md`
 - [ ] **M66** Native shell (optional): only if PWA limits block something · L · T3
 
 ## Rollout cadence
-- Merge to `main` → deploy to Pages within minutes.
-- Phase complete → git tag + GitHub Release with notes and screenshots.
-- Keep a running "What's new" page at `/app/whats-new` generated from CHANGELOG.
+
+Commit and push directly to `main` in small increments. Keep the [changelog](../../CHANGELOG.md) current for the app’s What’s new page. The version numbers above are targets. Follow the [release process](06-release-process.md) for verification and held publication.

@@ -1,38 +1,37 @@
-# 06 · Release process
+# 06 · Delivery and release process
 
-## Branches and PRs
-- `main` is always deployable and is what GitHub Pages serves.
-- Branch per milestone: `m12-counter-calculator`. Split big milestones into PRs: `m14a-order-entry`, `m14b-queue`.
-- PR title: `M12: Counter calculator (cash in one tap)`.
-- The PR body follows `.github/pull_request_template.md`: what shipped, screenshots at 390 and 1440, the Figma frames matched, flags, a test plan, and the deployed URL after merge.
-- Squash-merge. A conventional commit summary is fine (`feat(counter): …`).
+Follow the [current delivery plan](03-roadmap.md#current-delivery-plan). The team is building features. Hardening, testing and publication are separate stages. There is no per-feature QA or release gate.
 
-## Versions and tags
-- SemVer while pre-1.0: each phase bumps the minor version (`v0.1.0` landing … `v0.4.0` = v1 with backend).
-- Patch tags (`v0.2.3`) for fixes or individual milestones if useful.
-- At each phase end, create a GitHub Release whose notes are the CHANGELOG section and 3–6 screenshots.
+## Feature development
 
-## Feature flags
-- `packages/core/flags.ts` exports typed flags with defaults.
-- Override at runtime via `localStorage['mise.flags']` (JSON) or `?flags=a,b` for testing.
-- Anything user-facing and unfinished defaults to **off**. Remove the flag within two milestones of shipping the feature to everyone.
+- Work from the first missing user action in the [feature queue](03-roadmap.md#feature-queue). Use the phase specs, Figma exports and latest implementation notes. Keep working across phases while earlier verification is pending.
+- Build the complete path through UI, storage and any integration. Include required permissions, money rules, data preservation, manual fallback and offline behaviour from the start. Fix defects that block another feature.
+- Put unfinished UI behind default-off flags in `packages/core/flags.ts`. Retain opt-in previews through `?flags=a,b` or `localStorage['mise.flags']`. Keep schema changes with their Dexie upgrade functions and SQL migrations in `supabase/migrations`.
+- Each installation configures its hosting, backend, providers, accounts and phone numbers. Keep privileged settings on its private backend. Do not provision the maintainer’s services for development.
+- Commit and push directly to `main` without PRs or sign-off. Keep the local credential hooks and `pnpm check:secrets --history --artifacts` before push. Keep GitHub Actions and all deployments stopped.
+- Update the roadmap, documentation and changelog. Record new decisions in [Decisions](../DECISIONS.md). List deferred checks beside the relevant work and move on. Preserve existing evidence. Defer writing and running tests, routine build checks and general hardening.
 
-## Environments
-| Env | Where | Notes |
-|---|---|---|
-| Preview | PR artifact (download) | Built on every PR |
-| Production | GitHub Pages from `main` | `BASE_PATH=/<repo>/` until a custom domain is set |
-| Backend (Phase 3+) | Supabase project `mise-prod` (+ `mise-dev`) | Keys via GitHub Actions secrets → build env (public anon key only) |
+## Hardening
 
-## Data migrations
-- **Dexie:** bump the version with an upgrade function for every schema change, and add a test with fixture data from the previous version.
-- **Supabase:** SQL migrations in `supabase/migrations`, applied by CI on merge (Phase 3+). RLS policies are tested with pgTAP or SQL tests.
+Start once every applicable Build requirement is implemented. Address these together across the complete product.
 
-## QA checklist per release
-- [ ] Fresh install and upgrade from the previous version (IndexedDB)
-- [ ] Offline: create a sale, order and khata entry with the network off, reload, and confirm the data persists
-- [ ] Phone layouts at 360 and 390; desktop at 1440
-- [ ] Bangla text renders with Hind Siliguri, including ৳
-- [ ] Deep links: `wa.me` opens; the Copy fallback works; "I sent it" records the action
-- [ ] Export: CSV opens in Excel and Google Sheets; the JSON backup restores into a fresh profile
-- [ ] Lighthouse targets met on landing; no console errors
+- Durability and recovery across upgrades, offline edits, backups, sync conflicts, retries and interrupted payments.
+- Access boundaries across roles, outlets, customer links and devices, including lost permissions, private data and agent actions.
+- Device reliability, service failures, resource use, accessibility, performance, responsive layouts and consistency with the design references.
+
+## Testing
+
+After hardening, add missing coverage and run the integrated checks locally. Keep existing coverage and the original acceptance thresholds. Record the commit, result and evidence for each milestone. Fix failures and rerun affected checks. An unavailable installation, account or device leaves its check pending.
+
+- [ ] Run `pnpm lint`, `pnpm typecheck` and `pnpm test`. Include upgrades from previous Dexie fixtures and database policy and isolation checks.
+- [ ] Build and run `pnpm e2e` under both `BASE_PATH=/` and `BASE_PATH=/mise/`. Include fresh installs, upgrades, offline sale, order and khata entry, reload, CSV export and JSON restore.
+- [ ] Exercise sync and conflict handling across devices, signed-in roles, public links, timed alerts, payment reconciliation, undo and provider failures. Use installation-owned configuration only.
+- [ ] Check the handoff links, copy fallback and manual completion. Cover A5 printing and scanning, Android shares, OCR fixtures, extension recipes, courier forms, phone notifications, reboot and device upgrades.
+- [ ] Run `node handover/scripts/export-figma.mjs --check` and `pnpm qa:visual`. Compare the specified frames at 360, 390, 768, 1024 and 1440 px. Check Bangla and ৳ rendering, WCAG 2.2 AA, console errors and Lighthouse targets. Resolve all critical axe violations.
+- [ ] Review every applicable acceptance criterion using [the review prompt](../prompts/03-review.md). Link the local report and three key screenshots for changed screens. Keep private evidence local. Tick milestones only when the stated criteria pass, including publication where required.
+
+## Publication on hold
+
+Do not trigger workflows, deploy services, publish downloads, push tags or create releases. A push to `main` records source progress only. The published Pages site can remain behind.
+
+If publication is authorized later, follow the [distribution guide](08-distribution.md) for the unpacked extension and debug-signed APK. Retain the phase version targets, release notes from the changelog and three to six screenshots. Record the actual published commit and live URL. CI and artifact uploads require GitHub Actions to be separately enabled by the owner.

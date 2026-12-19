@@ -84,7 +84,7 @@ Real Supabase settings and credentials stay outside the repository and public bu
 
 The [history guard](docs/security-history.md) permits only exact reviewed older nonsecret findings. New identifiers in commits, tags, branch names or historical filenames block the push even after current files have been cleaned.
 
-GitHub workflows are disabled at the owner’s request, so `main` can be ahead of the published Pages site.
+The [delivery plan](handover/docs/03-roadmap.md#current-delivery-plan) puts remaining features first, followed by hardening and integrated testing. GitHub workflows are disabled at the owner’s request, so `main` can be ahead of the published Pages site.
 
 The optional [customer checkout preview](docs/order-checkout.md) adds price and swap review, cash, shop-configured wallet accounts and explicitly allowed khata. Each installation owns its configuration; receiving accounts start empty and cash remains available. The preview stays off by default, with publication held.
 

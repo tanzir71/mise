@@ -46,7 +46,10 @@ Limits:
 - Keep each binary under 50 MB (GitHub's warning size).
 - Keep only the last 5 versions in `downloads/`. Older ones remain in git history and on GitHub Releases.
 
-## Build and publish (CI)
+## Build and publish (on hold)
+
+GitHub Actions and publication are stopped. The following describes the distribution workflow for a future authorized release. Follow the [current delivery plan](03-roadmap.md#current-delivery-plan) and keep tags and builds unpublished during development.
+
 - The workflow `templates/.github/workflows/artifacts.yml` runs on tags `ext-v*`, `phone-v*` and `v*`. It:
   1. builds the extension zip (`pnpm --filter extension build && zip`)
   2. builds the APK (`./gradlew assembleDebug` with the committed debug keystore)
