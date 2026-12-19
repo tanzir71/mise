@@ -1,6 +1,7 @@
 import { newInboxId } from '@mise/core/inbox';
 import {
   serviceChecklist,
+  serviceReportAge,
   type ServiceSnapshot,
 } from '@mise/core/service-health';
 import {
@@ -12,6 +13,7 @@ import type { LiveStoreSession } from './live-store-session';
 export interface DeskView {
   snapshot: ServiceSnapshot | null;
   since: number;
+  wall: number;
   busy: 'start' | 'read' | null;
   retry: boolean;
   message: string;
@@ -19,6 +21,7 @@ export interface DeskView {
 export const blankServiceView: DeskView = {
   snapshot: null,
   since: 0,
+  wall: 0,
   busy: null,
   retry: false,
   message: '',
@@ -31,6 +34,7 @@ export function createServiceMonitor(
   service: Pick<LiveStoreSession['service'], 'read' | 'start'>,
   emit: (view: DeskView) => void,
   now = () => performance.now(),
+  wallNow = Date.now,
 ) {
   let view = blankServiceView,
     visible = false,
@@ -47,7 +51,7 @@ export function createServiceMonitor(
     if (!eligible() || request) return;
     if (start) {
       if (!view.snapshot) return;
-      const elapsed = now() - view.since;
+      const elapsed = serviceReportAge(view, now(), wallNow());
       try {
         assertLiveCommandReceipt(view.snapshot);
         if (!serviceChecklist(view.snapshot, elapsed, true).canStart) return;
@@ -83,7 +87,7 @@ export function createServiceMonitor(
         });
       }
       // Count network delay against freshness, even on a slow connection.
-      const since = now();
+      const since = now(), wall = wallNow();
       const snapshot = await service.read(controller.signal);
       if (!current()) return;
       assertLiveCommandReceipt(snapshot);
@@ -91,6 +95,7 @@ export function createServiceMonitor(
       update({
         snapshot,
         since,
+        wall,
         message: pending
           ? 'Start unconfirmed. Retry the same request when ready.'
           : '',

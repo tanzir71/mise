@@ -5,6 +5,18 @@ import { parseDeskPushContext, type DeskPushContext } from './desk-push.ts';
 // the snapshot. The UI advances it with monotonic elapsed time, never wall time.
 export const serviceReportInterval = 30_000;
 export const serviceReportLifetime = 3 * serviceReportInterval;
+/** Some devices pause the monotonic clock in sleep. Neither waking up nor
+ * setting the system clock back should renew a previous service report. */
+export function serviceReportAge(
+  start: { since: number; wall: number },
+  timer = performance.now(),
+  wall = Date.now(),
+) {
+  const elapsed = timer - start.since, calendar = wall - start.wall;
+  if (elapsed < 0 || calendar < 0 || !Number.isFinite(elapsed + calendar))
+    return serviceReportLifetime;
+  return Math.max(elapsed, calendar);
+}
 
 export const serviceSources = {
   extension: ['foodpanda', 'pathao'],
@@ -550,6 +562,7 @@ export function serviceChecklist(
     allReady: checks.length > 0 && ready === checks.length,
     canStart:
       connected &&
+      elapsedMs < serviceReportLifetime &&
       snapshot.devices.some(
         (d) =>
           d.expiresAt > now &&

@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-19 (H04). Check kitchen access in the same write as action outcomes. Measure service reports from the start of the request using both elapsed time and the device clock. Require a fresh check after sleep beyond the report lifetime or a backward clock change.
+
 - 2026-12-19 (H03). Keep cancelled upload history in a local schema 35 store. Retire the original queue only with a verified cancellation and the replacement upload receipt. A restored payment reference requires an exact lookup in the current account session. The lookup stays in memory and cannot authorize posting money.
 
 - 2026-12-19 (H02). Check the empty-device requirement and account inside the same transaction that replaces the shop. Keep joins and unresolved approvals separate from portable records.

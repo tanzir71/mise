@@ -113,16 +113,21 @@ export function createDeskBrowserPush(
   const checkScope = () => {
     if (registration.scope !== url.href) throw new DeskPushProblem('changed');
   };
+  const granted = () => {
+    checkScope();
+    return platform.permission() === 'granted';
+  };
+  const expired = (sub: DeskPushSubscriptionView) =>
+    sub.expirationTime !== null && sub.expirationTime <= Date.now();
   return {
     permission: () => platform.permission(),
     async read() {
       checkScope();
       if (platform.permission() !== 'granted') return null;
       return platform.locked(lock, async () => {
-        checkScope();
+        if (!granted()) return null;
         const current = await registration.pushManager.getSubscription();
-        checkScope();
-        return current ? deskPushSource(current) : null;
+        return granted() && current && !expired(current) ? deskPushSource(current) : null;
       });
     },
     enable<T>(
@@ -142,28 +147,38 @@ export function createDeskBrowserPush(
           : platform.requestPermission();
       return permission.then(async (result) => {
         if (result !== 'granted') throw new DeskPushProblem('denied');
-        await authorize();
+        const verify = async () => {
+          await authorize();
+          if (!granted()) throw new DeskPushProblem('denied');
+        };
+        await verify();
         return platform.locked(lock, async () => {
-          checkScope();
-          await authorize();
+          await verify();
           const old = await registration.pushManager.getSubscription();
-          await authorize();
+          await verify();
           // Each explicit replacement gets a fresh browser capability. An earlier
           // account's endpoint is never reassigned to the newly selected account.
           if (old) {
             if (!(await old.unsubscribe()))
               throw new DeskPushProblem('changed');
-            await authorize();
+            await verify();
           }
           const created = await registration.pushManager.subscribe({
             userVisibleOnly: true,
             applicationServerKey: keyBytes(key),
           });
-          checkScope();
-          await authorize();
-          const source = deskPushSource(created);
-          if (source.applicationKey !== key)
-            throw new DeskPushProblem('changed');
+          let source: DeskBrowserSource;
+          try {
+            await verify();
+            source = deskPushSource(created);
+            if (expired(created) || source.applicationKey !== key)
+              throw new DeskPushProblem('changed');
+          } catch (error) {
+            // No journal handoff has happened yet. Release only the new
+            // browser subscription while we still hold its replacement lock.
+            await created.unsubscribe().catch(() => false);
+            throw error;
+          }
           return save(source);
         });
       });

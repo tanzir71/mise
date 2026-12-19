@@ -18,7 +18,7 @@ function fixture() {
     memberId: newInboxId(),
     role: 'owner' as const,
   };
-  let now = 0,
+  let now = 0, wall = 100000,
     current = true;
   const source: ServiceSnapshot = {
     v: 1,
@@ -66,11 +66,13 @@ function fixture() {
       view = state;
     },
     () => now,
+    () => wall,
   );
   return {
     read,
     start,
     monitor,
+    changeWall(ms: number) { wall += ms; },
     source,
     proof,
     get view() {
@@ -140,6 +142,17 @@ it('an explicit retry reuses the original request and event IDs after an unconfi
     f.start.mock.calls[0].slice(0, 2),
   );
   expect(f.view.retry).toBe(false);
+});
+it.each([90000,-1])('requires a new check after a wall clock change of %i ms while the browser timer is frozen',async ms=>{
+  const f=fixture();
+  await f.monitor.foreground(true);
+  f.changeWall(ms);
+  await f.monitor.start();
+  expect(f.start).not.toHaveBeenCalled();
+  await f.monitor.refresh();
+  await f.monitor.start();
+  expect(f.start).toHaveBeenCalledOnce();
+  f.monitor.close();
 });
 it('discards late reads after leaving the desk, even when the transport ignores abort', async () => {
   const f = fixture();

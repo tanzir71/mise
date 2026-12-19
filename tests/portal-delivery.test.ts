@@ -529,6 +529,25 @@ describe('PC and capture request limits', () => {
     ).toBe(true);
     expect(parts.flatMap((x) => x.orders)).toEqual(large);
   });
+  it.each(['number','identity','pause','replacement'] as const)('stops a multi-part import on a conflicting %s',async reason=>{
+    const input=example('pathao'), pc=identity(), first=newInboxId();
+    const orders=Array.from({length:35},(_,i)=>({...input.orders[0],orderId:'P-'+i}));
+    let count=0;
+    const send=vi.fn<typeof fetch>(async(_,init)=>{
+      const {orders:part,...batch}=JSON.parse(String(init?.body)) as PortalBatch;
+      const results=part.map(order=>{
+        const i=count++;
+        return {orderId:order.orderId,state:'created',
+          captureId:i===0?first:newInboxId(),queueId:i===16&&reason==='identity'?first:newInboxId(),
+          number:'A-'+String(i===16&&reason==='number'?0:i).padStart(4,'0')};
+      });
+      if(reason==='pause')pc.paused=true;
+      if(reason==='replacement')pc.token=newDeviceSecret();
+      return Response.json({...batch,deviceId:pc.id,results});
+    });
+    await expect(deliverOrders(pc,{...input,orders},send)).rejects.toThrow('Check the queue');
+    expect(send).toHaveBeenCalledTimes(['pause','replacement'].includes(reason)?1:2);
+  });
   it('binds every receipt to the original device, source, request, revision and order reference', () => {
     const batch = example('pathao'),
       pc = identity();

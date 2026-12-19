@@ -5,7 +5,7 @@ import {
   type PortalTarget,
   type PortalRecipe,
 } from '../../../packages/core/portal-recipe';
-import { serviceReportLifetime } from '../../../packages/core/service-health';
+import { serviceReportAge, serviceReportLifetime } from '../../../packages/core/service-health';
 import {
   AccessEnded,
   beginPairing,
@@ -240,17 +240,23 @@ async function runSource(
 async function refresh(pc: Assigned, manual: boolean): Promise<PanelState> {
   const current = await live(pc);
   if (!(await allowed(pc.connection.apiUrl))) throw new AccessEnded();
-  const since = performance.now();
+  const began = {since: performance.now(), wall: Date.now()};
+  const age = () => serviceReportAge(began);
+  const requireFresh = () => {
+    if (age() >= serviceReportLifetime) throw Error('Check the portals again.');
+  };
   const { command, requestId, at } = await visitDesk(pc, null);
+  requireFresh();
   const freshCommand =
     command?.action === 'open-tabs' &&
     current.request !== command.id &&
-    at - command.at + performance.now() - since < serviceReportLifetime;
+    at - command.at + age() < serviceReportLifetime;
   const open = !pc.paused && (manual || freshCommand);
   if (open) current.running = true;
   if (pc.paused) current.running = false;
   const reports: PortalStatus[] = [];
   for (const source of pc.sources) {
+    requireFresh();
     if (current.running)
       reports.push(
         await runSource(
@@ -262,7 +268,7 @@ async function refresh(pc: Assigned, manual: boolean): Promise<PanelState> {
             !!(
               open &&
               command &&
-              at - command.at + performance.now() - since <
+              at - command.at + age() <
                 serviceReportLifetime
             ),
           freshCommand || requestId === current.request ? requestId : null,
@@ -274,6 +280,7 @@ async function refresh(pc: Assigned, manual: boolean): Promise<PanelState> {
   if (freshCommand && command) current.request = command.id;
   // Empty boards require a verified acknowledgement too. An unknown reply
   // or commercial change always sends the manager back to manual review.
+  requireFresh();
   await visitDesk(pc, {
     requestId,
     state: pc.paused ? 'stopped' : 'ready',
@@ -286,8 +293,9 @@ async function refresh(pc: Assigned, manual: boolean): Promise<PanelState> {
           : r.state,
     })),
   });
+  requireFresh();
   current.reports = reports;
-  current.checkedAt = Date.now();
+  current.checkedAt = began.wall;
   await chrome.storage.session.set({ live: current });
   return describe(pc, current);
 }

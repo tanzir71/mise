@@ -7,7 +7,7 @@ const bytes=(value:Uint8Array)=>Uint8Array.from(value).buffer;
 function subscription(key:string):DeskPushSubscriptionView {const point=createECDH('prime256v1');point.generateKeys();const publicPoint=bytes(point.getPublicKey()),auth=bytes(randomBytes(16));return {endpoint:'https://fcm.googleapis.com/fcm/send/explicit-browser-fixture',expirationTime:null,options:{applicationServerKey:bytes(Buffer.from(key,'base64url'))},getKey:name=>name==='p256dh'?publicPoint:auth,unsubscribe:vi.fn(async()=>true)};}
 function fixture(permission:NotificationPermission='default'){
  const key=generateVAPIDKeys().publicKey,created=subscription(key),old=subscription(key);let tail:Promise<unknown>=Promise.resolve();
- const requestPermission=vi.fn(async()=> 'granted' as const),environment:DeskPushEnvironment={permission:()=>permission,requestPermission,locked:<T>(_name:string,work:()=>Promise<T>)=>{const next=tail.then(work);tail=next.catch(()=>{});return next;}};
+ const requestPermission=vi.fn(async()=> {permission='granted';return 'granted' as const;}),environment:DeskPushEnvironment={permission:()=>permission,requestPermission,locked:<T>(_name:string,work:()=>Promise<T>)=>{const next=tail.then(work);tail=next.catch(()=>{});return next;}};
  const registration:DeskPushRegistration={scope:origin+base,pushManager:{getSubscription:vi.fn(async()=>old),subscribe:vi.fn(async()=>created)}};
  const port=createDeskBrowserPush(registration,origin,base,environment);return {key,created,old,environment,registration,port,requestPermission};
 }
@@ -17,6 +17,34 @@ it('starts permission synchronously on explicit Enable and never prompts during 
 });
 it('leaves Inbox as the fallback when permission is denied, without replacing or registering a browser capability',async()=>{
  const f=fixture('denied'),save=vi.fn(async()=>{});await expect(f.port.enable(f.key,async()=>{},save)).rejects.toMatchObject({kind:'denied'});expect(f.requestPermission).not.toHaveBeenCalled();expect(f.old.unsubscribe).not.toHaveBeenCalled();expect(save).not.toHaveBeenCalled();
+});
+it('does not show an expired subscription or a read completed after permission was lost',async()=>{
+ const f=fixture('granted');
+ f.old.expirationTime=Date.now()-1;
+ expect(await f.port.read()).toBeNull();
+ f.old.expirationTime=null;
+ vi.mocked(f.registration.pushManager.getSubscription).mockImplementationOnce(async()=>{
+   f.environment.permission=()=> 'denied';return f.old;
+ });
+ expect(await f.port.read()).toBeNull();
+});
+it('drops a newly created subscription if permission changes before the journal write',async()=>{
+ const f=fixture('granted'),save=vi.fn(async()=>{});
+ vi.mocked(f.registration.pushManager.subscribe).mockImplementationOnce(async()=>{
+   f.environment.permission=()=> 'denied';return f.created;
+ });
+ await expect(f.port.enable(f.key,async()=>{},save)).rejects.toMatchObject({kind:'denied'});
+ expect(f.created.unsubscribe).toHaveBeenCalledOnce();
+ expect(save).not.toHaveBeenCalled();
+});
+it('keeps the old endpoint when access changes while looking it up',async()=>{
+ const f=fixture('granted');
+ vi.mocked(f.registration.pushManager.getSubscription).mockImplementationOnce(async()=>{
+   f.environment.permission=()=> 'default';return f.old;
+ });
+ await expect(f.port.enable(f.key,async()=>{},async()=>{})).rejects.toMatchObject({kind:'denied'});
+ expect(f.old.unsubscribe).not.toHaveBeenCalled();
+ expect(f.registration.pushManager.subscribe).not.toHaveBeenCalled();
 });
 it('rejects a changed original native choice after permission and before any PushManager mutation',async()=>{
  const f=fixture(),save=vi.fn(async()=>{});await expect(f.port.enable(f.key,async()=>{throw Error('Later Disable');},save)).rejects.toThrow('Later Disable');expect(f.old.unsubscribe).not.toHaveBeenCalled();expect(f.registration.pushManager.subscribe).not.toHaveBeenCalled();expect(save).not.toHaveBeenCalled();

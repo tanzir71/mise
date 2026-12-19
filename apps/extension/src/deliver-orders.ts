@@ -20,23 +20,29 @@ export async function deliverOrders(
   scanId?: string,
 ): Promise<PortalDelivery[]> {
   const connection = parseCloudConnection(pc.connection);
-  if (
-    !isDeviceId(pc.id) ||
-    !isDeviceToken(pc.token) ||
-    pc.imports !== true ||
-    pc.paused ||
-    !pc.sources.includes(input.source) ||
-    !pc.targets[input.source] ||
-    pc.recipes[input.source]?.revision !== input.revision ||
-    pc.recipes[input.source]?.url !== pc.targets[input.source]?.url ||
-    pc.expiresAt <= Date.now()
-  )
-    throw unavailable();
+  const {id, token} = pc;
+  const {source, revision} = input;
+  const url = pc.targets[source]?.url;
   const signal = AbortSignal.timeout(12000);
-  const result: PortalDelivery[] = [];
-  for (const batch of portalBatches(input, scanId)) {
-    if (pc.expiresAt <= Date.now()) throw unavailable();
+  const check = () => {
     signal.throwIfAborted();
+    if (
+      !isDeviceId(id) || pc.id !== id ||
+      !isDeviceToken(token) || pc.token !== token ||
+      pc.connection.apiUrl !== connection.apiUrl ||
+      pc.connection.publishableKey !== connection.publishableKey ||
+      pc.imports !== true || pc.paused ||
+      !pc.sources.includes(source) || !url || pc.targets[source]?.url !== url ||
+      pc.recipes[source]?.revision !== revision ||
+      pc.recipes[source]?.url !== url ||
+      !Number.isSafeInteger(pc.expiresAt) || pc.expiresAt <= Date.now()
+    ) throw unavailable();
+  };
+  check();
+  const result: PortalDelivery[] = [];
+  const identities = new Set<string>(), numbers = new Set<string>();
+  for (const batch of portalBatches(input, scanId)) {
+    check();
     const response = await send(connection.apiUrl + '/functions/v1/captures', {
       method: 'POST',
       redirect: 'error',
@@ -47,7 +53,7 @@ export async function deliverOrders(
       headers: {
         'Content-Type': 'application/json',
         apikey: connection.publishableKey,
-        Authorization: 'Bearer ' + pc.token,
+        Authorization: 'Bearer ' + token,
       },
       body: JSON.stringify(batch),
     });
@@ -76,7 +82,17 @@ export async function deliverOrders(
           bytes.subarray(0, size),
         ),
       );
-      result.push(...parsePortalReceipt(decoded, batch, pc.id).results);
+      check();
+      // A board may span several responses. Never mark two different orders
+      // as delivered using a single capture, queue record or shop number.
+      for (const row of parsePortalReceipt(decoded, batch, id).results) {
+        if (identities.has(row.captureId) || identities.has(row.queueId) ||
+            numbers.has(row.number)) throw unavailable();
+        identities.add(row.captureId);
+        identities.add(row.queueId);
+        numbers.add(row.number);
+        result.push(row);
+      }
     } catch {
       throw unavailable();
     } finally {
@@ -84,7 +100,6 @@ export async function deliverOrders(
       reader.releaseLock();
     }
   }
-  signal.throwIfAborted();
-  if (pc.expiresAt <= Date.now()) throw unavailable();
+  check();
   return result;
 }

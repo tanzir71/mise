@@ -31,6 +31,17 @@ export function createKitchenScreenSession(journal: ScreenJournal, input: Screen
     await journal.denyKitchenRead(original);
   }
   type ReadFence={observed:KitchenReadStatus|null;clear:boolean;epoch:number};
+  async function actionFence():Promise<ReadFence>{
+    const epoch=denialEpoch,observed=await requireRead();
+    if(epoch!==denialEpoch)throw new DeviceScreenRequestError('auth');
+    return {observed,clear:false,epoch};
+  }
+  async function onActionDenied(error:unknown):Promise<never>{
+    if(error instanceof DeviceScreenRequestError&&error.kind==='auth'){
+      try{await blockRead();}catch{/* Denial still applies to this screen if storage is full. */}
+    }
+    throw error;
+  }
   function actor(state: KitchenScreenState) {return parseStaffDeviceAccess(state.access, expected);}
   function edit(change: (state: KitchenScreenState | null) => KitchenScreenState, proof?: object,fence?:ReadFence) {
     const saving = local.catch(() => {}).then(async () => {
@@ -57,15 +68,15 @@ export function createKitchenScreenSession(journal: ScreenJournal, input: Screen
     return saving;
   }
   async function recoverOriginal(original:KitchenTap,intent:KitchenCloseIntent|null=null){
+    const fence=await actionFence();
+    const outcome=await api.recoverKitchenTap(credential.device,session,retainedKitchenTap(original),intent,controller.signal).catch(onActionDenied);
     await verify();
-    const outcome=await api.recoverKitchenTap(credential.device,session,retainedKitchenTap(original),intent,controller.signal);
-    await verify();
-    if(outcome.outcome==='pending')return read();
+    if(outcome.outcome==='pending'){const state=await read();await requireRead();return state;}
     return edit(latest=>{
       if(!latest)throw new ScreenStorageError('changed');
       return outcome.receipt?finishKitchenTap(latest,original,outcome.receipt,newKitchenId()):
         finishKitchenTapClose(latest,original,outcome.closure!,newKitchenId());
-    },outcome);
+    },outcome,fence);
   }
   return {
     async load() {
@@ -137,14 +148,14 @@ export function createKitchenScreenSession(journal: ScreenJournal, input: Screen
     async closeTap(inputTap:KitchenTap){
       // The retained source, reviewer and gesture time are captured before
       // asynchronous profile work. Persist the request before any HTTP write.
-      const original=structuredClone(inputTap),occurredAt=now(),id=newKitchenId(occurredAt),before=await read();
+      const original=structuredClone(inputTap),occurredAt=now(),id=newKitchenId(occurredAt),fence=await actionFence(),before=await read();
       if(!before)throw new DeviceScreenRequestError('review');
       const access=actor(before);
       if(access.memberId!==original.access.memberId&&(access.expiresAt<=occurredAt||!access.permissions.includes(original.action.type==='kitchen.acknowledge'?'orders.acknowledge':'orders.ready')))throw new DeviceScreenRequestError('auth');
       const saved=await edit(latest=>{
         if(!latest)throw new ScreenStorageError('changed');
         return beginKitchenTapClose(latest,original,{id,access,occurredAt},newKitchenId());
-      });
+      },undefined,fence);
       return saved;
     },
     async recover(){
@@ -159,10 +170,11 @@ export function createKitchenScreenSession(journal: ScreenJournal, input: Screen
           const intent=canClose?tap.closeIntents?.find(intent=>sameKitchenSession(intent.access,access))??null:null;
           // A previous reviewer's missing reply is looked up, never sent as
           // the newly signed-in member. A fresh close needs their own click.
+          const fence=await actionFence();
           try{await recoverOriginal(tap,intent);}
           catch(error){
             if(!(error instanceof DeviceScreenRequestError)||error.kind!=='review')throw error;
-            await edit(latest=>{if(!latest)throw new ScreenStorageError('changed');return finishKitchenTap(latest,tap,null,newKitchenId());});
+            await edit(latest=>{if(!latest)throw new ScreenStorageError('changed');return finishKitchenTap(latest,tap,null,newKitchenId());},undefined,fence);
           }
         }
       }finally{recovering=false;}
@@ -172,8 +184,8 @@ export function createKitchenScreenSession(journal: ScreenJournal, input: Screen
       delivering = true;
       try {
         for (;;) {
-          await requireRead();
           const state = await read();
+          const fence = await actionFence();
           if (!state) return;
           let access;
           try {access = actor(state);} catch {return;}
@@ -184,19 +196,19 @@ export function createKitchenScreenSession(journal: ScreenJournal, input: Screen
               state.taps.some(parent => parent.action.id === tap.action.parentAckId && parent.receipt?.type === 'kitchen.acknowledge')));
           if (!next) return;
           try {
-            const receipt = await api.kitchenAction(credential.device, session, next.access, next.action, controller.signal);
+            const receipt = await api.kitchenAction(credential.device, session, next.access, next.action, controller.signal).catch(onActionDenied);
             await verify();
             await edit(latest => {
               if (!latest) throw new ScreenStorageError('changed');
               return finishKitchenTap(latest, next, receipt, newKitchenId());
-            }, receipt);
+            }, receipt, fence);
           } catch (error) {
             if (!(error instanceof DeviceScreenRequestError) || error.kind !== 'review') throw error;
             await verify();
             await edit(latest => {
               if (!latest) throw new ScreenStorageError('changed');
               return finishKitchenTap(latest, next, null, newKitchenId());
-            });
+            }, undefined, fence);
           }
         }
       } finally {delivering = false;}

@@ -86,6 +86,8 @@ export async function prepareVisionRead(
     'X-Mise-Vision': JSON.stringify({ ...source, ...meta }),
   });
   const reply = await send(null, headers({ action: 'quote' }), 12000, signal);
+  await assertVisionSource(db, review);
+  signal.throwIfAborted();
   reply.guard();
   const quote = parseVisionQuote(
     reply.value,
@@ -97,6 +99,7 @@ export async function prepareVisionRead(
   return {
     quote,
     async read(stop) {
+      stop.throwIfAborted();
       if (used || quote.capMinor - quote.spentMinor < quote.priceMinor)
         throw changed();
       used = true;
@@ -121,6 +124,9 @@ export async function prepareVisionRead(
         40000,
         stop,
       );
+      // The operator can switch outlets or record the image during the read.
+      await assertVisionSource(db, review);
+      stop.throwIfAborted();
       result.guard();
       return parseVisionResult(result.value, quote, requestId);
     },

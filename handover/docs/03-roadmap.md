@@ -8,7 +8,7 @@ The numbered checkboxes below record acceptance. On 19 December, 28 of 49 were c
 
 ### Hardening schedule
 
-The [six GitHub milestones](https://github.com/tanzir71/mise/milestones) share a **48-hour budget**. The [Block 1 work log](../../docs/hardening-block-1.md) records H01–H03, remaining risks and the checks reserved for integrated testing. Continue with [H04](10-hardening.md#h04).
+The [six GitHub milestones](https://github.com/tanzir71/mise/milestones) share a **48-hour budget**. See the [Block 1 work log](../../docs/hardening-block-1.md) for H01–H03. [H04](../../docs/hardening-block-2.md#h04) is complete in source. Continue with [H05](10-hardening.md#h05).
 
 | Block | Allocation | Checkpoint |
 | --- | --- | --- |

@@ -20,6 +20,27 @@ it('an actual read denial persists through native reload and blocks cached displ
  await expect(reader.load()).rejects.toMatchObject({kind:'auth'});await expect(reader.tap(f.ticket,'kitchen.acknowledge')).rejects.toMatchObject({kind:'auth'});await expect(reader.deliver()).rejects.toMatchObject({kind:'auth'});expect(send).not.toHaveBeenCalled();
  const own=createKitchenSavedSession(journal,f.record,{blank:async()=>{},now:()=>f.now,send});expect(await own.load()).toEqual(queued.taps);await own.close(queued.taps[0]);expect((await own.load())[0].closeIntents).toHaveLength(1);expect(send).not.toHaveBeenCalled();own.dispose();reader.dispose();
 });
+it.each(['denied','sibling'] as const)('retains an in-flight tap across a %s access change without publishing the old board',async mode=>{
+ const f=await fixture(),changed=vi.fn();
+ const send=vi.fn(async()=>{
+  if(mode==='sibling')await f.journal.denyKitchenRead(f.record);
+  return new Response('{}',{status:mode==='sibling'?409:403});
+ });
+ const screen=createKitchenScreenSession(f.journal,f.record,{blank:async()=>{},now:()=>f.now,send,changed});
+ await screen.tap(f.ticket,'kitchen.acknowledge');
+ const saved=await f.journal.readKitchen(f.record);
+ changed.mockClear();
+ await expect(screen.deliver()).rejects.toMatchObject({kind:'auth'});
+ expect(changed).not.toHaveBeenCalled();
+ expect(await f.journal.readKitchen(f.record)).toEqual(saved);
+ screen.dispose();
+ const reopened=createKitchenScreenSession(f.journal,f.record,{blank:async()=>{},now:()=>f.now,send});
+ await expect(reopened.load()).rejects.toMatchObject({kind:'auth'});
+ await expect(reopened.deliver()).rejects.toMatchObject({kind:'auth'});
+ await expect(reopened.closeTap(saved!.taps[0])).rejects.toMatchObject({kind:'auth'});
+ expect(send).toHaveBeenCalledOnce();
+ reopened.dispose();
+});
 it('clears a known denial only after a newly verified current HTTP read is committed with its source',async()=>{
  const f=await fixture(),reader=createKitchenScreenSession(f.journal,f.record,{blank:async()=>{},now:()=>f.now,send:vi.fn(async()=>Response.json(changes(f)))});await reader.blockRead();const before=await f.journal.readKitchenReadStatus(f.record);
  await expect(reader.load()).rejects.toMatchObject({kind:'auth'});await reader.pull();const after=await f.journal.readKitchenReadStatus(f.record);expect(after).toMatchObject({denied:false});expect(after!.revision).not.toBe(before!.revision);expect(await reader.load()).toMatchObject({access:f.access,tickets:f.state.tickets});reader.dispose();

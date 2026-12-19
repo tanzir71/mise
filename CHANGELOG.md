@@ -12,6 +12,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Hardening
 
+- [H04](docs/hardening-block-2.md#h04) preserves kitchen taps across access changes, detects interrupted portal imports and drops stale device and browser notification reports.
 - [H03](docs/hardening-block-1.md#h03) keeps cancelled edits out of later deliveries, checks the original account and receipts before showing sync as complete, and requires a matching lookup before linking a restored payment.
 - [H02](docs/hardening-block-1.md#h02) keeps existing work intact during interrupted restores and checks private backup parts before resuming a transfer.
 - [H01](docs/hardening-block-1.md#h01) clears stale customer, staff and device views and binds pending phone verification to the original session.

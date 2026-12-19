@@ -6,6 +6,7 @@ import { MiseIcon } from '@mise/ui/MiseIcon.tsx';
 import type { SetupSnapshot } from '@mise/core/models';
 import {
   serviceChecklist,
+  serviceReportAge,
   type ServiceCheck,
   type ServiceProblem,
   type ServiceCheckState,
@@ -313,7 +314,7 @@ function useOutletHealth(owner: LiveOwner) {
   const board = snapshot
     ? serviceChecklist(
         snapshot,
-        Math.max(0, performance.now() - view.since),
+        serviceReportAge(view),
         navigator.onLine,
       )
     : null;
