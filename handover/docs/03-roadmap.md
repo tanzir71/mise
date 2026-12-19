@@ -2,7 +2,7 @@
 
 ## Current delivery plan
 
-**In progress · [Integrated testing](06-release-process.md#testing).** The feature pass and both hardening blocks are complete in source. The [test log](../../docs/integration-testing.md) records interrupted writes, payment receipts and recovery across devices. Publication stays on hold. This order supersedes instructions to test, release or wait for sign-off at each milestone.
+**Implementation and hardening complete in source.** The [handover check](../../docs/integration-testing.md#handover-check) covers the phase specifications, build outputs and device previews. The [verification checklist](06-release-process.md#testing) remains open for outstanding acceptance work. Publication stays on hold. This order supersedes instructions to release or wait for sign-off at each milestone.
 
 The numbered checkboxes below record acceptance. On 19 December, 28 of 49 were checked. Of the other 21, 20 have implementation paths in source and await verification. M66 is conditional. The [feature handover](../../docs/feature-status.md) lists the entry points, dependencies and payment transfer limits.
 
@@ -17,7 +17,7 @@ The [six GitHub milestones](https://github.com/tanzir71/mise/milestones) share a
 
 ### Feature queue
 
-**Implemented in source, verification pending.** The table records the current implementation for each applicable group. Earlier milestone notes describe the state at each increment. Add any newly identified feature gaps to this table before starting hardening.
+**Implemented in source, verification pending.** The table records the current implementation for each applicable group. Earlier milestone notes describe the state at each increment. Use the linked notes for setup and remaining acceptance work.
 
 | Order | Scope | Implemented in source | Pending verification |
 | --- | --- | --- | --- |

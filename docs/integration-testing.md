@@ -2,6 +2,16 @@
 
 [Checklist](../handover/docs/06-release-process.md#testing) · [Roadmap](../handover/docs/03-roadmap.md#current-delivery-plan) · [Hardening log](hardening-block-2.md)
 
+## Handover check
+
+Reviewed [922984a](https://github.com/tanzir71/mise/commit/922984a) on 19 December 2026. All 49 milestone IDs in the seven phase specifications match the [roadmap](../handover/docs/03-roadmap.md). The review located implementation entry points for 48 milestones and found no disconnected React screens in the web source. M66 remains conditional on a documented PWA limitation.
+
+- Phase R is tagged `v0.1.1`. All 270 Figma exports were present. Both regions passed the marketing and image checks with 23 product pictures and 88 KB of eager AVIF per page.
+- The local build resolved 311 internal file references across nine entry pages. The Android APK and extension ZIP matched the sizes and SHA-256 digests in the [manifest](../downloads/manifest.json) at their versioned and latest paths.
+- The [feature guide](feature-status.md) covers the 20 implemented milestones awaiting acceptance. Device permissions, real provider connections and release checks still require separate verification.
+
+The full local test run stopped before completion. It reported timeouts and unconfirmed results on large payment and inventory histories. In particular, the 1,000-line stock submission and review took about 50 and 57 seconds against a 45-second limit. The focused results below apply only to the scenarios listed. No hosted services or published downloads changed during this check.
+
 ## First pass · 19 December 2026
 
 The first run started at [c33e2a0](https://github.com/tanzir71/mise/commit/c33e2a0). Runs use isolated browser profiles, local database fixtures and synthetic installation accounts. Results below cover the named scenarios. Publication and verification on physical devices remain separate.
