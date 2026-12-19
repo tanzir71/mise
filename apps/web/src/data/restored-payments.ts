@@ -87,7 +87,14 @@ export async function historicalPayments(
         return;
       const hash = paymentInvocationHash(invocation);
       const old = result.get(c.id);
-      if (old && old.hash !== hash) throw Error('Review the original payment.');
+      if (
+        old &&
+        (old.hash !== hash ||
+          (saved !== 'unconfirmed' &&
+            old.saved !== 'unconfirmed' &&
+            old.saved !== saved))
+      )
+        throw Error('Review the original payment.');
       const details = old?.details ?? originalDetails(invocation, after);
       if (!old || saved !== 'unconfirmed' || (!old.details && details))
         result.set(c.id, {
@@ -170,16 +177,54 @@ export async function historicalPayments(
   });
 }
 
+export type HistoricalReview = Readonly<{
+  id: string;
+  hash: string;
+  saved: PaymentOutcome;
+  outcome: PaymentOutcome;
+  registered: boolean;
+}>;
+// Only a real lookup in this tab can enable linking. Never store an access
+// token or turn a restored observation into authority to send a payment.
+const lookups = new WeakMap<
+  HistoricalReview,
+  {
+    db: MiseDatabase;
+    auth: PhoneAuth;
+    userId: string;
+    generation: number;
+  }
+>();
+
 export async function reviewHistoricalPayment(
   db: MiseDatabase,
   setup: SetupSnapshot,
   config: CloudConnection,
   auth: PhoneAuth,
   row: HistoricalPayment,
-  register: boolean,
+  previous: HistoricalReview | null,
   signal: AbortSignal,
-): Promise<{ outcome: PaymentOutcome; registered: boolean }> {
+): Promise<HistoricalReview> {
   const fail = () => Error('Check the original connection and sign-in.');
+  signal.throwIfAborted();
+  const register = previous !== null;
+  const proof = previous && lookups.get(previous);
+  const account = auth.getSnapshot().userId;
+  if (
+    !account ||
+    (previous &&
+      (!proof ||
+        proof.db !== db ||
+        proof.auth !== auth ||
+        proof.userId !== account ||
+        previous.id !== row.id ||
+        previous.hash !== row.hash ||
+        previous.saved !== row.saved ||
+        previous.registered ||
+        previous.outcome === 'unconfirmed' ||
+        (row.saved !== 'unconfirmed' && row.saved !== previous.outcome)))
+  )
+    throw fail();
   await resolveCloudAuthScope(
     config,
     import.meta.env.BASE_URL,
@@ -187,6 +232,11 @@ export async function reviewHistoricalPayment(
     auth.key,
   );
   const permission = await auth.commandAuthorization();
+  if (
+    permission.userId !== account ||
+    (proof && proof.generation !== permission.generation)
+  )
+    throw fail();
   const current = async () => {
     const local = (await historicalPayments(db, setup)).find(
       (r) => r.id === row.id,
@@ -196,6 +246,8 @@ export async function reviewHistoricalPayment(
       signal.aborted ||
       !local ||
       local.hash !== row.hash ||
+      local.saved !== row.saved ||
+      local.paymentId !== row.paymentId ||
       connection?.apiUrl !== config.apiUrl ||
       connection.publishableKey !== config.publishableKey
     )
@@ -211,7 +263,7 @@ export async function reviewHistoricalPayment(
       credentials: 'omit',
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
-      signal,
+      signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]),
       headers: {
         apikey: config.publishableKey,
         Authorization: 'Bearer ' + permission.jwt,
@@ -227,16 +279,37 @@ export async function reviewHistoricalPayment(
       }),
     },
   );
-  if (!response.ok) throw fail();
+  if (!response.ok || response.redirected) throw fail();
   const reply = await response.json();
   await current();
   if (
     reply?.commandId !== row.id ||
     reply.requestHash !== row.hash ||
     typeof reply.registered !== 'boolean' ||
-    (register && !reply.registered) ||
+    (reply.registered && reply.outcome === 'unconfirmed') ||
+    (previous && (!reply.registered || reply.outcome !== previous.outcome)) ||
     !['applied', 'withdrawn', 'unconfirmed'].includes(reply.outcome)
   )
     throw fail();
-  return { outcome: reply.outcome, registered: reply.registered };
+  const result: HistoricalReview = Object.freeze({
+    id: row.id,
+    hash: row.hash,
+    saved: row.saved,
+    outcome: reply.outcome,
+    registered: reply.registered,
+  });
+  if (previous) lookups.delete(previous);
+  if (
+    !register &&
+    !result.registered &&
+    result.outcome !== 'unconfirmed' &&
+    (row.saved === 'unconfirmed' || row.saved === result.outcome)
+  )
+    lookups.set(result, {
+      db,
+      auth,
+      userId: permission.userId,
+      generation: permission.generation,
+    });
+  return result;
 }

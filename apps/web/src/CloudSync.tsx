@@ -1,5 +1,5 @@
 import {ui,productLabel,bangla} from './interface-language';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Link,useNavigate } from 'react-router-dom';
 import { Button, Card } from '@mise/ui/primitives.tsx';
@@ -9,7 +9,7 @@ import {
   readCloudConnection,
   type CloudConnection,
 } from '@mise/core/cloud-connection';
-import { parseSyncSession, syncSessionLabel } from '@mise/core/sync-session';
+import { parseSyncSession, syncSessionLabel, type SyncSession } from '@mise/core/sync-session';
 import { db } from './data/db';
 import { getPhoneAuth, type PhoneAuth } from './data/phone-auth';
 import { resolveCloudAuthScope } from './data/cloud-auth-scope';
@@ -18,6 +18,8 @@ import { createSyncRuntime } from './data/sync-runtime';
 import { watchSyncRealtime } from './data/sync-realtime';
 import { enableSync } from './data/sync-enable';
 import {
+  syncAccountMatches,
+  syncBindingMatches,
   requestSync,
   pauseSyncSession,
   freshSyncDownload,
@@ -41,13 +43,18 @@ import {NativePaymentQueueReview} from './NativePaymentQueueReview';
 import {usePaymentTextEnabled} from './payment-text-context';
 import {hasSavedClosingReview} from './data/closing-review-session';
 
-function useSyncView() {
+function useSyncView(setup: SetupSnapshot) {
   return useLiveQuery(async () => {
     const raw = await db.syncSessions.get('active'),
       state = raw ? parseSyncSession(raw) : null,
       unsent = await syncWaitingCount(db),
       binding = await db.cloudState.get('binding'),
-      operator = await db.operatorState.get('active'),
+      forThisOutlet = !!state &&
+        state.target.businessId === setup.business.id &&
+        state.target.outletId === setup.outlet.id &&
+        state.target.actorId === setup.owner.id &&
+        state.target.role === setup.owner.role &&
+        await syncBindingMatches(db, state),
       hasOrderReview = binding ? await hasSavedOrderReview(db,binding.uploadId) : false,
       hasMoneyReview = binding ? await hasSavedMoneyReview(db,binding.uploadId) : false,
       hasPurchaseReview = binding ? await hasSavedPurchaseReview(db,binding.uploadId) : false,
@@ -55,8 +62,8 @@ function useSyncView() {
       hasCustomerReview = binding ? await hasSavedCustomerReview(db,binding.uploadId) : false,
       hasClosingReview = binding ? await hasSavedClosingReview(db,binding.uploadId) : false,
       canRecover = await db.syncCanonical.where('id').equals('active').count() > 0;
-    return { state, unsent, binding, operator, canRecover, hasOrderReview, hasMoneyReview, hasPurchaseReview, hasStockReview, hasCustomerReview, hasClosingReview };
-  }, []);
+    return { state, unsent, binding, forThisOutlet, canRecover, hasOrderReview, hasMoneyReview, hasPurchaseReview, hasStockReview, hasCustomerReview, hasClosingReview };
+  }, [setup.business.id, setup.outlet.id, setup.owner.id, setup.owner.role]);
 }
 function sameConnection(config: CloudConnection) {
   try {
@@ -69,6 +76,37 @@ function sameConnection(config: CloudConnection) {
     return false;
   }
 }
+const noAuth = () => null;
+const noSubscription = () => () => {};
+function watchConnection(listener: () => void) {
+  window.addEventListener('storage', listener);
+  return () => window.removeEventListener('storage', listener);
+}
+// The same storage key can hold another person's sign-in after an account switch.
+function useSyncAccess(
+  state: SyncSession | null | undefined,
+  scope: string,
+  auth: PhoneAuth | null,
+  config: CloudConnection | null,
+) {
+  const account = useSyncExternalStore(auth?.subscribe ?? noSubscription, auth?.getSnapshot ?? noAuth);
+  const connected = useSyncExternalStore(watchConnection, () => !!config && sameConnection(config));
+  const [verified, setVerified] = useState<{auth: PhoneAuth; userId: string; key: string} | null>(null);
+  const key = state && [state.sessionId, state.generation, state.authKey, state.target.accountHash, state.target.targetHash, scope].join('|');
+  const userId = account?.phase === 'signed-in' ? account.userId : null;
+  useEffect(() => {
+    let current = true;
+    setVerified(null);
+    if (key && state && auth && config && connected && userId) {
+      void syncAccountMatches(state, config, scope, auth.key, userId).then(matches => {
+        if (current && matches) setVerified({auth, userId, key});
+      }).catch(() => {});
+    }
+    return () => { current = false; };
+  }, [key, auth, config?.apiUrl, config?.publishableKey, connected, userId]);
+  return !!userId && connected && (!state || (!!verified && verified.auth === auth &&
+    verified.key === key && verified.userId === userId));
+}
 export function CloudSyncStatus({
   setup,
   online,
@@ -76,28 +114,26 @@ export function CloudSyncStatus({
   setup: SetupSnapshot;
   online: boolean;
 }) {
-  const view = useSyncView(),
+  const view = useSyncView(setup),
     [busy, setBusy] = useState(false),
     [failed, setFailed] = useState(false),
+    [connection, setConnection] = useState<{auth: PhoneAuth; config: CloudConnection} | null>(null),
     state = view?.state,
     scope = import.meta.env.BASE_URL + setup.business.id;
   const sessionId = state?.sessionId,
     generation = state?.generation,
-    forThisOutlet =
-      state?.target.businessId === setup.business.id &&
-      state.target.outletId === setup.outlet.id &&
-      state.target.actorId === setup.owner.id &&
-      state.operatorRevision === view?.operator?.revision &&
-      view.operator.phase === 'active';
+    forThisOutlet = view?.forThisOutlet,
+    verified = useSyncAccess(state, scope, connection?.auth ?? null, connection?.config ?? null);
   useEffect(() => {
     let current = true,
       stop: (() => Promise<void>) | undefined;
     setBusy(false);
     setFailed(false);
+    setConnection(null);
     if (!sessionId || !forThisOutlet) return;
     void (async () => {
       const config = readCloudConnection(localStorage);
-      if (!config) return;
+      if (!config){if(current)setFailed(true);return;}
       const authScope = await resolveCloudAuthScope(
         config,
         import.meta.env.BASE_URL,
@@ -106,6 +142,7 @@ export function CloudSyncStatus({
       );
       const auth = await getPhoneAuth(config, authScope);
       if (!current) return;
+      setConnection({auth,config});
       const journal = new CloudUploadJournal(
           'mise-cloud-uploads:' + import.meta.env.BASE_URL,
         ),
@@ -156,11 +193,13 @@ export function CloudSyncStatus({
   const label =
     failed || (state && !forThisOutlet)
       ? ui("Needs review")
+      : state && !state.paused && online && !verified
+        ? ui('Sign in')
       : syncSessionLabel(
           forThisOutlet ? (state ?? null) : null,
           online,
           view?.unsent ?? 0,
-          busy,
+          busy || !!state && !view?.canRecover,
         );
   return (
     <Link
@@ -192,7 +231,7 @@ export function CloudSyncControls({
   const hasHistory = useLiveQuery(async () => !!(await db.payments.count() ||
     await db.nativePaymentState.count() || await db.nativePaymentActions.count() ||
     await db.paymentOriginalBases.count() || await db.paymentObservations.count()));
-  const view = useSyncView(),
+  const view = useSyncView(setup),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     mounted = useRef(true),
@@ -202,14 +241,16 @@ export function CloudSyncControls({
     mounted.current = true;
     return () => {
       mounted.current = false;
+      active.current?.abort();
     };
   }, []);
   const state = view?.state,
     transferOnly = hasHistory && !state && (!view?.binding || view.binding.phase==='cancelled'),
-    needsRebind =
-      !!state && state.operatorRevision !== view?.operator?.revision,
-    label = syncSessionLabel(state ?? null, online, view?.unsent ?? 0),
-    verified = auth?.getSnapshot().phase === 'signed-in';
+    needsRebind = !!state && !view?.forThisOutlet,
+    verified = useSyncAccess(state, scope, auth, config),
+    label = needsRebind ? ui('Needs review')
+      : state && online && !state.paused && !verified ? ui('Sign in')
+      : syncSessionLabel(state ?? null, online, view?.unsent ?? 0, !!state && !view?.canRecover);
   async function start() {
     if (!config || !auth || busy) return;
     const controller = new AbortController();

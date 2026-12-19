@@ -1,4 +1,6 @@
 import type { MiseDatabase } from './db';
+import { parseLocalCloudState } from '@mise/core/local-outbox';
+import { parseLocalOutboxEntry } from './local-outbox';
 import Dexie from 'dexie';
 import type { LocalStore } from './local-store';
 import type { MiseBackup } from '@mise/core/backup-tables';
@@ -139,6 +141,7 @@ async function waitingRows(db: LocalStore) {
   return db.transaction(
     'r',
     db.outbox,
+    db.cloudState,
     db.nativePaymentActions,
     db.nativePaymentWorkingFacts,
     db.paymentObservations,
@@ -148,10 +151,26 @@ async function waitingRows(db: LocalStore) {
         (await db.paymentObservations.count())
       )
         throw new ReconciliationError('retained');
+      // A missing command or an 'accepted' row without its original receipts
+      // must never turn the status green. Bind even empty queues to their
+      // upload identity so an intervening reset invalidates the proof.
+      const raw = await db.cloudState.get('binding');
+      const binding = raw ? parseLocalCloudState(raw) : null;
+      const queue = (await db.outbox.toArray()).sort(
+        (a, b) => a.sequence - b.sequence,
+      );
+      if (queue.length !== (binding?.sequence ?? 0))
+        throw new ReconciliationError('integrity');
+      if (binding) {
+        for (const [index, row] of queue.entries()) {
+          if (row.sequence !== index + 1)
+            throw new ReconciliationError('integrity');
+          parseLocalOutboxEntry(row, binding);
+        }
+      }
       return {
-        queue: (await db.outbox.toArray()).sort((a, b) =>
-          a.id.localeCompare(b.id),
-        ),
+        binding,
+        queue,
         rows: (await db.nativePaymentActions.toArray()).sort((a, b) =>
           a.id.localeCompare(b.id),
         ),

@@ -72,6 +72,18 @@ local changes. Cancellation stops capture only after the server confirms the
 unaccepted staging upload was cancelled. Offline or failed cancellation keeps
 capture active. Accepted uploads cannot be cancelled through this path. Cancelled
 history remains saved, and another attempt requires a fresh reviewed upload ID.
+
+Schema 35 keeps the cancellation record in a local `cancelledUploads` store.
+Before a fresh upload, Mise checks that each older queue has a matching
+cancellation, its complete original sequence and no accepted actions. Missing
+evidence stops the upload for review. This includes older installations where
+another upload already replaced the original cancellation record.
+
+The old rows stay in the queue until the server accepts the new snapshot. Mise
+then moves them into local history in the same transaction that saves the new
+receipt. If storage fills, keep the original device and retry the same upload
+after freeing space. The history includes original image bytes, stays out of the
+portable backup and never becomes a second set of actions to send.
 Restore cannot silently overwrite an active boundary or unsent work.
 
 Local verification passes lint/typechecking, 1,601 unit tests across 90 files and

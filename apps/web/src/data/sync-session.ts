@@ -7,7 +7,8 @@ import {
   parseLocalCloudState,
   type LocalCloudState,
 } from '@mise/core/local-outbox';
-import { parseLocalOperatorState } from '@mise/core/operators';
+import { operatorAccountHash, parseLocalOperatorState } from '@mise/core/operators';
+import { cloudConnectionTarget, type CloudConnection } from '@mise/core/cloud-connection';
 import {
   parseSyncSession,
   syncRetryDelay,
@@ -90,6 +91,28 @@ async function identity(db: LocalStore, expected: SessionSelection) {
   )
     throw new SyncSessionError('auth');
   return materializationHash(stable(binding));
+}
+/** Display checks only. A status badge must never authorize delivery. */
+export async function syncBindingMatches(db: LocalStore, state: SyncSession) {
+  try {
+    return (await identity(db, state)) === state.bindingHash;
+  } catch {
+    return false;
+  }
+}
+export async function syncAccountMatches(
+  state: Pick<SyncSession, 'authKey' | 'target'>,
+  config: CloudConnection,
+  scope: string,
+  authKey: string,
+  userId: string,
+) {
+  if (authKey !== state.authKey) return false;
+  const [account, target] = await Promise.all([
+    operatorAccountHash(userId),
+    cloudConnectionTarget(config, scope, userId),
+  ]);
+  return account === state.target.accountHash && target === state.target.targetHash;
 }
 async function current(db: LocalStore, lease: SessionLease) {
   const state = parseSyncSession(await db.syncSessions.get('active'));

@@ -1486,7 +1486,7 @@ it('an actual schema-32 accepted shop upgrades without changing any original fin
     old = new Dexie(name),
     tables = f.db.tables.filter(
       (t) =>
-        !['nativePaymentWorkingFacts', 'paymentObservations'].includes(t.name),
+        !['cancelledUploads', 'nativePaymentWorkingFacts', 'paymentObservations'].includes(t.name),
     );
   old
     .version(32)
@@ -1510,7 +1510,8 @@ it('an actual schema-32 accepted shop upgrades without changing any original fin
   const next = new MiseDatabase(name);
   cleanup.push(() => next.delete());
   await next.open();
-  expect(next.verno).toBe(34);
+  expect(next.verno).toBe(35);
+  expect(await next.cancelledUploads.count()).toBe(0);
   expect(await next.nativePaymentWorkingFacts.count()).toBe(0);
   expect(await next.paymentObservations.count()).toBe(0);
   for (const table of tables)

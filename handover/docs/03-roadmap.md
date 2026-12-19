@@ -2,17 +2,17 @@
 
 ## Current delivery plan
 
-**Next up · [Two 24-hour hardening blocks](10-hardening.md).** The feature pass is complete in source. Follow hardening with [integrated testing](06-release-process.md#testing). Publication stays on hold. This order supersedes instructions to test, release or wait for sign-off at each milestone.
+**Next up · [Block 2 of hardening](10-hardening.md#h04).** The feature pass and first hardening block are complete in source. Follow hardening with [integrated testing](06-release-process.md#testing). Publication stays on hold. This order supersedes instructions to test, release or wait for sign-off at each milestone.
 
 The numbered checkboxes below record acceptance. On 19 December, 28 of 49 were checked. Of the other 21, 20 have implementation paths in source and await verification. M66 is conditional. The [feature handover](../../docs/feature-status.md) lists the entry points, dependencies and payment transfer limits.
 
 ### Hardening schedule
 
-The [six GitHub milestones](https://github.com/tanzir71/mise/milestones) share a **48-hour budget**. The first-pass estimate is 32–52 active hours. [H01 and H02](../../docs/hardening-block-1.md) are complete in source. Continue with [H03](10-hardening.md#h03). Record actual hours and carry unfinished work forward at each checkpoint.
+The [six GitHub milestones](https://github.com/tanzir71/mise/milestones) share a **48-hour budget**. The [Block 1 work log](../../docs/hardening-block-1.md) records H01–H03, remaining risks and the checks reserved for integrated testing. Continue with [H04](10-hardening.md#h04).
 
 | Block | Allocation | Checkpoint |
 | --- | --- | --- |
-| [1 · Hours 0–24](10-hardening.md#h01) | Access and privacy 6 h · Offline data and backups 6 h · Sync and payments 12 h | Record outstanding risks to access, records and money. |
+| [1 · Hours 0–24](10-hardening.md#h01) | Access and privacy 6 h · Offline data and backups 6 h · Sync and payments 12 h | [Checkpoint recorded](../../docs/hardening-block-1.md#block-1-checkpoint) |
 | [2 · Hours 24–48](10-hardening.md#h04) | Devices and services 7 h · Commerce and operators 5 h · Performance and accessibility 8 h · Shared reserve 4 h | Record remaining work before moving to integrated testing. |
 
 ### Feature queue

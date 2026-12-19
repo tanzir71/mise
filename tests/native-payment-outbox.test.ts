@@ -792,6 +792,7 @@ it('upgrades an actual schema-30 archive without inventing outgoing historical a
         'nativePaymentValues',
         'nativePaymentWorkingFacts',
         'paymentObservations',
+        'cancelledUploads',
       ].includes(t.name),
   );
   old

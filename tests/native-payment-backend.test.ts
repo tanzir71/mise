@@ -1,4 +1,11 @@
 import 'fake-indexeddb/auto';
+import { cloudAuthStorageKey } from '../packages/core/cloud-connection';
+import type { PhoneAuth } from '../apps/web/src/data/phone-auth';
+import {
+  historicalPayments,
+  reviewHistoricalPayment,
+  type HistoricalReview,
+} from '../apps/web/src/data/restored-payments';
 import { readFileSync, readdirSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import {
@@ -419,6 +426,103 @@ afterEach(async () => {
 afterAll(async () => {
   await sql?.close();
 });
+
+it('links only a checked outcome from the original account and leaves financial records untouched', async () => {
+  const f = await fixture();
+  const backup = JSON.stringify((await f.db.readCompleteBackup()).portable);
+  const restored = new MiseDatabase('restored-' + f.setup.outlet.id);
+  locals.push(restored);
+  await restored.restoreBackup(backup, await restored.previewRestore(backup));
+  const [row] = await historicalPayments(restored, f.setup);
+  expect(row.id).toBe(f.capture.command.id);
+  expect(row.details).toMatchObject({
+    amount: f.input.amount,
+    reference: f.input.reference,
+  });
+  const config = {
+    apiUrl: 'https://cloud.test',
+    publishableKey: 'sb_publishable_test_only',
+  };
+  let generation = 1;
+  const auth = {
+    key: await cloudAuthStorageKey(
+      config,
+      import.meta.env.BASE_URL + f.setup.business.id,
+    ),
+    getSnapshot: () => ({ userId: uid(1) }),
+    commandAuthorization: async () => ({ userId: uid(1), generation }),
+    assertCommandAuthorization: () => {},
+  } as unknown as PhoneAuth;
+  const check = (previous: HistoricalReview | null) =>
+    reviewHistoricalPayment(
+      restored,
+      f.setup,
+      config,
+      auth,
+      row,
+      previous,
+      new AbortController().signal,
+    );
+  const calls: boolean[] = [];
+  let interrupted = false;
+  vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(config) });
+  vi.stubGlobal('fetch', async (url: string, init: RequestInit) => {
+    expect(url).toBe(config.apiUrl + '/rest/v1/rpc/review_restored_payment');
+    const input = JSON.parse(String(init.body));
+    calls.push(input.p_register);
+    const [result] = await asRole<{ reply: unknown }>(
+      1,
+      'authenticated',
+      'select public.review_restored_payment($1,$2,$3,$4,$5,$6) as reply',
+      [
+        input.p_business,
+        input.p_outlet,
+        input.p_actor,
+        input.p_command,
+        input.p_hash,
+        input.p_register,
+      ],
+    );
+    if (interrupted) throw Error('lost reply');
+    return Response.json(result.reply);
+  });
+  try {
+    const pending = await check(null);
+    expect(pending.outcome).toBe('unconfirmed');
+    await expect(check(pending)).rejects.toThrow();
+    await accepted(f.capture);
+    const applied = await check(null);
+    expect(applied.outcome).toBe('applied');
+    await expect(check({ ...applied })).rejects.toThrow();
+    generation++;
+    await expect(check(applied)).rejects.toThrow();
+    const current = await check(null);
+    interrupted = true;
+    await expect(check(current)).rejects.toThrow('lost reply');
+    interrupted = false;
+    expect(await check(null)).toMatchObject({
+      registered: true,
+      outcome: 'applied',
+    });
+    expect(calls).toEqual([false, false, false, true, false]);
+    expect(
+      (
+        await sql.query(
+          'select command_id from private.restored_payment_references where command_id=$1',
+          [row.id],
+        )
+      ).rows,
+    ).toHaveLength(1);
+    expect((await sql.query('select id from public.sales')).rows).toHaveLength(
+      0,
+    );
+    expect(
+      (await sql.query('select id from private.native_payment_actions')).rows,
+    ).toHaveLength(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}, 30000);
 
 it('uses genuine native capture/context bytes and exact retry receipts without changing M37 observations or money', async () => {
   const f = await fixture(),

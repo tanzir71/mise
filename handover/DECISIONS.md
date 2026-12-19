@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-19 (H03). Keep cancelled upload history in a local schema 35 store. Retire the original queue only with a verified cancellation and the replacement upload receipt. A restored payment reference requires an exact lookup in the current account session. The lookup stays in memory and cannot authorize posting money.
+
 - 2026-12-19 (H02). Check the empty-device requirement and account inside the same transaction that replaces the shop. Keep joins and unresolved approvals separate from portable records.
 
 - 2026-12-19 (H01). Keep saved original requests separate from current read access. Denial removes the staff shift or customer view. A local request can support recovery but cannot grant a fresh action.

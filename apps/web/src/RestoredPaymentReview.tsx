@@ -11,6 +11,7 @@ import {
   historicalPayments,
   reviewHistoricalPayment,
   type HistoricalPayment,
+  type HistoricalReview,
   type PaymentOutcome,
 } from './data/restored-payments';
 import { paymentActionLabels } from './data/native-payment-review';
@@ -48,12 +49,7 @@ export function RestoredPaymentReview({
   const [limit, setLimit] = useState(8);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState('');
-  const [result, setResult] = useState<{
-    id: string;
-    hash: string;
-    registered: boolean;
-    outcome: PaymentOutcome;
-  } | null>(null);
+  const [result, setResult] = useState<HistoricalReview | null>(null);
   const active = useRef<AbortController | null>(null);
   useEffect(() => {
     setResult(null);
@@ -78,7 +74,8 @@ export function RestoredPaymentReview({
   ]);
   const ready = online && config && account?.phase === 'signed-in';
   async function review(row: HistoricalPayment, register: boolean) {
-    if (!ready || !config || !auth || active.current) return;
+    if (!ready || !config || !auth || active.current || (register && !result))
+      return;
     const request = new AbortController();
     active.current = request;
     setError(false);
@@ -91,11 +88,10 @@ export function RestoredPaymentReview({
         config,
         auth,
         row,
-        register,
+        register ? result : null,
         request.signal,
       );
-      if (active.current === request)
-        setResult({ id: row.id, hash: row.hash, ...reply });
+      if (active.current === request) setResult(reply);
     } catch {
       if (active.current === request) setError(true);
     } finally {
@@ -156,7 +152,11 @@ export function RestoredPaymentReview({
       <ol>
         {visible.slice(0, limit).map((row) => {
           const checked =
-            result?.id === row.id && result.hash === row.hash ? result : null;
+            result?.id === row.id &&
+            result.hash === row.hash &&
+            result.saved === row.saved
+              ? result
+              : null;
           const mismatch =
             checked &&
             row.saved !== 'unconfirmed' &&

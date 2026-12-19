@@ -12,7 +12,7 @@ Hours measure active work from the start of H01. No calendar dates or automated 
 | --- | ---: | ---: | --- | --- |
 | 1 | 0–6 | 6 h | [H01 · Access and privacy](#h01) | [Source complete · ~7 min](../../docs/hardening-block-1.md#h01) |
 | 1 | 6–12 | 6 h | [H02 · Offline data and backup recovery](#h02) | [Source complete · ~5 min](../../docs/hardening-block-1.md#h02) |
-| 1 | 12–24 | 12 h | [H03 · Sync and payment integrity](#h03) | Open |
+| 1 | 12–24 | 12 h | [H03 · Sync and payment integrity](#h03) | [Source complete · ~17 min](../../docs/hardening-block-1.md#h03) |
 | 2 | 24–31 | 7 h | [H04 · Device and service interruptions](#h04) | Open |
 | 2 | 31–36 | 5 h | [H05 · Commerce and operator controls](#h05) | Open |
 | 2 | 36–44 | 8 h | [H06 · Performance, accessibility and language](#h06) | Open |
@@ -20,7 +20,7 @@ Hours measure active work from the start of H01. No calendar dates or automated 
 
 Use the time windows for planning. Carry unused time forward. If Block 1 overruns, address unresolved access, data loss or payment risks first in Block 2 and adjust the later windows. Count the shared reserve only once.
 
-- [ ] **Hour 24** — Record hours used, source commits, remaining risks and revised allocations. Carry any unfinished work into Block 2.
+- [x] **Hour 24** — Reached the [Block 1 checkpoint](../../docs/hardening-block-1.md#block-1-checkpoint) early. H01–H03 used about 29 active minutes. The work log records commits, risks and the remaining budget.
 - [ ] **Hour 48** — Record completed work, any remaining blockers and their estimates, and the scenarios for [integrated testing](06-release-process.md#testing). Keep unresolved milestones open.
 
 ## Block 1 · Protect shop records and money

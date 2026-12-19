@@ -59,6 +59,10 @@ export class LocalStore extends Dexie {
   syncPages!:Table<LocalSyncPage,[string,number]>;
   syncRecords!:Table<LocalSyncRecord,[string,string]>;
   cloudState!:EntityTable<LocalCloudState,'id'>;
+  // Local-only history. This store is never a source of sendable commands.
+  cancelledUploads!:Table<{
+    id:string;uploadId:string;
+  } & ({kind:'boundary';binding:LocalCloudState;archived:boolean}|{kind:'change';row:LocalOutboxEntry}), string>;
   outbox!:EntityTable<LocalOutboxEntry,'id'>;
   businesses!: EntityTable<Business, 'id'>;
   outlets!: EntityTable<Outlet, 'id'>;
@@ -117,6 +121,7 @@ export class LocalStore extends Dexie {
     this.version(32).stores({nativePaymentState:'id',nativePaymentValues:'digest'});
     this.version(33).stores({nativePaymentWorkingFacts:'id'});
     this.version(34).stores({paymentObservations:'id'});
+    this.version(35).stores({cancelledUploads:'id,uploadId'});
     // Expand the public transaction scope before Dexie validates nested reads.
     // DBCore expansion alone cannot make a store visible to a parent wrapper.
     // Identity reads and operator changes share the same native transaction lock.

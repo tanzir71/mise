@@ -53,9 +53,18 @@ export async function beginLocalUpload(db:MiseDatabase,plan:CloudUploadPlan,targ
  return db.transaction('rw',db.tables,async()=>{
   if(await db.nativePaymentState.count()||await db.nativePaymentValues.count()||await db.nativePaymentWorkingFacts.count()||await db.paymentObservations.count())throw Error('Keep a complete JSON backup. Native payment history needs reviewed registration before a new upload.');
   if(await db.nativePaymentActions.count()||await db.nativePaymentWorkingFacts.count())throw Error('Native payment delivery is not enabled yet. Keep the original journal.');
+  if(await db.cancelledUploads.get('boundary:'+manifest.id))
+    throw Error('Prepare a fresh review after cancelling this upload.');
   const saved=await db.cloudState.get('binding');if(saved){const state=parseLocalCloudState(saved);if(state.version!==1)throw new Error('This device joined an existing outlet. Keep its original sync admission.');if(state.phase!=='cancelled'){bound(state,manifest.id,targetHash,manifestHash,manifest);return state;}if(state.uploadId===manifest.id)throw new Error('Prepare a fresh review after cancelling this upload.');}
   if(await db.paymentOriginalBases.count()||await db.nativePaymentActions.count())throw Error('Native payment archive sync is not enabled yet. Keep a complete JSON backup.');
   await Dexie.waitFor(assertCloudUploadCurrent(manifest,await readDatabaseBackup(db)));
+  if(saved){
+    const old=parseLocalCloudState(saved);
+    if(old.phase!=='cancelled'||old.receipt)throw Error('Keep the original accepted upload receipt.');
+    await db.cancelledUploads.add({
+      id:'boundary:'+old.uploadId,uploadId:old.uploadId,kind:'boundary',binding:old,archived:false,
+    });
+  }
   const state:LocalCloudState={id:'binding',version:1,uploadId:manifest.id,businessId:manifest.businessId,outletId:manifest.outletId,ownerId:manifest.ownerId,targetHash,manifestHash,phase:'uploading',sequence:0,receipt:null};
   await db.cloudState.put(state);return state;
  });
@@ -69,6 +78,7 @@ export async function assertLocalUploadCoverage(db:MiseDatabase,plan:CloudUpload
   if(await db.nativePaymentActions.count()||await db.nativePaymentWorkingFacts.count())throw Error('Native payment delivery is not enabled yet. Keep the original journal.');
   const state=parseLocalCloudState(await db.cloudState.get('binding'));if(state.version!==1)throw new Error('Use the original owner upload.');bound(state,plan.manifest.id,targetHash,manifestHash,plan.manifest);
   if(state.phase==='cancelled')throw new Error('This upload was cancelled. Prepare a fresh review.');
+  await checkCancelledQueues(db,state);
   const queue=(await db.outbox.where('uploadId').equals(state.uploadId).toArray()).sort((a,b)=>a.sequence-b.sequence);
   if(queue.length!==state.sequence)throw new Error('A local change is missing from the upload queue. Keep a backup.');
   const maps=new Map<BackupTable,Map<string,unknown>>(backupTableNames.map(name=>[name,new Map<string,unknown>(original.tables[name].map(row=>[row.id,row]))]));
@@ -86,10 +96,60 @@ export async function assertLocalUploadCoverage(db:MiseDatabase,plan:CloudUpload
   return state;
  });
 }
+// Check both directions before contacting the server. A missing entire queue
+// is just as significant as an orphaned row with no cancellation record.
+async function checkCancelledQueues(db:MiseDatabase,current:LocalCloudState){
+ const boundaries=await db.cancelledUploads.where('id').startsWith('boundary:').toArray();
+ const pending=[];
+ let expected=current.sequence;
+ for(const boundary of boundaries){
+  const uploadId=boundary.uploadId;
+  if(boundary.kind!=='boundary'||boundary.id!=='boundary:'+uploadId||uploadId===current.uploadId)
+    throw Error('Keep the complete queued actions and receipts.');
+  if(boundary.archived)continue;
+  const old=parseLocalCloudState(boundary.binding);
+  const rows=await db.outbox.where('uploadId').equals(uploadId).sortBy('sequence');
+  if(old.version!==1||old.phase!=='cancelled'||old.receipt||old.uploadId!==uploadId||
+     old.sequence!==rows.length)
+    throw Error('Keep the complete queued actions and receipts.');
+  for(const [i,row] of rows.entries()){
+   const checked=entry(row,old);
+   if(checked.sequence!==i+1||checked.status==='accepted'||checked.receipts.length)
+    throw Error('Keep the complete queued actions and receipts.');
+  }
+  expected+=rows.length;
+  pending.push({boundary,rows});
+ }
+ if(await db.outbox.count()!==expected)throw Error('A local change is missing from the upload queue. Keep a backup.');
+ return pending;
+}
+// Only after server acceptance, move cancelled originals, including image
+// blobs, into local history in the same transaction as the new receipt.
+async function retireCancelledQueues(db:MiseDatabase,current:LocalCloudState){
+ for(const {boundary,rows} of await checkCancelledQueues(db,current)){
+  for(const row of rows){
+   await db.cancelledUploads.add({id:'change:'+row.id,uploadId:row.uploadId,kind:'change',row});
+  }
+  await db.outbox.bulkDelete(rows.map(row=>row.id));
+  await db.cancelledUploads.put({...boundary,archived:true});
+ }
+}
 export async function acceptLocalUpload(db:MiseDatabase,plan:CloudUploadPlan,targetHash:string,receipt:CloudUploadReceipt,assertCurrent?:()=>void):Promise<LocalCloudState>{
  const hash=await cloudUploadManifestHash(plan.manifest),confirmed=parseCloudUploadProgress({id:plan.manifest.id,manifestHash:hash,received:plan.manifest.chunks.map(p=>p.index),receipt},plan.manifest,hash).receipt!;
  await assertLocalUploadCoverage(db,plan,targetHash);
- return db.transaction('rw',db.cloudState,async()=>{const state=parseLocalCloudState(await db.cloudState.get('binding'));bound(state,plan.manifest.id,targetHash,hash,plan.manifest);if(state.receipt&&token(state.receipt)!==token(confirmed))throw new Error('Keep the original accepted upload receipt.');const next={...state,phase:'ready' as const,receipt:confirmed};assertCurrent?.();await db.cloudState.put(next);assertCurrent?.();return next;});
+ return db.transaction('rw',db.cloudState,db.outbox,db.cancelledUploads,async()=>{
+  const state=parseLocalCloudState(await db.cloudState.get('binding'));
+  bound(state,plan.manifest.id,targetHash,hash,plan.manifest);
+  if(state.phase==='cancelled'||state.receipt&&token(state.receipt)!==token(confirmed))
+    throw new Error('Keep the original accepted upload receipt.');
+  const next={...state,phase:'ready' as const,receipt:confirmed};
+  assertCurrent?.();
+  await retireCancelledQueues(db,state);
+  assertCurrent?.();
+  await db.cloudState.put(next);
+  assertCurrent?.();
+  return next;
+ });
 }
 /** Stop capture only after the server confirms that this unaccepted staging upload is cancelled. */
 export async function cancelLocalUpload(db:MiseDatabase,uploadId:string,targetHash:string,remote:{cancel(id:string,signal?:AbortSignal):Promise<{id:string;canceled:true}>},signal?:AbortSignal):Promise<void>{

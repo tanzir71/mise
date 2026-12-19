@@ -10,8 +10,8 @@ Apply the repository migrations including the owner shop archives migration to y
 
 1. Open **Sync setup** as the local owner. Sign in and choose **Prepare complete copy**. Review the shop, outlet, date, payment count and size. Stop making changes on the original device while transferring.
 2. **Download this copy** keeps the exact file for offline recovery. Choose **Upload to my account** to send it. Files include customer details, images and payment evidence. Do not share them publicly.
-3. If interrupted, choose **Resume a saved file** with the same JSON file. The server keeps received parts. Only complete copies can be opened.
-4. On the empty device choose **Join an existing outlet**, sign in to the same installation and select **Show my backups**. Choose **Review copy**, confirm the shop and select **Restore this shop**. A device with saved Inbox items should use the download and the ordinary restore review instead.
+3. If interrupted, choose **Resume a saved file** with the same JSON file. Mise checks which parts the server has and verifies the complete copy before restoring. If storage fills, keep the source file and free space before retrying.
+4. On the empty device choose **Join an existing outlet**, sign in to the same installation and select **Show my backups**. Choose **Review copy**, confirm the shop and select **Restore this shop**. Mise checks the account and the empty device again during the final write. A device with saved Inbox items should use the download and the ordinary restore review instead.
 5. Open the local shop and [compare payment outcomes](restored-payments.md) as needed. Payment references, credentials and automatic sync each have separate controls.
 
 Each account can hold ten copies of up to 50 MB each, including unfinished uploads. **Remove copy** asks for confirmation before deleting one server copy. Keep a separate private JSON file. Completed transfers are immutable.

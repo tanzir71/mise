@@ -5,6 +5,7 @@ import {randomUUID} from 'node:crypto';
 import Dexie,{liveQuery} from 'dexie';
 import {MiseDatabase} from '../apps/web/src/data/db';
 import {LocalStore} from '../apps/web/src/data/local-store';
+import {syncWaitingCount,prepareSyncWaitingProof,assertSyncWaitingProof} from '../apps/web/src/data/native-payment-sync-source';
 import {CloudUploadJournal,uploadWithLocalOutbox} from '../apps/web/src/data/cloud-upload';
 import {beginLocalUpload,assertLocalUploadCoverage,cancelLocalUpload,deliverLocalOutbox} from '../apps/web/src/data/local-outbox';
 import {captureDatabaseInbox} from '../apps/web/src/data/inbox';
@@ -227,3 +228,98 @@ it('confirmed cancellation preserves queued work, stops capture and permits a fr
 it('an unconfirmed or failed cancellation leaves capture active and preserves every record',async()=>{const {db,snapshot}=await armed();await expect(cancelLocalUpload(db,snapshot.manifest.id,target,{cancel:async()=>{throw Error('Offline');}})).rejects.toThrow('Offline');await db.recordSale({expression:'5',method:'cash'});expect((await db.cloudState.get('binding'))!.phase).toBe('uploading');expect(await db.outbox.count()).toBe(1);await assertLocalUploadCoverage(db,snapshot,target);});
 
 it('cancellation cannot discard an accepted snapshot, its receipt or the subsequent queue',async()=>{const {db,journal,snapshot}=await boot();await uploadWithLocalOutbox(db,journal,snapshot.manifest.id,target,new MemoryCloudUpload());await db.recordSale({expression:'5',method:'cash'});const cancel=vi.fn(async(id:string)=>({id,canceled:true as const}));await expect(cancelLocalUpload(db,snapshot.manifest.id,target,{cancel})).rejects.toThrow('accepted');expect(cancel).not.toHaveBeenCalled();expect(await db.outbox.count()).toBe(1);expect((await db.cloudState.get('binding'))!.receipt).not.toBeNull();});
+
+it('keeps cancelled sales as local history without delivering or counting them on a fresh upload',async()=>{
+ const {db,journal,snapshot}=await armed();
+ await db.recordSale({expression:'5',method:'cash'});
+ const [cancelled]=await db.outbox.toArray();
+ await cancelLocalUpload(db,snapshot.manifest.id,target,{cancel:async id=>({id,canceled:true})});
+ const latest=await journal.prepare(db,uploadId(2));
+ await beginLocalUpload(db,latest,target);
+ const sale=await db.recordSale({expression:'7',method:'cash'});
+ await uploadWithLocalOutbox(db,journal,latest.manifest.id,target,new MemoryCloudUpload());
+ expect(await db.cancelledUploads.get('change:'+cancelled.id)).toEqual({id:'change:'+cancelled.id,uploadId:snapshot.manifest.id,kind:'change',row:cancelled});
+ expect(await db.sales.count()).toBeGreaterThanOrEqual(2);
+ expect(await syncWaitingCount(db)).toBe(1);
+ const send=vi.fn(async(c:ShopCommand)=>cashReceipt(c));
+ await deliverLocalOutbox(db,target,send);
+ expect(send.mock.calls.map(([command])=>command.id)).toEqual([sale.eventId]);
+ expect(await syncWaitingCount(db)).toBe(0);
+ await expect(beginLocalUpload(db,snapshot,target)).rejects.toThrow('fresh review');
+});
+
+it('does not confirm a queue with missing receipts, missing entries or a changed source',async()=>{
+ const {db,journal,snapshot}=await boot();
+ await uploadWithLocalOutbox(db,journal,snapshot.manifest.id,target,new MemoryCloudUpload());
+ await db.recordSale({expression:'14',method:'cash'});
+ await deliverLocalOutbox(db,target,async c=>cashReceipt(c));
+ const proof=await prepareSyncWaitingProof(db);
+ const [row]=await db.outbox.toArray();
+ await db.outbox.put({...row,receipts:[]});
+ expect(await syncWaitingCount(db)).toBeGreaterThan(0);
+ await expect(db.transaction('r',db.tables,()=>assertSyncWaitingProof(db,proof))).rejects.toThrow();
+ await db.outbox.delete(row.id);
+ expect(await syncWaitingCount(db)).toBeGreaterThan(0);
+ await db.outbox.add(row);
+ expect(await syncWaitingCount(db)).toBe(0);
+});
+
+it('holds an incomplete cancellation for review before sending a new snapshot',async()=>{
+ const {db,journal,snapshot}=await armed();
+ await db.recordSale({expression:'14',method:'cash'});
+ await cancelLocalUpload(db,snapshot.manifest.id,target,{cancel:async id=>({id,canceled:true})});
+ const latest=await journal.prepare(db,uploadId(2)),remote=new MemoryCloudUpload();
+ const begin=vi.spyOn(remote,'begin');
+ await beginLocalUpload(db,latest,target);
+ const [row]=await db.outbox.toArray();
+ await db.outbox.delete(row.id);
+ const send=()=>uploadWithLocalOutbox(db,journal,latest.manifest.id,target,remote);
+ await expect(send()).rejects.toThrow('complete queued actions');
+ await db.outbox.add(row);
+ await db.cancelledUploads.clear();
+ await expect(send()).rejects.toThrow('Keep a backup');
+ expect(begin).not.toHaveBeenCalled();
+ expect(await db.outbox.toArray()).toEqual([row]);
+});
+
+it('upgrades a v34 cancellation intact and retries a failed archive write without replaying money',async()=>{
+ const {db,journal,snapshot}=await armed();
+ await db.recordSale({expression:'12',method:'cash'});
+ await db.recordSale({expression:'27',method:'cash'});
+ await cancelLocalUpload(db,snapshot.manifest.id,target,{cancel:async id=>({id,canceled:true})});
+ const name='mise-local-outbox-upgrade-'+randomUUID(),legacy=new Dexie(name);
+ const stores=db.tables.filter(table=>table.name!=='cancelledUploads');
+ legacy.version(34).stores(Object.fromEntries(stores.map(table=>[
+  table.name,[table.schema.primKey.src,...table.schema.indexes.map(index=>index.src)].join(','),
+ ])));
+ try{
+  await legacy.open();
+  for(const table of stores)await legacy.table(table.name).bulkPut(await table.toArray());
+ }finally{legacy.close();}
+ const upgraded=new MiseDatabase(name);
+ databases.push(upgraded);
+ await upgraded.open();
+ expect(upgraded.verno).toBe(localSchemaVersion);
+ expect(await upgraded.cancelledUploads.count()).toBe(0);
+ const original=await db.outbox.orderBy('[uploadId+sequence]').toArray();
+ expect(await upgraded.outbox.orderBy('[uploadId+sequence]').toArray()).toEqual(original);
+ expect(await upgraded.cloudState.get('binding')).toEqual(await db.cloudState.get('binding'));
+ const latest=await journal.prepare(upgraded,uploadId(2)),remote=new MemoryCloudUpload();
+ await beginLocalUpload(upgraded,latest,target);
+ let writes=0;
+ upgraded.cancelledUploads.hook('creating',(_key,value)=>{
+  if(value.kind==='change'&&++writes===2)throw new DOMException('Archive is full','QuotaExceededError');
+ });
+ const finish=()=>uploadWithLocalOutbox(upgraded,journal,latest.manifest.id,target,remote);
+ await expect(finish()).rejects.toThrow('Archive is full');
+ expect(await upgraded.cancelledUploads.count()).toBe(1);
+ expect(await upgraded.outbox.orderBy('[uploadId+sequence]').toArray()).toEqual(original);
+ expect((await upgraded.cloudState.get('binding'))?.phase).toBe('uploading');
+ expect(await syncWaitingCount(upgraded)).toBeGreaterThan(0);
+ const accepted=await finish();
+ expect(await finish()).toEqual(accepted);
+ expect(await upgraded.cancelledUploads.count()).toBe(3);
+ expect(await upgraded.outbox.count()).toBe(0);
+ expect(await syncWaitingCount(upgraded)).toBe(0);
+ expect(await upgraded.sales.toArray()).toEqual(await db.sales.toArray());
+});

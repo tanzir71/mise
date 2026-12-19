@@ -345,6 +345,7 @@ it('upgrades an actual schema-29 owner store without changing native financial r
           'nativePaymentValues',
           'nativePaymentWorkingFacts',
           'paymentObservations',
+        'cancelledUploads',
         ].includes(t.name),
     );
   old

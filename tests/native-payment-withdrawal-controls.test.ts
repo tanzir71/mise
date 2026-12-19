@@ -151,7 +151,7 @@ it('an earlier observation cannot contradict the same original outcome in its na
 it('a genuine schema33 journal upgrades without changing any old rows or copy namespace and continues its original SDK delivery once', async () => {
   const f = await h.fixture('counter', false, 'record'),
     name = f.db.name,
-    tables = f.db.tables.filter((t) => t.name !== 'paymentObservations'),
+    tables = f.db.tables.filter((t) => !['cancelledUploads','paymentObservations'].includes(t.name)),
     names = tables.map((t) => t.name),
     saved = await Promise.all(tables.map((t) => t.toArray())),
     schema = Object.fromEntries(
@@ -174,7 +174,8 @@ it('a genuine schema33 journal upgrades without changing any old rows or copy na
   if (index >= 0) h.stores[index] = upgraded;
   else h.stores.push(upgraded);
   await upgraded.open();
-  expect(upgraded.verno).toBe(34);
+  expect(upgraded.verno).toBe(35);
+  expect(await upgraded.cancelledUploads.count()).toBe(0);
   expect(await upgraded.paymentObservations.count()).toBe(0);
   expect(
     await Promise.all(names.map((n) => upgraded.table(n).toArray())),

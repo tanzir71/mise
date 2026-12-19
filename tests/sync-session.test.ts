@@ -10,6 +10,8 @@ import { storedInboxItems } from '../apps/web/src/data/inbox';
 import { selectCloudOperator } from '../apps/web/src/data/operator-state';
 import {
   ensureSyncSession,
+  syncAccountMatches,
+  syncBindingMatches,
   claimSyncSession,
   sessionLease,
   renewSyncSession,
@@ -109,6 +111,18 @@ async function boot() {
     state = await ensureSyncSession(db, input, newInboxId());
   return { db, journal, source, target, input, state };
 }
+it('requires the original account, connection, role and receipt to display a confirmed session', async () => {
+  const {db, state} = await boot();
+  const matches = (userId: string, localScope = scope) =>
+    syncAccountMatches(state, config, localScope, state.authKey, userId);
+  expect(await matches(user)).toBe(true);
+  expect(await matches('00000000-0000-4000-8000-000000000002')).toBe(false);
+  expect(await matches(user, '/other/app/session')).toBe(false);
+  expect(await syncBindingMatches(db, state)).toBe(true);
+  expect(await syncBindingMatches(db, {...state, target:{...state.target,role:'manager'}})).toBe(false);
+  await db.cloudState.update('binding',{receipt:null});
+  expect(await syncBindingMatches(db, state)).toBe(false);
+});
 it('activation preserves the original local shop, upload receipt and portable backup tables', async () => {
   const f = await boot(),
     before = backupToken(await f.db.readBackup()),
