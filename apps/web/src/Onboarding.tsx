@@ -1,3 +1,4 @@
+import { FeatureChoices } from './FeatureChoices';
 import {InterfaceLanguageButton} from './InterfaceLanguageButton';
 import {ui,productLabel,stepText} from './interface-language';
 import { InstallHint } from './InstallHint';
@@ -46,6 +47,7 @@ export function Onboarding({onRestore,onJoin,showInstall=false}:{onRestore?:()=>
     </form>
     {onJoin ? <Button type="button" kind="secondary" onClick={onJoin}>{ui("Join an existing outlet")}</Button> : null}
     {onRestore ? <Button type="button" kind="ghost" onClick={onRestore}>{ui("Restore a backup")}</Button> : null}
+    {step===0 && <FeatureChoices disabled={saving}/>}
     {showInstall ? <InstallHint/> : null}
   </main>;
 }

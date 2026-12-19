@@ -14,6 +14,7 @@ import type { PhoneAuth } from './phone-auth';
 import type { MiseDatabase } from './db';
 import { readNativePaymentState } from './native-payment-state';
 import { readNativePaymentHistoricalFacts } from './native-payment-working-data';
+import { readPaymentObservations } from './payment-observations';
 import { resolveCloudAuthScope } from './cloud-auth-scope';
 
 export type PaymentOutcome = 'applied' | 'withdrawn' | 'unconfirmed';
@@ -83,6 +84,19 @@ export async function historicalPayments(
               : 'unconfirmed',
         );
       }
+    }
+    // Pre-canonical backups preserve terminal observations independently of
+    // the restored working set. Show these even if only a withdrawal remains.
+    const observations = await readPaymentObservations(db);
+    for (const fact of observations?.facts ?? []) {
+      add(
+        fact.invocation,
+        fact.observed.withdrawalReceipt
+          ? 'withdrawn'
+          : fact.observed.nativeReceipt
+            ? 'applied'
+            : 'unconfirmed',
+      );
     }
     for (const entry of await db.nativePaymentActions.toArray()) {
       const row = parseNativePaymentOutbox(entry);

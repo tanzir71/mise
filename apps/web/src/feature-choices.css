@@ -1,0 +1,45 @@
+.feature-choices {
+  margin-block: 16px;
+  width: 100%;
+  max-width: 720px;
+  text-align: start;
+  color: var(--text);
+  border-top: 1px solid var(--border);
+}
+.feature-choices summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding-block: 12px;
+  font-weight: 500;
+}
+.feature-choices fieldset {
+  min-width: 0;
+  padding: 8px 0;
+  margin: 16px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+.feature-choices legend {
+  padding: 0;
+  font-weight: 500;
+}
+.feature-choices label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.feature-choices input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--text);
+  margin: 0;
+}
+.feature-choices small {
+  display: block;
+  font-size: 13px;
+}

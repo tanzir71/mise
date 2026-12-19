@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-19 (device feature choices). Let each installation choose preview flags from setup and owner settings. Resolve dependencies in the picker. Backend access, push permission and provider consent stay separate from interface choices.
+
 - 2026-12-19 (restored payment references). Use the original authenticated operator, outlet and action hash for the lookup. Keep reference registration separate from financial commands, restore authority and the sync cursor. A missing result is inconclusive.
 
 - 2026-12-19 (owner delivery order). Finish all applicable features across phases before hardening and testing. Use the [feature queue](docs/03-roadmap.md#feature-queue) to select work. Keep acceptance and publication separate from implementation so pending hardware, provider or deployment checks do not stall unrelated features. Preserve the existing evidence, default-off previews, end-user configuration and credential guards. Push directly to `main` with workflows and publication stopped.
