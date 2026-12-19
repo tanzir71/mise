@@ -85,7 +85,7 @@ function Row({ check, device }: { check: ServiceCheck; device: string }) {
       </span>
       <div>
         <h3>
-          {check.source === 'calls' ? ui("Missed calls") : check.source === 'staff-group' ? ui("Staff group") : check.name}
+          {check.source === 'calls' ? ui("Missed calls") : check.source === 'staff-group' ? ui("Staff group") : check.source === 'calls' ? ui("Missed calls") : check.name}
           {check.source && check.kind === 'extension' ? ' '+ui('tab') : ''}
         </h3>
         <p>{detail(check, device)}</p>
@@ -277,15 +277,7 @@ function Access({
     </div>
   );
 }
-function OutletChecklist({
-  setup,
-  owner,
-  renew,
-}: {
-  setup: SetupSnapshot;
-  owner: LiveOwner;
-  renew: () => void;
-}) {
+function useOutletHealth(owner: LiveOwner) {
   const [view, setView] = useState(blankServiceView),
     [, tick] = useState(0);
   const monitor = useRef<ReturnType<typeof createServiceMonitor> | null>(null);
@@ -316,7 +308,7 @@ function OutletChecklist({
       document.removeEventListener('visibilitychange', foreground);
     };
   }, [owner]);
-  const { snapshot, message, busy } = view;
+  const { snapshot } = view;
   const refresh = () => void monitor.current?.refresh();
   const board = snapshot
     ? serviceChecklist(
@@ -325,6 +317,42 @@ function OutletChecklist({
         navigator.onLine,
       )
     : null;
+  return { board, view, refresh, monitor };
+}
+
+export function LiveChannels({owner}:{owner:LiveOwner}) {
+  const {board,view,refresh} = useOutletHealth(owner);
+  const devices = board?.checks.filter(c=>!c.source && (c.kind==='extension'||c.kind==='order-phone')) ?? [];
+  return <>
+    {!board ? <p className="live-note" role="status">{view.busy ? ui("Checking access…") :
+      (bangla?'চ্যানেলের অবস্থা দেখা যায়নি। আবার চেষ্টা করুন।':'Channel reports unavailable. Check again.')}</p> : null}
+    {board && !devices.length && <p className="live-note">
+      {bangla?'কোনো দোকানের পিসি বা অর্ডার ফোন যুক্ত নেই।':'No shop PC or order phone paired.'}
+    </p>}
+    {devices.map(device=><section className="live-channel-device" key={device.key}>
+      <div><strong dir="auto">{device.name}</strong><span>{detail(device,device.name)}</span></div>
+      {board?.checks.filter(c=>c.deviceId===device.deviceId&&c.source).map(c=>
+        <div key={c.key}><span dir="auto">{c.source==='staff-group'?ui("Staff group"):c.source==='calls'?ui("Missed calls"):c.name}</span>
+        <span>{stateText[c.state]}</span></div>)}
+    </section>)}
+    <div>
+      <Link to="/start">{ui("Check service")}</Link>
+      <Button kind="ghost" small disabled={!!view.busy} onClick={refresh}>{ui("Check again")}</Button>
+    </div>
+  </>;
+}
+
+function OutletChecklist({
+  setup,
+  owner,
+  renew,
+}: {
+  setup: SetupSnapshot;
+  owner: LiveOwner;
+  renew: () => void;
+}) {
+  const {board, view, refresh, monitor} = useOutletHealth(owner);
+  const { snapshot, message, busy } = view;
   const waiting = board?.checks.some(
     (c) => c.state === 'waiting' || c.state === 'opening',
   );

@@ -1,5 +1,7 @@
 # Live store and every owned outlet
 
+Enable **Live store and outlets** and **Start service and device health** in [device features](feature-choices.md). In the active outlet, **Channels** shows paired shop PCs, order phones and their individual portal or notification reports. **Check again** only reads status. **Check service** opens device setup and repair actions. An outlet selected from the comparison view never borrows another outlet’s reports. Live device timing and revocation checks are deferred.
+
 With the optional [`activityLog` preview](command-audit.md), choose **Last hour → Review activity** to inspect recorded changes. Undo requires a matching current record on the selected device and a fresh Live access check.
 
 The `liveStore` preview adds Live to Today and More, plus an owner-only All outlets page. It defaults off. The installation uses its own backend connection and verified phone sign-in from Sync setup; no extra provider, maintainer account, phone number or credential is needed.

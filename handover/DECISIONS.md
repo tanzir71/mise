@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-19 (device reports and order messages). Live uses the active outlet’s service monitor without sending a start request. Keep phone messages in operator review until a person saves an order. A parcel handoff records an order message with the consignment reference and status, without marking anything delivered or paid.
+
 - 2026-12-19 (complete account transfer). Keep full payment evidence in an authenticated, resumable private backup. The version 1 live uploader cannot represent that history. Restore uses the existing local review and never creates financial approvals or grants a live outlet role.
 
 - 2026-12-19 (device feature choices). Let each installation choose preview flags from setup and owner settings. Resolve dependencies in the picker. Backend access, push permission and provider consent stay separate from interface choices.

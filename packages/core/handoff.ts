@@ -5,12 +5,12 @@ import { publicRecord,publicText,e164Pattern } from './public-shop';
 import { assertHandoffProgress,changeHandoffProgress,newHandoffProgress,type HandoffChoice,type HandoffProgress } from './handoff-progress';
 
 export type HandoffSource = 'credit'|'customer'|'order'|'supplier'|'sale'|'closing'|'shop';
-export type HandoffPurpose = 'reminder'|'receipt'|'quote'|'supplier-order'|'win-back'|'summary'|'shop-link'|'call';
+export type HandoffPurpose = 'reminder'|'receipt'|'quote'|'message'|'supplier-order'|'win-back'|'summary'|'shop-link'|'call';
 export const handoffSourceTables={credit:'creditAccounts',customer:'customers',order:'orders',supplier:'suppliers',sale:'sales',closing:'dayClosings',shop:'outlets'} as const;
 export interface HandoffDraft {source:{kind:HandoffSource;id:string};purpose:HandoffPurpose;text:string;template?:string;target:'whatsapp'|'call'|'share'|'copy';phone?:string;part:number;parts:number}
 export interface HandoffSession {v:1|2;id:string;outletId:string;eventId:string;generation:number;createdAt:number;draft:HandoffDraft;progress:HandoffProgress;sentEventId?:string}
 export type HandoffCompletion = {kind:'credit'}|{kind:'order';revision:number}|{kind:'supplier';supplierName:string;stockItemIds:string[]};
-const purposes:Record<HandoffSource,readonly HandoffPurpose[]>={credit:['reminder','receipt','call'],customer:['win-back','call'],order:['quote','call'],supplier:['supplier-order','call'],sale:['receipt'],closing:['summary'],shop:['shop-link','supplier-order','reminder']};
+const purposes:Record<HandoffSource,readonly HandoffPurpose[]>={credit:['reminder','receipt','call'],customer:['win-back','call'],order:['quote','message','call'],supplier:['supplier-order','call'],sale:['receipt'],closing:['summary'],shop:['shop-link','supplier-order','reminder']};
 const idPattern=/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/;
 const validId=(value:unknown):value is string=>typeof value==='string'&&idPattern.test(value);
 const positive=(value:unknown):value is number=>Number.isSafeInteger(value)&&(value as number)>0;

@@ -1,4 +1,4 @@
-import {ui,stockIssueText} from './interface-language';
+import {ui,stockIssueText,bangla} from './interface-language';
 import { useEffect, useMemo, useRef, useState, useCallback, memo } from 'react';
 import { Button, Card } from '@mise/ui/primitives.tsx';
 import { Modal } from '@mise/ui/Modal.tsx';
@@ -657,7 +657,7 @@ export function StaffStockScreen({
           kind="secondary"
           onClick={() =>
             void copy(
-              'Please review stock at ' +
+              bangla ? outlet + ' শাখার মজুত দেখুন। এই স্ক্রিন থেকে পরিমাণ বদল নিশ্চিত করা যায়নি। পণ্য, পরিমাণ ও সময় আমি নিজে জানাব।' : 'Please review stock at ' +
                 outlet +
                 '. This screen cannot confirm a quantity change. I will report the physical item, amount and time by hand.',
             )

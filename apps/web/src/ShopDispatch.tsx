@@ -11,6 +11,7 @@ import {
   buyerHistory,
   isCod,
   orderRequest,
+  parcelMessage,
   shopOrderCsv,
   shopStages,
   shopStage,
@@ -21,6 +22,7 @@ import { errorText } from './khata-data';
 import { db } from './data/db';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { BookParcels, downloadOrderFile } from './BookParcels';
+import type { Shipment } from '@mise/core/parcels';
 import { readParcels } from './data/parcels';
 import { TrackingImport } from './TrackingImport';
 import './shop-dispatch.css';
@@ -46,19 +48,22 @@ function historyLabel(history: ReturnType<ReturnType<typeof buyerHistory>>) {
   if (!history.prior) return history.total + ' delivered · no returns';
   return history.prior + ' returns in ' + history.total + ' deliveries';
 }
-type Batch = { kind: 'call' | 'confirm' | 'advance'; queue: Order[] };
+type Batch = { kind: 'call' | 'confirm' | 'advance' | 'tracking'; queue: Order[] };
 function Contact({
   batch,
+  shipment,
   setup,
   done,
   close,
 }: {
   batch: Batch;
+  shipment?: Shipment;
   setup: SetupSnapshot;
   done: () => void;
   close: () => void;
 }) {
   const order = batch.queue[0],
+    tracking = batch.kind === 'tracking',
     call = batch.kind === 'call',
     advance = batch.kind === 'advance';
   const [sum, setSum] = useState(
@@ -72,7 +77,11 @@ function Contact({
   let text = '',
     error = '';
   try {
-    if (call)
+    if (tracking) {
+      if (!shipment) throw Error(ui("Review the current parcel before sharing."));
+      text = parcelMessage(order,shipment,setup);
+    }
+    else if (call)
       text = order.customer.phone || 'Spoke with the customer in person.';
     else if (review)
       text = orderRequest(
@@ -88,7 +97,7 @@ function Contact({
       open
       variant="sheet"
       title={
-        (call
+        (tracking ? ui("Share tracking") : call
           ? ui("Call customer")
           : advance
             ? ui("Ask for an advance")
@@ -107,7 +116,7 @@ function Contact({
             : ''}
         </p>
         <p>
-          {call
+          {tracking ? ui("Check the parcel number and status before sharing with the buyer.") : call
             ? ui("Confirm the items, price and delivery address with the buyer.")
             : ui("Sending a request leaves the order unconfirmed and the payment unchanged.")}
         </p>
@@ -155,7 +164,7 @@ function Contact({
           <HandOff
             draft={{
               source: { kind: 'order', id: order.id },
-              purpose: call ? 'call' : 'quote',
+              purpose: call ? 'call' : tracking ? 'message' : 'quote',
               target: order.customer.phone
                 ? call
                   ? 'call'
@@ -358,7 +367,7 @@ export default function ShopDispatch({
     setError('');
     if (
       !queue.length ||
-      queue.some((o) => kind !== 'call' && o.total === null)
+      queue.some((o) => kind !== 'call' && kind !== 'tracking' && o.total === null)
     ) {
       setError(ui("Price each order before sharing a request."));
       return;
@@ -371,8 +380,7 @@ export default function ShopDispatch({
     setChecked((ids) => ids.filter((id) => id !== first.id));
     setBatch(rest.length ? { ...batch, queue: rest } : null);
     setNotice(
-      first.number +
-        ' · Contact logged. Check the customer’s reply before confirming.',
+      first.number + ' · ' + (batch.kind==='tracking' ? ui("Tracking handoff saved.") : ui("Contact logged. Check the customer’s reply before confirming.")),
     );
   }
   const canAdvance = (o: Order) =>
@@ -446,6 +454,9 @@ export default function ShopDispatch({
       );
     return (
       <>
+        {shipments?.has(o.id) && stage !== 'ship' && <Button small kind="secondary" onClick={() => contact('tracking', [o])}>
+          {ui("Share tracking")}
+        </Button>}
         {eligible(o) && (
           <Button small onClick={() => setBooking([o])}>
             {icon('package')}{ui("Ship parcel")}
@@ -805,6 +816,7 @@ export default function ShopDispatch({
           <Contact
             key={preview.id}
             batch={batch}
+            shipment={shipments?.get(preview.id)}
             setup={setup}
             done={finished}
             close={() => setBatch(null)}

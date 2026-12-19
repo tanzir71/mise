@@ -21,7 +21,7 @@ export function completeHandoffCommand(state:HandoffSession,value:HandoffComplet
  }else if(source.kind==='order'){
   const input=publicRecord(value,['kind','revision']);if(input.kind!=='order'||!Number.isSafeInteger(input.revision)||(input.revision as number)<1||!context.order||context.order.id!==source.id)throw new Error('Review the order before marking its message sent.');
   if(context.currentOrderRevision&&(input.revision as number)>context.order.revision)throw new Error('Keep a real observed order revision.');
-  const c=recordOrderCommunicationCommand(context.order,{purpose:purpose as 'quote'|'call',text,channel:purpose==='call'?'call':channel},context.setup,context.currentOrderRevision?context.order.revision:input.revision as number,at,kind=>newId(kind==='communication'?'record':'event'));
+  const c=recordOrderCommunicationCommand(context.order,{purpose:purpose as 'quote'|'message'|'call',text,channel:purpose==='call'?'call':channel},context.setup,context.currentOrderRevision?context.order.revision:input.revision as number,at,kind=>newId(kind==='communication'?'record':'event'));
   result.order=c.order;result.communication=c.communication;result.events.push(c.event);
  }else if((source.kind==='supplier'||source.kind==='shop')&&purpose==='supplier-order'){
   const input=publicRecord(value,['kind','supplierName','stockItemIds']);if(input.kind!=='supplier'||typeof input.supplierName!=='string'||!Array.isArray(input.stockItemIds)||input.stockItemIds.some(id=>typeof id!=='string'))throw new Error('Review the supplier draft before marking it sent.');

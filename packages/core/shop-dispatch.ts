@@ -1,3 +1,4 @@
+import type { Shipment } from './parcels';
 import { formatMoney, parseMoney } from './money';
 import { normalisePhone } from './phone';
 import type { Order, OrderStatus, SetupSnapshot } from './models';
@@ -163,6 +164,26 @@ export function orderRequest(
     .filter(Boolean)
     .join('\n\n');
 }
+const parcelStatus = {
+  booked: ['Booked with courier', 'কুরিয়ারে বুক করা হয়েছে'],
+  transit: ['With courier', 'কুরিয়ারের কাছে আছে'],
+  delivered: ['Delivered', 'ডেলিভারি হয়েছে'],
+  returning: ['Returning', 'ফেরত আসছে'],
+  returned: ['Returned', 'ফেরত এসেছে'],
+} as const;
+
+export function parcelMessage(order: Order, shipment: Shipment, setup: SetupSnapshot) {
+  const stage = shopStage(order);
+  if (!stage || !(stage in parcelStatus) || order.outletId !== setup.outlet.id)
+    throw Error('Review the current parcel before sharing.');
+  const [en,bn] = parcelStatus[stage as keyof typeof parcelStatus];
+  const courier = shipment.carrier+' · '+shipment.tracking;
+  return [
+    setup.business.languages.includes('bn') && 'অর্ডার '+order.number+' · '+bn+'।\nপার্সেল নম্বর · '+courier,
+    setup.business.languages.includes('en') && 'Order '+order.number+' · '+en+'.\nTracking reference · '+courier,
+  ].filter(Boolean).join('\n\n');
+}
+
 export function shopOrderCsv(
   records: Order[],
   outlet: string,

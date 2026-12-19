@@ -6,8 +6,8 @@ A paired phone can send a selected alert to the shop’s private receiver after 
 
 | Alert | What the operator can do |
 | --- | --- |
-| Missed call | Open **Call back**, check the caller in the phone app and mark the task fixed after calling. |
-| WhatsApp or WhatsApp Business | Read or copy the message. A likely order is labelled **Review WhatsApp order**. Check quantities and enter the order manually. |
+| Missed call | Open **Call back**. A recognized phone number has **Call** and **Copy number** actions. Check the number against the original alert before calling. Mark the task fixed afterwards. |
+| WhatsApp or WhatsApp Business | Read or copy the message. A likely order is labelled **Review WhatsApp order**. Choose **Review as order** to open the original text in paste review. Check quantities and prices before saving. The operator can still enter the order by hand. The original task stays separate until marked fixed. |
 | Incoming bKash or Nagad payment in Bangladesh | Open **Review payment source**, compare the original message with recorded receipts and confirm a match only after checking it. Undo reverses the link. |
 | Unclear wallet alert, unsupported market or conflicting transfer reference | Open **Check wallet alert by hand** and verify the transfer in the wallet. |
 
