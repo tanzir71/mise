@@ -1,3 +1,4 @@
+import { OwnerArchive } from './OwnerArchive';
 import {ui,productLabel} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -354,6 +355,8 @@ export function CloudJoin({
             </p>
           )}
         </Card>
+        {config && manager && !editing && !active && auth.phase==='signed-in' &&
+          <OwnerArchive key={manager.key+auth.userId} config={config} auth={manager} disabled={!canRead}/>}
         <Card className="onboarding-card app-panel cloud-review">
           <h2>
             {active

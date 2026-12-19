@@ -12,6 +12,7 @@ All notable changes are documented here. Milestone completion is recorded after 
 
 ### Added
 
+- Move a shop with payment history through a private account backup. Resume interrupted transfers and review the complete file before restoring to an empty device.
 - Choose optional features in setup or owner settings. Bangla guidance now covers payment, stock, account and sync reviews.
 - Read public link guidance in English or Bangla. Review restored payment actions against the connected shop and link matching references without resending payments.
 - [Bangla installation guidance](docs/interface-language.md#installation-guidance) numbers the browser steps, separates the setup buttons and distinguishes a request from a confirmed installation.

@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-19 (complete account transfer). Keep full payment evidence in an authenticated, resumable private backup. The version 1 live uploader cannot represent that history. Restore uses the existing local review and never creates financial approvals or grants a live outlet role.
+
 - 2026-12-19 (device feature choices). Let each installation choose preview flags from setup and owner settings. Resolve dependencies in the picker. Backend access, push permission and provider consent stay separate from interface choices.
 
 - 2026-12-19 (restored payment references). Use the original authenticated operator, outlet and action hash for the lookup. Keep reference registration separate from financial commands, restore authority and the sync cursor. A missing result is inconclusive.

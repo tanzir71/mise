@@ -1,3 +1,4 @@
+import { OwnerArchive } from './OwnerArchive';
 import {ui,productLabel} from './interface-language';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -279,6 +280,8 @@ export function CloudSetup({
             </p>
           )}
         </Card>
+        {syncEnabled && config && manager && !editing && auth.phase==='signed-in' && setup.owner.role==='owner' && operator && !operator.state && (!binding || binding.phase==='cancelled') &&
+          <OwnerArchive key={manager.key+auth.userId+setup.business.id+setup.owner.id} config={config} auth={manager} setup={setup} disabled={!online||saving}/>}
         {binding?.version === 2 ? (
           <Card className="app-panel cloud-review">
             <h2>{ui("This device has joined the outlet")}</h2>
@@ -316,6 +319,9 @@ export function CloudSetup({
   );
 }
 function UploadReview({ setup }: { setup: SetupSnapshot }) {
+  const hasHistory = useLiveQuery(async () => !!(await db.payments.count() ||
+    await db.nativePaymentState.count() || await db.nativePaymentActions.count() ||
+    await db.paymentOriginalBases.count() || await db.paymentObservations.count()));
   const [value, setValue] = useState<LocalUploadReview | null>(null),
     [error, setError] = useState(''),
     [readError, setReadError] = useState(false),
@@ -379,6 +385,11 @@ function UploadReview({ setup }: { setup: SetupSnapshot }) {
       }
     }
   }
+  if (hasHistory && value?.phase==='review') return <Card className="app-panel cloud-review">
+    <h2>{ui("Transfer payment history")}</h2>
+    <p>{ui("Sign in and use Private shop backups to move all payment evidence. Live sync needs the original outlet. Keep your JSON backup too.")}</p>
+    <Link to="/settings/exports">{ui("Download a complete backup")}</Link>
+  </Card>;
   const review = value?.snapshot,
     bound = value?.phase === 'uploading' || value?.phase === 'ready';
   const status =

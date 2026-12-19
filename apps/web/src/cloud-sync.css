@@ -177,3 +177,10 @@
 .native-payment-queue ol { display: grid; gap: 16px; padding-left: 24px; margin: 0; }
 .native-payment-queue li > * { display: block; overflow-wrap: anywhere; }
 .native-payment-queue strong { font-weight: 500; }
+
+.archive-panel section, .archive-panel details { border-top: 1px solid var(--border); padding-top: 16px; }
+.archive-panel section { display: grid; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.archive-panel summary { cursor: pointer; min-height: 36px; }
+.archive-panel label { display: block; line-height: 24px; }
+.archive-panel input[type="file"] { display: block; max-width: 100%; margin-block: 8px; }
+.archive-panel input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--text); vertical-align: middle; }

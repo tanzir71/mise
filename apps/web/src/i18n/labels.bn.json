@@ -4871,5 +4871,7 @@
   "Review the selected current values before choosing an outcome.": "সিদ্ধান্ত নেওয়ার আগে নির্বাচিত বর্তমান মানগুলো দেখুন।",
   "Keep the original acknowledged review evidence.": "মূল পর্যালোচনার স্বীকৃত প্রমাণটি রেখে দিন।",
   "Keep the complete local payment backup. Native payment sync is not enabled yet.": "পেমেন্টের সম্পূর্ণ স্থানীয় ব্যাকআপ রাখুন। এই পেমেন্টের সিঙ্ক এখনও চালু নেই।",
-  "The original saved source was changed, sorted or archived. Open its current review.": "মূল উৎসটি বদলেছে, বাছাই করা হয়েছে বা সরিয়ে রাখা হয়েছে। বর্তমান পর্যালোচনা খুলুন।"
+  "The original saved source was changed, sorted or archived. Open its current review.": "মূল উৎসটি বদলেছে, বাছাই করা হয়েছে বা সরিয়ে রাখা হয়েছে। বর্তমান পর্যালোচনা খুলুন।",
+  "Transfer payment history": "পেমেন্টের ইতিহাস স্থানান্তর",
+  "Sign in and use Private shop backups to move all payment evidence. Live sync needs the original outlet. Keep your JSON backup too.": "সাইন ইন করে দোকানের ব্যক্তিগত ব্যাকআপ থেকে পেমেন্টের সব প্রমাণ স্থানান্তর করুন। লাইভ সিঙ্কের জন্য মূল শাখা লাগবে। JSON ব্যাকআপও রাখুন।"
 }

@@ -189,6 +189,9 @@ export function CloudSyncControls({
   online: boolean;
 }) {
   const navigate=useNavigate(),paymentTextEnabled=usePaymentTextEnabled();
+  const hasHistory = useLiveQuery(async () => !!(await db.payments.count() ||
+    await db.nativePaymentState.count() || await db.nativePaymentActions.count() ||
+    await db.paymentOriginalBases.count() || await db.paymentObservations.count()));
   const view = useSyncView(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -202,6 +205,7 @@ export function CloudSyncControls({
     };
   }, []);
   const state = view?.state,
+    transferOnly = hasHistory && !state && (!view?.binding || view.binding.phase==='cancelled'),
     needsRebind =
       !!state && state.operatorRevision !== view?.operator?.revision,
     label = syncSessionLabel(state ?? null, online, view?.unsent ?? 0),
@@ -270,7 +274,7 @@ export function CloudSyncControls({
         <p>
           {view?.binding?.phase === 'uploading'
             ? ui("Resume the original upload after checking your phone sign-in.")
-            : ui("Prepare the record review above, then verify your phone to turn on sync.")}
+            : transferOnly ? ui("Sign in and use Private shop backups to move all payment evidence. Live sync needs the original outlet. Keep your JSON backup too.") : ui("Prepare the record review above, then verify your phone to turn on sync.")}
         </p>
       ) : state.problem === 'auth' ? (
         <p>
@@ -296,7 +300,7 @@ export function CloudSyncControls({
         {state&&view?.hasClosingReview?<ClosingActionReview setup={setup} config={config} auth={auth} online={online}/>:null}
         {view?.binding&&view.canRecover&&state?.problem==='review'?<Button kind="secondary" disabled={busy} onClick={()=>navigate('/settings/recovery')}>{ui("Review outlet access")}</Button>:null}
         {view?.binding?.version===1&&view.binding.phase==='ready'&&!view.canRecover&&(state?.problem==='review'||state?.problem==='auth'||needsRebind)?<Button kind="secondary" disabled={busy} onClick={()=>navigate('/settings/owner-recovery')}>{ui("Review original connection")}</Button>:null}
-        {!state || state.problem === 'auth' || needsRebind ? (
+        {transferOnly ? null : !state || state.problem === 'auth' || needsRebind ? (
           <Button
             disabled={busy || !online || !verified || !config}
             onClick={() => void start()}
