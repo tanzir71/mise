@@ -1,3 +1,4 @@
+import {shopDate} from './shop-dates';
 import { visitorLanguage } from './VisitorMessage';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {useLocation} from 'react-router-dom';
@@ -14,7 +15,7 @@ export function CustomerKhataView(){
  const route=useLocation(),[language,setLanguage]=useState(visitorLanguage),[view,setView]=useState<KhataView|null>(null),[entries,setEntries]=useState<KhataEntry[]>([]),[original,setOriginal]=useState<KhataOriginal|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[manual,setManual]=useState(''),[draft,setDraft]=useState<{kind:'more-time'|'question';entryId:string|null;message:string}|null>(null),[wallet,setWallet]=useState<{id:string;phone:string;url:string;name:string}|null>(null),[updateReady,applyUpdate]=useAppUpdate();
  const session=useRef<CustomerKhataSession|null>(null),active=useRef(true),working=useRef(false),expanded=useRef(false),next=useRef<number|null>(null),reload=useRef<()=>Promise<void>>(async()=>{}),field=useRef<HTMLTextAreaElement>(null),[storageReady,setStorageReady]=useState(true),[connected,setConnected]=useState(false);
  const viewVersion=useRef(0);
- const w=words[language],date=(at:number,zone:string)=>new Intl.DateTimeFormat(language==='bn'?'bn-BD':'en-GB',{timeZone:zone,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(at),money=(n:number,c:string)=>formatMoney(n,c);
+ const w=words[language],date=(at:number,zone:string)=>shopDate(at,zone,language,'customer'),money=(n:number,c:string)=>formatMoney(n,c);
  useEffect(()=>{active.current=true;let live=true,reader:CustomerKhataSession|null=null,reading=false,retryAt=0;expanded.current=false;
   // Keep validating the link even when the customer has expanded older pages.
   // Reuse the tail only while this is still the same first page and account.

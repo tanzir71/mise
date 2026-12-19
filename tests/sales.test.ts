@@ -61,3 +61,12 @@ test('receipts include an existing HTTPS shop link only, and do not promise cust
   shop.outlet.shopLink = 'javascript:alert(1)';
   expect(receiptText(recordSaleCommand(cash, { ...context, setup: shop }).sale)).not.toContain('javascript:');
 });
+
+test('a long history still includes both ends of a 25-hour local sales day', () => {
+  const sale = recordSaleCommand(cash,context,1000).sale;
+  const start = Date.UTC(2026,10,1,4);
+  const end = start + 25*3600000;
+  const dates = [start-1,start,end-1,end];
+  const sales = [...Array.from({length:10000},(_,i)=>({...sale,createdAt:i})), ...dates.map(createdAt=>({...sale,createdAt}))];
+  expect(dailySales(sales,'America/New_York',end-1).map(s=>s.createdAt)).toEqual([start,end-1]);
+});

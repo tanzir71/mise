@@ -5030,5 +5030,7 @@
   "Several receipts match. Check the original reference and time or ask a person.": "একাধিক রসিদ মিলেছে। মূল রেফারেন্স ও সময় মিলিয়ে দেখুন অথবা কারও সহায়তা নিন।",
   "Review the original dispatch and its stock movements.": "পণ্য পাঠানোর মূল তথ্য ও স্টকের পরিবর্তন মিলিয়ে দেখুন।",
   "Use the booking, payout or return review for this record.": "এই রেকর্ডের জন্য বুকিং, পাওনা বা ফেরত পর্যালোচনা খুলুন।",
-  "Reopen the reviewed item in Money to reverse a return.": "ফেরত বাতিল করতে টাকা বিভাগে পণ্যটি আবার খুলুন।"
+  "Reopen the reviewed item in Money to reverse a return.": "ফেরত বাতিল করতে টাকা বিভাগে পণ্যটি আবার খুলুন।",
+  "Show more items": "আরও পণ্য দেখুন",
+  "Image preview unavailable. You can enter the details by hand.": "ছবির প্রিভিউ দেখা যাচ্ছে না। আপনি নিজে তথ্য লিখতে পারেন।"
 }

@@ -2,3 +2,6 @@
 .customer-order-lines li p{white-space:pre-wrap;overflow-wrap:anywhere}
 .customer-order-delay{margin:16px 0;padding:16px 0 16px 16px;border-left:2px solid var(--accent-strong);color:var(--accent-strong)}
 .customer-order-delay p{margin:8px 0 0}
+.customer-view :is(.customer-language button,.button):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.customer-view :is(.customer-view-header,.customer-view-check) { flex-wrap: wrap; }
+.customer-view :is(.customer-order-lines,.customer-view-header) { overflow-wrap: anywhere; }

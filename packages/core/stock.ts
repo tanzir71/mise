@@ -77,7 +77,24 @@ export function stockBatchCommand(inputs:StockAdjustment[],context:StockWriteCon
   return result;
 }
 export function canUndoStockMove(record:StockMove,moves:StockMove[],at = Date.now()):boolean {
-  return !record.undoOf && at >= record.createdAt && at-record.createdAt <= 86400000 && !moves.some(move => move.undoOf === record.id) && !activeStockMoves(moves).some(move => move.stockItemId === record.stockItemId && move.reason === 'count' && move.revision > record.revision);
+  return stockUndoIndex(moves).canUndo(record,at);
+}
+/** Build once for an entire history view. Writes always check fresh moves. */
+export function stockUndoIndex(moves: StockMove[]) {
+  const reversed = new Set(moves.map(move => move.undoOf).filter(Boolean));
+  const lastCount = new Map<string,number>();
+  for (const move of moves) {
+    if (!move.undoOf && !reversed.has(move.id) && move.reason === 'count') {
+      lastCount.set(move.stockItemId,Math.max(lastCount.get(move.stockItemId) ?? 0,move.revision));
+    }
+  }
+  return {
+    reversed,
+    canUndo(record: StockMove, at: number) {
+      return !record.undoOf && !reversed.has(record.id) && at >= record.createdAt &&
+        at-record.createdAt <= 86400000 && (lastCount.get(record.stockItemId) ?? 0) <= record.revision;
+    },
+  };
 }
 export function undoStockMoveCommand(record:StockMove,revision:number,context:StockWriteContext,at = Date.now(),newId:StockIds=()=>ulid(at)):StockChange {
   const before = context.items.find(item => item.id === record.stockItemId), original = context.moves.find(move => move.id === record.id);

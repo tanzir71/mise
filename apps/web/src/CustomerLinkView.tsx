@@ -1,3 +1,4 @@
+import {shopDate} from './shop-dates';
 import { VisitorMessage, visitorLanguage } from './VisitorMessage';
 import { lazy,Suspense,useEffect, useMemo, useRef, useState,type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -396,14 +397,7 @@ function LegacyCustomerLinkView() {
   }, [key, decoded]);
   const publicShop = data ? contact(data.shop.url) : null;
   const when = (at: number, timezone: string) =>
-    new Intl.DateTimeFormat(language === 'bn' ? 'bn-BD' : 'en-GB', {
-      timeZone: timezone,
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(at);
+    shopDate(at, timezone, language, 'customer');
   const money = (amount: number, currency: string) => (
     <span className="customer-money">{formatMoney(amount, currency)}</span>
   );

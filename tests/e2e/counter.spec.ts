@@ -113,3 +113,31 @@ for (const width of [360,390,768,1024,1440]) test(`counter fits ${width}px`, asy
   expect((await page.locator('.counter-cash').boundingBox())!.height).toBeGreaterThanOrEqual(44);
   if ([390,1440].includes(width)) { const result=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze(); expect(result.violations).toEqual([]); }
 });
+
+test('keyboard paging and Bangla product search work in the small counter picker', async ({page}) => {
+  await start(page,1440);
+  await page.locator('.app-sidebar a[href$="/catalogue"]').click();
+  await page.getByRole('button',{name:'Paste a list',exact:true}).click();
+  const paste = page.getByRole('dialog',{name:'Add many at once',exact:true});
+  const names = Array.from({length:81},(_,i) => 'চা ' + String(i).padStart(2,'0'));
+  await paste.getByRole('textbox',{name:'Paste a list',exact:true}).fill(names.map(name=>name+', 10').join('\n'));
+  await paste.getByRole('button',{name:'Preview',exact:true}).click();
+  await paste.getByRole('button',{name:'Add 81 items',exact:true}).click();
+  await expect(paste).not.toBeVisible();
+  await page.locator('.app-sidebar a[href$="/counter"]').click();
+  await page.setViewportSize({width:360,height:740});
+  await page.getByLabel('Calculation',{exact:true}).fill('10');
+  await page.getByRole('button',{name:'Name items (optional)',exact:true}).click();
+  const picker = page.getByRole('dialog',{name:'Name items (optional)',exact:true});
+  await picker.getByRole('searchbox').fill('চা');
+  const rows = picker.locator('[data-item-row]');
+  await expect(rows).toHaveCount(80);
+  await picker.getByRole('button',{name:/^Show more items/}).press('Enter');
+  await expect(rows.nth(80)).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(rows.nth(80)).toHaveAttribute('aria-pressed','true');
+  await picker.getByRole('searchbox').fill('চা 80');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('চা 80');
+  expect(await picker.evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(360);
+});

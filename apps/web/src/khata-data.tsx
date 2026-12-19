@@ -1,3 +1,4 @@
+import {shopDate} from './shop-dates';
 import {ui,bangla,operationIssueText} from './interface-language';
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -27,7 +28,7 @@ export function useKhata(setup: SetupSnapshot) {
 }
 export const displayName = (customer: {name:string;nickname:string}) => customer.nickname || customer.name;
 export const errorText = (error: unknown) => error instanceof Error ? operationIssueText(error.message) : ui("Could not save. Keep this browser’s data and try again.");
-export function khataDate(at: number, setup: SetupSnapshot, time = false) { return new Intl.DateTimeFormat(bangla?'bn-BD':'en-GB',{timeZone:setup.outlet.timezone,dateStyle:'medium',...(time ? {timeStyle:'short' as const} : {})}).format(at); }
+export function khataDate(at: number, setup: SetupSnapshot, time = false) { return shopDate(at,setup.outlet.timezone,bangla?'bn':'en',time?'time':'date'); }
 export {Avatar} from '@mise/ui/Avatar.tsx';
 export function CreditMeter({account,balance}: {account:CreditAccount;balance:number}) {
   return <div className={`credit-meter${balance > account.limit ? ' over-limit' : ''}`} role="meter" aria-label={ui("Credit used")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(account.limit ? Math.min(100,Math.max(0,balance/account.limit*100)) : balance > 0 ? 100 : 0)} aria-valuetext={bangla?`${formatMoney(balance,account.currency)} বাকি, সীমা ${formatMoney(account.limit,account.currency)}`:`${formatMoney(balance,account.currency)} due; limit ${formatMoney(account.limit,account.currency)}`}><span style={{width:`${account.limit ? Math.min(100,Math.max(0,balance/account.limit*100)) : balance > 0 ? 100 : 0}%`}} /></div>;

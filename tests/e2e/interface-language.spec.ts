@@ -1843,3 +1843,36 @@ test('reads changelog highlights offline in both languages and keeps the complet
   ).toBeVisible();
   await expect(archive).toBeHidden();
 });
+
+test('English opens without parsing Bangla labels and the first offline switch uses the cached file', async ({ page, context }) => {
+  await page.goto('app/?flags=banglaUi');
+  const language = button(page, 'বাংলায় দেখুন');
+  await expect(language).toBeVisible();
+  const loaded = () => page.evaluate(() => performance.getEntriesByType('resource')
+    .filter(entry => entry.name.includes('/assets/labels.bn-')).length);
+  expect(await loaded()).toBe(0);
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await language.click();
+  await expect(page.getByRole('heading', {name:'শুরু করুন',exact:true})).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang','bn');
+  expect(await loaded()).toBe(1);
+});
+
+test('a missing Bangla file leaves setup usable and preserves the choice for retry', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({baseURL,serviceWorkers:'block'});
+  try {
+    const page = await context.newPage();
+    await page.goto('app/?flags=banglaUi');
+    const language = button(page,'বাংলায় দেখুন');
+    await expect(language).toBeVisible();
+    const asset = '**/assets/labels.bn-*.json';
+    await page.route(asset,route=>route.abort());
+    await Promise.all([page.waitForEvent('requestfailed',r=>r.url().includes('/assets/labels.bn-')),language.click()]);
+    await expect(page.getByRole('heading',{name:'Getting started',exact:true})).toBeVisible();
+    await page.unroute(asset);
+    await page.reload();
+    await expect(page.getByRole('heading',{name:'শুরু করুন',exact:true})).toBeVisible();
+  } finally { await context.close(); }
+});

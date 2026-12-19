@@ -3,3 +3,10 @@
 .customer-khata-actions>.button{padding:8px 10px;font-size:12px;line-height:16px;gap:6px}
 
 .customer-khata-wallet{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px;border-radius:12px;background:var(--bg)}.customer-khata-wallet>p{flex:1 1 180px;font-size:12px;line-height:18px}.customer-khata-wallet>.button{font-size:12px;line-height:16px;padding:8px}.customer-khata-wallet>.button:last-child{margin-left:auto}
+.customer-khata-entry > span { min-width: 0; overflow-wrap: anywhere; }
+.customer-khata-entry:lang(bn) :is(strong,small) { line-height: 1.6; }
+@media (max-width: 480px) {
+  .customer-khata-entry { flex-wrap: wrap; gap: 8px; }
+  .customer-khata-entry > span:nth-child(2) { flex-basis: 112px; }
+  .customer-khata-entry > span:last-child { white-space: normal; margin-inline-start: auto; }
+}

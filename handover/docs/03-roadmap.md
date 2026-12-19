@@ -2,18 +2,18 @@
 
 ## Current delivery plan
 
-**Next up · [Block 2 of hardening](10-hardening.md#h04).** The feature pass and first hardening block are complete in source. Follow hardening with [integrated testing](06-release-process.md#testing). Publication stays on hold. This order supersedes instructions to test, release or wait for sign-off at each milestone.
+**Next up · [Integrated testing](06-release-process.md#testing).** The feature pass and both hardening blocks are complete in source. Start with interrupted writes, payment receipts and recovery on two devices. Publication stays on hold. This order supersedes instructions to test, release or wait for sign-off at each milestone.
 
 The numbered checkboxes below record acceptance. On 19 December, 28 of 49 were checked. Of the other 21, 20 have implementation paths in source and await verification. M66 is conditional. The [feature handover](../../docs/feature-status.md) lists the entry points, dependencies and payment transfer limits.
 
 ### Hardening schedule
 
-The [six GitHub milestones](https://github.com/tanzir71/mise/milestones) share a **48-hour budget**. See the [Block 1 work log](../../docs/hardening-block-1.md) for H01–H03. [H04 and H05](../../docs/hardening-block-2.md) are complete in source. Continue with [H06](10-hardening.md#h06).
+The [six GitHub milestones](https://github.com/tanzir71/mise/milestones) share a **48-hour budget**. The [Block 1](../../docs/hardening-block-1.md) and [Block 2](../../docs/hardening-block-2.md) work logs record the changes, local evidence and remaining checks for H01–H06.
 
 | Block | Allocation | Checkpoint |
 | --- | --- | --- |
 | [1 · Hours 0–24](10-hardening.md#h01) | Access and privacy 6 h · Offline data and backups 6 h · Sync and payments 12 h | [Checkpoint recorded](../../docs/hardening-block-1.md#block-1-checkpoint) |
-| [2 · Hours 24–48](10-hardening.md#h04) | Devices and services 7 h · Commerce and operators 5 h · Performance and accessibility 8 h · Shared reserve 4 h | Record remaining work before moving to integrated testing. |
+| [2 · Hours 24–48](10-hardening.md#h04) | Devices and services 7 h · Commerce and operators 5 h · Performance and accessibility 8 h · Shared reserve 4 h | [Checkpoint recorded](../../docs/hardening-block-2.md#block-2-checkpoint) |
 
 ### Feature queue
 
@@ -33,7 +33,7 @@ The [six GitHub milestones](https://github.com/tanzir71/mise/milestones) share a
 
 ### After the feature queue
 
-1. **Harden the complete product.** Follow [H01–H06](10-hardening.md#schedule). Track source changes separately from the original acceptance checkboxes.
+1. **Hardening complete in source.** [H01–H06](10-hardening.md#schedule) have separate work logs. The original checkboxes still track product acceptance.
 2. **Test the integrated product.** Add missing coverage, run the [verification checklist](06-release-process.md#testing), fix failures and repeat affected checks. Record results per milestone. Keep unavailable hardware and hosted checks explicitly pending.
 3. **Release only when enabled.** Keep GitHub Actions, Pages, hosted deployments, device publication and releases stopped. Finishing a stage never enables them automatically.
 

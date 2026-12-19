@@ -5,3 +5,7 @@
 .counter-cash:disabled{opacity:.45}
 
 @media(max-width:1023px){.counter-heading{margin:0}.counter-heading>p{display:none}.counter-heading>h1{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
+.counter-item-list { scroll-padding-block: 8px; overscroll-behavior: contain; }
+.counter-item-list > button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.counter-item-list > button { overflow-wrap: anywhere; white-space: normal; }
+.counter-item-list > button:lang(bn) { line-height: 1.6; }

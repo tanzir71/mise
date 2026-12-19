@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { parseMoney, moneyInputValue } from '../packages/core/money';
-import { saveItemCommand, itemAvailabilityCommand, deleteItemCommand, orderableItems, parseCataloguePaste, searchItems } from '../packages/core/catalogue';
+import { catalogueGroups, saveItemCommand, itemAvailabilityCommand, deleteItemCommand, orderableItems, parseCataloguePaste, searchItems } from '../packages/core/catalogue';
 import type { Item } from '../packages/core/models';
 
 test.each([
@@ -43,4 +43,21 @@ test('200-item name/local-name search stays below 50ms and excludes unavailable 
   expect(elapsed).toBeLessThan(50); expect(result).toHaveLength(1);
   expect(searchItems(items, 'চা')[0].id).toBe('item-125');
   expect(orderableItems(items)).toHaveLength(199);
+});
+
+test('large catalogues keep category and item order, with full-list Bangla search before paging', () => {
+  const input = { name:'Tea', nameLocal:'', price:2000, unit:'pc', category:'Drinks', available:true, oftenBought:false };
+  const seed = saveItemCommand(input, {outletId:'shop',actorId:'owner',categories:[]},null,1000);
+  const categories = Array.from({length:100},(_,i) => ({...seed.category!,id:String(i),sort:i})).reverse();
+  const items = Array.from({length:10000},(_,i) => ({
+    ...seed.item, id:String(i), categoryId:String(i%100), nameLocal:i===9999?'বিশেষ চা':'',
+  }));
+  const first = catalogueGroups(categories,items,80);
+  expect(first).toHaveLength(1);
+  expect(first[0].items).toEqual(items.filter(i=>i.categoryId==='0').slice(0,80));
+  const more = catalogueGroups(categories,items,160);
+  expect(more.map(group=>group.items.length)).toEqual([100,60]);
+  expect(more[0].items.slice(0,80)).toEqual(first[0].items);
+  expect(catalogueGroups(categories,searchItems(items,'বিশেষ'),80)[0].items).toEqual([items[9999]]);
+  expect(categories[0].sort).toBe(99);
 });

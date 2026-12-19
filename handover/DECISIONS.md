@@ -1,5 +1,7 @@
 # Decisions
 
+- 2026-12-19 (H06). Cache the Bangla dictionary with the service worker and parse it only on Bangla launches. If it cannot load, use English for the visit and retry the saved choice next time. Search all local items and display 80 at a time. Move keyboard focus to the first newly visible item when expanding a list. Use the shop timezone for ledger dates in both languages. Only the tab that requests an update can reload in response. If activation stalls, release the listener after 15 seconds and keep the form open for another attempt.
+
 - 2026-12-19 (H05). Reserve structured commerce notes for the reviewed operation that creates them. Keep the current backup and sync formats. Retry an interrupted browser action only by explicit choice on the same assignment. Never persist a customer message or approval in browser storage to enable a retry.
 
 - 2026-12-19 (H04). Check kitchen access in the same write as action outcomes. Measure service reports from the start of the request using both elapsed time and the device clock. Require a fresh check after sleep beyond the report lifetime or a backward clock change.

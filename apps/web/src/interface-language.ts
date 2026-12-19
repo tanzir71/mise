@@ -1,6 +1,7 @@
 import en from '../../../handover/copy/app.en.json';
 import bn from './i18n/app.bn.json';
-import labels from './i18n/labels.bn.json';
+import type Labels from './i18n/labels.bn.json';
+import labelsUrl from './i18n/labels.bn.json?url';
 import { flagEnabled } from '@mise/core/flags';
 
 export type InterfaceLanguage = 'en' | 'bn';
@@ -37,8 +38,36 @@ function read() {
     }
   return { enabled, bangla: enabled && language === 'bn' };
 }
-export const { enabled: languagePreview, bangla } = read();
-export const interfaceLanguage: InterfaceLanguage = bangla ? 'bn' : 'en';
+const preferenceState = read();
+export const languagePreview = preferenceState.enabled;
+export let bangla = false;
+export let interfaceLanguage: InterfaceLanguage = 'en';
+let copy: typeof en = en;
+export { copy as default };
+let labels: typeof Labels | undefined;
+
+// The worker caches the hashed dictionary even on an English device. Only
+// a Bangla launch needs to parse it, before any lazy shop screens are mounted.
+export async function prepareInterface() {
+  if (!preferenceState.bangla) return;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(labelsUrl, { signal: controller.signal, mode: 'same-origin' });
+    if (!response.ok) return;
+    const dictionary: typeof Labels = await response.json();
+    if (!dictionary || Array.isArray(dictionary) || typeof dictionary !== 'object' ||
+        !Object.keys(dictionary).length || !Object.values(dictionary).every(value => typeof value === 'string')) return;
+    labels = dictionary;
+    copy = bn;
+    bangla = true;
+    interfaceLanguage = 'bn';
+  } catch {
+    // Keep English usable for this visit. A reload retries the saved choice.
+  } finally {
+    clearTimeout(timer);
+  }
+}
 export function changeLanguage(choice: InterfaceLanguage) {
   if (!languagePreview) return false;
   try {
@@ -50,12 +79,12 @@ export function changeLanguage(choice: InterfaceLanguage) {
     return false;
   }
 }
-export const ui = (key: keyof typeof labels): string =>
-  bangla ? labels[key] : key;
+export const ui = (key: keyof typeof Labels): string =>
+  labels?.[key] ?? key;
 // Use only for predefined product labels, never for a shop’s own text.
 export const productLabel = (key: string) =>
-  bangla && Object.hasOwn(labels, key)
-    ? labels[key as keyof typeof labels]
+  labels && Object.hasOwn(labels, key)
+    ? labels[key as keyof typeof Labels]
     : key;
 // Translate only known messages. Preserve the exact consignment ID and item
 // name even when the value includes punctuation or replacement characters.
@@ -74,8 +103,6 @@ export function operationIssueText(message: string) {
     return ui('Not enough {name} available. Review held orders or count stock.').replace('{name}', () => stock[1]);
   return productLabel(message);
 }
-const copy: typeof en = bangla ? bn : en;
-export default copy;
 export const stepText = (step: number) =>
   bangla
     ? '৩ ধাপের মধ্যে ' +

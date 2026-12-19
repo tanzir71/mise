@@ -1,6 +1,6 @@
 # 10 · Hardening plan
 
-**Two 24-hour blocks, 48 active hours in total.** The first pass starts from [the feature handover](../../docs/feature-status.md) at [ff6b299](https://github.com/tanzir71/mise/commit/ff6b2992012caf47e8fca7c01bb7b562fc31e32d). Follow the [GitHub milestones](https://github.com/tanzir71/mise/milestones) and the [Block 1 work log](../../docs/hardening-block-1.md).
+**Two 24-hour blocks, 48 active hours in total.** The first pass starts from [the feature handover](../../docs/feature-status.md) at [ff6b299](https://github.com/tanzir71/mise/commit/ff6b2992012caf47e8fca7c01bb7b562fc31e32d). Follow the [GitHub milestones](https://github.com/tanzir71/mise/milestones) and the [Block 1](../../docs/hardening-block-1.md) and [Block 2](../../docs/hardening-block-2.md) work logs.
 
 The estimates sum to **32–52 hours**, with a midpoint of **42 hours**. The schedule assigns 44 hours to specific work and holds four hours for overruns across either block. A high-end pass could take another four hours beyond the budget. The largest uncertainty is reconciling interrupted payments with offline edits and changed outlet access.
 
@@ -15,13 +15,13 @@ Hours measure active work from the start of H01. No calendar dates or automated 
 | 1 | 12–24 | 12 h | [H03 · Sync and payment integrity](#h03) | [Source complete · ~17 min](../../docs/hardening-block-1.md#h03) |
 | 2 | 24–31 | 7 h | [H04 · Device and service interruptions](#h04) | [Source complete · ~7 min](../../docs/hardening-block-2.md#h04) |
 | 2 | 31–36 | 5 h | [H05 · Commerce and operator controls](#h05) | [Source complete · ~11 min](../../docs/hardening-block-2.md#h05) |
-| 2 | 36–44 | 8 h | [H06 · Performance, accessibility and language](#h06) | Open |
-| 2 | 44–48 | 4 h | Shared reserve for unfinished work | Unallocated |
+| 2 | 36–44 | 8 h | [H06 · Performance, accessibility and language](#h06) | [Source complete · ~22 min](../../docs/hardening-block-2.md#h06) |
+| 2 | 44–48 | 4 h | Shared reserve for unfinished work | Unused |
 
 Use the time windows for planning. Carry unused time forward. If Block 1 overruns, address unresolved access, data loss or payment risks first in Block 2 and adjust the later windows. Count the shared reserve only once.
 
 - [x] **Hour 24** — Reached the [Block 1 checkpoint](../../docs/hardening-block-1.md#block-1-checkpoint) early. H01–H03 used about 29 active minutes. The work log records commits, risks and the remaining budget.
-- [ ] **Hour 48** — Record completed work, any remaining blockers and their estimates, and the scenarios for [integrated testing](06-release-process.md#testing). Keep unresolved milestones open.
+- [x] **Hour 48** — Reached the [Block 2 checkpoint](../../docs/hardening-block-2.md#block-2-checkpoint) early. H04–H06 are complete in source. Continue with [integrated testing](06-release-process.md#testing).
 
 ## Block 1 · Protect shop records and money
 

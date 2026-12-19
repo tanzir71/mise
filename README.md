@@ -74,7 +74,7 @@ The [Operator preview](docs/operator-permissions.md) lets a shop choose when an 
 
 ## Where the build stands
 
-[Block 1](docs/hardening-block-1.md) covered access, offline recovery, sync and payment integrity. [Block 2](handover/docs/10-hardening.md#h04) covers devices, commerce, performance and accessibility. Track the [six milestones on GitHub](https://github.com/tanzir71/mise/milestones). Integrated testing follows hardening. Publication remains on hold.
+[Block 1](docs/hardening-block-1.md) covered access, offline recovery, sync and payment integrity. [Block 2](docs/hardening-block-2.md) covered devices, commerce, performance, accessibility and language. The [six hardening milestones](https://github.com/tanzir71/mise/milestones?state=closed) are complete in source. [Integrated testing](handover/docs/06-release-process.md#testing) comes next. Publication remains on hold.
 
 The landing pages and the app for one device are implemented, along with public shop links and paste-to-order review. The default-off [Inbox preview](docs/urgent-inbox-ui.md) adds human task controls, observed-payment review, explicit urgent alerts and original-account recovery; real provider/device commissioning remains open. Android sharing into a local Inbox and printable QR tools are staged behind feature flags while their device checks remain open.
 
@@ -90,7 +90,7 @@ The [history guard](docs/security-history.md) permits only exact reviewed older 
 
 Use [Choose features on this device](docs/feature-choices.md) in setup or owner settings to opt in to previews. Each shop configures its own connection and services.
 
-The [delivery plan](handover/docs/03-roadmap.md#current-delivery-plan) puts remaining features first, followed by hardening and integrated testing. GitHub workflows are disabled at the owner’s request, so `main` can be ahead of the published Pages site.
+The [delivery plan](handover/docs/03-roadmap.md#current-delivery-plan) tracks product acceptance separately from implementation. GitHub workflows are disabled at the owner’s request, so `main` can be ahead of the published Pages site.
 
 The optional [customer checkout preview](docs/order-checkout.md) adds price and swap review, cash, shop-configured wallet accounts and explicitly allowed khata. Each installation owns its configuration; receiving accounts start empty and cash remains available. The preview stays off by default, with publication held.
 

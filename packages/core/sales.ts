@@ -42,7 +42,9 @@ export function undoSaleCommand(sale: Sale, actorId: string, at = Date.now(), ne
 export function dailySales(sales: Sale[], timezone: string, at = Date.now()): Sale[] {
   const formatter = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
   const day = formatter.format(at);
-  return sales.filter(sale => sale.voidedAt === undefined && formatter.format(sale.createdAt) === day);
+  // Discard distant history cheaply. Intl still decides the local day, including clock changes.
+  return sales.filter(sale => sale.voidedAt === undefined &&
+    Math.abs(sale.createdAt - at) < 3 * 86400000 && formatter.format(sale.createdAt) === day);
 }
 export function saleTotals(sales: Sale[]): { currency: string; method: string; amount: number; count: number }[] {
   const groups = new Map<string, { currency: string; method: string; amount: bigint; count: number }>();

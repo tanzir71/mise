@@ -1,3 +1,4 @@
+import {useImagePreview} from './useImagePreview';
 import {ui,bangla} from './interface-language';
 import { lazy,Suspense,useEffect,useRef,useState } from 'react';
 import { Link,useNavigate,useParams,useLocation } from 'react-router-dom';
@@ -34,9 +35,8 @@ const StockQuickUpdate=lazy(()=>import('./StockQuickUpdate').then(m=>({default:m
 const kinds:{id:InboxKind;label:string}[]=[{id:'order',label:ui("Order")},{id:'payment',label:ui("Payment")},{id:'stock',label:ui("Invoice or stock")},{id:'question',label:ui("Question")},{id:'other',label:ui("Something else")}];
 
 function InboxImage({image}:{image:StoredInboxImage}) {
-  const [url,setUrl]=useState(''),[failed,setFailed]=useState(false);
-  useEffect(()=>{const value=URL.createObjectURL(image.blob);setUrl(value);setFailed(false);return()=>URL.revokeObjectURL(value);},[image.blob]);
-  return <figure className="inbox-image">{url&&!failed?<img src={url} alt={image.name||ui("Shared image")} onError={()=>setFailed(true)}/>:null}<figcaption>{image.name||ui("Shared image")} · {Math.ceil(image.size/1024)} KB</figcaption>{failed?<p role="status">{ui("This image could not be displayed. Its original file is kept on this device.")}</p>:null}{url?<a className="button button-secondary" href={url} download={image.name||'shared-image'}>{ui("Save original image")}</a>:null}</figure>;
+  const {url,failed,onError}=useImagePreview(image.blob);
+  return <figure className="inbox-image">{url&&!failed?<img key={url} loading="lazy" decoding="async" src={url} alt={image.name||ui("Shared image")} onError={onError}/>:null}<figcaption>{image.name||ui("Shared image")} · {Math.ceil(image.size/1024)} KB</figcaption>{failed?<p role="status">{ui("This image could not be displayed. Its original file is kept on this device.")}</p>:null}{url?<a className="button button-secondary" href={url} download={image.name||'shared-image'}>{ui("Save original image")}</a>:null}</figure>;
 }
 function Source({item,setup}:{item:StoredInboxItem;setup:SetupSnapshot}) {
   return <section className="inbox-source" aria-label={ui("Shared source")}><p className="inbox-caption">{item.images.length?(bangla?item.images.length+'টি ছবি':`${item.images.length} image${item.images.length===1?'':'s'}`):ui("Text")} · {khataDate(item.createdAt,setup,true)}</p>{item.title?<p className="inbox-source-title">{item.title}</p>:null}{item.text?<p className="inbox-source-text" dir="auto">{item.text}</p>:null}{item.url?<p className="inbox-source-text inbox-source-url" dir="auto">{item.url}</p>:null}{item.images.map(image=><InboxImage key={image.id} image={image}/>)}</section>;

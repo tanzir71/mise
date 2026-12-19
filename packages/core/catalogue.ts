@@ -1,5 +1,5 @@
 import { ulid } from 'ulid';
-import type { AuditEvent, Item } from './models';
+import type { AuditEvent, Category, Item } from './models';
 import { parseMoney } from './money';
 import {saveCatalogueItem,type ItemInput,type CatalogueContext,type ItemCommand} from './catalogue-save';
 export type {ItemInput,CatalogueContext,ItemCommand} from './catalogue-save';
@@ -18,6 +18,26 @@ export function searchItems(items: Item[], query: string): Item[] {
   return terms.length ? items.filter(item => { const text = `${item.name} ${item.nameLocal} ${item.unit}`.normalize('NFKC').toLowerCase(); return terms.every(term => text.includes(term)); }) : items;
 }
 export const orderableItems = (items: Item[]): Item[] => items.filter(item => item.available);
+/** Group once in category order, keeping the original order within a group.
+ * Search the whole catalogue before applying the display limit. */
+export function catalogueGroups(categories: Category[], matches: Item[], limit: number) {
+  const byCategory = new Map<string,Item[]>();
+  for (const item of matches) {
+    const bucket = byCategory.get(item.categoryId);
+    if (bucket) bucket.push(item);
+    else byCategory.set(item.categoryId,[item]);
+  }
+  const groups: {category: Category; items: Item[]}[] = [];
+  let left = limit;
+  for (const category of [...categories].sort((a,b) => a.sort-b.sort)) {
+    if (left <= 0) break;
+    const items = byCategory.get(category.id);
+    if (!items) continue;
+    groups.push({category,items:items.slice(0,left)});
+    left -= items.length;
+  }
+  return groups;
+}
 export interface PasteRow { line: number; name: string; price: number | null; error: string }
 export function parseCataloguePaste(text: string, currency: string): PasteRow[] {
   let firstContent = true;

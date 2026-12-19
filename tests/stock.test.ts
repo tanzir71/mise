@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import fc from 'fast-check';
-import { activeStockMoves, adjustStockCommand, archiveStockItemCommand, archiveSupplierCommand, canUndoStockMove, saveStockItemCommand, saveSupplierCommand, stockBatchCommand, stockIsLow, undoStockMoveCommand, type StockChange, type StockContext } from '../packages/core/stock';
+import { stockUndoIndex, activeStockMoves, adjustStockCommand, archiveStockItemCommand, archiveSupplierCommand, canUndoStockMove, saveStockItemCommand, saveSupplierCommand, stockBatchCommand, stockIsLow, undoStockMoveCommand, type StockChange, type StockContext } from '../packages/core/stock';
 import { convertStockQuantity, MAX_STOCK_QUANTITY, parseStockQuantity, stockAtoms, stockNumber, stockToOrder } from '../packages/core/stock-quantity';
 import { STOCK_AT as at, stockFixture, stockInput } from './stock-fixture';
 const append = (context:StockContext,change:StockChange):StockContext => ({...context,items:context.items.map(item => change.items.find(next => next.id === item.id) || item),moves:[...context.moves,...change.moves]});
@@ -61,4 +61,21 @@ test('supplier contacts normalize phone numbers, retain notes and guard scope, r
   const {setup} = stockFixture(), created = saveSupplierCommand({name:'Fresh supply',phone:'০১৭১২৩৪৫৪৮২',note:'Call before noon'},setup,null,0,at);expect(created.supplier.phone).toBe('+8801712345482');
   expect(() => saveSupplierCommand({name:'Fresh supply',phone:'bad',note:''},setup,created.supplier,1,at)).toThrow(/phone/);expect(() => saveSupplierCommand({name:'Fresh supply',phone:'',note:''},setup,created.supplier,0,at)).toThrow(/changed/);
   const archived = archiveSupplierCommand(created.supplier,true,1,setup,at+1);expect(archived.event.command).toBe('supplier.archive');expect(archiveSupplierCommand(archived.supplier,false,2,setup,at+2).supplier.archivedAt).toBeUndefined();
+});
+
+test('the history index respects later counts, reversals, other items and the exact undo window', () => {
+  const [a,b] = stockFixture().moves;
+  const original = {...a, id:'original', revision:1};
+  const count = {...a,id:'count',reason:'count' as const,revision:2};
+  const other = {...b,id:'other',reason:'count' as const,revision:8};
+  const reverseCount = {...a,id:'undo',revision:3,undoOf:count.id};
+  const history = stockUndoIndex([other,count,original]);
+  expect(history.canUndo(original,at)).toBe(false);
+  expect(history.canUndo(count,at)).toBe(true);
+  const reset = stockUndoIndex([reverseCount,other,count,original]);
+  expect(reset.canUndo(count,at)).toBe(false);
+  expect(reset.canUndo(reverseCount,at)).toBe(false);
+  expect(reset.canUndo(original,at-1)).toBe(false);
+  expect(reset.canUndo(original,at+86400000)).toBe(true);
+  expect(reset.canUndo(original,at+86400001)).toBe(false);
 });
